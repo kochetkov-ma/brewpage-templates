@@ -127,8 +127,6 @@ h2 { font-size: 1.1rem; margin: 1.5rem 0 .6rem; }
 .status { margin: .75rem 0 0; font-size: .9rem; color: var(--muted); }
 .status:empty { margin: 0; }
 .status:focus { outline: none; }
-/* The author's answer stays in sight at the lower edge of the window, no row moves for it. */
-#owner-box > .status:not(:empty) { position: sticky; bottom: .25rem; width: fit-content; margin: .5rem 0 -.25rem -.5rem; padding: .25rem .5rem; border-radius: 8px; background: inherit; }
 footer { margin-top: 1.75rem; font-size: .75rem; line-height: 1.4; color: var(--muted); text-align: center; }
 footer p { margin: 0; }
 /* From 860 px the invitation stands beside the form and the totals, as tall as both. */
@@ -450,9 +448,10 @@ $("rsvp").addEventListener("submit", async (e) => {
 });
 
 // Owner block: every reply, only for the page's owner (the server decides), and a head count over the loaded rows.
-// The status line: below the list, after a failed Remove in its row (`at`).
+// The status line: below the list that is empty or could not be read, after a failed Remove in its row (`at`).
 const ownerLine = $("owner-status");
 function ownerSay(text, at = $("owner-box")) { at.append(ownerLine); ownerLine.textContent = text; }
+const ownerEmpty = () => ownerSay(loaded.length ? "" : "No replies yet.");
 let ownerNext = null, loaded = [];
 // `more` adds the next page, else every open page is read again. `keep` (from follow) says whether the rows shown stay.
 async function showOwner(more, keep) {
@@ -471,7 +470,7 @@ async function showOwner(more, keep) {
     for (const d of docs) { $("owner-list").append(ownerRow(d)); loaded.push(d); }
     for (const rm of $("owner-list").querySelectorAll("button")) if (rm.dataset.id === at) rm.focus({ preventScroll: true });
     ownerNext = docs.next; $("owner-more").hidden = !docs.next;
-    ownerSay(loaded.length ? "" : "No replies yet.");
+    ownerEmpty();
     countPeople();
   } catch (e) {
     if (!keep) ownerSay(plain(e));
@@ -496,10 +495,10 @@ function ownerRow(d) {
     ask(rm, false); rm.disabled = true;
     try {
       await rsvps.removeById(d.id);
-      ownerSay("Removed." + (live ? "" : " Totals update within half a minute."));
+      status.textContent = "Removed." + (live ? "" : " Totals update within half a minute.");
       const next = li.nextElementSibling || li.previousElementSibling;
-      li.remove(); gone = performance.now(); (next ? next.lastChild : ownerLine).focus();
       loaded = loaded.filter((x) => x !== d); countPeople();
+      li.remove(); gone = performance.now(); ownerEmpty(); (next ? next.lastChild : ownerLine).focus();
       if (d.mine) { changed(null); show(); }
       readLater();
     } catch (e) { rm.disabled = false; rm.focus(); ownerSay(plain(e), li); li.scrollIntoView({ block: "nearest" }); }

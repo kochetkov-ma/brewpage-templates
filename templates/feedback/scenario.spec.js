@@ -10,8 +10,7 @@ const feedback = (app) => app.entries('feedback').map((entry) => entry.value);
 
 // The average, how many ratings it comes from, how many gave 5, 4, 3, 2, 1 stars, and the row marked as the visitor's own.
 async function results(page, average, from, [five, four, three, two, one], own) {
-    await expect(page.locator('#avg'), 'average').toHaveText(average);
-    await expect(page.locator('#count'), 'number of ratings').toHaveText(from);
+    await expect(page.locator('#avg, #count'), 'average and number of ratings').toHaveText([average, from]);
     const bars = [`5★${five}`, `4★${four}`, `3★${three}`, `2★${two}`, `1★${one}`];
     await expect(page.locator('#bars li'), 'ratings per star').toHaveText(bars);
     await expect(page.locator('#bars li.mine > span:first-child'), 'own rating').toHaveText(own);
@@ -27,8 +26,7 @@ async function rate(page, label, text, save = 'Send feedback') {
 }
 
 async function saved(page, stars) {
-    const line = `Saved: ${stars}. Change it above and press Update my feedback.`;
-    await expect(page.locator('#done').filter({ visible: true }), 'confirmation').toHaveText(line);
+    await expect(page.locator('#done').filter({ visible: true }), 'confirmation').toHaveText(`Saved: ${stars}. Change it above and press Update my feedback.`);
     await expect(page.locator('#status'), 'notice').toHaveText('Thanks! Your feedback is saved.');
     await expect(button(page, 'Update my feedback'), 'where the keyboard goes on').toBeFocused();
 }
@@ -98,8 +96,10 @@ for (const { width, theme, act } of matrix(byTouch, byKeyboard)) {
 }
 
 test('two visitors rate, one changes the rating; the author reads all feedback and removes one', async ({ app }) => {
-    // GIVEN Ada gave five stars and wrote a comment
+    // GIVEN an author without feedback, whose empty list covers no text, and Ada, who gave five stars and wrote a comment
     const phone = { width: 375, theme: 'light' };
+    const box = (await app.owner(phone)).locator('#owner-box');
+    await expect.poll(() => box.evaluate(({ children: all, lastElementChild: line }) => [...all].filter((el) => el.getBoundingClientRect().bottom > line.getBoundingClientRect().top).map((el) => el.textContent)), 'the line and what it covers').toEqual(['No feedback yet.']);
     const ada = await app.visitor('ada', phone);
     await rate(ada, '5 stars, excellent', 'Loved it');
     await saved(ada, '5 stars');
@@ -149,7 +149,7 @@ test('two visitors rate, one changes the rating; the author reads all feedback a
 
     // WHEN it is pressed again half a second after the question, THEN exactly this feedback goes
     await removeRow(author, rows.nth(1));
-    await expect(author.getByText('Removed.'), 'answer to Remove').toBeInViewport({ ratio: 1 });
+    await expect(author.locator('#status', { hasText: /^Removed\.$/ }), 'notice').toBeInViewport({ ratio: 1 });
     await expect(remove, 'the next Remove').toBeFocused();
     await results(author, '4.0', 'from 2 ratings', [1, 0, 1, 0, 0], ['3★']);
     expect(feedback(app), 'stored feedback').toEqual([loved, fine]);

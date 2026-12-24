@@ -13,6 +13,7 @@
   --accent: #1d5f8a; --accent-ink: #ffffff; --soft: #e3eef6; --error: #b3261e; --ok: #e6f4ea; --ok-ink: #1b5e34; --edit: #9a5800;
   --sky: #e6f0f7; --sun: #f6c667; --far: #bdd7e7; --near: #7fb0cd; --hill: #1d5f8a; --fern: #123f5e; --wall: #fff8ec;
   --shadow: 0 1px 2px #16232e0f, 0 10px 28px #16232e14;
+  --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 9l6 6 6-6' fill='none' stroke='%237c8b97' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
 }
 @media (prefers-color-scheme: dark) {
   :root {
@@ -36,16 +37,18 @@ header { margin-bottom: 1.5rem; }
 .sun { fill: var(--sun); } .far { fill: var(--far); } .near { fill: var(--near); } .hill { fill: var(--hill); } .wall { fill: var(--wall); } .roof { fill: var(--fern); }
 .fern { fill: none; stroke: var(--fern); stroke-width: 2.4; stroke-linecap: round; }
 .plane { fill: var(--wall); stroke: var(--fern); stroke-width: 1.6; stroke-linejoin: round; visibility: hidden; }
-main:has(#sent:not([hidden])) .plane { visibility: visible; animation: fly-in 1.1s ease-out; }
+main:has(#sent:not([hidden])) .plane { visibility: visible; }
+main:has(#sent.new:not([hidden])) .plane { animation: fly-in 1.1s ease-out; }
 @keyframes fly-in { from { opacity: 0; transform: translate(-150px, 46px) rotate(-14deg); } 30% { opacity: 1; } }
 .kicker { margin: 0; color: var(--accent); font-weight: 700; font-size: .85rem; letter-spacing: .06em; text-transform: uppercase; }
 h1 { font-size: 1.75rem; font-weight: 800; letter-spacing: -.01em; line-height: 1.2; margin: .25rem 0 .5rem; }
 .lead { margin: 0; color: var(--muted); }
 h1, .lead { text-wrap: balance; }
+main:has(#sent:not([hidden])) .lead { display: none; }
 .note { margin: 0 0 1rem; padding: .75rem 1rem; border: 1px solid var(--edge); border-radius: 12px; background: var(--soft); }
 .note a { color: inherit; font-weight: 600; }
 /* Two stops on one line; the first turns into a tick on step 2. */
-.steps { display: flex; align-items: center; margin: 0 0 1rem; padding: 0; list-style: none; scroll-margin-top: 1rem; font-weight: 600; }
+.steps { display: flex; align-items: center; margin: 0 0 1rem; padding: 0; list-style: none; font-weight: 600; }
 .steps li { display: flex; align-items: center; gap: .5rem; color: var(--muted); }
 .steps li + li::before { content: ""; width: 2.5rem; height: 2px; margin: 0 .25rem 0 .75rem; border-radius: 2px; background: var(--line); transition: background-color .3s; }
 .steps b { display: grid; place-content: center; width: 30px; height: 30px; border: 1px solid var(--line); border-radius: 50%; background: var(--card); transition: background-color .3s; }
@@ -57,34 +60,43 @@ h1, .lead { text-wrap: balance; }
 .panel { padding: 1.5rem; border: 1px solid var(--line); border-radius: 18px; background: var(--card); box-shadow: var(--shadow); }
 .step { display: grid; gap: 1.25rem; animation: rise .25s ease-out; }
 @keyframes rise { from { opacity: 0; transform: translateY(8px); } }
-.step > h2, #sent h2 { margin: 0; font-size: 1.25rem; line-height: 1.3; }
-.f { min-width: 0; margin: 0; padding: 0; border: 0; }
+/* Until the stored application is read, the form keeps its space unseen; a slow answer gets a word. */
+.wait :is(.steps, .step, .actions) { visibility: hidden; }
+.loading { position: absolute; margin: 0; font-weight: 600; opacity: 0; animation: late .2s .7s forwards; }
+main:not(.wait) .loading { display: none; }
+@keyframes late { to { opacity: 1; } }
+/* A heading scrolled into sight brings along what stands above it: the step numbers on a phone, the tick of "Sent". */
+.step > h2, #sent h2 { margin: 0; font-size: 1.25rem; line-height: 1.3; scroll-margin-top: 5.5rem; }
+/* A question scrolled into sight keeps clear of the notice and brings along the heading above it. */
+.f { min-width: 0; margin: 0; padding: 0; border: 0; scroll-margin: 6.5rem 0 1rem; }
 .f > label, .f > legend, .f .lbl { display: block; margin-bottom: .3rem; padding: 0; font-size: .95rem; font-weight: 600; }
 .f i { color: var(--muted); font-style: normal; font-weight: 400; }
 .help, .count { margin: 0 0 .4rem; color: var(--muted); font-size: .85rem; }
 .count { margin: .25rem 0 0; text-align: right; font-variant-numeric: tabular-nums; }
-.err { display: flex; gap: .5rem; margin: .4rem 0 0; color: var(--error); font-size: .9rem; font-weight: 600; }
+.err { display: flex; gap: .5rem; margin: .4rem 0 0; color: var(--error); font-size: .9rem; font-weight: 600; overflow-wrap: anywhere; }
 .err::before { content: "!"; flex: none; display: grid; place-items: center; width: 18px; height: 18px; margin-top: 2px; border-radius: 50%; background: var(--error); color: var(--card); font-size: .75rem; font-weight: 800; }
 .txt { width: 100%; min-height: 40px; padding: .4375rem .75rem; border: 1px solid var(--edge); border-radius: 10px; background: var(--field); color: var(--ink); font: inherit; transition: border-color .2s; }
+::placeholder { color: var(--muted); opacity: 1; }
 .txt:hover, .opts label:hover span { border-color: var(--accent); }
 textarea.txt { display: block; min-height: 110px; resize: vertical; }
-select.txt { cursor: pointer; }
+select.txt { appearance: none; padding-right: 2.25rem; background: var(--chevron) calc(100% - .5rem) 50% / 1rem no-repeat, var(--field); cursor: pointer; }
 #other-box { margin-top: .75rem; }
 .txt[aria-invalid="true"], [aria-invalid="true"] .opts span { border-color: var(--error); }
 .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; }
 .opts { display: flex; flex-wrap: wrap; gap: .5rem; }
 .opts label { position: relative; cursor: pointer; }
-.opts input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: inherit; }
+.opts input { position: absolute; inset: -2px 0; width: 100%; height: calc(100% + 4px); margin: 0; opacity: 0; cursor: inherit; }
 .opts span { display: inline-flex; align-items: center; min-height: 40px; padding: .4375rem 1rem; border: 1px solid var(--edge); border-radius: 999px; background: var(--field); transition: border-color .2s, background-color .2s; }
 .opts input:checked + span { border-color: var(--accent); background: var(--soft); box-shadow: 0 0 0 1px var(--accent); }
-.file { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; margin-bottom: 1rem; padding: .75rem; border: 1px dashed var(--edge); border-radius: 12px; transition: background-color .4s, border-color .4s; }
-.file.in { border-style: solid; border-color: var(--ok-ink); border-color: color-mix(in srgb, var(--ok-ink) 45%, var(--line)); background: var(--ok); }
+#file-box { margin-bottom: 1rem; }
+.file { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; padding: .75rem; border: 1px solid var(--edge); border-radius: 12px; transition: background-color .4s, border-color .4s; }
+.file.in { border-color: var(--ok-ink); border-color: color-mix(in srgb, var(--ok-ink) 45%, var(--line)); background: var(--ok); }
 .file.in .fname { color: var(--ok-ink); font-weight: 600; }
 .fn { display: flex; align-items: center; gap: .5rem; flex: 1 1 8rem; min-width: 0; }
 .file:not(.in) .tick { display: none; }
 .pick { display: inline-flex; align-items: center; gap: .5rem; min-height: 40px; padding: .4375rem 1rem; border: 1px solid var(--accent); border-radius: 10px; color: var(--accent); font-weight: 600; cursor: pointer; }
 .pick svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-.fname { position: relative; flex: 1; min-width: 0; margin: 0; overflow-wrap: anywhere; color: var(--muted); font-size: .9rem; }
+.fname { flex: 1; min-width: 0; margin: 0; overflow-wrap: anywhere; color: var(--muted); font-size: .9rem; }
 .actions { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; margin-top: 1.5rem; }
 /* One box for every button in a row (border width, padding, font), so Back, Keep and Send share one height. */
 .btn { min-height: 40px; padding: .4375rem 1.4rem; border: 1px solid transparent; border-radius: 10px; background: var(--accent); color: var(--accent-ink); font: inherit; font-weight: 600; cursor: pointer; transition: transform .15s; }
@@ -92,6 +104,9 @@ select.txt { cursor: pointer; }
 .btn.ghost, #owner-box button { border: 1px solid var(--line); background: transparent; color: var(--ink); }
 .btn.link { padding-inline: 0; border: 0; background: none; color: var(--accent); text-decoration: underline; }
 .btn[disabled] { opacity: .6; cursor: progress; }
+/* 40 px to the eye, 44 px to a finger. */
+.btn, .pick, #owner-box button { position: relative; }
+:is(.btn, .pick, #owner-box button)::after { content: ""; position: absolute; inset: -3px 0; }
 #send, #next { margin-left: auto; }
 .status { margin: .75rem 0 0; color: var(--muted); font-size: .9rem; }
 .status:empty { margin: 0; }
@@ -99,47 +114,54 @@ select.txt { cursor: pointer; }
 #sent > p { margin: 0; }
 #sent .actions { margin-top: .5rem; }
 #sent .btn.ghost { border-color: color-mix(in srgb, var(--ok-ink) 45%, var(--line)); }
+/* The removal asks once, in place: the question and its two buttons under the control. */
+.confirm { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .75rem; font-weight: 600; scroll-margin: 1rem; }
+.confirm span { flex-basis: 100%; }
 #sent .done { display: flex; align-items: center; gap: .5rem; color: var(--ok-ink); font-weight: 700; }
 .tick { flex: none; display: grid; place-items: center; width: 1.25rem; height: 1.25rem; border-radius: 50%; background: var(--ok-ink); color: var(--ok); }
 .tick::before { content: ""; width: .3rem; height: .6rem; margin-top: -.15rem; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg); }
-dl { display: grid; grid-template-columns: minmax(7rem, auto) 1fr; align-items: baseline; gap: .4rem 1rem; margin: 0; padding-top: .75rem; border-top: 1px solid color-mix(in srgb, var(--ok-ink) 25%, transparent); }
-dt { color: var(--muted); font-size: .9rem; }
+dl { display: grid; grid-template-columns: 11rem 1fr; align-items: baseline; gap: .4rem 1rem; margin: 0; padding-top: .75rem; border-top: 1px solid color-mix(in srgb, var(--ok-ink) 25%, transparent); }
+dt { position: relative; color: var(--muted); font-size: .9rem; }
 dd a { padding-block: .25rem; color: var(--accent); font-weight: 600; }
-/* An edit marks what changed: "changed" rises at the end of the row or the file and vanishes, taking no layout space. */
-.fly { position: absolute; top: 0; right: 0; color: var(--edit); font-size: .75rem; font-weight: 700; line-height: 1.2; white-space: nowrap; pointer-events: none; animation: fly .9s ease-out both; }
-.fly::before { content: attr(data-t); }
+/* An edit marks what changed: "changed" rises beside the label, where the line is empty, and takes no layout space. */
+.fly { position: absolute; top: .25rem; right: 0; color: var(--edit); font-size: .75rem; font-weight: 700; line-height: 1.2; white-space: nowrap; pointer-events: none; animation: fly .9s ease-out both; }
+.file > .fly { top: -1.45rem; }
+.fly::before { content: "changed"; }
 @keyframes fly { from { opacity: 0; transform: translateY(.15rem); } 25% { opacity: 1; } to { opacity: 0; transform: translateY(-.6rem); } }
 /* Notice at the top of the page: slides in, leaves on its own; never takes layout space. */
 .toast { position: fixed; z-index: 9; top: .75rem; left: 50%; width: max-content; max-width: calc(100% - 2rem); margin: 0; padding: .45rem 1rem; border-radius: 12px; background: var(--ink); color: var(--bg); font-size: .9rem; font-weight: 600; text-align: center; box-shadow: 0 4px 16px rgba(0, 0, 0, .2); pointer-events: none; opacity: 0; transform: translate(-50%, calc(-100% - 1rem)); transition: transform .3s ease, opacity .3s ease; }
 .toast.show { opacity: 1; transform: translate(-50%, 0); }
-dd { position: relative; margin: 0; overflow-wrap: anywhere; white-space: pre-line; }
+dd { margin: 0; overflow-wrap: anywhere; white-space: pre-line; }
 #owner-box h2 { font-size: 1.1rem; margin: .5rem 0 .75rem; display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .5rem; }
 #owner-box h2 small { font-weight: 400; color: var(--muted); font-size: .85rem; }
 #owner-list { list-style: none; margin: 0; padding: 0; display: grid; gap: .5rem; }
-#owner-list li { display: flex; align-items: flex-start; gap: .75rem; padding: .75rem .75rem .75rem 1rem; background: var(--card); border: 1px solid var(--line); border-radius: 12px; overflow-wrap: anywhere; }
+#owner-list li { display: flex; flex-wrap: wrap; align-items: flex-start; gap: .75rem; padding: .75rem .75rem .75rem 1rem; background: var(--card); border: 1px solid var(--line); border-radius: 12px; overflow-wrap: anywhere; }
 #owner-list li > div { flex: 1; min-width: 0; }
 #owner-list p { margin: 0; }
 #owner-list .o-meta { color: var(--muted); font-size: .85rem; }
 #owner-list .o-note { margin-top: .4rem; white-space: pre-line; }
+/* A failed Remove shows its reason in its own row. */
+#owner-list #owner-status { flex-basis: 100%; margin: 0; color: inherit; }
 #owner-list a { display: inline-flex; align-items: center; min-height: 32px; margin-right: 1rem; color: var(--accent); font-weight: 600; }
 #owner-box button { min-height: 40px; padding: .4375rem .875rem; border-radius: 10px; font: inherit; font-size: .9rem; font-weight: 600; cursor: pointer; }
+#owner-list [data-sure] { background: var(--accent); color: var(--accent-ink); }
 #owner-more { margin-top: .75rem; }
 #owner-box .help { margin-top: .75rem; }
-footer { margin-top: 2.5rem; font-size: .85rem; color: var(--muted); text-align: center; }
+footer { margin-top: 2.5rem; font-size: .75rem; line-height: 1.4; color: var(--muted); text-align: center; }
 footer p { margin: 0; }
-/* 44 px tap target from inline padding: it never changes the line height. */
-footer a { color: inherit; padding-block: calc((44px - 1em) / 2); }
 /* Author view (role owner): the strip on top and the owner block are marked; visitors never get them. */
-#owner-strip { margin: 0 0 1.25rem; padding: .6rem .9rem; border-radius: 10px; background: var(--accent); color: var(--accent-ink); font-size: .9rem; text-align: left; }
+#owner-strip { margin: 0 0 1.25rem; padding: .6rem .9rem; border-radius: 10px; background: var(--accent); color: var(--accent-ink); font-size: .9rem; text-align: left; text-wrap: balance; }
 #owner-box { margin-top: 2rem; padding: 0 1rem 1rem; border: 2px solid var(--accent); border-radius: 14px; background: var(--card); background: color-mix(in srgb, var(--accent) 7%, var(--card)); text-align: left; }
 #owner-box .only-you { display: inline-block; margin: 1rem 0 0; padding: .15rem .6rem; border-radius: 999px; background: var(--accent); color: var(--accent-ink); font-size: .75rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
 @media (max-width: 520px) {
   main { padding: 1.5rem 1rem 2.5rem; }
   .panel { padding: 1.1rem; }
   .pair { grid-template-columns: 1fr; }
+  .btn { padding-inline: 1rem; }
+  #send { flex-grow: 1; }
   dl { grid-template-columns: 1fr; gap: 0; }
   dd { margin-bottom: .5rem; }
-  #owner-list li { flex-direction: column; }
+  #owner-list li > div { flex-basis: 100%; }
 }
 /* Wide screens: the studio, the title and the steps on the left, the form on the right; the owner's rows in two columns. */
 @media (min-width: 960px) {
@@ -157,6 +179,7 @@ footer a { color: inherit; padding-block: calc((44px - 1em) / 2); }
   .scene { height: 200px; margin-bottom: 1.5rem; }
   h1 { font-size: 2.5rem; line-height: 1.1; margin: .5rem 0 .75rem; }
   .lead { font-size: 1.1rem; }
+  .fn { flex-basis: auto; }
   #owner-list { grid-template-columns: 1fr 1fr; }
 }
 /* Inside a frame below 760 px (html.framed, set by the first script): the same parts, tighter; 40 px controls kept. */
@@ -172,15 +195,14 @@ footer a { color: inherit; padding-block: calc((44px - 1em) / 2); }
   :where(.framed) .step > h2 { font-size: 1.1rem; }
   :where(.framed) .pair { gap: .75rem; }
   :where(.framed) .actions { margin-top: 1rem; }
-  :where(.framed) main > footer { margin-top: .75rem; font-size: .8rem; line-height: 1.45; }
-  :where(.framed) footer p { display: inline; }
+  :where(.framed) main > footer { margin-top: .75rem; }
 }
-@media (prefers-reduced-motion: reduce) { .file, .toast, .txt, .opts span, .btn, .steps b, .steps li + li::before { transition: none; } .step, main:has(#sent:not([hidden])) .plane { animation: none; } .btn:not([disabled]):active { transform: none; } .fly { display: none; } }
+@media (prefers-reduced-motion: reduce) { .file, .toast, .txt, .opts span, .btn, .steps b, .steps li + li::before { transition: none; } .step, main:has(#sent.new:not([hidden])) .plane { animation: none; } .btn:not([disabled]):active { transform: none; } .fly { display: none; } }
 </style>
 </head>
 <body>
-<main>
-  <p id="owner-strip" hidden><b>Author view:</b> you see everything visitors saved. Visitors never see the highlighted part.</p>
+<main class="wait">
+  <p id="owner-strip" hidden><b>Author view:</b> you also see the highlighted part below. Visitors never see it.</p>
   <header>
     <svg class="scene" viewBox="0 64 480 136" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
       <circle class="sun" cx="352" cy="92" r="26"/>
@@ -189,11 +211,11 @@ footer a { color: inherit; padding-block: calc((44px - 1em) / 2); }
       <path class="wall" d="M232 172v-32l22-16 22 16v32z"/><path class="roof" d="M226 142l28-21 28 21-3 4-25-18-25 18zM248 172v-18h12v18z"/>
       <path class="hill" d="M-700 188Q-260 196-40 180T480 182T1180 186V200H-700z"/>
       <path class="fern" d="M70 184c2-16 8-30 20-42M72 172l-10-4M72 172l11-1M76 162l-9-5M76 162l11 0M81 153l-7-6M81 153l9 1M108 182c0-10 3-20 11-28M109 173l-7-3M109 173l8 0M113 163l-5-5M113 163l7 1M410 184c-2-16-8-28-19-38M408 172l10-4M408 172l-11-1M403 161l9-5M403 161l-10 0M397 152l6-6M397 152l-8 1"/>
-      <path class="plane" d="M150 92l44-16-18 36-8-14zM168 98l26-22"/>
+      <path class="plane" d="M150 114l44-16-18 36-8-14zM168 120l26-22"/>
     </svg>
     <p class="kicker">Fernhill Studio · Careers</p>
     <h1>Apply to join our team</h1>
-    <p class="lead">Tell us about yourself and the role you want. Two short steps, about five minutes.</p>
+    <p class="lead" id="lead">Tell us about yourself and the role you want.<br>Two short steps, about five minutes.</p>
   </header>
 
   <p class="note" id="note" hidden></p>
@@ -201,10 +223,11 @@ footer a { color: inherit; padding-block: calc((44px - 1em) / 2); }
   <ol class="steps" id="steps" aria-label="Form steps"><li id="s1" aria-current="step"><b>1</b> About you</li><li id="s2"><b>2</b> The role</li></ol>
 
   <form class="panel" id="form" novalidate>
+    <p class="loading">Loading...</p>
     <section class="step" id="step1" aria-labelledby="step1-h">
       <h2 id="step1-h" tabindex="-1">Step 1 of 2: About you</h2>
       <div class="f" data-f="name"><label for="name">Full name</label><input class="txt" id="name" type="text" maxlength="80" autocomplete="name" aria-describedby="e-name"><p class="err" id="e-name" hidden></p></div>
-      <div class="f" data-f="email"><label for="email">Email</label><input class="txt" id="email" type="email" maxlength="120" autocomplete="email" aria-describedby="e-email"><p class="err" id="e-email" hidden></p></div>
+      <div class="f" data-f="email"><label for="email">Email</label><p class="help" id="h-email" hidden>This page stores your address hidden like this. You can leave it as it is.</p><input class="txt" id="email" type="email" maxlength="120" autocomplete="email" aria-describedby="h-email e-email"><p class="err" id="e-email" hidden></p></div>
       <div class="pair">
         <div class="f" data-f="phone"><label for="phone">Phone <i>(optional)</i></label><input class="txt" id="phone" type="tel" maxlength="30" autocomplete="tel" aria-describedby="e-phone"><p class="err" id="e-phone" hidden></p></div>
         <div class="f" data-f="city"><label for="city">City and country <i>(optional)</i></label><input class="txt" id="city" type="text" maxlength="80" autocomplete="off"></div>
@@ -214,7 +237,7 @@ footer a { color: inherit; padding-block: calc((44px - 1em) / 2); }
     <section class="step" id="step2" aria-labelledby="step2-h" hidden>
       <h2 id="step2-h" tabindex="-1">Step 2 of 2: The role</h2>
       <div class="f" data-f="role">
-        <label for="role">Position you are applying for</label>
+        <label for="role">Role you are applying for</label>
         <select class="txt" id="role" aria-describedby="e-role">
           <option value="">Choose a role...</option>
           <option value="frontend">Front-end developer</option>
@@ -230,18 +253,18 @@ footer a { color: inherit; padding-block: calc((44px - 1em) / 2); }
         <legend>Years of experience in this kind of work</legend>
         <div class="opts">
           <label><input type="radio" name="years" value="0-1"><span>Under 1 year</span></label>
-          <label><input type="radio" name="years" value="1-3"><span>1–3 years</span></label>
-          <label><input type="radio" name="years" value="3-5"><span>3–5 years</span></label>
-          <label><input type="radio" name="years" value="5-10"><span>5–10 years</span></label>
+          <label><input type="radio" name="years" value="1-3"><span>1–2 years</span></label>
+          <label><input type="radio" name="years" value="3-5"><span>3–4 years</span></label>
+          <label><input type="radio" name="years" value="5-10"><span>5–9 years</span></label>
           <label><input type="radio" name="years" value="10+"><span>10+ years</span></label>
         </div>
         <p class="err" id="e-years" hidden></p>
       </fieldset>
       <fieldset class="f" data-f="resume">
         <legend>Résumé</legend>
-        <p class="help" id="h-resume" hidden>Attach a PDF or add a link. One of them is enough.</p>
+        <p class="help" id="h-resume" hidden></p>
         <div id="file-box" hidden>
-          <span class="lbl">Résumé (PDF, up to 5 MB)</span>
+          <span class="lbl">PDF, up to 5 MB</span>
           <div class="file">
             <label class="pick" for="file"><svg viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M12 17v-6M9 14l3-3 3 3"/></svg><span id="pick-t">Choose a PDF</span></label>
             <input class="sr" id="file" type="file" accept="application/pdf,.pdf" aria-describedby="file-name e-file">
@@ -285,33 +308,51 @@ footer a { color: inherit; padding-block: calc((44px - 1em) / 2); }
 
   <section id="owner-box" aria-labelledby="owner-h" hidden>
     <p class="only-you">Only you</p>
-    <h2 id="owner-h">Applications <small>Only you, the page's owner, see this.</small></h2>
+    <h2 id="owner-h">Applications <small>Only you, this page's author, see this.</small></h2>
     <ul id="owner-list"></ul>
     <button id="owner-more" type="button" hidden>Show more</button>
+    <p class="status" id="owner-status" role="status" aria-live="polite" tabindex="-1"></p>
     <p class="help">Open the Data tab on your management link to manage uploaded PDFs or download applications as CSV.</p>
-    <p class="status" id="owner-status" role="status" aria-live="polite"></p>
   </section>
 
   <footer>
     <p id="privacy">What you enter is saved on BrewPage and can be read by this page's author.</p>
-    <p>Made with a BrewPage template. Make your own: <a href="https://brewpage.app/templates" target="_blank" rel="noopener">brewpage.app/templates</a></p>
-  </footer>
+<!-- gen:links -->
+<style>
+#bp-links { margin: 0 -.3rem; font-size: .75rem; }
+#bp-links a { display: inline-flex; align-items: center; gap: .4em; min-height: 24px; margin-inline: .3rem; padding: 0; vertical-align: top; color: inherit; }
+#bp-links svg { width: 1.2em; height: 1.2em; fill: currentColor; }
+</style>
+<nav id="bp-links" aria-label="About this template">
+<a href="https://brewpage.app/templates/job-application" target="_blank" rel="noopener">BrewPage template: Job application form</a>
+<a href="https://brewpage.app/templates/poll" target="_blank" rel="noopener">Poll</a> <a href="https://brewpage.app/templates/lead-form" target="_blank" rel="noopener">Simple form</a> <a href="https://brewpage.app/templates" target="_blank" rel="noopener">All templates</a>
+<a href="https://github.com/kochetkov-ma/brewpage-templates/tree/main/templates/job-application" target="_blank" rel="noopener nofollow"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .5C5.73.5.66 5.58.66 11.84c0 4.95 3.21 9.15 7.67 10.63.56.1.77-.24.77-.54 0-.27-.01-.97-.02-1.9-3.12.68-3.78-1.5-3.78-1.5-.51-1.3-1.25-1.65-1.25-1.65-1.02-.7.08-.68.08-.68 1.13.08 1.72 1.16 1.72 1.16 1 1.72 2.63 1.22 3.28.94.1-.73.39-1.22.71-1.5-2.49-.28-5.11-1.25-5.11-5.54 0-1.22.44-2.22 1.15-3.01-.12-.28-.5-1.42.11-2.96 0 0 .94-.3 3.08 1.15.89-.25 1.85-.37 2.8-.38.95.01 1.91.13 2.8.38 2.14-1.45 3.08-1.15 3.08-1.15.61 1.54.22 2.68.11 2.96.71.79 1.15 1.79 1.15 3.01 0 4.3-2.62 5.25-5.12 5.53.4.35.76 1.02.76 2.07 0 1.49-.01 2.7-.01 3.07 0 .3.2.65.78.54 4.45-1.49 7.66-5.69 7.66-10.63C23.34 5.58 18.26.5 12 .5z"/></svg>Code on GitHub</a>
+<a href="https://github.com/kochetkov-ma/brewpage-templates/tree/main/templates/job-application#make-it-with-yasna" target="_blank" rel="noopener nofollow">Make one with a Yasna prompt</a> <a href="https://yasna.bot/en/" target="_blank" rel="noopener nofollow">Yasna, a personal cloud AI agent</a>
+</nav>
+<!-- /gen:links -->
+</footer>
 </main>
 
 <script type="application/json" id="bp-template-state">{"collections":{"applications":{"mode":"private","files":true}}}</script>
 <script>
-// ---- Helpers, checks and steps: answers stay in the form until Send
+// ---- Helpers, checks and steps
 const $ = (id) => document.getElementById(id);
 const form = $("form");
-const OFF = "Saving is not available on this page right now.";
+const OFF = "Sending applications is not available right now. Reload the page or try again later.";
 const MAX_FILE = 5242880, FILE_ID = /^[A-Za-z0-9_-]{22}$/, FILES = "/_bp/state/v1/applications/_files/";
 const TYPE = "Only PDF files can be attached. Choose a PDF or add a link instead.";
 const BIG = "That file is over 5 MB. Choose a smaller PDF or add a link instead.";
+const REFUSED = "This file can't be attached. Try another PDF or add a link instead.";
+const QUOTA = "No more files can be attached on this page right now. Add a link instead.";
 // SDK and server errors both reach the picker.
 const FILE_ERR = { mode_forbidden: "off", STATE_FILES_OFF: "off", file_type: TYPE, STATE_FILE_TYPE: TYPE, too_large: BIG, STATE_FILE_TOO_LARGE: BIG,
-  value_refused: "This file can't be attached. Try another PDF or add a link instead.", STATE_FILE_REFUSED: "This file can't be attached. Try another PDF or add a link instead.",
-  quota: "No more files can be attached on this page right now. Add a link instead.", STATE_QUOTA: "No more files can be attached on this page right now. Add a link instead." };
+  value_refused: REFUSED, STATE_FILE_REFUSED: REFUSED, quota: QUOTA, STATE_QUOTA: QUOTA };
 const plain = (e) => (e && e.message) || "Something went wrong and this wasn't sent. Please try again.";
+// Without an answer nobody knows whether it arrived; a refusal names its reason itself.
+function unsure(e, text, button) {
+  const first = e && (e.code === "network" ? "Check your connection" : e.status > 499 && "Wait a minute");
+  return first ? text + " " + first + ", then press " + button + "." : plain(e);
+}
 const str = (x, n = 600) => (typeof x === "string" ? [...x].slice(0, n).join("") : "");
 const say = (t) => { $("status").textContent = t; };
 const radios = (n) => [...document.querySelectorAll('input[name="' + n + '"]')];
@@ -337,49 +378,63 @@ function make(tag, attrs, ...kids) {
   return e;
 }
 
-let step = 1, canSave = true, filesOn = false, filePick = null, fileMeta = null, kept = null;
+let step = 1, filesOn = false, filePick = null, fileMeta = null, kept = null;
 const shown = new Set();
 const CHECKS = {
   name: [1, "name", () => { const v = $("name").value.trim(); return !v ? "Enter your full name." : [...v].length < 2 ? "The name needs at least 2 characters." : ""; }],
-  email: [1, "email", () => { const e = $("email"), v = e.value.trim(); return !v ? "Enter your email address." : !e.checkValidity() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v) ? "Enter an email address like name@example.com." : ""; }],
-  phone: [1, "phone", () => (/^[0-9 +().-]*$/.test($("phone").value.trim()) ? "" : "Use digits, spaces and + - ( ) only.")],
+  email: [1, "email", () => { const e = $("email"), v = e.value.trim(); return !v ? "Enter your email address." : v === mine?.email ? "" : !e.checkValidity() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v) ? "Enter an email address like name@example.com." : ""; }],
+  phone: [1, "phone", () => (/\d|^$/.test($("phone").value.trim()) ? "" : "Enter a phone number, or leave this empty.")],
   role: [2, "role", () => (!$("role").value ? "Choose the role you are applying for." : $("role").value === "other" && !$("role-other").value.trim() ? "Name the role you are applying for." : "")],
   years: [2, "years-f", () => (picked("years") ? "" : "Choose your years of experience.")],
   resume: [2, "link", () => { const l = $("link").value.trim(); if (l && !webLink(l)) return "Enter a full link, for example https://example.com/cv."; return filesOn && !l && !filePick && !fileMeta && !kept ? "Attach a PDF or add a link to your résumé." : ""; }],
   start: [2, "start-f", () => (picked("start") ? "" : "Choose when you could start.")],
 };
-function show(k) {
-  const msg = CHECKS[k][2](), t = $(CHECKS[k][1]), p = $("e-" + k);
+// "Other" needs its answer in the box below it.
+const fieldOf = (k) => $(k === "role" && $("role").value === "other" ? "role-other" : CHECKS[k][1]);
+function show(k, msg = CHECKS[k][2]()) {
+  const t = fieldOf(k), p = $("e-" + k);
   p.textContent = msg;
-  p.hidden = !msg;
+  if (k === "role") ["role", "role-other"].forEach((id) => $(id).removeAttribute("aria-invalid"));
+  // The file's own error already asks for a résumé.
+  p.hidden = !msg || (k === "resume" && !$("link").value.trim() && !$("e-file").hidden);
   if (msg) { shown.add(k); t.setAttribute("aria-invalid", "true"); } else { shown.delete(k); t.removeAttribute("aria-invalid"); }
   return msg;
 }
+const recheck = (k) => { if (shown.has(k)) show(k); };
 const check = (n) => Object.keys(CHECKS).filter((k) => CHECKS[k][0] === n && show(k));
 function focusFirst(bad) {
   const k = bad[0];
   say(bad.length === 1 ? "Please check 1 answer." : "Please check " + bad.length + " answers.");
   const el = k === "years" || k === "start" ? radios(k).find((r) => r.checked) || radios(k)[0]
-    : k === "role" && $("role").value === "other" ? $("role-other") : k === "resume" && filesOn && !$("link").value.trim() ? $("file") : $(CHECKS[k][1]);
-  el.focus();
+    : k === "resume" && filesOn && !$("link").value.trim() ? $("file") : fieldOf(k);
+  el.focus({ preventScroll: true });
+  bring(el.closest(".f"));
 }
+const heading = () => $($("sent").hidden ? "step" + step + "-h" : "sent-h");
 function go(n, focus) {
   step = n;
   $("step1").hidden = $("next").hidden = n !== 1;
   $("step2").hidden = $("back").hidden = n !== 2;
-  $("send").hidden = n !== 2 || !canSave;
+  $("send").hidden = n !== 2;
   ["s1", "s2"].forEach((id, i) => { if (i + 1 === n) $(id).setAttribute("aria-current", "step"); else $(id).removeAttribute("aria-current"); });
   if (!focus) return;
-  $("step" + n + "-h").focus({ preventScroll: true });
-  $("steps").scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  heading().focus({ preventScroll: true });
+  bring(heading());
 }
+const count = () => { $("note-n").textContent = $("note-in").value.length + " / 500"; }, full = make("p", { class: "count", role: "status" });
 form.addEventListener("input", (e) => {
-  const box = e.target.closest("[data-f]");
-  if (e.target.id === "note-in") $("note-n").textContent = [...e.target.value].length + " / 500";
-  if (e.target.id === "role") $("other-box").hidden = e.target.value !== "other";
-  if (box && shown.has(box.dataset.f)) show(box.dataset.f);
+  const t = e.target;
+  if (t.id === "note-in") count();
+  if (t.id === "email") $("h-email").hidden = true;
+  if (t.id === "role") $("other-box").hidden = t.value !== "other";
+  // A valid link stands in for the file that was refused.
+  if (t.id === "link" && webLink(t.value.trim())) fileError("");
+  if (t.maxLength > 0 && t.value.length >= t.maxLength) { full.textContent = "This field is full: " + t.maxLength + " characters fit."; t.after(full); }
+  else if (full.previousSibling === t) full.remove();
 });
-form.addEventListener("change", (e) => { const box = e.target.closest("[data-f]"); if (box && shown.has(box.dataset.f)) show(box.dataset.f); });
+["input", "change"].forEach((type) => form.addEventListener(type, (e) => { recheck(e.target.closest("[data-f]").dataset.f); keepDraft(); }));
+// Typing replaces all of a hidden address: a new name before the hidden rest would pass as one.
+$("email").addEventListener("beforeinput", () => { if (/•/.test($("email").value)) $("email").select(); });
 $("back").addEventListener("click", () => go(1, true));
 form.addEventListener("submit", (e) => {
   e.preventDefault();
@@ -387,20 +442,20 @@ form.addEventListener("submit", (e) => {
   const one = check(1);
   if (step === 1) { if (one.length) return focusFirst(one); say(""); return go(2, true); }
   const two = check(2);
-  if (one.length) { go(1, false); return focusFirst(one); }
+  if (one.length) { go(1, true); return focusFirst(one); }
   if (two.length) return focusFirst(two);
-  if (canSave && apps) change(() => send(entryOf()));
+  change(() => send(entryOf()));
 });
 function entryOf() {
-  const v = { v: 1, name: $("name").value.trim(), email: $("email").value.trim(), role: $("role").value, years: picked("years"), start: picked("start") };
+  const v = { v: 1, name: $("name").value.trim(), email: $("email").value.trim(), role: $("role").value, years: picked("years"), start: picked("start") }, link = $("link").value.trim();
   const more = { phone: $("phone").value.trim(), city: $("city").value.trim(), roleOther: v.role === "other" ? $("role-other").value.trim() : "",
-    link: webLink($("link").value.trim()), note: $("note-in").value.trim() };
+    link: link === mine?.link ? link : webLink(link), note: $("note-in").value.trim() };
   for (const k in more) if (more[k]) v[k] = more[k];
   return v;
 }
 </script>
 <script>
-// ---- Résumé file control, the sent view and the author's rows (text only, never markup)
+// ---- Résumé file control and the sent view (text only, never markup)
 function paintFile() {
   const f = filePick || fileMeta || kept;
   $("file-name").textContent = f ? f.name + (filePick || fileMeta ? " · " + size(f.size) : " · attached") : "No file chosen";
@@ -408,12 +463,13 @@ function paintFile() {
   $("file-clear").hidden = !f;
   // Attached = saved with the application: green box and a tick.
   $("file-name").closest(".file").classList.toggle("in", !!kept && !filePick && !fileMeta);
-  $("file").disabled = $("file-clear").disabled = !!pending;
+  $("file").disabled = $("file-clear").disabled = !!pending?.entry?.resume;
 }
 function fileError(msg) {
   $("e-file").textContent = msg;
   $("e-file").hidden = !msg;
   if (msg) $("file").setAttribute("aria-invalid", "true"); else $("file").removeAttribute("aria-invalid");
+  recheck("resume");
 }
 function setFiles(on) {
   filesOn = on;
@@ -421,105 +477,113 @@ function setFiles(on) {
   $("h-resume").hidden = false;
   $("h-resume").textContent = on ? "Attach a PDF or add a link. One of them is enough." : "PDF uploads are unavailable here. You can add a résumé link.";
   $("link-opt").hidden = on;
-  if (shown.has("resume")) show("resume");
+  recheck("resume");
 }
 $("file").addEventListener("change", () => {
   const f = $("file").files[0];
   $("file").value = "";
   if (!f) return;
   const msg = !(f.type === "application/pdf" || /\.pdf$/i.test(f.name)) ? TYPE : f.size > MAX_FILE ? BIG : !f.size ? "That file is empty. Choose another PDF." : "";
-  fileError(msg);
-  if (msg) return;
-  const swap = !!(kept || filePick);
+  if (msg) return fileError(msg);
+  if (kept || filePick) fly($("file-name").closest(".file"));
   filePick = f;
   fileMeta = null;
   paintFile();
-  if (swap) fly($("file-name"));
-  if (shown.has("resume")) show("resume");
+  fileError("");
 });
 $("file-clear").addEventListener("click", () => {
   filePick = fileMeta = kept = null;
   fileError("");
   paintFile();
+  keepDraft();
   $("file").focus();
 });
 function fill(v) {
+  [...shown].forEach((k) => show(k, ""));
   $("name").value = str(v.name, 80);
   $("email").value = str(v.email, 120);
-  if (!$("email").checkValidity()) $("email").value = "";
+  // BrewPage may store an address hidden ("a•••@e•••.com"): it stays, and what is stored is accepted again.
+  $("h-email").hidden = !/•/.test(v.email);
   $("phone").value = str(v.phone, 30);
   $("city").value = str(v.city, 80);
   $("role").value = [...$("role").options].some((o) => o.value === v.role) ? v.role : "";
   $("role-other").value = str(v.roleOther, 60);
   $("other-box").hidden = $("role").value !== "other";
   ["years", "start"].forEach((n) => radios(n).forEach((r) => { r.checked = r.value === v[n]; }));
-  $("link").value = str(v.link, 300);
+  // A link of 300 letters grows up to ninefold when it is encoded.
+  $("link").value = str(v.link, 3000);
   $("note-in").value = str(v.note, 500);
-  $("note-n").textContent = [...$("note-in").value].length + " / 500";
+  count();
   kept = fileOf(v.resume);
   filePick = fileMeta = null;
+  fileError("");
   paintFile();
 }
 function sentRows(v) {
   const f = fileOf(v.resume);
   return [["Name", str(v.name)], ["Email", str(v.email)], ["Phone", str(v.phone)], ["City and country", str(v.city)], ["Role", roleText(v)],
-    ["Experience", labelOf("years", v.years)], ["Résumé", f ? f.name + " (attached)" : ""], ["Link", str(v.link)], ["Why this role", str(v.note)],
+    ["Experience", labelOf("years", v.years)], ["Résumé", f ? f.name + " (attached)" : ""], ["Link", str(v.link, 3000)], ["Why this role", str(v.note)],
     ["Earliest start", labelOf("start", v.start)]].filter((r) => r[1]);
 }
-// [was] = the application before an update: each row that differs (or a replaced file) gets the "changed" mark.
+function editing() {
+  $("cancel").hidden = false;
+  $("send").textContent = "Update my application";
+}
+// [was] = the application before an update: each row that differs (or a replaced file) gets the "changed" mark; null = the first send.
 function showSent(v, focus, was, saved = v) {
-  const before = was && new Map(sentRows(was)), fid = (x) => (fileOf(x.resume) || {}).id;
+  dropDraft();
+  // Stored against stored: an address may be hidden in both.
+  const before = was && new Map(sentRows(was)), now = new Map(sentRows(saved));
   const edit = make("button", { class: "btn ghost", type: "button" }, "Edit my application");
   edit.addEventListener("click", () => {
     fill(v);
     $("sent").hidden = true;
     form.hidden = $("steps").hidden = false;
-    $("cancel").hidden = false;
-    $("send").textContent = "Update my application";
+    editing();
     go(1, true);
+    opened = performance.now();
   });
   const resume = fileOf(v.resume);
   const rows = sentRows(v).map(([k, x]) => [make("dt", null, k),
-    make("dd", null, k === "Résumé" ? make("a", { href: resume.url, target: "_blank", rel: "noopener" }, x) : x),
-    before && (before.get(k) !== x || (k === "Résumé" && fid(was) !== fid(v)))]);
+    make("dd", null, k === "Résumé" ? make("a", { href: resume.url, target: "_blank", rel: "noopener" }, x) : x,
+      k === "Email" && /•/.test(x) ? make("p", { class: "help" }, $("h-email").textContent) : null),
+    before && (before.get(k) !== now.get(k) || (k === "Résumé" && fileOf(was.resume)?.id !== resume.id))]);
   const remove = make("button", { class: "btn link", type: "button", id: "withdraw" }, "Remove my application");
-  remove.addEventListener("click", () => change(() => withdraw(saved)));
+  const yes = make("button", { class: "btn", type: "button", id: "withdraw-yes" }, "Yes, remove it");
+  const keep = make("button", { class: "btn ghost", type: "button", id: "withdraw-keep", "aria-describedby": "withdraw-q" }, "Keep it");
+  const question = make("p", { class: "confirm", hidden: "" }, make("span", { id: "withdraw-q" }, "Remove your application for good?"), yes, keep);
+  let asked;
+  const open = () => { asked = performance.now(); question.hidden = false; keep.focus({ preventScroll: true }); bring(question); };
+  remove.addEventListener("click", open);
+  // Pressed twice, or Enter held: the question stays, also when the page scrolled "Yes" under the pointer.
+  question.onkeydown = (e) => !(e.repeat && e.key === "Enter");
+  keep.addEventListener("click", () => { question.hidden = true; remove.focus(); });
+  yes.addEventListener("click", () => performance.now() - asked < 500 ? open() : change(() => { question.hidden = true; return withdraw(saved, true); }));
   $("sent").replaceChildren(make("p", { class: "done" }, make("span", { class: "tick", "aria-hidden": "true" }), "Sent"),
     make("h2", { id: "sent-h", tabindex: "-1" }, "Your application was sent"),
     make("p", null, "Thank you, " + (str(v.name, 80) || "and good luck") + ". This is what you sent:"),
-    make("dl", null, ...rows.flatMap((r) => r.slice(0, 2))), make("div", { class: "actions" }, edit, remove));
+    make("dl", null, ...rows.flatMap((r) => r.slice(0, 2))), make("div", { class: "actions" }, edit, remove), question);
+  $("sent").classList.toggle("new", was === null);
   form.hidden = $("steps").hidden = true;
   $("sent").hidden = false;
-  if (focus) $("sent-h").focus();
-  rows.forEach(([, dd, changed]) => { if (changed) fly(dd); });
+  if (focus) {
+    heading().focus({ preventScroll: true });
+    // The plane flies in at the top of the page; an update shows the rows that changed.
+    if (was) bring(heading(), { block: "nearest" }); else bring(document.body, { block: "start" });
+  }
+  rows.forEach(([dt, , changed]) => { if (changed) fly(dt); });
 }
-$("cancel").addEventListener("click", () => { if (mine) showSent(mine, true); });
-function forget() {
-  mine = kept = filePick = fileMeta = null;
-  form.reset();
+// The second press on "Edit my application" lands here.
+let opened;
+$("cancel").addEventListener("click", () => { if (!(performance.now() - opened < 500)) showSent(mine, true); });
+function forget(focus) {
+  mine = null;
+  dropDraft();
   fill({});
   $("sent").hidden = $("cancel").hidden = true;
   form.hidden = $("steps").hidden = false;
   $("send").textContent = "Send application";
-  go(1, false);
-}
-function ago(iso) {
-  const m = Math.round((Date.now() - Date.parse(iso)) / 60000);
-  return Number.isNaN(m) ? "" : m < 1 ? "just now" : m < 60 ? m + " min ago" : new Date(iso).toLocaleString([], { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
-}
-function ownerRow(d) {
-  const v = d.value && typeof d.value === "object" ? d.value : {}, f = fileOf(v.resume), web = webLink(str(v.link, 300)), li = make("li");
-  const meta = [labelOf("years", v.years), labelOf("start", v.start) && "Start: " + labelOf("start", v.start), ago(d.updatedAt || d.createdAt),
-    d.visitor ? "visitor " + d.visitor : "author"].filter(Boolean).join(" · ");
-  const contact = [str(v.email, 120), str(v.phone, 30), str(v.city, 80)].filter(Boolean).join(" · ");
-  const links = make("p");
-  if (f) links.append(make("a", { href: f.url, target: "_blank", rel: "noopener" }, "Résumé (PDF): " + f.name));
-  if (web) links.append(make("a", { href: web, target: "_blank", rel: "noopener noreferrer nofollow" }, "Link: " + new URL(web).hostname));
-  const rm = make("button", { type: "button" }, "Remove");
-  rm.addEventListener("click", () => change(() => removeEntry(d, li, rm, f)));
-  li.append(make("div", null, make("p", null, make("b", null, str(v.name, 80) || "No name"), " · " + roleText(v)), make("p", { class: "o-meta" }, meta),
-    contact ? make("p", null, contact) : null, links.childNodes.length ? links : null, str(v.note) ? make("p", { class: "o-note" }, str(v.note)) : null), rm);
-  return li;
+  go(1, focus);
 }
 </script>
 <script>
@@ -535,16 +599,70 @@ new MutationObserver(() => {
 document.addEventListener("input", () => errLine.remove());
 // An error also stays in flow right after the control that failed, until the next input or notice.
 function oops(text, at) { errLine.textContent = text; at.after(errLine); say(text); }
-// "changed" rises over [el] and vanishes; reduced motion: none.
+const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+function bring(el, how = { block: "nearest", behavior: calm() ? "auto" : "smooth" }) { el.scrollIntoView(how); }
+// "changed" rises in [el] and vanishes; reduced motion: none.
 function fly(el) {
-  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  const m = make("span", { class: "fly", "aria-hidden": "true", "data-t": "changed" });
+  if (calm()) return;
+  const m = make("span", { class: "fly", "aria-hidden": "true" });
   ["animationend", "animationcancel"].forEach((t) => m.addEventListener(t, () => m.remove()));
   el.append(m);
 }
+// ---- The author's list: its rows (text only, never markup) and when it is read again
+function ago(iso) {
+  const m = Math.round((Date.now() - Date.parse(iso)) / 60000);
+  return Number.isNaN(m) ? "" : m < 1 ? "just now" : m < 60 ? m + " min ago" : new Date(iso).toLocaleString([], { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
+}
+// The author's status line: below the list, after a failed Remove in its row (`at`).
+const ownerLine = $("owner-status"), list = $("owner-list");
+function ownerSay(text, at) { if (at) at.append(ownerLine); else $("owner-more").after(ownerLine); ownerLine.textContent = text; }
+const ownerRest = () => ownerSay($("owner-box").querySelector("button:not([hidden])") ? "" : "No applications yet. Share the page's link: every application shows up here.");
+// Remove asks first: a slip or a row that moved takes nothing away. The question goes after 4 seconds.
+function ask(b, sure = true) {
+  clearTimeout(b.wait); b.style.minWidth = b.offsetWidth + "px";
+  b.toggleAttribute("data-sure", sure); b.textContent = sure ? "Sure?" : "Remove";
+  if (sure) { gone = performance.now(); b.wait = setTimeout(() => { ask(b, false); follow(); }, 4000); }
+}
+function ownerRow(d) {
+  const v = d.value && typeof d.value === "object" ? d.value : {}, f = fileOf(v.resume), web = webLink(str(v.link, 3000)), li = make("li");
+  const meta = [labelOf("years", v.years), labelOf("start", v.start) && "Start: " + labelOf("start", v.start), ago(d.updatedAt || d.createdAt),
+    d.visitor ? "visitor " + d.visitor : "author"].filter(Boolean).join(" · ");
+  const contact = [str(v.email, 120), str(v.phone, 30), str(v.city, 80)].filter(Boolean).join(" · ");
+  const links = make("p");
+  if (f) links.append(make("a", { href: f.url, target: "_blank", rel: "noopener" }, "Résumé (PDF): " + f.name));
+  if (web) links.append(make("a", { href: web, target: "_blank", rel: "noopener noreferrer nofollow" }, "Link: " + new URL(web).hostname));
+  const rm = make("button", { type: "button", "data-id": d.id }, "Remove");
+  // A held Enter presses once.
+  rm.onkeydown = (e) => !(e.repeat && e.key === "Enter");
+  rm.addEventListener("click", () => {
+    // A double press, or the row just moved.
+    if (performance.now() - gone < 500) return;
+    if (!("sure" in rm.dataset)) return ask(rm);
+    // While something is being sent the question waits.
+    if (busy) return;
+    ask(rm, false); rm.disabled = true; change(() => removeEntry(d, li, rm));
+  });
+  li.append(make("div", null, make("p", null, make("b", null, str(v.name, 80) || "No name"), " · " + roleText(v)), make("p", { class: "o-meta" }, meta),
+    contact ? make("p", null, contact) : null, links.childNodes.length ? links : null, str(v.note) ? make("p", { class: "o-note" }, str(v.note)) : null), rm);
+  return li;
+}
+// Private applications have no totals to follow: the author's list is read again once the author's own one changed (`listed` = the one it shows).
+// Not while a button works, a question stands or a mouse rests on it; an answer older than the last Remove is dropped.
+let listed, gone;
+function follow() {
+  const was = gone;
+  const held = () => gone !== was || $("owner-box").hidden || list.children.length > 50 || $("owner-box").querySelector("button:disabled, [data-sure]") || (matchMedia("(hover: hover)").matches && list.matches(":hover"));
+  // The rows move: the double-press guard starts again.
+  if (mine !== listed && !held()) showOwner(false, () => held() || void (gone = performance.now()));
+}
+list.onmouseleave = follow;
+$("owner-more").addEventListener("click", async ({ target }) => {
+  target.disabled = true; await showOwner(true); target.disabled = false;
+  if (document.activeElement === document.body) target.focus();
+});
 </script>
 <script>
-// ---- Send bookkeeping: one action at a time, receipts, this tab's file journal and cleanup list (no Page data calls)
+// ---- Send bookkeeping: one action at a time, receipts, this tab's unsent answers, file journal and cleanup list (writes no Page data)
 let pending = null, cleanupIds = [];
 const journal = "job-application:files:" + location.pathname;
 async function change(action) {
@@ -553,18 +671,36 @@ async function change(action) {
   try {
     if (navigator.locks) await navigator.locks.request("job-application:applications/me", action);
     else await action();
-  } finally { busy = false; }
+  } finally { busy = false; follow(); }
 }
 function sameReceipt(a, b) {
   const ordered = (_, v) => v && typeof v === "object" && !Array.isArray(v)
     ? Object.fromEntries(Object.keys(v).sort().map((key) => [key, v[key]])) : v;
   return JSON.stringify(a, ordered) === JSON.stringify(b, ordered);
 }
-function showCurrent(current) {
+function showCurrent(current, focus) {
   mine = current;
-  if (current) { kept = fileOf(current.resume); showSent(current, true); }
-  else forget();
+  if (current) showSent(current, focus);
+  else forget(focus);
   say("Your application changed in another tab. Review the current application before continuing.");
+}
+// Unsent answers stay in this tab until they are sent or dropped. A chosen PDF can't be kept, only its name.
+const draftKey = "job-application:draft:" + location.pathname;
+function keepDraft() {
+  const draft = { ...entryOf(), email: $("email").value, link: $("link").value, step, base: mine?.submissionId, kept: !!kept, file: filePick && !fileMeta ? filePick.name : "" };
+  try { sessionStorage.setItem(draftKey, JSON.stringify(draft)); } catch { /* No storage: a reload empties the form. */ }
+}
+function dropDraft() {
+  try { sessionStorage.removeItem(draftKey); } catch { /* Nothing was kept. */ }
+}
+function openDraft() {
+  let draft = null;
+  try { draft = JSON.parse(sessionStorage.getItem(draftKey)); } catch { /* Start empty. */ }
+  if (!draft) return null;
+  fill(draft);
+  if (draft.file) fileError('Please choose "' + draft.file + '" again: a reload does not keep the file.');
+  go(draft.step, false);
+  return draft;
 }
 function remember() {
   if (!filesOn) return;
@@ -581,6 +717,17 @@ function restoreJournal() {
     cleanupIds = (saved.cleanupIds || []).filter((id) => typeof id === "string" && FILE_ID.test(id));
   } catch { /* No recoverable upload in this tab. */ }
 }
+// The author's Remove or another tab deletes the PDF of a send whose answer was lost: the chosen one goes up again, or it is asked for.
+const missing = (file) => fetch(file.url).then((answer) => answer.status === 404, () => { throw new Error("Couldn't reach BrewPage. Check your connection and try again."); });
+function askAgain() {
+  fileMeta = null;
+  delete pending.entry.resume;
+  paintFile();
+  if (filePick) return false;
+  fileError("Please choose your PDF again: it is no longer stored.");
+  say("Please check 1 answer.");
+  return true;
+}
 function queueCleanup(id) {
   if (id && !cleanupIds.includes(id)) cleanupIds.push(id);
 }
@@ -589,10 +736,9 @@ function showCleanup() {
   $("cleanup-message").textContent = cleanupIds.length ? "A PDF still needs to be removed from storage." : "";
 }
 function commit(entry, focus, saved = entry) {
-  const was = mine, oldId = pending?.oldId;
+  const { base: was, oldId } = pending;
   mine = saved;
-  kept = fileOf(entry.resume);
-  if (oldId !== kept?.id) queueCleanup(oldId);
+  if (oldId !== fileOf(entry.resume)?.id) queueCleanup(oldId);
   pending = filePick = fileMeta = null;
   remember();
   $("cancel").disabled = false;
@@ -600,36 +746,81 @@ function commit(entry, focus, saved = entry) {
   showSent(entry, focus, was, saved);
   say(was ? "Your application is updated." : "Your application is sent.");
 }
-function rebaseDraft(current) {
-  const previous = fileOf(pending.entry.resume);
-  const latest = fileOf(current?.resume);
-  if (previous && previous.id === pending.oldId) {
-    if (latest) pending.entry.resume = latest;
-    else delete pending.entry.resume;
+// Do the typed answers differ from those of [entry]? An address that came back masked counts as the same.
+const edited = (entry) => !!filePick && !fileMeta || !sameReceipt({ ...entryOf(), ...(/•/.test(entry.email) && { email: entry.email }), resume: entry.resume, submissionId: entry.submissionId }, entry);
+// A hidden address goes with its application: the field asks for a full one.
+function askAddress() { if (/•/.test($("email").value) && show("email")) $("h-email").hidden = true; }
+// Another tab or the author changed what is stored: the typed answers stay, the next press replaces it.
+function rebase(current) {
+  const latest = fileOf(current?.resume), entry = pending?.entry;
+  if (entry) {
+    // An attached PDF follows the stored application, a new upload stays.
+    if (entry.resume && entry.resume.id === pending.oldId) entry.resume = latest || undefined;
+    pending.base = current;
+    pending.oldId = latest?.id;
+    remember();
+    fileMeta = fileOf(entry.resume);
+    kept = null;
+  } else {
+    // The removal without an answer did arrive: its PDF goes too.
+    if (pending?.remove && !current) { queueCleanup(pending.oldId); showCleanup(); }
+    if (kept) kept = latest;
+    $("cancel").hidden = !current;
   }
-  mine = pending.base = current;
-  pending.oldId = latest?.id;
-  remember();
-  fill(pending.entry);
-  fileMeta = kept;
-  kept = null;
+  mine = current;
+  askAddress();
   paintFile();
-  $("send").textContent = "Send my changes";
-  oops("Another tab changed your application. Review your answers before sending your changes.", $("send").parentNode);
+  keepDraft();
+  $("send").textContent = current ? "Send my changes" : "Send application";
+  oops("Your saved application changed meanwhile. Your answers are still here: review them and send them again.", $("send").parentNode);
+}
+function offerReload() {
+  const retry = make("button", { class: "btn link", type: "button" }, "Retry loading application");
+  retry.addEventListener("click", () => location.reload());
+  $("note").replaceChildren("Could not load your application. ", retry);
+  $("note").hidden = false;
+}
+// A send without an answer, after a reload.
+function offerRetry(draft) {
+  if (!draft) fill(pending.entry);
+  fileMeta = fileOf(pending.entry.resume);
+  kept = null;
+  // The uploaded PDF is kept: nothing to choose again.
+  if (fileMeta) fileError("");
+  paintFile();
+  go(2, false);
+  $("send").textContent = "Retry application";
+  oops("Your application may not have arrived. Press Retry application to send it.", $("send").parentNode);
+}
+// The page opens: the stored application, a send without an answer or a draft of this tab.
+function reopen(draft) {
+  if (pending?.remove) {
+    if (!mine) queueCleanup(pending.oldId);
+    pending = null;
+    remember();
+  }
+  if (pending?.entry) {
+    if (mine?.submissionId === pending.entry.submissionId && !(draft && edited(pending.entry))) commit(mine, false);
+    else offerRetry(draft);
+  } else if (mine && draft && (draft.base === mine.submissionId || edited(mine))) {
+    if (draft.kept) kept = fileOf(mine.resume);
+    paintFile();
+    if (draft.base === mine.submissionId) editing(); else rebase(mine);
+  } else if (mine) showSent(mine, false);
+  askAddress();
+  showCleanup();
 }
 function showNote(text, link) {
   $("note").textContent = text;
   if (link) $("note").append(" ", make("a", { href: location.href, target: "_blank", rel: "noopener" }, "Open it"));
   $("note").hidden = false;
-  $("send").hidden = $("privacy").hidden = true;
-  canSave = false;
+  form.hidden = $("steps").hidden = $("lead").hidden = $("privacy").hidden = true;
 }
 </script>
 <script>
 // ---- Page data: the only code that reads or writes the list, uploads the résumé and asks for the role
 let apps = null, mine = null, busy = false, ownerNext = null;
 async function cleanFiles() {
-  if ($("retry-cleanup").disabled) return;
   $("retry-cleanup").disabled = true;
   try {
     if (!cleanupIds.length) return;
@@ -642,7 +833,7 @@ async function cleanFiles() {
   } catch (err) { say("File removal failed. " + plain(err)); }
   finally { $("retry-cleanup").disabled = false; showCleanup(); }
 }
-$("retry-cleanup").addEventListener("click", () => change(cleanFiles));
+$("retry-cleanup").addEventListener("click", () => change(async () => { await cleanFiles(); ($("cleanup").hidden ? heading() : $("retry-cleanup")).focus(); }));
 async function uploadResume(file) {
   const uploaded = await apps.upload(file);
   const meta = fileOf(uploaded);
@@ -656,35 +847,40 @@ async function uploadResume(file) {
   return meta;
 }
 async function send(entry) {
+  let at = $("send");
   form.inert = $("send").disabled = true;
+  fileError("");
   try {
-    const current = await apps.get("me");
-    if (pending?.entry?.submissionId && current?.submissionId === pending.entry.submissionId) {
-      commit(current, true);
-      await cleanFiles();
-      return;
+    const current = await apps.get("me"), previous = pending?.entry;
+    if (previous && current?.submissionId === previous.submissionId) {
+      if (!edited(previous)) {
+        commit(current, true);
+        return await cleanFiles();
+      }
+      // It arrived, but the answers were edited since: go on as an update.
+      queueCleanup(pending.oldId);
+      mine = pending.base = current;
     }
-    if (!sameReceipt(pending?.entry ? pending.base : mine, current)) {
-      if (!pending?.entry) return showCurrent(current);
-      return rebaseDraft(current);
-    }
+    if (!sameReceipt(previous ? pending.base : mine, current)) return rebase(current);
+    if (previous?.resume && current?.submissionId !== previous.submissionId && await missing(previous.resume) && askAgain()) { at = $("file"); return; }
     if (filesOn && filePick && !fileMeta) {
       say("Uploading your résumé...");
       try {
         fileMeta = await uploadResume(filePick);
       } catch (err) {
         const msg = FILE_ERR[err && err.code];
-        if (msg === "off") { setFiles(false); filePick = null; paintFile(); say("This page takes a link instead of a file. Your application was not sent yet."); return show("resume"); }
+        // A refused PDF goes, so that a link can stand in for it.
+        if (msg) { filePick = null; paintFile(); keepDraft(); }
+        if (msg === "off") { setFiles(false); say("This page takes a link instead of a file. Your application was not sent yet."); at = $("link"); return show("resume"); }
         fileError(msg || plain(err));
-        say("Your application was not sent yet.");
-        return $("file").focus();
+        at = $("file");
+        return say("Your application was not sent yet.");
       }
     }
     const file = fileMeta || kept;
     if (file) entry.resume = file;
-    const previous = pending?.entry;
-    const unchanged = previous && Object.keys(entry).length + 1 === Object.keys(previous).length &&
-      Object.keys(entry).every((key) => JSON.stringify(entry[key]) === JSON.stringify(previous[key]));
+    if (!previous && current && sameReceipt({ ...entry, submissionId: current.submissionId }, current)) { showSent(mine, true); return say("Nothing changed."); }
+    const unchanged = previous && sameReceipt({ ...entry, submissionId: previous.submissionId }, previous);
     entry.submissionId = unchanged ? previous.submissionId : crypto.randomUUID();
     pending = { entry, base: current, oldId: fileOf(current?.resume)?.id };
     remember();
@@ -701,41 +897,35 @@ async function send(entry) {
         paintFile();
         $("cancel").disabled = true;
         $("send").textContent = "Retry application";
-        return oops("Could not confirm the application. " + plain(err) + " Retry to save your answers.", $("send").parentNode);
+        return oops(unsure(err, "Your application may not have arrived.", "Retry application"), $("send").parentNode);
       }
       saved = stored;
     }
     if (saved?.submissionId !== entry.submissionId) {
       pending = null;
       remember();
-      return showCurrent(saved);
+      return rebase(saved);
     }
     commit(entry, true, saved);
     await cleanFiles();
-    if (!$("owner-box").hidden) showOwner();
   } catch (err) {
     oops(plain(err), $("send").parentNode);
   } finally {
     form.inert = $("send").disabled = false;
+    if (!form.hidden) (step === 1 ? heading() : at).focus();
   }
 }
-async function withdraw(v) {
+// `focus` = asked for on the green card, not in the author's list. Answers whether the application is gone.
+async function withdraw(v, focus) {
   $("sent").inert = true;
   const oldId = fileOf(v.resume)?.id;
   try {
     const current = await apps.get("me");
-    if (!sameReceipt(v, current)) {
-      if (pending?.remove && !current) {
-        queueCleanup(pending.oldId);
-        pending = null;
-        remember();
-        forget();
-        say("Your application was removed.");
-        return await cleanFiles();
-      }
+    // Nothing there after a removal without an answer: it did arrive.
+    if (!sameReceipt(v, current) && !(pending?.remove && !current)) {
       pending = null;
       remember();
-      return showCurrent(current);
+      return showCurrent(current, focus);
     }
     pending = { remove: true, oldId };
     remember();
@@ -744,80 +934,71 @@ async function withdraw(v) {
     pending = null;
     queueCleanup(oldId);
     remember();
-    forget();
+    forget(focus);
     say("Your application was removed.");
     await cleanFiles();
-    if (!$("owner-box").hidden) showOwner();
-  } catch (err) { oops("Could not confirm removal. Try Remove my application again. " + plain(err), $("sent")); }
-  finally { $("sent").inert = false; }
+    return true;
+  } catch (err) { oops(unsure(err, "Your application may still be stored.", "Remove my application again"), $("sent").lastChild); }
+  finally {
+    $("sent").inert = false;
+    if (focus && !$("sent").hidden) $("withdraw").focus();
+  }
 }
-async function showOwner(more) {
-  $("owner-more").hidden = true;
+// `keep` (from follow) says whether the rows shown stay.
+async function showOwner(more, keep) {
+  const own = mine;
   try {
     const docs = await apps.list({ all: true, limit: 50, order: "-updatedAt", cursor: more ? ownerNext : null });
-    if (!more) $("owner-list").replaceChildren();
-    for (const d of docs) $("owner-list").append(ownerRow(d));
+    if (keep && keep()) return;
+    // The focused row keeps the focus; after Show more the first new row gets it.
+    const at = more ? docs[0]?.id : document.activeElement.dataset.id;
+    if (!more) { listed = own; list.replaceChildren(); }
+    for (const d of docs) list.append(ownerRow(d));
+    for (const rm of list.querySelectorAll("button")) if (rm.dataset.id === at) rm.focus({ preventScroll: true });
     ownerNext = docs.next; $("owner-more").hidden = !docs.next;
-    $("owner-status").textContent = $("owner-list").children.length ? "" : "No applications yet. Share the page's link: every application shows up here.";
+    ownerRest();
   } catch (e) {
-    $("owner-status").textContent = plain(e); $("owner-more").hidden = !ownerNext;
+    if (!keep) ownerSay(plain(e));
+    if (more) bring(ownerLine);
   }
 }
-async function removeEntry(d, li, rm, f) {
-  if (d.mine && d.key === "me") {
-    await withdraw(d.value);
-    return showOwner();
-  }
-  rm.disabled = true;
+// The file goes first: if that fails, the row stays and Remove can be pressed again.
+async function removeEntry(d, li, rm) {
   try {
-    await apps.removeById(d.id);
-    li.remove();
-    $("owner-status").textContent = f ? "Application removed. You can remove its PDF in the Data tab." : "Removed.";
-  } catch (e) {
-    rm.disabled = false;
-    $("owner-status").textContent = plain(e);
-  }
+    if (d.mine) {
+      if (!await withdraw(d.value)) throw new Error($("status").textContent);
+      listed = mine;
+    } else {
+      // The applicant may have replaced the PDF since the list was drawn.
+      const now = (await apps.list({ all: true, limit: 50, order: "-updatedAt" })).find((x) => x.id === d.id) || d, f = fileOf(now.value?.resume);
+      if (f) await apps.removeFile(f.id);
+      await apps.removeById(d.id);
+      say("Removed.");
+    }
+    const next = li.nextElementSibling || li.previousElementSibling;
+    li.remove(); ownerRest(); gone = performance.now(); (next ? next.lastChild : ownerLine).focus();
+  } catch (e) { rm.disabled = false; rm.focus(); ownerSay(plain(e), li); li.scrollIntoView({ block: "nearest" }); }
 }
-$("owner-more").addEventListener("click", () => showOwner(true));
-// Steps work at once; Send waits for bp.state(); a sent application opens the sent view, also after a reload.
+// The form shows once the stored application is read; a sent one opens the sent view, also after a reload.
 async function start() {
   go(1, false);
   paintFile();
+  const draft = openDraft();
   if (!window.bp) return showNote(OFF);
-  const s = await bp.state();
-  if (!s) return bp.state.reason === "embedded" ? showNote("Open this page in its own tab to save.", true) : showNote(OFF);
+  // A short failure is asked once more. `never`: this copy cannot save at all, then the SDK answers without asking.
+  let s = await bp.state(), never = true;
+  if (!s) { setTimeout(() => { never = false; }); s = await bp.state(); }
+  if (!s) return bp.state.reason === "embedded" ? showNote("Open this page in its own tab to apply.", true) : showNote(never ? "This copy does not collect applications." : OFF);
   apps = s.col("applications");
   setFiles(apps.files === true);
   restoreJournal();
+  let unread;
+  try { mine = await apps.get("me"); } catch { unread = true; }
+  form.parentNode.classList.remove("wait");
   if (s.onRole) s.onRole((r) => { const own = r === "owner"; $("owner-strip").hidden = $("owner-box").hidden = !own; if (own) showOwner(); });
-  try {
-    mine = await apps.get("me");
-  } catch (err) {
-    $("note").hidden = false;
-    const retry = make("button", { class: "btn link", type: "button" }, "Retry loading application");
-    retry.addEventListener("click", () => location.reload());
-    $("note").replaceChildren("Could not load your application. ", retry);
-    return;
-  }
+  if (unread) return offerReload();
   $("send").disabled = false;
-  if (pending?.remove) {
-    if (!mine) queueCleanup(pending.oldId);
-    pending = null;
-    remember();
-  }
-  if (pending?.entry?.submissionId) {
-    if (mine?.submissionId === pending.entry.submissionId) commit(mine, false);
-    else {
-      fill(pending.entry);
-      fileMeta = kept;
-      kept = null;
-      paintFile();
-      go(2, false);
-      $("send").textContent = "Retry application";
-      oops("Your application is awaiting confirmation. Retry to save your answers.", $("send").parentNode);
-    }
-  } else if (mine) { kept = fileOf(mine.resume); showSent(mine, false); }
-  showCleanup();
+  reopen(draft);
 }
 start();
 </script>

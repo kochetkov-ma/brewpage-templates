@@ -42,7 +42,7 @@ for (const { width, theme, act } of matrix(byTouch, byKeyboard)) {
         // WHEN the visitor brings bread, takes it back and brings it again
         await act.type(name(page), 'Ada');
         await act.press(bring(page, 'Bread'));
-        await expect(page.locator('#status'), 'notice').toHaveText('Thanks, Ada! Bread is on the list.');
+        await expect(page.locator('#status'), 'notice').toHaveText('Thanks, Ada! On the list: Bread.');
         await expect(takeBack(page, 'Bread'), 'the pressed button').toBeFocused();
         await expect(page.locator('.fly'), '+1 over the picture').toHaveCount(0);
         await app.shot(`${width}-${theme}-done`);
@@ -122,8 +122,8 @@ test('two visitors share one list, the author removes an entry, markup stays pla
 
     // WHEN the author confirms again half a second after the first press, THEN exactly the ice goes
     await removeRow(author, rows.nth(1));
+    await expect(author.locator('#status', { hasText: /^Removed\.$/ }), 'notice').toBeInViewport({ ratio: 1 });
     await expect(button(author, 'Remove: Salad'), 'the next Remove').toBeFocused();
-    await expect(author.locator('#owner-status'), 'answer to Remove').toHaveText('Removed.');
     await list(author, { Salad: '1 bringing Ben', Bread: '1 bringing Ada' });
 
     // WHEN Ada adds markup under a new name, THEN everybody reads it as typed, the author without a reload. Run as markup, the missing image would end the test.
@@ -207,8 +207,9 @@ test('a copy that cannot save shows the list and says why nothing can be picked'
 // The page as BrewPage demonstrates it: in a frame, with the list of demo.json.
 test.describe('with the settings of demo.json', () => {
     test.use({ demo: true });
-
     test('visitors see how many bring a thing but not who, the author sees it all', async ({ app }) => {
+        const author = await app.owner({ width: 375 });
+        await expect.poll(() => author.locator('#owner-h, #owner-status').evaluateAll(([title, line]) => (title.scrollIntoView({ block: 'end' }), line.getBoundingClientRect().top >= title.getBoundingClientRect().bottom && line.textContent)), 'line of the empty list, below the title').toBe('Nothing on the list yet.');
         const ada = (await app.open({ width: 375, framed: true })).frameLocator('iframe');
         await ready(ada);
         await app.shot('375-light-framed');
@@ -216,7 +217,6 @@ test.describe('with the settings of demo.json', () => {
         await bring(ada, 'Bread').click();
         await list(ada, { Bread: '1 bringing Ada (you)' });
         await list(await app.visitor('ben'), { Bread: '1 bringing' });
-        const author = await app.owner();
-        await expect(author.locator('#owner-list b'), 'all entries').toHaveText('Bread · Ada');
+        await expect((await app.owner()).locator('#owner-list b'), 'all entries').toHaveText('Bread · Ada');
     });
 });

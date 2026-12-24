@@ -5,6 +5,8 @@ Show the answer, then mark it Knew it or Again; missed cards come back sooner.
 
 Tags: learning, private
 
+<img src="../../media/flashcard-deck.webp" width="480" alt="Flashcards">
+
 [Open](https://brewpage.app/templates/flashcard-deck) · [Code](index.html)
 <!-- /gen:head -->
 
@@ -42,13 +44,11 @@ Update my published BrewPage page in place: [paste its link]. It was made from h
 
 ## Make it with Yasna
 
-Yasna is a personal cloud AI agent.
+Copy this prompt and send it to [Yasna](https://yasna.bot/en/), a personal cloud AI agent.
 
 ```text
 Make me a page like this BrewPage template: https://brewpage.app/templates/flashcard-deck. Ask me what to change, then publish it and give me the link.
 ```
-
-[Send this prompt in Telegram](https://t.me/yasna_ai_bot?text=Make%20me%20a%20page%20like%20this%20BrewPage%20template%3A%20https%3A%2F%2Fbrewpage.app%2Ftemplates%2Fflashcard-deck.%20Ask%20me%20what%20to%20change%2C%20then%20publish%20it%20and%20give%20me%20the%20link.) · [About Yasna](https://yasna.bot/en/)
 <!-- /gen:use -->
 
 ## For LLMs

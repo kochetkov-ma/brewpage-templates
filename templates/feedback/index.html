@@ -100,8 +100,6 @@ button[disabled] { opacity: .6; cursor: progress; }
 .status { margin: .75rem 0 0; font-size: .9rem; color: var(--muted); }
 .status:empty { margin: 0; }
 .status:focus { outline: none; }
-/* The author's answer stays in sight at the lower edge of the window, no row moves for it. */
-#owner-box > .status:not(:empty) { position: sticky; bottom: .25rem; width: fit-content; margin: .5rem 0 -.25rem -.5rem; padding: .25rem .5rem; border-radius: 8px; background: inherit; }
 .note { margin: 0 0 1rem; padding: .6rem .8rem; border-radius: 10px; background: var(--note-bg); color: var(--note); font-size: .9rem; }
 .note a { color: inherit; }
 #owner-box h2 { font-size: 1.1rem; margin: .5rem 0 .75rem; display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .5rem; }
@@ -444,9 +442,10 @@ $("fb").addEventListener("submit", async (e) => {
 });
 
 // Owner block: every rating with its comment, only for the page's owner (the server decides); text only, never markup.
-// The status line: below the list, after a failed Remove in its row (`at`).
+// The status line: below the list that is empty or could not be read, after a failed Remove in its row (`at`).
 const ownerLine = $("owner-status");
 function ownerSay(text, at = $("owner-box")) { at.append(ownerLine); ownerLine.textContent = text; }
+const ownerEmpty = () => ownerSay($("owner-list").children.length ? "" : "No feedback yet.");
 let ownerNext = null;
 // `keep` (from follow) says whether the rows shown stay.
 async function showOwner(more, keep) {
@@ -459,7 +458,7 @@ async function showOwner(more, keep) {
     for (const d of docs) $("owner-list").append(ownerRow(d));
     for (const rm of $("owner-list").querySelectorAll("button")) if (rm.dataset.id === at) rm.focus({ preventScroll: true });
     ownerNext = docs.next; $("owner-more").hidden = !docs.next;
-    ownerSay($("owner-list").children.length ? "" : "No feedback yet.");
+    ownerEmpty();
   } catch (e) {
     if (!keep) ownerSay(plain(e));
   }
@@ -481,9 +480,9 @@ function ownerRow(d) {
     ask(rm, false); rm.disabled = true;
     try {
       await feedback.removeById(d.id);
-      ownerSay("Removed." + (live ? "" : " The average updates within half a minute."));
+      status.textContent = "Removed." + (live ? "" : " The average updates within half a minute.");
       const next = li.nextElementSibling || li.previousElementSibling;
-      li.remove(); gone = performance.now(); (next ? next.lastChild : ownerLine).focus();
+      li.remove(); gone = performance.now(); ownerEmpty(); (next ? next.lastChild : ownerLine).focus();
       if (d.mine) { changed(null); show(); }
       readLater();
     } catch (e) { rm.disabled = false; rm.focus(); ownerSay(plain(e), li); li.scrollIntoView({ block: "nearest" }); }

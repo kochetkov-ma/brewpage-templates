@@ -98,8 +98,10 @@ for (const { width, theme, act } of matrix(byTouch, byKeyboard)) {
 }
 
 test('two visitors reply, one changes the answer; the author counts heads and removes a reply', async ({ app }) => {
-    // GIVEN Ada comes and brings one person
+    // GIVEN an author without replies, whose empty list covers no text, and Ada, who comes and brings one person
     const phone = { width: 375, theme: 'light' };
+    const box = (await app.owner(phone)).locator('#owner-box');
+    await expect.poll(() => box.evaluate(({ children: all, lastElementChild: line }) => [...all].filter((el) => el.getBoundingClientRect().bottom > line.getBoundingClientRect().top).map((el) => el.textContent)), 'the line and what it covers').toEqual(['No replies yet.']);
     const ada = await app.visitor('ada', phone);
     await ada.getByLabel('Your name').fill('Ada');
     await guests(ada).selectOption('+1');
@@ -128,17 +130,15 @@ test('two visitors reply, one changes the answer; the author counts heads and re
 
     // WHEN the author opens the page, THEN the guest list names everybody and counts who surely comes
     const author = await app.owner({ ...phone, now: Date.now() });
-    const rows = author.locator('#owner-list li');
+    const rows = author.locator('#owner-list li'), remove = rows.first().getByRole('button');
     await expect(author.getByText('Only you', { exact: true }), 'author view').toBeVisible();
     await expect(rows, 'guest list').toHaveText([/^Ada · coming \+1visitor \w{6} · .+Remove$/, /^Ben · maybevisitor \w{6} · .+Remove$/]);
     await expect(author.locator('#people'), 'head count').toHaveText('People coming: 2');
     await app.shot('375-light-author');
 
     // WHEN Enter is pressed on Remove twice, quickly, THEN it only asks, and the question goes away again
-    const remove = rows.first().getByRole('button');
     await author.clock.fastForward(500);
-    await remove.press('Enter');
-    await remove.press('Enter');
+    await remove.press('Enter').then(() => remove.press('Enter'));
     await expect(remove, 'question').toHaveText('Sure?');
     await expect(remove, 'question').toHaveAccessibleName('Sure? Remove the reply of Ada');
     await author.clock.fastForward(4_000);
@@ -154,7 +154,7 @@ test('two visitors reply, one changes the answer; the author counts heads and re
 
     // WHEN it is pressed again half a second after the question, THEN exactly this reply goes
     await removeRow(author, rows.first());
-    await expect(author.getByText('Removed.'), 'answer to Remove').toBeInViewport({ ratio: 1 });
+    await expect(author.locator('#status', { hasText: /^Removed\.$/ }), 'notice').toBeInViewport({ ratio: 1 });
     await expect(remove, 'the next Remove').toBeFocused();
     await expect(author.locator('#people'), 'head count').toHaveText('People coming: 0');
     await totals(author, [0, 1, 0], '1 reply', []);

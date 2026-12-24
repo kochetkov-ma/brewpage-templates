@@ -3,6 +3,7 @@ import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { dirname, join, normalize } from 'node:path';
+import { Script } from 'node:vm';
 import { GROUPS, REPO, ROOT, has, hasFooter, read, rows, stale } from './docs.mjs';
 
 // TEMPORARY: true skips the status rule without scenario.md, the README, footer and llms.txt rules without the new footer,
@@ -82,6 +83,16 @@ function textErrors(file) {
 
 const FRAMED = '<script>if (self !== top) document.documentElement.classList.add("framed");</script>';
 const SDK = '<script src="https://brewpage.app/js/state.js">';
+// What BrewPage's page data script uses on `window`.
+const BROWSER_NAMES = ['open', 'close', 'fetch', 'setTimeout', 'clearTimeout', 'addEventListener', 'removeEventListener', 'getComputedStyle',
+    'history', 'location', 'parent', 'top', 'localStorage', 'sessionStorage', 'crypto', 'navigator', 'document', 'console',
+    'innerWidth', 'innerHeight', 'scrollY', 'ResizeObserver', 'CSSStyleSheet'];
+
+const compiles = (code) => { try { return Boolean(new Script(code)); } catch { return false; } };
+
+// A top-level `function` or `var` replaces the name on `window`: it compiles behind `var name`, but not behind `let name`.
+const nameErrors = (code) => BROWSER_NAMES.filter((name) => !compiles(`let ${name};${code}`) && compiles(`var ${name};${code}`))
+    .map((name) => `the page replaces the browser's own "${name}", which BrewPage needs for saving and signing in: give yours another name`);
 
 // One file, nothing loaded from elsewhere: only known addresses, no relative link, one external script.
 function sourceErrors(slug, file) {
@@ -100,6 +111,7 @@ function sourceErrors(slug, file) {
         for (const [tag] of text.matchAll(/<script\b[^>]*\ssrc=[^>]*>/gi)) {
             if (tag !== SDK) errors.push(`script not allowed: ${tag}`);
         }
+        for (const [, code] of text.matchAll(/<script\b(?![^>]*\s(?:src|type)=)[^>]*>(.*?)<\/script>/gs)) errors.push(...nameErrors(code));
         if (!text.startsWith(FRAMED, text.search(/<script\b|<style\b/i))) errors.push('the first script must be the framed line, before any style');
     }
     return errors.map((error) => `${file}: ${error}`);

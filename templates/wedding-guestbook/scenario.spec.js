@@ -40,7 +40,7 @@ for (const { width, theme, act } of matrix(byTouch, byKeyboard)) {
     test(`${width} px ${theme}: a wish lands on the wall and stays after a reload`, async ({ app }) => {
         // GIVEN a book nobody has signed
         const page = await app.open({ width, theme });
-        await wall(page, 'Be the first to sign', ['Your wish will show here.']);
+        await wall(page, 'No wishes yet', ['Your wish will show here.']);
         await app.shot(`${width}-${theme}-start`);
 
         // WHEN the visitor signs, THEN the wish is on the wall, also after a reload, and the form is free for another one
@@ -97,15 +97,14 @@ test('two visitors share one wall, the author removes a wish', async ({ app }) =
     await author.context().setOffline(true);
     await top.evaluate((el) => el.scrollIntoView({ block: 'end' }));
     await removeRow(author, rows.first());
-    const reason = rows.first().getByText("Couldn't reach BrewPage. Check your connection and try again.");
-    await expect(reason, 'reason in the row').toBeInViewport({ ratio: 1 });
+    await expect(rows.first().getByText("Couldn't reach BrewPage. Check your connection and try again."), 'reason in the row').toBeInViewport({ ratio: 1 });
     await author.context().setOffline(false);
 
     // WHEN the author confirms again half a second after the first press, THEN exactly that wish goes
     await removeRow(author, rows.first());
+    await expect(author.locator('#status', { hasText: /^Removed\.$/ }), 'notice').toBeInViewport({ ratio: 1 });
     await expect(rows, 'all wishes').toHaveText([/^Ben Danc/, /^Ada /]);
     await expect(top, 'the next Remove').toBeFocused();
-    await expect(author.locator('#owner-status', { hasText: /^Removed\.$/ }), 'answer to Remove').toBeInViewport({ ratio: 1 });
     await wall(author, '2 wishes', [card('Ben', 'Dance till dawn.'), card('Ada', 'Be happy!')]);
     expect(saved(app), 'stored wishes').toEqual([{ name: 'Ada', text: 'Be happy!' }, { name: 'Ben', text: 'Dance till dawn.' }]);
 });
@@ -136,7 +135,7 @@ test('an early visitor finds the own wish behind the newer ones, markup stays pl
 test('a wish that does not fit or is not saved says why, and nothing typed is lost', async ({ app }) => {
     // WHEN more text goes in than fits, THEN the page says so, below the button: it keeps its place
     const page = await app.open({ width: 375 });
-    await wall(page, 'Be the first to sign', ['Your wish will show here.']);
+    await wall(page, 'No wishes yet', ['Your wish will show here.']);
     const error = page.locator('.err');
     await wish(page).click();
     await page.keyboard.insertText('la '.repeat(100));
@@ -145,7 +144,7 @@ test('a wish that does not fit or is not saved says why, and nothing typed is lo
 
     // WHEN the visitor signs with only spaces for a wish, THEN the page asks for one until something is typed
     await leave(page, 'Ada', '   ');
-    await expect(error, 'error under the button').toHaveText('Add your name and a wish first.');
+    await expect(error, 'error under the button').toHaveText('Add a wish first.');
     await app.shot('375-light-error');
     await wish(page).fill('Be happy!\n\nSee you in June.');
     await expect(error, 'error after typing').toBeHidden();
@@ -178,7 +177,7 @@ test('a copy that cannot save says so and invites nobody to sign', async ({ app 
     const fails = (times) => page.route('**/_bp/state/v1', (route) => (times-- > 0 ? route.fulfill({ status: 503 }) : route.fallback())).then(() => page.reload());
     app.expectError(/status of 503/);
     await fails(1);
-    await wall(page, 'Be the first to sign', ['Your wish will show here.']);
+    await wall(page, 'No wishes yet', ['Your wish will show here.']);
     await fails(2);
     await expect(page.locator('#note'), 'short failure').toHaveText('Signing is not available right now. Reload the page or try again later.');
     await app.withoutPageData(page);
@@ -190,8 +189,10 @@ test('a copy that cannot save says so and invites nobody to sign', async ({ app 
 test.describe('with the settings of demo.json', () => {
     test.use({ demo: true });
     test('visitors see the total but only their own wishes, the author sees them all', async ({ app }) => {
+        const author = await app.owner({ width: 375 });
+        await expect.poll(() => author.locator('#owner-h, #owner-status').evaluateAll(([title, line]) => (title.scrollIntoView({ block: 'end' }), line.getBoundingClientRect().top >= title.getBoundingClientRect().bottom && line.textContent)), 'line of the empty list, below the title').toBe('No wishes yet.');
         const ada = (await app.open({ width: 375, framed: true })).frameLocator('iframe');
-        await wall(ada, 'Be the first to sign', ['Your wish will show here.']);
+        await wall(ada, 'No wishes yet', ['Your wish will show here.']);
         await app.shot('375-light-framed');
         await leave(ada, 'Ada', 'Be happy!');
         await wall(ada, '1 wish', [card('Ada', 'Be happy!', own)]);
@@ -199,8 +200,7 @@ test.describe('with the settings of demo.json', () => {
         await wall(ben, '1 wish', ['Only your own wishes show here.']);
         await leave(ben, '<b>Ben</b>', MARKUP);
         await wall(ben, '2 wishes', [card('<b>Ben</b>', MARKUP, own), 'Only your own wishes show here.']);
-        const author = await app.owner();
         const all = [`<b>Ben</b> ${MARKUP}`, 'Ada Be happy!'].map((entry) => new RegExp(`^${RegExp.escape(entry)}visitor `));
-        await expect(author.locator('#owner-list li'), 'all wishes').toHaveText(all);
+        await expect((await app.owner()).locator('#owner-list li'), 'all wishes').toHaveText(all);
     });
 });

@@ -99,10 +99,15 @@ function stateLine({ lists }) {
     return `State: ${lists.map(describe).join('; ')}. Saving works only on a page published on BrewPage.`;
 }
 
+const copyBlock = (text) => `\`\`\`text\n${text}\n\`\`\``;
+
+function yasnaPart(slug) {
+    const prompt = `Make me a page like this BrewPage template: ${SITE}/templates/${slug}. Ask me what to change, then publish it and give me the link.`;
+    return ['## Make it with Yasna', `Copy this prompt and send it to [Yasna](${YASNA}), a personal cloud AI agent.`, copyBlock(prompt)].join('\n\n');
+}
+
 function readmeParts(template) {
     const { slug, name, line, tags, neighbours } = template;
-    const copyBlock = (text) => `\`\`\`text\n${text}\n\`\`\``;
-    const yasna = `Make me a page like this BrewPage template: ${SITE}/templates/${slug}. Ask me what to change, then publish it and give me the link.`;
     return {
         head: [
             `# ${name}`, line, `Tags: ${tags}`, picture(template, '../../', 480), `[Open](${SITE}/templates/${slug}) · [Code](index.html)`,
@@ -110,8 +115,7 @@ function readmeParts(template) {
         use: [
             '## Prompts', 'Copy one into your AI agent.',
             ...prompts(template).map(([title, text]) => `**${title}**\n${copyBlock(text)}`),
-            '## Make it with Yasna', 'Yasna is a personal cloud AI agent.', copyBlock(yasna),
-            `[Send this prompt in Telegram](https://t.me/yasna_ai_bot?text=${encodeURIComponent(yasna)}) · [About Yasna](${YASNA})`,
+            yasnaPart(slug),
         ].join('\n\n'),
         state: stateLine(template),
         foot: [
@@ -148,13 +152,30 @@ function fill(path, text, parts) {
     return text;
 }
 
-const gallery = (all) => all.filter(({ slug }) => has(`media/${slug}.webp`))
-    .map((template) => `<a href="templates/${template.slug}/README.md">${picture(template, '', 240)}</a>`).join('\n');
+// The moving pictures in three columns of about the same height: the tallest go first, each to the shortest column.
+function gallery(all) {
+    const moving = all.filter(({ slug }) => has(`media/${slug}.gif`));
+    const caption = 170;
+    const height = ({ slug }) => readFileSync(join(ROOT, `media/${slug}.gif`)).readUInt16LE(8) + caption;
+    const total = (column) => column.reduce((sum, template) => sum + height(template), 0);
+    const byList = (a, b) => moving.indexOf(a) - moving.indexOf(b);
+    const columns = [[], [], []];
+    for (const template of moving.toSorted((a, b) => height(b) - height(a))) {
+        columns.reduce((best, other) => (total(other) < total(best) ? other : best)).push(template);
+    }
+    const card = (template) => {
+        const live = `${SITE}/templates/${template.slug}`;
+        return `<a href="${live}">${picture(template, '', 220)}</a><br>\n<b>${escapeHtml(template.name)}</b><br><a href="${live}">Live</a> · <a href="templates/${template.slug}">Code</a>`;
+    };
+    const cells = columns.map((column) => column.sort(byList)).sort(([a], [b]) => byList(a, b))
+        .map((column) => `<td width="33%" align="center" valign="top">\n${column.map(card).join('\n<br><br>\n')}\n</td>`);
+    return `<table><tr>\n${cells.join('\n')}\n</tr></table>`;
+}
 
 const groupTables = (all) => GROUPS.map((group) => [
     `### ${group}`, '', '| Template | Tags | Live | Code |', '|---|---|---|---|',
     ...all.filter((template) => template.group === group).map(({ slug, name, tags }) =>
-        `| ${name} | ${tags} | [Open](${SITE}/templates/${slug}) | [Code](templates/${slug}/README.md) |`),
+        `| ${name} | ${tags} | [Live](${SITE}/templates/${slug}) | [Code](templates/${slug}) |`),
 ].join('\n')).join('\n\n');
 
 const llms = (all) => `# BrewPage templates
@@ -183,7 +204,7 @@ export function stale(slugs, whole) {
             [readme, fill(readme, has(readme) ? read(readme) : NEW_README, readmeParts(template))],
         ];
     });
-    if (whole) files.push(['README.md', fill('README.md', read('README.md'), { gallery: gallery(all), groups: groupTables(all) })], ['llms.txt', llms(all)]);
+    if (whole) files.push(['README.md', fill('README.md', read('README.md'), { gallery: gallery(all), yasna: yasnaPart('quiz'), groups: groupTables(all) })], ['llms.txt', llms(all)]);
     return files.filter(([path, text]) => !has(path) || read(path) !== text);
 }
 

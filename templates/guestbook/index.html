@@ -54,10 +54,8 @@ button[disabled] { opacity: .6; cursor: progress; }
 .status { margin: .75rem 0 0; font-size: .9rem; color: var(--muted); }
 .status:empty { margin: 0; }
 .status:focus { outline: none; }
-/* The author's answer stays in sight at the lower edge of the window, no row moves for it. */
-#owner-box > .status:not(:empty) { position: sticky; bottom: .25rem; width: fit-content; margin: .5rem 0 -.25rem -.5rem; padding: .25rem .5rem; border-radius: 8px; background: inherit; }
 /* Notice at the top of the page: slides in, leaves on its own; never takes layout space. */
-.toast { position: fixed; z-index: 9; top: .75rem; left: 50%; width: max-content; max-width: calc(100% - 2rem); margin: 0; padding: .45rem 1rem; border-radius: 12px; background: var(--ink); color: var(--bg); font-size: .9rem; font-weight: 600; text-align: center; box-shadow: 0 4px 16px rgba(0, 0, 0, .2); pointer-events: none; opacity: 0; transform: translate(-50%, calc(-100% - 1rem)); transition: transform .3s ease, opacity .3s ease; }
+.toast { position: fixed; z-index: 9; top: .75rem; left: 50%; width: max-content; max-width: calc(100% - 2rem); margin: 0; padding: .45rem 1rem; border-radius: 12px; background: var(--ink); color: var(--bg); font-size: .9rem; font-weight: 600; text-align: center; overflow-wrap: anywhere; box-shadow: 0 4px 16px rgba(0, 0, 0, .2); pointer-events: none; opacity: 0; transform: translate(-50%, calc(-100% - 1rem)); transition: transform .3s ease, opacity .3s ease; }
 .toast.show { opacity: 1; transform: translate(-50%, 0); }
 /* An error also stays in flow right after the control that failed, until the next input or notice. */
 .err { display: block; margin: .25rem 0 0; padding: .4rem .75rem; border-radius: 10px; background: var(--note-bg); color: var(--note); font-size: .9rem; font-weight: 600; overflow-wrap: anywhere; }
@@ -167,7 +165,7 @@ footer p { margin: 0; }
     </div>
     <div class="row">
       <button id="sign" type="submit" disabled>Sign</button>
-      <p class="small">Your message is saved and shown below. Others may read it.</p>
+      <p class="small">Your message will be saved and shown below. Others may read it.</p>
     </div>
   </form>
 
@@ -260,7 +258,7 @@ end.className = "empty";
 async function paint(st) {
   const n = (st && st.count) || 0, c = $("count"), d = last === null ? 0 : n - last;
   last = n;
-  c.textContent = n ? n + (n === 1 ? " message" : " messages") : "Be the first to sign"; c.hidden = false;
+  c.textContent = n ? n + (n === 1 ? " message" : " messages") : "No messages yet"; c.hidden = false;
   bump(c, d);
   if (busy) { stale = stale || d !== 0; return; }
   if (d || stale) await show(); else ending();
@@ -291,9 +289,10 @@ function ask(b, sure = true) {
   b.toggleAttribute("data-sure", sure); b.textContent = sure ? "Sure?" : "Remove";
   if (sure) { gone = performance.now(); b.wait = setTimeout(ask, 4000, b, false); }
 }
-// The status line: below the list, after a failed Remove in its row (`at`).
+// The status line: below the list that is empty or could not be read, after a failed Remove in its row (`at`).
 const ownerLine = $("owner-status");
 function ownerSay(text, at = $("owner-box")) { at.append(ownerLine); ownerLine.textContent = text; }
+const ownerEmpty = () => ownerSay($("owner-list").children.length ? "" : "No messages yet.");
 </script>
 <script>
 async function showCount() {
@@ -352,7 +351,7 @@ $("sign-form").addEventListener("submit", async (e) => {
   e.preventDefault();
   if (!book) return;
   const name = $("who").value.trim(), text = $("msg").value.trim();
-  if (!name || !text) return oops("Add your name and a message first.", acts);
+  if (!name || !text) return oops("Add " + [!name && "your name", !text && "a message"].filter(Boolean).join(" and ") + " first.", acts);
   $("sign").disabled = true; status.textContent = "Saving..."; busy = true;
   try {
     await book.add({ name, text });
@@ -384,7 +383,7 @@ async function showOwner(more, keep) {
     for (const d of docs) $("owner-list").append(ownerRow(d));
     for (const rm of $("owner-list").querySelectorAll("button")) if (rm.dataset.id === at) rm.focus({ preventScroll: true });
     ownerNext = docs.next; $("owner-more").hidden = !docs.next;
-    ownerSay($("owner-list").children.length ? "" : "No messages yet.");
+    ownerEmpty();
   } catch (e) {
     if (!keep) ownerSay(plain(e));
   }
@@ -404,9 +403,9 @@ function ownerRow(d) {
     ask(rm, false); rm.disabled = true;
     try {
       await book.removeById(d.id);
-      ownerSay("Removed.");
+      status.textContent = "Removed.";
       const next = li.nextElementSibling || li.previousElementSibling;
-      li.remove(); gone = performance.now(); (next ? next.lastChild : ownerLine).focus();
+      li.remove(); gone = performance.now(); ownerEmpty(); (next ? next.lastChild : ownerLine).focus();
       if (!live) await showCount();
     } catch (e) { rm.disabled = false; rm.focus(); ownerSay(plain(e), li); li.scrollIntoView({ block: "nearest" }); }
   });

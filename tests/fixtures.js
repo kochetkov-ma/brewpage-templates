@@ -116,6 +116,17 @@ async function leave(context) {
     await context.close();
 }
 
+// Gives the first `times` requests to `answer`, the others go on. Counted by hand: Playwright's { times } counts other methods too.
+function meet(page, url, { method, times = Infinity }, answer) {
+    return page.route(url, (route) => {
+        if (times <= 0 || (method && route.request().method() !== method)) return route.fallback();
+        times -= 1;
+        return answer(route);
+    });
+}
+
+const removeButton = (row) => row.getByRole('button', { name: /^(Remove|Sure\?)/ });
+
 // The four rows of width, theme and way of acting: `touch` on a phone, `keys` on a desktop.
 export const matrix = (touch, keys) => [[375, touch], [1280, keys]]
     .flatMap(([width, act]) => ['light', 'dark'].map((theme) => ({ width, theme, act })));
@@ -159,6 +170,54 @@ export const test = base.extend({
                 await page.route('**/_bp/state/v1', (route) => route.fulfill({ status, json: { status, message: 'Not available.' } }));
                 app.expectError(new RegExp(`status of ${status}`));
                 await page.reload();
+            },
+            // Another tab of the same visitor, on the same address.
+            async tab(page) {
+                const tab = await page.context().newPage();
+                await tab.goto(page.url());
+                return tab;
+            },
+            // The server turns down the next `times` requests to `url` (only `method`, when given); json: { message, code } = its reason.
+            async refuse(page, url, { status = 503, times = 1, method, headers, json } = {}) {
+                app.expectError(new RegExp(`status of ${status}`));
+                await meet(page, url, { method, times }, (route) => route.fulfill({ status, headers, json: json && { status, ...json } }));
+            },
+            // Requests to `url` wait until the returned function is called; answer: true = the server did its work, only its answer waits.
+            async hold(page, url, { method, times, answer = false } = {}) {
+                const { promise, resolve } = Promise.withResolvers();
+                let released = false;
+                await meet(page, url, { method, times }, async (route) => {
+                    const response = answer && !released && await route.fetch();
+                    await promise;
+                    return response ? route.fulfill({ response }) : route.fallback();
+                });
+                return () => { released = true; resolve(); };
+            },
+            // The server does what the next `times` requests ask for, but the connection breaks before its answer arrives.
+            async lose(page, url, { method, times = 1 } = {}) {
+                app.expectError(/ERR_CONNECTION_RESET/);
+                await meet(page, url, { method, times }, (route) => route.fetch().then(() => route.abort('connectionreset')));
+            },
+            // The author removes a row of the list: Remove asks "Sure?", which counts half a second later. Needs a page opened with `now`.
+            async removeRow(page, row) {
+                await page.clock.fastForward(500); // Rows that have just moved take no press for half a second.
+                await removeButton(row).click();
+                await page.clock.fastForward(500);
+                await row.getByRole('button', { name: /^Sure\?/ }).click();
+            },
+            // Nothing goes yet: a double press only asks, for 4 seconds, and without a connection the reason stands in the row.
+            async nearlyRemoveRow(page, row, reason = "Couldn't reach BrewPage. Check your connection and try again.") {
+                const button = removeButton(row);
+                await page.clock.fastForward(500);
+                await button.dblclick();
+                await expect(button, 'button after a double press').toHaveText('Sure?');
+                await page.clock.fastForward(4_000);
+                await expect(button, 'button after 4 seconds').toHaveText('Remove');
+                app.expectError(/ERR_INTERNET_DISCONNECTED/);
+                await page.context().setOffline(true);
+                await app.removeRow(page, row);
+                await expect(row.getByText(reason), 'reason in the row').toBeInViewport({ ratio: 1 });
+                await page.context().setOffline(false);
             },
             // Picture of the page opened last, or of `page`. Saved only when SHOTS_DIR is set.
             async shot(name, page = [...pictures.keys()].at(-1)) {

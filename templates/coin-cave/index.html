@@ -39,12 +39,11 @@ fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
 /* A coin: the counter's icon and the ones that fly to it. */
 .coin { display: inline-block; width: 1rem; height: 1rem; border-radius: 50%; background: radial-gradient(circle at 50% 50%, #ffd968 0 38%, #c98a14 40% 48%, #ffcf4d 50%); box-shadow: inset 0 0 0 1px #a86c08; }
 .stat .coin { margin-right: .3rem; vertical-align: -.2em; }
-/* +n / −n float over a number and vanish, taking no layout space (a bit larger in the game). */
-.fly { position: absolute; z-index: 4; left: 50%; bottom: 100%; font-size: .9rem; font-weight: 800; line-height: 1.2; white-space: nowrap; pointer-events: none; color: var(--accent); animation: fly .8s ease-out both; }
-.fly.down { top: 100%; bottom: auto; color: var(--muted); animation-name: sink; }
+/* +n / −n show above the box of the numbers and vanish, taking no layout space. */
+.fly { position: absolute; z-index: 4; left: 50%; bottom: calc(100% + 3px); font-size: .8rem; font-weight: 800; line-height: 1; white-space: nowrap; pointer-events: none; color: var(--accent); animation: fly .8s ease-out both; }
+.fly.down { color: var(--muted); }
 .fly::before { content: attr(data-t); }
-.stat .fly.down { top: auto; bottom: 100%; }
-@keyframes fly { from { opacity: 0; transform: translate(-50%, .15rem) scale(.8); } 25% { opacity: 1; transform: translate(-50%, 0) scale(1.15); } to { opacity: 0; transform: translate(-50%, -.75rem) scale(1); } }
+@keyframes fly { from { opacity: 0; transform: translate(-50%, 0) scale(.8); } 25% { opacity: 1; transform: translate(-50%, 0) scale(1.15); } to { opacity: 0; transform: translate(-50%, -.15rem) scale(1); } }
 @keyframes sink { from { opacity: 0; transform: translate(-50%, 0); } 25% { opacity: 1; } to { opacity: 0; transform: translate(-50%, .6rem); } }
 
 /* A layer's colours; its drawings are .l0 to .l4, and the cracks open with --crack (0 to 1). */
@@ -61,14 +60,14 @@ fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
 .l0, .l1, .l2, .l3, .l4, .pile { display: none; }
 .cave[data-pile="1"] .pile:nth-of-type(1), .cave[data-pile="2"] .pile:nth-of-type(-n+2), .cave[data-pile="3"] .pile { display: inline; }
 .cave[data-layer="0"] .l0, .cave[data-layer="1"] .l1, .cave[data-layer="2"] .l2, .cave[data-layer="3"] .l3, .cave[data-layer="4"] .l4 { display: inline; }
-.layer-row { display: flex; align-items: center; justify-content: space-between; gap: .5rem; width: 100%; }
+.layer-row { position: relative; z-index: 1; pointer-events: none; display: flex; align-items: center; justify-content: space-between; gap: .5rem; width: 100%; }
 /* The layer's name on a wooden sign, and the players' pill. */
 .layer { margin: 0; padding: .1rem .7rem; border: 1px solid #3a2413; border-radius: 5px; background: linear-gradient(#8a5a32, #6b4223); box-shadow: 0 2px 0 #2b1a0d; font-size: .9rem; font-weight: 700; transform-origin: 50% -1.5rem; }
 .cnt { position: relative; padding: 0 .6rem; border: 1px solid #fff6df66; border-radius: 999px; background: #0009; font-size: .8rem; font-weight: 700; line-height: 1.7; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .cnt.mine { border-color: var(--vein); }
-.cnt .fly { top: 100%; bottom: auto; color: #ffe79a; }
+.cnt .fly { top: calc(100% + 3px); bottom: auto; color: #ffe79a; animation-name: sink; }
 #dig { position: relative; display: block; width: min(66%, 14rem); aspect-ratio: 1; margin: -.75rem auto -.4rem; align-self: end; padding: 0; border: 0; border-radius: 30%; background: transparent; cursor: pointer; touch-action: manipulation; }
-#dig:focus-visible { outline-color: var(--vein); outline-offset: -2px; }
+#dig:focus-visible { outline-color: var(--vein); outline-offset: -.75rem; }
 #dig[disabled] { opacity: .75; cursor: progress; }
 .rock.half { position: absolute; inset: 0; pointer-events: none; }
 .rock { display: block; width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 8px 5px #0008); transform-origin: 50% 90%; }
@@ -96,10 +95,9 @@ fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
 .reward-pop[data-gem] { color: #aaffed; font-size: 2.2rem; -webkit-text-stroke-color: #122d31; text-shadow: 0 3px 0 #122d31; animation-duration: 1.15s; }
 @keyframes reward-rise {
   0% { opacity: 1; transform: translate(-50%, -65%) scale(.88); }
-  20% { transform: translate(calc(-50% + var(--drift) * .45), calc(-80% + var(--rise) * .42)) scale(1.15); }
-  68% { opacity: 1; transform: translate(calc(-50% + var(--drift)), calc(-80% + var(--rise))) scale(1); }
-  85% { opacity: 1; }
-  100% { opacity: 0; transform: translate(calc(-50% + var(--drift)), calc(-100% + var(--rise))); }
+  20% { transform: translate(-50%, calc(-80% + var(--rise) * .42)) scale(1.15); }
+  68%, 85% { opacity: 1; transform: translate(-50%, calc(-80% + var(--rise))) scale(1); }
+  100% { opacity: 0; transform: translate(-50%, calc(-100% + var(--rise))); }
 }
 .milestones { display: grid; grid-template-columns: 1fr 1fr; gap: .15rem 1rem; width: 100%; text-align: left; font-size: .82rem; font-weight: 650; text-shadow: 0 1px 2px #000a; }
 .milestones div { display: grid; align-content: end; gap: .15rem; }
@@ -116,7 +114,7 @@ fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
 .shop { display: grid; gap: .4rem; }
 .shop button { display: grid; grid-template-columns: 1.5rem minmax(4.75rem, auto) 1fr; align-items: center; gap: .5rem; min-height: 40px; padding: .2rem .75rem; border: 1px solid var(--accent); border-radius: 10px; background: var(--accent); color: var(--accent-ink); font-weight: 700; line-height: 1.25; text-align: left; cursor: pointer; }
 .shop svg { width: 1.5rem; height: 1.5rem; }
-.shop small { font-size: .82rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+.shop small { text-wrap: balance; font-size: .82rem; font-weight: 600; font-variant-numeric: tabular-nums; }
 .shop button[disabled] { border-color: var(--line); background: linear-gradient(90deg, var(--fill) calc(var(--have) * 100%), var(--card) 0); color: var(--muted); cursor: not-allowed; }
 .shop button:not([disabled]):active, .ghost:active { transform: translateY(1px); }
 .resets { display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem; margin-top: .75rem; }
@@ -127,21 +125,23 @@ fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
 .toast.show { opacity: 1; transform: translate(-50%, 0); }
 /* An error also stays in flow right after the control that failed, until the next notice. */
 .err { display: block; flex: 1 1 100%; padding: .4rem .75rem; border-radius: 10px; background: var(--note-bg); color: var(--note); font-size: .9rem; font-weight: 600; overflow-wrap: anywhere; }
-#owner-box h2 { font-size: 1.1rem; margin: 2rem 0 .75rem; display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .5rem; }
+#owner-box h2 { font-size: 1.1rem; margin: .5rem 0 .75rem; display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .5rem; }
 #owner-box h2 small { font-weight: 400; color: var(--muted); font-size: .85rem; }
 #owner-list { list-style: none; margin: 0; padding: 0; display: grid; gap: .5rem; }
-#owner-list li { display: flex; align-items: center; gap: .75rem; padding: .4rem .5rem .4rem 1rem; background: var(--card); border: 1px solid var(--line); border-radius: 12px; }
+#owner-list li { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem .75rem; padding: .5rem .5rem .5rem 1rem; background: var(--card); border: 1px solid var(--line); border-radius: 12px; overflow-wrap: anywhere; }
 #owner-list li > span { flex: 1; min-width: 0; }
 #owner-list small { display: block; font-size: .8rem; color: var(--muted); }
+/* A failed Remove shows its reason in its own row. */
+#owner-list #owner-status { flex-basis: 100%; margin: 0; color: inherit; }
 #owner-box button { min-height: 36px; padding: .2rem 1rem; border: 1px solid var(--line); border-radius: 10px; background: transparent; color: var(--ink); font-weight: 600; cursor: pointer; }
 #owner-box button[disabled] { opacity: .6; cursor: progress; }
+#owner-list [data-sure] { background: var(--accent); color: var(--accent-ink); }
 #owner-more { margin-top: .75rem; }
-.status { min-height: 1.4rem; margin: .75rem 0 0; font-size: .9rem; color: var(--muted); }
-/* Side room: that corner button never covers the saving line. */
-footer { margin-top: 2rem; padding-inline: 2.5rem; font-size: .85rem; color: var(--muted); text-wrap: balance; }
+.status { margin: .75rem 0 0; font-size: .9rem; color: var(--muted); }
+.status:empty { margin: 0; }
+.status:focus { outline: none; }
+footer { margin-top: 2rem; font-size: .75rem; line-height: 1.4; color: var(--muted); }
 footer p { margin: 0; }
-/* 44 px tap target from inline padding: it never changes the line height. */
-footer a { color: inherit; padding-block: calc((44px - 1em) / 2); }
 /* Wide pages: the cave on the left, the numbers, the shop and the shaft beside it. */
 @media (min-width: 760px) {
   main { max-width: 60rem; }
@@ -166,7 +166,7 @@ footer a { color: inherit; padding-block: calc((44px - 1em) / 2); }
 @media (max-width: 759.98px) {
   :where(.framed) main { padding: 1rem .875rem; }
   :where(.framed) h1 { font-size: 1.25rem; letter-spacing: -.01em; line-height: 1.2; margin-bottom: .125rem; }
-  :where(.framed) .lead { margin-bottom: .75rem; font-size: .9rem; text-wrap: wrap; }
+  :where(.framed) .lead { margin-bottom: .9rem; font-size: .9rem; text-wrap: wrap; }
   :where(.framed) .note { margin-bottom: .5rem; }
   :where(.framed) .game { gap: .5rem; }
   :where(.framed) .stat { padding: .15rem .25rem .2rem; }
@@ -174,13 +174,12 @@ footer a { color: inherit; padding-block: calc((44px - 1em) / 2); }
   :where(.framed) .stat span { font-size: .75rem; }
   :where(.framed) .cave { gap: .1rem; min-height: 0; padding: .5rem .7rem .25rem; }
   :where(.framed) .scene .floor { height: 5.4rem; }
-  :where(.framed) #dig { width: min(9.75rem, 48.5%); margin-top: -1.25rem; }
+  :where(.framed) #dig { width: min(9.75rem, 48.5%); margin-top: -.25rem; }
   :where(.framed) .pick { top: calc(2% + 1.1rem); }
   :where(.framed) .shop button { gap: .4rem; padding-inline: .6rem; }
   :where(.framed) .shop small { font-size: .78rem; }
   :where(.framed) .resets { margin-top: .5rem; }
-  :where(.framed) main > footer { margin-top: .75rem; padding-inline: 0; font-size: .8rem; line-height: 1.45; }
-  :where(.framed) footer p { display: inline; }
+  :where(.framed) footer { margin-top: .75rem; }
 }
 /* Slow life in the cave: the lamp breathes, crystals and embers glow. */
 @media (prefers-reduced-motion: no-preference) {
@@ -194,15 +193,14 @@ footer a { color: inherit; padding-block: calc((44px - 1em) / 2); }
 }
 @media (prefers-reduced-motion: reduce) { .toast, .cracks path, .hid { transition: none; } .fly, #rewards, #fx { display: none; } }
 /* Author view (role owner): the strip on top and the owner block are marked; visitors never get them. */
-#owner-strip { margin: 0 0 1.25rem; padding: .6rem .9rem; border-radius: 10px; background: var(--accent); color: var(--accent-ink); font-size: .9rem; text-align: left; }
+#owner-strip { margin: 0 0 1.25rem; padding: .6rem .9rem; border-radius: 10px; background: var(--accent); color: var(--accent-ink); font-size: .9rem; text-align: left; text-wrap: balance; }
 #owner-box { margin-top: 2rem; padding: 0 1rem 1rem; border: 2px solid var(--accent); border-radius: 14px; background: var(--card); background: color-mix(in srgb, var(--accent) 7%, var(--card)); text-align: left; }
 #owner-box .only-you { display: inline-block; margin: 1rem 0 0; padding: .15rem .6rem; border-radius: 999px; background: var(--accent); color: var(--accent-ink); font-size: .75rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
-#owner-box h2 { margin-top: .5rem; }
 </style>
 </head>
 <body>
 <main>
-  <p id="owner-strip" hidden><b>Author view:</b> you see everything visitors saved. Visitors never see the highlighted part.</p>
+  <p id="owner-strip" hidden><b>Author view:</b> you also see the highlighted part below. Visitors never see it.</p>
   <h1>Coin Cave</h1>
   <p class="lead">Tap the rock to dig. Spend coins on a stronger pickaxe or a brighter gem lens.</p>
 
@@ -214,7 +212,7 @@ footer a { color: inherit; padding-block: calc((44px - 1em) / 2); }
     <div class="stats">
       <div class="stat"><b id="depth">0</b><span>Depth, m</span></div>
       <div class="stat"><b id="coins">0</b><span><i class="coin" id="purse" aria-hidden="true"></i>Coins</span></div>
-      <div class="stat"><b id="per">1</b><span>Per tap</span></div>
+      <div class="stat"><b id="per">1</b><span>Coins per tap</span></div>
     </div>
     <div class="cave tone" id="cave" data-layer="0">
       <div class="scene" id="scene" aria-hidden="true">
@@ -323,7 +321,7 @@ footer a { color: inherit; padding-block: calc((44px - 1em) / 2); }
     <div class="side">
       <div class="shop">
         <button id="upgrade" type="button" disabled><svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><symbol id="i-pick" viewBox="0 0 64 64"><path d="M24 10 55 59" stroke="#7a4d28" stroke-width="7" stroke-linecap="round"/><path d="M24 10 55 59" stroke="#b07a48" stroke-width="3" stroke-linecap="round"/><path d="M3 41C3 24 11 11 23 6 35 1 48 1 59 6 49 7 40 10 32 15 21 21 11 29 3 41z" fill="var(--head, #dfe8ee)" stroke="#0007" stroke-width="1.5" stroke-linejoin="round"/><path d="M7 28c3-8 9-14 18-17 7-3 14-4 21-4" fill="none" stroke="#fff" stroke-width="2.5" opacity=".7" stroke-linecap="round"/></symbol><use href="#i-pick"/></svg><span>Pickaxe</span><small id="pick-price">10 coins · 2 per tap</small></button>
-        <button id="lens" type="button" disabled><svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><path d="M41 41 58 58" stroke="#b07a48" stroke-width="8" stroke-linecap="round"/><circle cx="26" cy="26" r="20" fill="#d9fff7" stroke="#c98a14" stroke-width="5"/><path d="M19 18h14l6 7-13 14-13-14z" fill="#4cc9b4"/><path d="M19 18l7 7 7-7M13 25h26" fill="none" stroke="#fff" stroke-width="2"/></svg><span>Gem lens</span><small id="lens-price">35 coins · 12× gems</small></button>
+        <button id="lens" type="button" disabled><svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><path d="M41 41 58 58" stroke="#b07a48" stroke-width="8" stroke-linecap="round"/><circle cx="26" cy="26" r="20" fill="#d9fff7" stroke="#c98a14" stroke-width="5"/><path d="M19 18h14l6 7-13 14-13-14z" fill="#4cc9b4"/><path d="M19 18l7 7 7-7M13 25h26" fill="none" stroke="#fff" stroke-width="2"/></svg><span>Gem lens</span><small id="lens-price">35 coins · 12 per gem</small></button>
       </div>
       <ol class="shaft" id="shaft" aria-hidden="true"><li class="tone"><span>Soil</span>0 m</li><li class="tone" data-layer="1"><span>Clay</span>40 m</li><li class="tone" data-layer="2"><span>Stone</span>120 m</li><li class="tone" data-layer="3"><span>Crystal</span>300 m</li><li class="tone" data-layer="4"><span>Ember</span>600 m</li></ol>
       <div class="resets">
@@ -337,16 +335,28 @@ footer a { color: inherit; padding-block: calc((44px - 1em) / 2); }
 
   <section id="owner-box" aria-labelledby="owner-h" hidden>
     <p class="only-you">Only you</p>
-    <h2 id="owner-h">Players <small>Only you, the page's owner, see this.</small></h2>
+    <h2 id="owner-h">Players <small>Only you, this page's author, see this.</small></h2>
     <ul id="owner-list"></ul>
     <button id="owner-more" type="button" hidden>Show more</button>
-    <p class="status" id="owner-status" role="status" aria-live="polite"></p>
+    <p class="status" id="owner-status" role="status" aria-live="polite" tabindex="-1"></p>
   </section>
 
   <footer>
     <p id="privacy">What you enter is saved on BrewPage and can be read by this page's author.</p>
-    <p>Made with a BrewPage template. Make your own: <a href="https://brewpage.app/templates" target="_blank" rel="noopener">brewpage.app/templates</a></p>
-  </footer>
+<!-- gen:links -->
+<style>
+#bp-links { margin: 0 -.3rem; font-size: .75rem; }
+#bp-links a { display: inline-flex; align-items: center; gap: .4em; min-height: 24px; margin-inline: .3rem; padding: 0; vertical-align: top; color: inherit; }
+#bp-links svg { width: 1.2em; height: 1.2em; fill: currentColor; }
+</style>
+<nav id="bp-links" aria-label="About this template">
+<a href="https://brewpage.app/templates/coin-cave" target="_blank" rel="noopener">BrewPage template: Clicker game with save</a>
+<a href="https://brewpage.app/templates/pocket-pairs" target="_blank" rel="noopener">Memory game</a> <a href="https://brewpage.app/templates/signal-grid" target="_blank" rel="noopener">Signal Grid</a> <a href="https://brewpage.app/templates" target="_blank" rel="noopener">All templates</a>
+<a href="https://github.com/kochetkov-ma/brewpage-templates/tree/main/templates/coin-cave" target="_blank" rel="noopener nofollow"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .5C5.73.5.66 5.58.66 11.84c0 4.95 3.21 9.15 7.67 10.63.56.1.77-.24.77-.54 0-.27-.01-.97-.02-1.9-3.12.68-3.78-1.5-3.78-1.5-.51-1.3-1.25-1.65-1.25-1.65-1.02-.7.08-.68.08-.68 1.13.08 1.72 1.16 1.72 1.16 1 1.72 2.63 1.22 3.28.94.1-.73.39-1.22.71-1.5-2.49-.28-5.11-1.25-5.11-5.54 0-1.22.44-2.22 1.15-3.01-.12-.28-.5-1.42.11-2.96 0 0 .94-.3 3.08 1.15.89-.25 1.85-.37 2.8-.38.95.01 1.91.13 2.8.38 2.14-1.45 3.08-1.15 3.08-1.15.61 1.54.22 2.68.11 2.96.71.79 1.15 1.79 1.15 3.01 0 4.3-2.62 5.25-5.12 5.53.4.35.76 1.02.76 2.07 0 1.49-.01 2.7-.01 3.07 0 .3.2.65.78.54 4.45-1.49 7.66-5.69 7.66-10.63C23.34 5.58 18.26.5 12 .5z"/></svg>Code on GitHub</a>
+<a href="https://github.com/kochetkov-ma/brewpage-templates/tree/main/templates/coin-cave#make-it-with-yasna" target="_blank" rel="noopener nofollow">Make one with a Yasna prompt</a> <a href="https://yasna.bot/en/" target="_blank" rel="noopener nofollow">Yasna, a personal cloud AI agent</a>
+</nav>
+<!-- /gen:links -->
+</footer>
 </main>
 
 <script type="application/json" id="bp-template-state">{"collections":{"saves":{"mode":"private"}}}</script>
@@ -371,7 +381,6 @@ function oops(text, at) { errLine.textContent = text; at.after(errLine); documen
     if (t.textContent !== errLine.textContent) errLine.remove();
     if (!t.textContent.endsWith("...")) h = setTimeout(() => t.classList.remove("show"), 2600);
   }).observe(t, { childList: true, characterData: true, subtree: true });
-  document.addEventListener("input", () => errLine.remove());
 }
 </script>
 <script>
@@ -387,7 +396,8 @@ let game = { ...FRESH };
 const layerOf = (d) => LAYERS.reduce((at, l, i) => (d >= l[1] ? i : at), 0);
 const perTap = () => game.power * (layerOf(game.depth) + 1);
 const cost = () => 10 * game.power * game.power;
-const gemFactor = () => 10 + 2 * game.lens;
+const gemPays = (lens = game.lens) => (10 + 2 * lens) * perTap();
+const coins = (n) => n + (n === 1 ? " coin" : " coins");
 const whole = (v, min) => (Number.isSafeInteger(v) && v >= min ? v : min);
 
 function render() {
@@ -400,13 +410,13 @@ function render() {
   $("cave").style.setProperty("--crack", dug / GEM_EVERY);
   [...$("shaft").children].forEach((li, at) => { li.classList.toggle("dug", at <= i); li.classList.toggle("here", at === i); });
   $("strata-lines").style.transform = "translateY(" + -(game.depth * 8 % 96) + "px)";
-  $("next-layer").textContent = next ? next[0] + " in " + (next[1] - game.depth) + " m" : "Deepest layer reached";
+  $("next-layer").textContent = next ? next[0] + " in " + (next[1] - game.depth) + " m" : "Deepest layer";
   $("layer-meter").max = next ? next[1] - LAYERS[i][1] : 1;
   $("layer-meter").value = next ? game.depth - LAYERS[i][1] : 1;
   $("next-gem").textContent = "Gem in " + untilGem + (untilGem === 1 ? " dig" : " digs");
   $("gem-meter").value = dug;
-  $("pick-price").textContent = cost() + " coins · " + (game.power + 1) * (i + 1) + " per tap";
-  $("lens-price").textContent = lensCost ? lensCost + " coins · " + (gemFactor() + 2) + "× gems" : "Max rank · 14× gems";
+  $("pick-price").textContent = coins(cost()) + "\u00a0· " + perTap() + "\u00a0→\u00a0" + (game.power + 1) * (i + 1) + "\u00a0per\u00a0tap";
+  $("lens-price").textContent = lensCost ? coins(lensCost) + "\u00a0· " + gemPays() + "\u00a0→\u00a0" + gemPays(game.lens + 1) + "\u00a0per\u00a0gem" : "Max rank\u00a0· " + gemPays() + " per gem";
   $("upgrade").disabled = game.coins < cost();
   $("lens").disabled = !lensCost || game.coins < lensCost;
   $("upgrade").style.setProperty("--have", Math.min(1, game.coins / cost()));
@@ -441,22 +451,18 @@ function throwChips(x, y, width) {
       { transform: "translate(" + dx + "px," + width * .5 + "px) rotate(" + spin + "deg)", opacity: 0 }], 520).onfinish = () => { chip.hidden = true; };
   }
 }
-const drifts = [-28, 24, -12, 36];
-let nextDrift = 0;
+// One mark at a time: the next tap replaces it, only a gem's stays its full time.
 function floatReward(x, y, width, total, bonus) {
   const rewards = $("rewards"), pop = document.createElement("span");
-  if (rewards.childElementCount >= 8) rewards.firstElementChild.remove();
+  if (!bonus && rewards.querySelector("[data-gem]")) return;
   const startX = Math.max(24, Math.min(width - 24, x)), startY = Math.max(24, y);
-  const drift = Math.max(24 - startX, Math.min(width - 24 - startX, drifts[nextDrift]));
-  nextDrift = (nextDrift + 1) % drifts.length;
   pop.className = "reward-pop";
   pop.toggleAttribute("data-gem", bonus > 0);
   pop.textContent = "+" + total;
   pop.style.left = startX + "px"; pop.style.top = startY + "px";
-  pop.style.setProperty("--drift", drift + "px");
   pop.style.setProperty("--rise", -Math.min(64, startY - 6) + "px");
   pop.onanimationend = pop.onanimationcancel = () => pop.remove();
-  rewards.append(pop);
+  rewards.replaceChildren(pop);
 }
 // At a gem the old rock splits: two halves of it fall away while the new one grows.
 function split() {
@@ -487,9 +493,10 @@ function flyToPurse(rect, x, y, count, gem) {
   }
 }
 function hit(event, gain, bonus) {
-  $("plus").textContent = "+" + (gain + bonus) + (gain + bonus === 1 ? " coin" : " coins");
+  // At a gem the rock shows what the gem pays, the same amount as the line below it.
+  $("plus").textContent = "+" + coins(bonus || gain);
   const rect = $("dig").getBoundingClientRect(), pick = $("pick");
-  const x = event.detail ? event.clientX - rect.left : rect.width / 2, y = event.detail ? event.clientY - rect.top : rect.height / 2;
+  const aimed = event.detail || event.type !== "click", x = aimed ? event.clientX - rect.left : rect.width / 2, y = aimed ? event.clientY - rect.top : rect.height / 2;
   throwChips(x, y, rect.width);
   if (still.matches) return;
   // The pickaxe bites the tapped point, then swings back to rest.
@@ -499,7 +506,7 @@ function hit(event, gain, bonus) {
   move(rock, bonus ? [{ transform: "scale(0)" }, { transform: "scale(1.12, .94)", offset: .6 }, { transform: "scale(.97, 1.04)", offset: .8 }, { transform: "none" }]
     : [{ transform: "translateY(3px) scale(1.05, .9)" }, { transform: "scale(.98, 1.03)", offset: .55 }, { transform: "none" }], bonus ? 520 : 190);
   if (bonus) { split(); shake(); }
-  floatReward(x, y, rect.width, gain + bonus, bonus);
+  floatReward(x, y, rect.width, bonus || gain, bonus);
   flyToPurse(rect, x, y, bonus ? 12 : Math.min(4, Math.ceil(Math.sqrt(gain))), bonus > 0);
 }
 function shake() { move($("cave"), [0, -5, 5, -3, 2, 0].map((n) => ({ transform: "translate(" + n + "px," + Math.abs(n) / 2 + "px)" })), 320); }
@@ -515,9 +522,9 @@ function bought(id, spent) {
 }
 </script>
 <script>
-const OFF = "Saving is not available on this page right now.";
+const OFF = "Saving is not available right now. Reload the page or try again later. You can still dig.";
 const plain = (e) => (e && e.message) || "Something went wrong and this wasn't saved. Please try again.";
-let saves = null, timer = 0, dirty = false, armed = 0, had = false, last = null, live = false, revision = 0;
+let saves = null, timer = 0, due = 0, tapped = 0, dirty = false, armed = 0, asked, had = false, last = null, live = false, revision = 0;
 
 // Nothing is saved here: the game still plays, the saving line goes, the note says why.
 function showNote(text, link) {
@@ -531,8 +538,9 @@ function showNote(text, link) {
 function paint(st) {
   const n = (st && st.count) || 0, c = $("players");
   c.textContent = n ? n + (n === 1 ? " player" : " players") : "Be the first to dig"; c.hidden = false;
-  if (last !== null) bump(c, n - last);
+  const d = last === null ? 0 : n - last;
   last = n;
+  bump(c, d);
 }
 async function showCount() {
   try { paint(await saves.stats()); } catch (e) { /* the count stays as it was */ }
@@ -541,42 +549,68 @@ const HINT = $("find").textContent;
 // The visitor's own game is saved: their pill joins the players.
 const mine = (on) => { had = on; $("players").classList.toggle("mine", on); };
 
+// Tabs of one browser share the game: each change goes to the others at once, so an old tab never saves over a newer one.
+let tabs = { postMessage() {} };
+try { tabs = new BroadcastChannel("bp-tabs:" + location.pathname); } catch (e) { /* blocked like the storage: each tab for itself */ }
+tabs.onmessage = ({ data }) => {
+  // A save still due here goes on with the newer game, so two tabs never cancel each other's; a new game has nothing to save.
+  if (!(dirty &&= data.taps > 0)) clearTimeout(timer);
+  revision++; game = data; if (!game.taps) from = steps(game);
+  $("find").textContent = HINT; $("retry").hidden = true; $("saved").textContent = ""; render(); mine(game.taps > 0);
+};
+
+// What BrewPage has not confirmed waits in this browser too: a closing tab can take its last save with it.
+// `from`: how far the confirmed game was. keep() without a game: this one is confirmed, nothing waits.
+const KEY = "coin-cave:" + location.pathname, steps = (g) => g.taps + g.power + g.lens;
+let from = steps(FRESH);
+function keep(g) {
+  if (!g) from = steps(game);
+  try { if (g) localStorage.setItem(KEY, JSON.stringify({ ...g, from })); else localStorage.removeItem(KEY); } catch (e) { /* blocked */ }
+}
 async function save() {
-  clearTimeout(timer); timer = 0;
   if (!saves || !dirty) return;
+  clearTimeout(timer);
   const version = revision;
-  dirty = false;
+  dirty = false; $("retry").textContent = "Saving…";
   try {
-    await saves.set("slot1", { ...game });
+    await write({ ...game });
     if (version !== revision) return;
+    keep();
+    if (document.activeElement === $("retry")) $("dig").focus({ preventScroll: true });
     $("retry").hidden = true;
-    $("saved").textContent = "Saved · " + game.depth + " m deep, " + game.coins + " coins";
+    // The notice waits until the tapping has stopped.
+    timer = setTimeout(() => { $("saved").textContent = "Saved · " + game.depth + " m deep, " + coins(game.coins); }, tapped + 2000 - performance.now());
     if (!had && !live) await showCount();
-    mine(true);
-    if (!$("owner-box").hidden) await showOwner();
+    mine(true); follow();
   } catch (e) {
     if (version !== revision) return;
     dirty = true;
     $("retry").hidden = false;
     oops("Progress has not been saved. " + plain(e), $("retry"));
-  }
+  } finally { $("retry").textContent = "Retry save"; }
 }
-// One save after the tapping stops, never one per tap.
-const saveSoon = () => { dirty = true; clearTimeout(timer); timer = setTimeout(save, 1500); };
+// A save 2 seconds after the last tap, and every 4 while the tapping goes on: a visitor may write 30 times a minute.
 function changed() {
   render();
   if (!saves) return;
-  revision++; saveSoon();
+  tapped = performance.now();
+  if (due <= tapped) due = tapped + 4000;
+  revision++; dirty = true; tabs.postMessage(game); keep(game);
+  clearTimeout(timer); timer = setTimeout(save, Math.min(2000, due - tapped));
 }
 $("retry").addEventListener("click", save);
 
-$("dig").addEventListener("click", (event) => {
-  const gain = perTap(), oldLayer = layerOf(game.depth);
-  game.coins += gain; game.depth += 1; game.taps += 1;
-  const bonus = game.taps % GEM_EVERY === 0 ? gemFactor() * gain : 0;
-  game.coins += bonus;
+// Two thumbs at once give no click, so a finger acts as it lifts (scrolling cancels it); a click right after it is its own.
+function press(el, act) {
+  let lifted;
+  el.addEventListener("pointerup", (e) => { if (e.pointerType === "touch" && !el.matches(":disabled")) { lifted = e.timeStamp; act(e); } });
+  el.addEventListener("click", (e) => { if (!(e.detail && e.timeStamp - lifted < 500)) act(e); });
+}
+press($("dig"), (event) => {
+  const gain = perTap(), bonus = (game.taps + 1) % GEM_EVERY ? 0 : gemPays(), oldLayer = layerOf(game.depth);
+  game.coins += gain + bonus; game.depth += 1; game.taps += 1;
   const layer = layerOf(game.depth), news = [];
-  if (bonus) news.push("Gem found! +" + bonus + " coins.");
+  if (bonus) news.push("Gem found! +" + coins(bonus) + ".");
   if (layer !== oldLayer) { news.push(LAYERS[layer][0] + " reached!"); descend(); }
   if (news.length) $("find").textContent = news.join(" ");
   hit(event, gain, bonus); changed();
@@ -588,9 +622,12 @@ function buy(id, price, upgrade) {
   game.coins -= price; upgrade();
   bought(id, price); bump($("per").parentElement, perTap() - before);
   changed();
+  if ($(id).disabled) $("dig").focus({ preventScroll: true });
 }
-$("upgrade").addEventListener("click", () => buy("upgrade", cost(), () => { game.power++; }));
-$("lens").addEventListener("click", () => buy("lens", LENS_COST[game.lens], () => { game.lens++; }));
+// A finger buys before the browser moves the focus: it would leave the rock for a button that has just gone dead.
+["upgrade", "lens"].forEach((id) => $(id).addEventListener("pointerdown", (e) => e.preventDefault()));
+press($("upgrade"), () => buy("upgrade", cost(), () => { game.power++; }));
+press($("lens"), () => buy("lens", LENS_COST[game.lens], () => { game.lens++; }));
 
 // Two presses, so one stray tap never wipes a game.
 function arm(on) {
@@ -599,40 +636,56 @@ function arm(on) {
   $("reset").textContent = on ? "Press again to start over" : "Start over";
   $("reset").classList.toggle("armed", on);
 }
+// A held Enter presses once.
+$("reset").onkeydown = (e) => !(e.repeat && e.key === "Enter");
 $("reset").addEventListener("click", async () => {
-  if (!armed) return arm(true);
+  // A double press only asks.
+  if (performance.now() - asked < 500) return;
+  if (!armed) { asked = performance.now(); return arm(true); }
   arm(false);
-  clearTimeout(timer); timer = 0; revision++; dirty = false; $("controls").disabled = true;
+  clearTimeout(timer); revision++; dirty = false; $("controls").disabled = true;
+  let next = $("dig");
   try {
-    if (saves) await saves.remove("slot1");
+    if (saves) await clear();
     game = { ...FRESH }; $("plus").textContent = ""; $("find").textContent = HINT;
     $("retry").hidden = true; render();
     $("saved").textContent = "New game started."; mine(false);
+    if (saves) { keep(); tabs.postMessage(game); }
     if (saves && !live) await showCount();
-    if (!$("owner-box").hidden) await showOwner();
+    follow();
   } catch (e) {
-    dirty = true; $("retry").hidden = false;
-    oops("Could not start over. " + plain(e), $("reset"));
-  } finally { $("controls").disabled = false; }
+    dirty = true; $("retry").hidden = false; next = $("reset");
+    oops("Could not start over. " + plain(e), next);
+  } finally { $("controls").disabled = false; next.focus({ preventScroll: true }); }
 });
 
-document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden" && dirty) save(); });
-
+// Leaving saves at once; a save that the browser drops is made on the next visit, see keep(). After a refused one it asks first.
+window.addEventListener("beforeunload", (e) => { if (!$("retry").hidden) e.preventDefault(); save(); });
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") save(); });
+</script>
+<script>
 // Dig and Start over wait for the saved game, so early taps are never overwritten by the load.
 function play() { $("dig").disabled = false; $("reset").disabled = false; }
+const gameOf = (v) => ({ depth: whole(v?.depth, 0), coins: whole(v?.coins, 0), power: whole(v?.power, 1), taps: whole(v?.taps, 0), lens: Math.min(2, whole(v?.lens, 0)) });
 async function start() {
   render();
   if (!window.bp) { showNote(OFF); return play(); }
-  const s = await bp.state();
-  if (!s) { showNote(bp.state.reason === "embedded" ? "Open this page in its own tab to save." : OFF, bp.state.reason === "embedded"); return play(); }
+  // A short failure is asked once more. `never`: this copy cannot save at all, then the SDK answers without asking.
+  let s = await bp.state(), never = true;
+  if (!s) { setTimeout(() => { never = false; }); s = await bp.state(); }
+  if (!s) { showNote(bp.state.reason === "embedded" ? "You can dig here. Open this page in its own tab to keep your game." : never ? "This copy does not save games. You can still dig." : OFF, bp.state.reason === "embedded"); return play(); }
   saves = s.col("saves");
-  if (saves.onStats) { saves.onStats({}, paint); live = true; } else await showCount();
+  if (saves.onStats) { saves.onStats({}, (st) => { paint(st); follow(); }); live = true; } else await showCount();
   try {
     const v = await saves.get("slot1");
-    if (v && typeof v === "object") {
-      game = { depth: whole(v.depth, 0), coins: whole(v.coins, 0), power: whole(v.power, 1), taps: whole(v.taps, 0), lens: Math.min(2, whole(v.lens, 0)) };
-      render(); mine(true);
-      $("saved").textContent = "Welcome back! Your game is loaded.";
+    // Another tab may have sent its newer game meanwhile.
+    if (!revision) {
+      let left = null;
+      try { left = JSON.parse(localStorage.getItem(KEY)); } catch (e) { /* blocked */ }
+      game = gameOf(v); keep();
+      // The game that waited here goes on if it is ahead of the stored one and grew out of it: after Start over or Remove it did not.
+      if (left?.from <= from && steps(gameOf(left)) > from) { game = gameOf(left); changed(); }
+      if (game.taps) { render(); mine(!!v); $("saved").textContent = "Welcome back! Your game is loaded."; }
     }
   } catch (e) {
     saves = null; showNote("Your saved game could not be loaded. You can dig here, but progress will not be saved."); return play();
@@ -642,33 +695,74 @@ async function start() {
 }
 
 // Owner block: every player's save, only for the page's owner (the server decides); text only, never markup.
+// The status line: below the list, after a failed Remove in its row (`at`).
+const ownerLine = $("owner-status");
+function ownerSay(text, at = $("owner-box")) { at.append(ownerLine); ownerLine.textContent = text; }
+// The author's list follows the others: each reading of the totals reads it too, while it is one page long and nothing is being removed.
+// It is redrawn only if it changed, no question stands and no mouse rests on it; an answer older than the last Remove is dropped.
+let gone;
+const rowKey = (d) => d.id + d.updatedAt;
+function follow() {
+  const list = $("owner-list"), was = gone;
+  const busy = () => gone !== was || $("owner-box").hidden || list.children.length > 50 || $("owner-box").querySelector("button:disabled, [data-sure]") || (matchMedia("(hover: hover)").matches && list.matches(":hover"));
+  const same = (docs) => docs.map(rowKey).join() === [...list.children].map((li) => li.dataset.key).join();
+  // The rows move: the double-press guard starts again.
+  if (!busy()) showOwner(false, (docs) => busy() || same(docs) || void (gone = performance.now()));
+}
+// `keep` (from follow) says whether the rows shown stay.
 let ownerNext = null;
-async function showOwner(more) {
-  $("owner-more").hidden = true;
+async function showOwner(more, keep) {
   try {
     const docs = await saves.list({ all: true, limit: 50, order: "-updatedAt", cursor: more ? ownerNext : null });
+    if (keep && keep(docs)) return;
+    // The focused row keeps the focus; after Show more the first new row gets it.
+    const at = more ? docs[0]?.id : document.activeElement.dataset.id;
     if (!more) $("owner-list").replaceChildren();
     for (const d of docs) $("owner-list").append(ownerRow(d));
+    for (const rm of $("owner-list").querySelectorAll("button")) if (rm.dataset.id === at) rm.focus({ preventScroll: true });
     ownerNext = docs.next; $("owner-more").hidden = !docs.next;
-    $("owner-status").textContent = $("owner-list").children.length ? "" : "No players yet.";
+    ownerSay($("owner-list").children.length ? "" : "No players yet.");
   } catch (e) {
-    $("owner-status").textContent = plain(e); $("owner-more").hidden = !ownerNext;
+    if (!keep) ownerSay(plain(e));
   }
+}
+// Remove asks first: a slip or a row that moved takes nothing away. The question goes after 4 seconds.
+function ask(b, sure = true) {
+  clearTimeout(b.wait); b.style.minWidth = b.offsetWidth + "px";
+  b.toggleAttribute("data-sure", sure); b.textContent = sure ? "Sure?" : "Remove";
+  if (sure) { gone = performance.now(); b.wait = setTimeout(ask, 4000, b, false); }
 }
 function ownerRow(d) {
   const v = d.value || {}, li = document.createElement("li"), main = document.createElement("span"), meta = document.createElement("small"), rm = document.createElement("button");
-  meta.textContent = "last saved " + new Date(d.updatedAt).toLocaleString([], { dateStyle: "medium", timeStyle: "short" });
-  main.append((d.visitor ? "visitor " + d.visitor : "author") + " · " + whole(v.depth, 0) + " m deep, " + whole(v.coins, 0) + " coins", meta);
-  rm.type = "button"; rm.textContent = "Remove";
+  meta.textContent = (d.visitor ? "visitor " + d.visitor : "author") + " · " + new Date(d.updatedAt).toLocaleString([], { dateStyle: "medium", timeStyle: "short" });
+  main.append(whole(v.depth, 0) + " m deep, " + coins(whole(v.coins, 0)), meta);
+  rm.type = "button"; rm.textContent = "Remove"; rm.dataset.id = d.id; li.dataset.key = rowKey(d);
+  // A held Enter presses once.
+  rm.onkeydown = (e) => !(e.repeat && e.key === "Enter");
   rm.addEventListener("click", async () => {
-    rm.disabled = true;
-    try { await saves.removeById(d.id); li.remove(); $("owner-status").textContent = "Removed."; mine(!!(await saves.get("slot1"))); if (!live) await showCount(); }
-    catch (e) { rm.disabled = false; $("owner-status").textContent = plain(e); }
+    // A double press, or the row just moved.
+    if (performance.now() - gone < 500) return;
+    if (!("sure" in rm.dataset)) return ask(rm);
+    ask(rm, false); rm.disabled = true;
+    try {
+      await saves.removeById(d.id);
+      ownerSay("Removed.");
+      const next = li.nextElementSibling || li.previousElementSibling;
+      li.remove(); gone = performance.now(); (next ? next.lastChild : ownerLine).focus();
+      saves.get("slot1").then((v) => mine(!!v), () => {}); if (!live) showCount();
+    } catch (e) { rm.disabled = false; rm.focus(); ownerSay(plain(e), li); li.scrollIntoView({ block: "nearest" }); }
   });
   li.append(main, rm);
   return li;
 }
-$("owner-more").addEventListener("click", () => showOwner(true));
+$("owner-more").addEventListener("click", async ({ target }) => {
+  target.disabled = true; await showOwner(true); target.disabled = false;
+  if (document.activeElement === document.body) target.focus();
+});
+</script>
+<script>
+// Players store and clear their own game only here. The page starts last, when every part of it is ready.
+const write = (g) => saves.set("slot1", g), clear = () => saves.remove("slot1");
 start().catch(() => { saves = null; showNote(OFF); play(); });
 </script>
 </body>

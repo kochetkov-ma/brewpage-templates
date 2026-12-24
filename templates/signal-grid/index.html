@@ -31,9 +31,9 @@ h1 { margin: 0; font: 700 clamp(1.8rem, 8vw, 2.2rem)/1.1 var(--mono); letter-spa
 /* The rule as a picture: one tapped tile and the four it takes along. */
 .how { grid-row: 1 / 3; grid-column: 2; width: 5.5rem; height: auto; }
 .console { position: relative; padding: 1rem; border: 1px solid var(--rim); border-radius: 1.1rem; background: linear-gradient(160deg, #18312b, var(--panel) 45%); color: var(--panel-ink); box-shadow: 0 18px 40px -22px #0a1f19; transition: box-shadow .8s, border-color .8s; }
-.readout, .result { display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
+.readout, .result { position: relative; display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
 .readout { margin-bottom: .75rem; }
-#progress { font: 700 1rem/1.4 var(--mono); }
+#progress { font: 700 1rem/1.4 var(--mono); white-space: nowrap; }
 #connection { color: var(--panel-muted); font-size: .82rem; text-align: right; }
 #connection::before { content: ""; display: inline-block; width: .55rem; height: .55rem; margin-right: .4rem; border-radius: 50%; background: #e0a243; }
 #connection[data-on]::before { background: var(--glow); box-shadow: 0 0 8px var(--glow); }
@@ -59,24 +59,37 @@ button:focus-visible, a:focus-visible { outline: 3px solid #5aa7ee; outline-offs
 #notice:empty, #notice:not(:empty) + .hint, .console:not(.on) .hint { display: none; }
 .result button { margin-left: auto; }
 #replay, #retry { flex: none; min-height: 40px; padding: .3rem 1rem; border: 0; border-radius: .6rem; background: var(--lit); color: #1d2f12; font-weight: 700; }
+/* A thumb gets 44 px and more: the area around the drawn button counts too. */
+#replay, #retry, #owner-box button { position: relative; }
+#replay::after, #retry::after, #owner-box button::after { content: ""; position: absolute; inset: -5px 0; }
 /* All nine lit: the console glows, a beam turns behind the lamps, sparks fly once. */
 .console.full { border-color: var(--lit); box-shadow: 0 0 0 1px var(--lit), 0 0 70px -6px var(--glow); }
 .beam { position: absolute; inset: 0; overflow: hidden; border-radius: inherit; opacity: 0; transition: opacity .8s; pointer-events: none; }
 .beam::before { content: ""; position: absolute; left: 50%; top: 50%; width: 150%; aspect-ratio: 1; translate: -50% -50%; background: repeating-conic-gradient(#dafa8540 0 9deg, transparent 14deg 26deg, #dafa8540 30deg); }
 .full .beam { opacity: 1; }
+.full #connection { color: inherit; }
 /* The box reaches into the free space beside the console and clips there, so a spark never widens the page. */
 #sparks { position: absolute; inset: 0 calc(-1 * max(.875rem, 50vw - 15.5rem)); z-index: 2; overflow-x: clip; pointer-events: none; }
 #sparks i { position: absolute; width: 12px; height: 12px; margin: -6px; background: #f6ffd2; clip-path: polygon(50% 0, 61% 39%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0 50%, 39% 39%); }
-footer { margin-top: 1.2rem; color: var(--muted); font-size: .82rem; }
-footer p { margin: .3rem 0; }
-footer a { color: var(--accent); padding-block: calc((44px - 1em) / 2); }
-#owner-strip { margin: 0 0 1.25rem; padding: .6rem .9rem; border-radius: 10px; background: var(--accent); color: var(--accent-ink); font-size: .9rem; text-align: left; }
+footer { margin-top: 1.2rem; font-size: .75rem; line-height: 1.4; color: var(--muted); }
+footer p { margin: 0; }
+#owner-strip { margin: 0 0 1.25rem; padding: .6rem .9rem; border-radius: 10px; background: var(--accent); color: var(--accent-ink); font-size: .9rem; text-align: left; text-wrap: balance; }
 #owner-box { margin-top: 2rem; padding: 0 1rem 1rem; border: 2px solid var(--accent); border-radius: 14px; background: var(--card); background: color-mix(in srgb, var(--accent) 7%, var(--card)); text-align: left; }
 #owner-box .only-you { display: inline-block; margin: 1rem 0 0; padding: .15rem .6rem; border-radius: 999px; background: var(--accent); color: var(--accent-ink); font-size: .75rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
-#owner-box h2 { margin: .5rem 0; font-size: 1.15rem; }
-#owner-list { padding: 0; margin: 0; list-style: none; }
-#owner-list li { display: flex; align-items: center; justify-content: space-between; gap: .75rem; padding-block: .35rem; border-top: 1px solid var(--line); }
+#owner-box h2 { font-size: 1.1rem; margin: .5rem 0 .75rem; display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .5rem; }
+#owner-box h2 small { font-weight: 400; color: var(--muted); font-size: .85rem; }
+#owner-list { list-style: none; margin: 0; padding: 0; display: grid; gap: .5rem; }
+#owner-list li { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem .75rem; padding: .5rem .5rem .5rem 1rem; background: var(--card); border: 1px solid var(--line); border-radius: 12px; overflow-wrap: anywhere; }
+#owner-list li > span { flex: 1; min-width: 0; }
+#owner-list small { display: block; font-size: .8rem; color: var(--muted); }
+/* A failed Remove shows its reason in its own row. */
+#owner-list #owner-status { flex-basis: 100%; margin: 0; color: inherit; }
 #owner-box button { min-height: 36px; padding: .2rem .9rem; border: 1px solid var(--line); border-radius: .6rem; background: transparent; color: var(--ink); font-weight: 600; }
+#owner-list [data-sure] { background: var(--accent); color: var(--accent-ink); }
+#owner-more { margin-top: .75rem; }
+.status { margin: .75rem 0 0; font-size: .9rem; color: var(--muted); }
+.status:empty { margin: 0; }
+.status:focus { outline: none; }
 /* Wide pages: the rule on the left, a bigger board on the right. */
 @media (min-width: 900px) {
   main { max-width: 60rem; }
@@ -96,8 +109,8 @@ footer a { color: var(--accent); padding-block: calc((44px - 1em) / 2); }
   :where(.framed) .lead { margin-top: .25rem; font-size: .9rem; }
   :where(.framed) .how { width: 4.25rem; }
   :where(.framed) .console { padding: .75rem; }
-  :where(.framed) .readout, :where(.framed) .result { margin-block: 0 .5rem; }
-  :where(.framed) .result { margin-block: .5rem 0; }
+  :where(.framed) .readout { margin-bottom: .5rem; }
+  :where(.framed) .result { margin-top: .5rem; }
   :where(.framed) .tile { height: clamp(64px, 19vw, 84px); }
   :where(.framed) footer { margin-top: .75rem; }
 }
@@ -115,7 +128,7 @@ footer a { color: var(--accent); padding-block: calc((44px - 1em) / 2); }
 </head>
 <body>
 <main>
-  <p id="owner-strip" hidden><b>Author view:</b> you see everything visitors saved. Visitors never see the highlighted part.</p>
+  <p id="owner-strip" hidden><b>Author view:</b> you also see the highlighted part below. Visitors never see it.</p>
   <div class="play">
   <header class="intro">
     <h1>Signal Grid</h1>
@@ -134,8 +147,8 @@ footer a { color: var(--accent); padding-block: calc((44px - 1em) / 2); }
     <div id="board" role="group" aria-label="Lights"></div>
     <div class="result">
       <p id="notice" role="status"></p>
-      <p class="hint">Everyone who opens this page plays on the same board.</p>
-      <button id="replay" data-key="again" type="button" hidden>Play again</button>
+      <p class="hint" id="hint">Everyone who opens this page plays on the same board.</p>
+      <button id="replay" type="button" hidden>Play again</button>
       <button id="retry" type="button" hidden>Reconnect</button>
     </div>
     <div id="sparks" aria-hidden="true"></div>
@@ -143,15 +156,27 @@ footer a { color: var(--accent); padding-block: calc((44px - 1em) / 2); }
   </div>
   <section id="owner-box" aria-labelledby="owner-h" hidden>
     <p class="only-you">Only you</p>
-    <h2 id="owner-h">Player moves</h2>
+    <h2 id="owner-h">All moves <small>Only you, this page's author, see this.</small></h2>
     <ul id="owner-list"></ul>
     <button id="owner-more" type="button" hidden>Show more</button>
-    <p id="owner-status" role="status"></p>
+    <p class="status" id="owner-status" role="status" aria-live="polite" tabindex="-1"></p>
   </section>
   <footer>
     <p id="privacy">What you enter is saved on BrewPage and can be read by this page's author.</p>
-    <p>Made with a BrewPage template. Make your own: <a href="https://brewpage.app/templates" target="_blank" rel="noopener">brewpage.app/templates</a></p>
-  </footer>
+<!-- gen:links -->
+<style>
+#bp-links { margin: 0 -.3rem; font-size: .75rem; }
+#bp-links a { display: inline-flex; align-items: center; gap: .4em; min-height: 24px; margin-inline: .3rem; padding: 0; vertical-align: top; color: inherit; }
+#bp-links svg { width: 1.2em; height: 1.2em; fill: currentColor; }
+</style>
+<nav id="bp-links" aria-label="About this template">
+<a href="https://brewpage.app/templates/signal-grid" target="_blank" rel="noopener">BrewPage template: Signal Grid</a>
+<a href="https://brewpage.app/templates/riddle-lock" target="_blank" rel="noopener">Riddle lock</a> <a href="https://brewpage.app/templates/lantern-rock" target="_blank" rel="noopener">Lantern Rock</a> <a href="https://brewpage.app/templates" target="_blank" rel="noopener">All templates</a>
+<a href="https://github.com/kochetkov-ma/brewpage-templates/tree/main/templates/signal-grid" target="_blank" rel="noopener nofollow"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .5C5.73.5.66 5.58.66 11.84c0 4.95 3.21 9.15 7.67 10.63.56.1.77-.24.77-.54 0-.27-.01-.97-.02-1.9-3.12.68-3.78-1.5-3.78-1.5-.51-1.3-1.25-1.65-1.25-1.65-1.02-.7.08-.68.08-.68 1.13.08 1.72 1.16 1.72 1.16 1 1.72 2.63 1.22 3.28.94.1-.73.39-1.22.71-1.5-2.49-.28-5.11-1.25-5.11-5.54 0-1.22.44-2.22 1.15-3.01-.12-.28-.5-1.42.11-2.96 0 0 .94-.3 3.08 1.15.89-.25 1.85-.37 2.8-.38.95.01 1.91.13 2.8.38 2.14-1.45 3.08-1.15 3.08-1.15.61 1.54.22 2.68.11 2.96.71.79 1.15 1.79 1.15 3.01 0 4.3-2.62 5.25-5.12 5.53.4.35.76 1.02.76 2.07 0 1.49-.01 2.7-.01 3.07 0 .3.2.65.78.54 4.45-1.49 7.66-5.69 7.66-10.63C23.34 5.58 18.26.5 12 .5z"/></svg>Code on GitHub</a>
+<a href="https://github.com/kochetkov-ma/brewpage-templates/tree/main/templates/signal-grid#make-it-with-yasna" target="_blank" rel="noopener nofollow">Make one with a Yasna prompt</a> <a href="https://yasna.bot/en/" target="_blank" rel="noopener nofollow">Yasna, a personal cloud AI agent</a>
+</nav>
+<!-- /gen:links -->
+</footer>
 </main>
 <script type="application/json" id="bp-template-state">{"collections":{"moves":{"mode":"private","maxDocsPerVisitor":10,"choices":{"marker":["tile-1","tile-2","tile-3","tile-4","tile-5","tile-6","tile-7","tile-8","tile-9","again"]}}}}</script>
 <script>
@@ -161,38 +186,68 @@ const allLit = (1 << keys.length) - 1;
 const steps = (i, j) => Math.abs(i % 3 - j % 3) + Math.abs(Math.floor(i / 3) - Math.floor(j / 3));
 const cross = keys.map((_, i) => keys.reduce((mask, _, j) => (steps(i, j) <= 1 ? mask | (1 << j) : mask), 0));
 const start = allLit ^ cross[0] ^ cross[4] ^ cross[8];
-const scramble = cross[2] ^ cross[4] ^ cross[6];
+const scramble = cross[2] ^ cross[4] ^ cross[6], beside = [0, 1, 3, 5, 7, 8];
+const all = [...keys, "again"], flips = [...cross, scramble];
+// Two thumbs at once give no click, so a finger acts as it lifts (scrolling cancels it); a click right after it is its own.
+function press(el, act) {
+  let lifted;
+  el.addEventListener("pointerup", (e) => { if (e.pointerType === "touch" && !el.matches(":disabled")) { lifted = e.timeStamp; act(e); } });
+  el.addEventListener("click", (e) => { if (!(e.detail && e.timeStamp - lifted < 500)) act(e); });
+}
 const tiles = keys.map((key, i) => {
   const tile = document.createElement("button"), label = document.createElement("span");
   tile.type = "button"; tile.className = "tile"; tile.dataset.key = key; tile.disabled = true;
   tile.setAttribute("aria-label", "Tile " + (i + 1)); label.textContent = String(i + 1);
-  tile.append(label); tile.addEventListener("click", () => tap(key)); $("board").append(tile);
+  tile.append(label); press(tile, () => tap(key)); $("board").append(tile);
   return tile;
 });
-let lights = start, joined = false, available = false, local = false, projected = false, message = "";
+let lights = start, joined = false, available = false, local = false, alone = false, projected = false, message = "", trouble = "", lost = null;
 const queue = [];
 function say(id, text) { if ($(id).textContent !== text) $(id).textContent = text; }
-// Nine lit on this screen celebrate at once; the win counts when the shared totals agree.
+// Nine lit on this screen celebrate at once; the win counts when the shared totals agree. Until then no tap of this visitor undoes it.
 function paint() {
   const full = joined && lights === allLit, won = full && !projected, count = tiles.reduce((n, tile, i) => {
     const on = Boolean(lights & (1 << i));
-    tile.setAttribute("aria-pressed", String(on)); tile.disabled = !available || won;
+    tile.setAttribute("aria-pressed", String(on)); tile.disabled = !available || full;
     tile.toggleAttribute("data-pending", queue.includes(keys[i]));
     return n + Number(on);
   }, 0);
   say("progress", joined ? count + " of 9 lit" : "Waiting for board");
   $("replay").hidden = !won; $("replay").disabled = !available || queue.includes("again");
   $("console").classList.toggle("on", available); $("console").classList.toggle("full", full);
-  say("notice", message || (won ? "All nine lit. Your team won!" : full ? "All nine lit! Checking the board…" : ""));
+  say("notice", [message, trouble].filter(Boolean).join(" ") || (won ? "All nine lit. " + (alone ? "You won!" : "Your team won!") : full ? "All nine lit! Checking the board…" : ""));
   react(full);
+  if (tiles[0].disabled) aim(0);
+  keepFocus(won);
 }
-function applyTotals(stats) {
+// A control of the console that goes while it has the focus passes it on: to "Play again" after a win, else to the tiles.
+function keepFocus(won) {
+  const at = document.activeElement;
+  if ($("console").contains(at) && (at.disabled || at.hidden)) lost = at;
+  else if (at !== document.body) lost = null;
+  if (!lost || !available || queue.length || (tiles[0].disabled && !won)) return;
+  (won ? $("replay") : tiles.includes(lost) ? lost : tiles[0]).focus({ preventScroll: true });
+  lost = null;
+}
+// The server may send totals it counted up to 3 seconds ago. Until then (`until`) a key moved here keeps its own count, also after a reload.
+let { counts = {}, until = {} } = history.state || {};
+function moved(key, by) {
+  counts[key] += by; lights ^= flips[all.indexOf(key)]; until[key] = local ? 0 : Date.now() + 3200;
+  history.replaceState({ counts, until }, "");
+}
+// Totals asked for at the time `at`.
+function applyTotals(stats, at) {
   if (stats.scope !== "all" || !stats.by) throw Error("Shared totals are unavailable.");
-  lights = keys.reduce((mask, key, i) => stats.by[key] % 2 ? mask ^ cross[i] : mask, start);
-  if (stats.by.again % 2) lights ^= scramble;
+  projected = false;
+  for (const key of all) {
+    if (until[key] > at) { projected = true; continue; }
+    counts[key] = stats.by[key];
+  }
+  lights = all.reduce((mask, key, i) => (counts[key] % 2 ? mask ^ flips[i] : mask), start);
 }
-function connection(text, ready, retry) {
-  available = ready; say("connection", text); $("connection").toggleAttribute("data-on", ready); $("retry").hidden = !retry; paint();
+// The top line stays short, the reason goes under the board and leaves with the next good connection.
+function connection(text, ready, retry, error) {
+  available = ready; trouble = detail(error).trim(); say("connection", text); $("connection").toggleAttribute("data-on", ready); $("retry").hidden = !retry; paint();
 }
 function detail(error) { return error && error.message ? " " + error.message : ""; }
 </script>
@@ -236,11 +291,12 @@ tiles.forEach((tile, i) => {
 paint();
 </script>
 <script>
-let moves, mine = new Set(), generation = 0, deadline, poll, busy = false, needsJoin = false, needsTotals = false;
+const MISSED = "Your tap did not count. Tap again.", UNSURE = "Your tap may not have counted. Check the board.";
+let moves, lostKey, mine = new Set(), generation = 0, deadline, poll, busy = false, needsJoin = false, needsTotals = false;
 function pause(text, retry) {
   generation++; clearTimeout(deadline); clearTimeout(poll);
   needsJoin = needsTotals = false;
-  if (queue.length) { queue.length = 0; message ||= "Play paused. Reconnecting checks your last move."; }
+  if (queue.length) { queue.length = 0; message ||= UNSURE; }
   connection(text, false, retry);
 }
 function connect() {
@@ -248,7 +304,7 @@ function connect() {
   if (document.hidden || !navigator.onLine) return connection("Board paused", false, true);
   needsJoin = true; run();
 }
-function nextPoll(delay = 5000) {
+function nextPoll(delay) {
   clearTimeout(poll);
   poll = setTimeout(() => { needsTotals = true; run(); }, delay);
 }
@@ -264,19 +320,22 @@ async function run() {
   busy = true;
   try {
     while (needsJoin || needsTotals || (queue.length && available)) {
-      const token = generation, joining = needsJoin, reading = needsTotals;
+      const token = generation, key = queue[0], joining = needsJoin, reading = needsTotals;
       try {
         if (joining) { needsJoin = false; await join(token); }
         else if (reading) { needsTotals = false; await totals(token); }
         else await move(token);
       } catch (error) {
         if (token !== generation) continue;
-        if (joining) connection("Could not load board." + detail(error), false, true);
+        if (joining) connection("Board not loaded", false, true, error);
         else if (reading) {
           queue.length = 0;
-          connection("Board update failed." + detail(error), false, true);
+          connection("Board update failed", false, true, error);
           nextPoll(Math.max(5000, (error.retryAfter || 0) * 1000));
-        } else { message = "Move unconfirmed." + detail(error); connect(); }
+        } else if (error.code === "rate_limited" && !(error.retryAfter > 9)) {
+          // Too many moves in a minute (a failed human check is a 429 too): the tap stays first and goes out when the server says so.
+          await new Promise((next) => setTimeout(next, (error.retryAfter || 2) * 1000));
+        } else { message = error.status ? MISSED + detail(error) : UNSURE; if (!error.status) lostKey = key; connect(); }
       }
     }
   } finally { busy = false; }
@@ -285,31 +344,56 @@ function tap(key) {
   if (!available) return;
   queue.push(key); message = ""; paint(); run();
 }
-$("replay").addEventListener("click", () => tap("again"));
+// A new round = the scramble and two tiles beside it, picked by the clock: five taps solve it.
+// Every second round also takes one of the scramble's own tiles (four taps): no board comes twice in a row.
+$("replay").addEventListener("click", () => {
+  const n = Date.now(), first = n % 6, picks = [beside[first], beside[(first + 1 + n % 5) % 6]];
+  if (counts.again % 2) picks.push([2, 4, 6][Math.floor(n / 30) % 3]);
+  ["again", ...picks.map((i) => keys[i])].forEach(tap);
+});
 $("retry").addEventListener("click", connect);
 document.addEventListener("visibilitychange", () => document.hidden ? pause("Board paused", false) : connect());
 window.addEventListener("online", connect);
 window.addEventListener("offline", () => pause("Offline · board paused", true));
 </script>
 <script>
-let roleBound = false, ownerNext = null, ownerGeneration = 0;
+const SHARED = $("hint").textContent;
+let roleBound = false;
 async function totals(token) {
-  const stats = await moves.stats({ countBy: "marker" });
+  const at = Date.now(), stats = await moves.stats({ countBy: "marker" });
   if (token !== generation) return;
-  applyTotals(stats); joined = true; projected = false;
+  const full = lights === allLit, round = counts.again;
+  applyTotals(stats, at); follow();
+  // Nine lit and gone in the same round: somebody's tap was on its way.
+  if (lights !== allLit) { if (full && counts.again === round) message = "Somebody else changed the board. Light all nine again."; }
+  // Lit again right after an own "Play again": somebody pressed it at the same moment, and the two rounds undid each other.
+  else message = !full && counts.again !== round && at - until.again < 5000 ? "Somebody else pressed Play again too. Press it once more." : "";
+  joined = true;
   connection(local ? "Local preview" : "Board updated", true, false);
   clearTimeout(deadline);
   if (!local) deadline = setTimeout(() => connection("Board update delayed", false, true), 12000);
-  nextPoll();
+  // An own move not in the totals yet: they are read again as soon as they must hold it.
+  nextPoll(projected ? Math.max(...Object.values(until)) - at : 5000);
 }
 async function join(token) {
-  const s = window.bp && await bp.state();
+  // A short failure is asked once more. `never`: this copy cannot save at all, then the SDK answers without asking.
+  let s = window.bp && await bp.state(), never = Boolean(window.bp);
+  if (never && !s) { setTimeout(() => { never = false; }); s = await bp.state(); }
   if (token !== generation) return;
-  if (!s) return connection("Shared board unavailable", false, true);
+  alone = !s; $("privacy").hidden = alone;
+  say("hint", s ? SHARED : (!never ? "The shared board is not available right now. Reload the page or try again later." : bp.state.reason === "embedded" ? "Open this page in its own tab for the shared board." : "This copy has no shared board.") + " Here you play alone and nothing is saved.");
+  if (alone) { joined = true; return connection("Not shared", true, false); }
   local = Boolean(s.local); moves = s.col("moves");
   const entries = await moves.list({ limit: 10 });
   if (token !== generation) return;
-  mine = new Set(entries.filter((d) => d.value && d.key === d.value.marker).map((d) => d.key));
+  const own = new Set(entries.filter((d) => d.value && d.key === d.value.marker).map((d) => d.key));
+  // The answer to a tap was lost: the own entries say whether it counted, the totals may be older.
+  if (lostKey) {
+    const counted = own.has(lostKey) !== mine.has(lostKey);
+    if (counted) moved(lostKey, own.has(lostKey) ? 1 : -1);
+    message = counted ? "" : MISSED; lostKey = null;
+  }
+  mine = own;
   if (!roleBound) {
     roleBound = true;
     if (s.onRole) s.onRole((r) => { const own = r === "owner"; $("owner-strip").hidden = $("owner-box").hidden = !own; if (own) showOwner(); });
@@ -318,47 +402,88 @@ async function join(token) {
 }
 async function toggle(key, token) {
   if (token !== generation) return;
+  origin = key === "again" ? 4 : keys.indexOf(key);
+  if (alone) { lights ^= flips[all.indexOf(key)]; counts[key] ^= 1; queue.shift(); return paint(); }
   const previous = await moves.get(key);
   if (token !== generation) return;
   const removing = previous !== null, known = mine.has(key) === removing;
   const changed = removing ? await moves.remove(key) : await moves.set(key, { marker: key });
-  if (token !== generation) return;
   if (removing) mine.delete(key); else mine.add(key);
-  origin = key === "again" ? 4 : keys.indexOf(key);
-  if (changed && known) lights ^= key === "again" ? scramble : cross[origin];
+  if (changed && known) moved(key, removing ? -1 : 1); else until[key] = 0;
+  if (token !== generation) return;
   queue.shift(); projected = true;
+  // Taps still waiting behind the last light would undo it.
+  if (lights === allLit) queue.length = 0;
   if (available) say("connection", local ? "Local preview" : "Move sent");
   if (local) needsTotals = true;
   paint();
-  if (!$("owner-box").hidden) showOwner();
+  follow();
 }
-async function showOwner(more) {
-  const token = ++ownerGeneration;
-  $("owner-more").hidden = true;
+// The status line: below the list, after a Remove in the row that was pressed or took its place (`at`).
+const ownerLine = $("owner-status");
+function ownerSay(text, at = $("owner-box")) { at.append(ownerLine); ownerLine.textContent = text; }
+// The author's list follows the others: each reading of the totals reads it too, while it is one page long and nothing is being removed.
+// It is redrawn only if it changed, no question stands and no mouse rests on it; an answer older than the last Remove is dropped.
+let gone;
+const rowKey = (d) => d.id + d.updatedAt;
+function follow() {
+  const list = $("owner-list"), was = gone;
+  const busy = () => gone !== was || $("owner-box").hidden || list.children.length > 50 || $("owner-box").querySelector("button:disabled, [data-sure]") || (matchMedia("(hover: hover)").matches && list.matches(":hover"));
+  const same = (docs) => docs.map(rowKey).join() === [...list.children].map((li) => li.dataset.key).join();
+  // The rows move: the double-press guard starts again.
+  if (!busy()) showOwner(false, (docs) => busy() || same(docs) || void (gone = performance.now()));
+}
+// `keep` (from follow) says whether the rows shown stay.
+let ownerNext = null;
+async function showOwner(more, keep) {
   try {
     const docs = await moves.list({ all: true, limit: 50, order: "-updatedAt", cursor: more ? ownerNext : null });
-    if (token !== ownerGeneration || $("owner-box").hidden) return;
+    if (keep && keep(docs)) return;
+    // The focused row keeps the focus; after Show more the first new row gets it.
+    const at = more ? docs[0]?.id : document.activeElement.dataset.id;
     if (!more) $("owner-list").replaceChildren();
-    for (const d of docs) {
-      const marker = d.value && d.value.marker, label = keys.indexOf(marker);
-      if (label < 0 && marker !== "again") continue;
-      const row = document.createElement("li"), remove = document.createElement("button");
-      row.textContent = (d.visitor ? "Visitor " + d.visitor : "Author") + " · " + (marker === "again" ? "Play again" : "Tile " + (label + 1)) + " marker";
-      remove.type = "button"; remove.textContent = "Remove";
-      remove.addEventListener("click", async () => {
-        remove.disabled = true;
-        try { await moves.removeById(d.id); await connect(); await showOwner(); }
-        catch (error) { $("owner-status").textContent = "Could not remove move." + detail(error); remove.disabled = false; }
-      });
-      row.append(remove); $("owner-list").append(row);
-    }
-    ownerNext = docs.next; $("owner-more").hidden = !ownerNext;
-    $("owner-status").textContent = $("owner-list").children.length ? "" : "No moves yet.";
+    for (const d of docs) $("owner-list").append(ownerRow(d));
+    for (const rm of $("owner-list").querySelectorAll("button")) if (rm.dataset.id === at) rm.focus({ preventScroll: true });
+    ownerNext = docs.next; $("owner-more").hidden = !docs.next;
+    ownerSay($("owner-list").children.length ? "" : "No moves yet.");
   } catch (error) {
-    if (token === ownerGeneration) { $("owner-status").textContent = "Could not load moves." + detail(error); $("owner-more").hidden = !ownerNext; }
+    if (!keep) ownerSay("Could not load moves." + detail(error));
   }
 }
-$("owner-more").addEventListener("click", () => showOwner(true));
+// Remove asks first: a slip or a row that moved takes nothing away. The question goes after 4 seconds.
+function ask(b, sure = true) {
+  clearTimeout(b.wait); b.style.minWidth = b.offsetWidth + "px";
+  b.toggleAttribute("data-sure", sure); b.textContent = sure ? "Sure?" : "Remove";
+  if (sure) { gone = performance.now(); b.wait = setTimeout(ask, 4000, b, false); }
+}
+function ownerRow(d) {
+  const { marker } = d.value, li = document.createElement("li"), main = document.createElement("span"), meta = document.createElement("small"), rm = document.createElement("button");
+  meta.textContent = (d.visitor ? "visitor " + d.visitor : "author") + " · " + new Date(d.updatedAt).toLocaleString([], { dateStyle: "medium", timeStyle: "short" });
+  main.append(marker === "again" ? "Play again" : "Tile " + (keys.indexOf(marker) + 1), meta);
+  rm.type = "button"; rm.textContent = "Remove"; rm.dataset.id = d.id; li.dataset.key = rowKey(d);
+  // A held Enter presses once.
+  rm.onkeydown = (e) => !(e.repeat && e.key === "Enter");
+  rm.addEventListener("click", async () => {
+    // A double press, or the row just moved.
+    if (performance.now() - gone < 500) return;
+    if (!("sure" in rm.dataset)) return ask(rm);
+    ask(rm, false); rm.disabled = true;
+    try {
+      if (await moves.removeById(d.id)) moved(marker, -1);
+      const next = li.nextElementSibling || li.previousElementSibling;
+      // In the row that takes its place: the end of a long list is out of sight.
+      ownerSay((marker === "again" ? "Removed" : main.firstChild.data + " removed") + ". The board changed for everyone.", next || undefined);
+      li.remove(); gone = performance.now(); (next ? next.children[1] : ownerLine).focus();
+      connect();
+    } catch (error) { rm.disabled = false; rm.focus(); ownerSay("Could not remove this move." + detail(error), li); li.scrollIntoView({ block: "nearest" }); }
+  });
+  li.append(main, rm);
+  return li;
+}
+$("owner-more").addEventListener("click", async ({ target }) => {
+  target.disabled = true; await showOwner(true); target.disabled = false;
+  if (document.activeElement === document.body) target.focus();
+});
 connect();
 </script>
 </body>

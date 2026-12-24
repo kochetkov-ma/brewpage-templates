@@ -55,15 +55,15 @@ button:focus-visible { outline: 3px solid var(--stamp); outline-offset: 2px; }
 /* The six drawn faces, each in its own ink. */
 .tile svg { width: 58%; height: 72%; }
 .f0 { color: var(--f0); } .f1 { color: var(--f1); } .f2 { color: var(--f2); } .f3 { color: var(--f3); } .f4 { color: var(--f4); } .f5 { color: var(--f5); }
-.tile.match::before { content: "✓"; inset: .4rem .5rem auto auto; border: 0; color: var(--accent); opacity: 1; font: bold .8rem/1 system-ui, sans-serif; }
+.tile.match::before { content: "✓"; inset: .3rem .35rem auto auto; border: 0; color: var(--accent); opacity: 1; font: bold .8rem/1 system-ui, sans-serif; }
 .tile[aria-disabled="true"] { cursor: default; }
 /* Win: the six faces rain once over the table (shown only when every tile is matched). */
 .rain { position: absolute; inset: 0; pointer-events: none; }
 .rain svg { position: absolute; top: -2.5rem; left: calc(var(--at) * 8% + 1%); width: 2rem; height: 2rem; opacity: 0; }
-/* A move or a found pair floats a short mark over its number; it takes no layout space. */
-.fly { position: absolute; left: 50%; bottom: 100%; font-size: .75rem; font-weight: 700; line-height: 1.2; white-space: nowrap; pointer-events: none; color: var(--accent); animation: fly .8s ease-out both; }
+/* A move or a found pair floats a short mark above its box; it takes no layout space. */
+.fly { position: absolute; left: 50%; bottom: calc(100% + .55rem); font-size: .75rem; font-weight: 700; line-height: 1; white-space: nowrap; pointer-events: none; color: var(--accent); animation: fly .8s ease-out both; }
 .fly::before { content: attr(data-t); }
-@keyframes fly { from { opacity: 0; transform: translate(-50%, .15rem); } 25% { opacity: 1; } to { opacity: 0; transform: translate(-50%, -.6rem); } }
+@keyframes fly { from { opacity: 0; transform: translate(-50%, 0); } 25% { opacity: 1; } to { opacity: 0; transform: translate(-50%, -.15rem); } }
 @media (prefers-reduced-motion: no-preference) {
   .squiggle path { stroke-dasharray: 240; animation: draw .7s .15s ease-out both; }
   @keyframes draw { from { stroke-dashoffset: 240; } }
@@ -71,7 +71,10 @@ button:focus-visible { outline: 3px solid var(--stamp); outline-offset: 2px; }
   .tile.face { animation: turn .32s ease-out; }
   .tile.miss { animation: turn .32s ease-out, shake .4s .36s ease-in-out; }
   .tile.match { animation: turn .32s ease-out, glow .55s .2s ease-out; }
-  .tile.match svg { animation: hop .45s .25s ease-out; }
+  /* The drawing has its own ink: hidden until the front shows, at half of the turn. */
+  .tile.face svg { animation: hide .16s; }
+  .tile.match svg { animation: hide .16s, hop .45s .25s ease-out; }
+  @keyframes hide { from, to { opacity: 0; } }
   /* A new round turns the cards face down one after another. */
   #board.deal > .tile { animation-delay: calc(var(--i) * 40ms); animation-fill-mode: backwards; }
   .tile.match::before { animation: stamp .3s .2s cubic-bezier(.3, 1.6, .5, 1) both; }
@@ -97,39 +100,50 @@ button:focus-visible { outline: 3px solid var(--stamp); outline-offset: 2px; }
   @keyframes rain { from { opacity: 0; transform: translateY(0) rotate(0); } 15% { opacity: 1; } 80% { opacity: 1; } to { opacity: 0; transform: translateY(24rem) rotate(220deg); } }
 }
 @media (prefers-reduced-motion: reduce) { .fly { display: none; } }
-/* What just happened and, after a win, Play again: one row, so the page keeps its height. */
+/* A line and its button: what just happened with Play again, saving with Retry. Each keeps its height while empty. */
 .turn { display: flex; align-items: center; justify-content: space-between; gap: .75rem; min-height: 1.9rem; margin-top: .4rem; }
+.turn + .turn { min-height: 1.4rem; margin-top: .15rem; }
 .outcome { margin: 0; font-size: .9rem; font-weight: 650; line-height: 1.15; text-wrap: balance; }
-.save { margin: .3rem 0; color: var(--muted); font-size: .85rem; overflow-wrap: anywhere; }
-.action { min-height: 40px; border: 1px solid var(--line); border-radius: 999px; padding: .4rem 1rem; color: var(--ink); background: var(--card); }
-#replay { flex: none; min-height: 1.9rem; padding-block: .1rem; background: var(--accent); color: var(--accent-ink); font-weight: 650; }
+.outcome.won { font-size: 1.2rem; }
+.save { margin: 0; color: var(--muted); font-size: .85rem; overflow-wrap: anywhere; }
+.save.fail { color: var(--stamp); font-weight: 650; }
+.save:focus { outline: none; }
+.action { position: relative; flex: none; min-height: 40px; border: 1px solid var(--line); border-radius: 999px; padding: .4rem 1rem; color: var(--ink); background: var(--card); }
+#replay { min-height: 1.9rem; padding-block: .1rem; background: var(--accent); color: var(--accent-ink); font-weight: 650; }
+/* A thumb gets 44 px: more than is drawn. Play again takes it from above, Retry may stand right below. */
+.action::after { content: ""; position: absolute; inset: -3px 0; }
+#replay::after { inset: -15px 0 -1px; }
 /* Wide windows get a bigger table; wider than any frame that shows this page as a demo. */
 @media (min-width: 1200px) { main { max-width: 36rem; } }
-footer { margin-top: 1.25rem; color: var(--muted); font-size: .85rem; }
-footer p { margin: .3rem 0; }
-footer a { color: inherit; padding-block: calc((44px - 1em) / 2); }
-#owner-strip { margin: 0 0 1.25rem; padding: .6rem .9rem; border-radius: 10px; background: var(--accent); color: var(--accent-ink); font-size: .9rem; text-align: left; }
+footer { margin-top: 1.25rem; font-size: .75rem; line-height: 1.4; color: var(--muted); }
+footer p { margin: 0; }
+#owner-strip { margin: 0 0 1.25rem; padding: .6rem .9rem; border-radius: 10px; background: var(--accent); color: var(--accent-ink); font-size: .9rem; text-align: left; text-wrap: balance; }
 #owner-box { margin-top: 2rem; padding: 0 1rem 1rem; border: 2px solid var(--accent); border-radius: 14px; background: var(--card); background: color-mix(in srgb, var(--accent) 7%, var(--card)); text-align: left; }
 #owner-box .only-you { display: inline-block; margin: 1rem 0 0; padding: .15rem .6rem; border-radius: 999px; background: var(--accent); color: var(--accent-ink); font-size: .75rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
-#owner-box h2 { font-size: 1.1rem; margin: .5rem 0; }
+#owner-box h2 { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 .5rem; font-size: 1.1rem; margin: .5rem 0; }
+#owner-box h2 small { font-weight: 400; color: var(--muted); font-size: .85rem; }
 #owner-list { padding: 0; margin: 0; list-style: none; }
-#owner-list li { display: flex; gap: .5rem; justify-content: space-between; align-items: center; border-top: 1px solid var(--line); padding: .4rem 0; }
+#owner-list li { display: flex; flex-wrap: wrap; gap: .25rem .5rem; align-items: center; border-top: 1px solid var(--line); padding: .4rem 0; }
+#owner-list li > span { flex: 1; min-width: 0; }
+#owner-list small { display: block; font-size: .85rem; color: var(--muted); }
+#owner-list #owner-status { flex-basis: 100%; margin: 0; color: inherit; }
+#owner-list [data-sure] { background: var(--accent); color: var(--accent-ink); }
 @media (max-width: 759.98px) {
   :where(.framed) main { padding: 1rem .875rem; }
   :where(.framed) h1 { font-size: 2.15rem; }
   :where(.framed) .squiggle { width: 7.5rem; height: .6rem; }
-  :where(.framed) .lead { margin: .25rem 0 .65rem; }
+  :where(.framed) .lead { margin: .25rem 0 .9rem; }
   :where(.framed) .score { margin-bottom: .5rem; }
   :where(.framed) .table { padding: .5rem; }
   :where(.framed) .tile { aspect-ratio: 1.28; }
-  :where(.framed) main > footer { margin-top: .65rem; font-size: .8rem; }
-  :where(.framed) footer p { display: inline; }
+  :where(.framed) .tile.match::before { inset: .15rem .2rem auto auto; }
+  :where(.framed) footer { margin-top: .65rem; }
 }
 </style>
 </head>
 <body>
 <main>
-  <p id="owner-strip" hidden><b>Author view:</b> you see everything visitors saved. Visitors never see the highlighted part.</p>
+  <p id="owner-strip" hidden><b>Author view:</b> you also see the highlighted part below. Visitors never see it.</p>
   <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
     <symbol id="f0" viewBox="0 0 48 48"><circle cx="24" cy="24" r="19" fill="currentColor"/><circle cx="24" cy="24" r="12" fill="none" stroke="var(--bg)" stroke-width="2.5"/></symbol>
     <symbol id="f1" viewBox="0 0 48 48"><path d="M24 7 43 40H5z" fill="currentColor" stroke="currentColor" stroke-width="5" stroke-linejoin="round"/><path d="M24 19l9 16H15z" fill="none" stroke="var(--bg)" stroke-width="2.5" stroke-linejoin="round"/></symbol>
@@ -147,19 +161,30 @@ footer a { color: inherit; padding-block: calc((44px - 1em) / 2); }
     <div class="rain" id="rain" aria-hidden="true"></div>
   </div>
   <div class="turn"><p id="outcome" class="outcome" role="status"></p><button type="button" id="replay" class="action" hidden>Play again</button></div>
-  <p id="saved" class="save" role="status">Loading your game…</p>
-  <button type="button" id="retry" class="action" hidden>Retry save</button>
+  <div class="turn"><p id="saved" class="save" role="status">Loading your game…</p><button type="button" id="retry" class="action" hidden>Retry save</button></div>
   <section id="owner-box" aria-labelledby="owner-h" hidden>
     <p class="only-you">Only you</p>
-    <h2 id="owner-h">Saved games</h2>
+    <h2 id="owner-h">Saved games <small>Reload the page to see newer ones.</small></h2>
     <ul id="owner-list"></ul>
     <button type="button" id="owner-more" class="action" hidden>Show more</button>
-    <p id="owner-status" class="save" role="status"></p>
+    <p id="owner-status" class="save" role="status" tabindex="-1"></p>
   </section>
   <footer>
     <p id="privacy">What you enter is saved on BrewPage and can be read by this page's author.</p>
-    <p>Made with a BrewPage template. <a href="https://brewpage.app/templates" target="_blank" rel="noopener">Browse templates</a></p>
-  </footer>
+<!-- gen:links -->
+<style>
+#bp-links { margin: 0 -.3rem; font-size: .75rem; }
+#bp-links a { display: inline-flex; align-items: center; gap: .4em; min-height: 24px; margin-inline: .3rem; padding: 0; vertical-align: top; color: inherit; }
+#bp-links svg { width: 1.2em; height: 1.2em; fill: currentColor; }
+</style>
+<nav id="bp-links" aria-label="About this template">
+<a href="https://brewpage.app/templates/pocket-pairs" target="_blank" rel="noopener">BrewPage template: Memory game</a>
+<a href="https://brewpage.app/templates/signal-grid" target="_blank" rel="noopener">Signal Grid</a> <a href="https://brewpage.app/templates/riddle-lock" target="_blank" rel="noopener">Riddle lock</a> <a href="https://brewpage.app/templates" target="_blank" rel="noopener">All templates</a>
+<a href="https://github.com/kochetkov-ma/brewpage-templates/tree/main/templates/pocket-pairs" target="_blank" rel="noopener nofollow"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .5C5.73.5.66 5.58.66 11.84c0 4.95 3.21 9.15 7.67 10.63.56.1.77-.24.77-.54 0-.27-.01-.97-.02-1.9-3.12.68-3.78-1.5-3.78-1.5-.51-1.3-1.25-1.65-1.25-1.65-1.02-.7.08-.68.08-.68 1.13.08 1.72 1.16 1.72 1.16 1 1.72 2.63 1.22 3.28.94.1-.73.39-1.22.71-1.5-2.49-.28-5.11-1.25-5.11-5.54 0-1.22.44-2.22 1.15-3.01-.12-.28-.5-1.42.11-2.96 0 0 .94-.3 3.08 1.15.89-.25 1.85-.37 2.8-.38.95.01 1.91.13 2.8.38 2.14-1.45 3.08-1.15 3.08-1.15.61 1.54.22 2.68.11 2.96.71.79 1.15 1.79 1.15 3.01 0 4.3-2.62 5.25-5.12 5.53.4.35.76 1.02.76 2.07 0 1.49-.01 2.7-.01 3.07 0 .3.2.65.78.54 4.45-1.49 7.66-5.69 7.66-10.63C23.34 5.58 18.26.5 12 .5z"/></svg>Code on GitHub</a>
+<a href="https://github.com/kochetkov-ma/brewpage-templates/tree/main/templates/pocket-pairs#make-it-with-yasna" target="_blank" rel="noopener nofollow">Make one with a Yasna prompt</a> <a href="https://yasna.bot/en/" target="_blank" rel="noopener nofollow">Yasna, a personal cloud AI agent</a>
+</nav>
+<!-- /gen:links -->
+</footer>
 </main>
 <script type="application/json" id="bp-template-state">{"collections":{"saves":{"mode":"private","maxDocsPerVisitor":1}}}</script>
 <script>
@@ -191,13 +216,19 @@ function valid(v) {
     Number.isSafeInteger(v.moves) && v.moves >= v.matched.length &&
     (v.best === null || (Number.isSafeInteger(v.best) && v.best >= 6));
 }
-let game = newRound(), open = [], ready = false, started = false;
+let game = newRound(), open = [], closing = 0, ready = false, started = false;
+// Two thumbs at once give no click, so a finger acts as it lifts (scrolling cancels it); a click right after it is its own.
+function press(el, act) {
+  let lifted;
+  el.addEventListener("pointerup", (e) => { if (e.pointerType === "touch" && !el.matches(":disabled")) { lifted = e.timeStamp; act(e); } });
+  el.addEventListener("click", (e) => { if (!(e.detail && e.timeStamp - lifted < 500)) act(e); });
+}
 const buttons = game.deck.map((_, i) => {
   const b = document.createElement("button");
   b.type = "button";
   b.className = "tile";
   b.style.setProperty("--i", i);
-  b.addEventListener("click", () => flip(i));
+  press(b, () => flip(i));
   $("board").append(b);
   return b;
 });
@@ -222,21 +253,23 @@ function render() {
     b.classList.toggle("match", matched);
     b.classList.toggle("miss", shown && !matched && open.length === 2);
     b.disabled = !ready;
-    b.setAttribute("aria-disabled", String(!ready || shown || open.length === 2));
+    b.setAttribute("aria-disabled", String(!ready || shown));
     b.setAttribute("aria-label", "Tile " + (i + 1) + (shown ? ", " + name + (matched ? ", matched" : "") : ", face down"));
   });
   const won = game.matched.length === faces.length;
   if (!won) $("board").classList.remove("calm");
-  $("replay").hidden = !won;
-  if (won) $("outcome").textContent = "All six pairs! Best score: " + game.best + " moves.";
+  $("replay").hidden = !won; $("outcome").classList.toggle("won", won);
+  if (won) $("outcome").textContent = "All six pairs in\u00a0" + game.moves + "\u00a0moves! Best\u00a0score:\u00a0" + game.best + ".";
 }
 function flip(i) {
   const id = game.deck[i];
-  if (!ready || open.length === 2 || open.includes(i) || game.matched.includes(id)) return;
+  if (!ready || open.includes(i) || game.matched.includes(id)) return;
+  // A quick third tap does not wait for the two open tiles.
+  if (open.length === 2) { clearTimeout(closing); open = []; }
   open.push(i);
   buttons[i].classList.remove("calm"); $("board").classList.remove("deal");
   if (open.length === 1) {
-    $("outcome").textContent = faces[id] + " — pick another tile.";
+    $("outcome").textContent = faces[id] + ". Pick another tile.";
     if (!started) { started = true; save(); }
   } else {
     game.moves++;
@@ -246,13 +279,17 @@ function flip(i) {
       $("outcome").textContent = faces[id] + " pair!";
       if (game.matched.length === faces.length) game.best = Math.min(game.best ?? game.moves, game.moves);
     } else {
-      $("outcome").textContent = faces[game.deck[open[0]]] + " and " + faces[id] + " — try again.";
-      setTimeout(() => { open = []; render(); }, 850);
+      $("outcome").textContent = faces[game.deck[open[0]]] + " and " + faces[id] + ". Try again.";
+      closing = setTimeout(() => { open = []; render(); }, 850);
     }
     save();
   }
   render();
+  // After a win the keyboard goes on to Play again, which is hidden until then.
+  if (buttons[i].matches(":focus-visible")) $("replay").focus();
 }
+// A held Enter presses once.
+$("replay").onkeydown = (e) => !(e.repeat && e.key === "Enter");
 $("replay").addEventListener("click", () => {
   game = newRound(game);
   buttons.forEach((b) => b.classList.remove("calm")); $("board").classList.add("deal");
@@ -267,7 +304,7 @@ $("replay").addEventListener("click", () => {
 {
   const still = window.matchMedia("(prefers-reduced-motion: reduce)");
   let playing = false;
-  $("board").addEventListener("click", () => { playing = true; }, true);
+  ["pointerup", "click"].forEach((e) => $("board").addEventListener(e, () => { playing = true; }, true));
   ["moves", "remaining"].forEach((id, k) => {
     const c = $(id);
     let last = c.textContent;
@@ -284,77 +321,122 @@ $("replay").addEventListener("click", () => {
 }
 </script>
 <script>
-let saves = null, writing = false, dirty = false, cursor = null, ownerRead = 0;
+let saves = null, writing = false, dirty = false;
+// A game from elsewhere: its tiles stand still.
+function restore(v) { game = v; started = true; [$("board"), ...buttons].forEach((e) => e.classList.add("calm")); }
+// Tabs of one browser share the game: each change goes to the others at once, so an old tab never saves over a newer one.
+let tabs = { postMessage() {} };
+try { tabs = new BroadcastChannel("bp-tabs:" + location.pathname); } catch (e) { /* blocked like the storage: each tab for itself */ }
+tabs.onmessage = ({ data }) => {
+  clearTimeout(closing); open = []; restore(data);
+  $("outcome").textContent = "Welcome back. Pick a tile.";
+  if (!$("retry").hidden) { $("retry").hidden = true; $("saved").classList.remove("fail"); $("saved").textContent = ""; }
+  render();
+};
+// Two tabs write the same entry: one after the other, each with the game as it is then.
+const inTurn = (action) => (navigator.locks ? navigator.locks.request("pocket-pairs", action) : action());
 async function save() {
   if (!saves) return;
-  dirty = true;
+  dirty = true; tabs.postMessage(game);
   if (writing) return;
   writing = true;
-  $("retry").hidden = true;
+  $("retry").hidden = true; $("saved").classList.remove("fail");
   $("saved").textContent = "Saving…";
   try {
     while (dirty) {
       dirty = false;
-      await saves.set("slot1", { ...game, deck: game.deck.slice(), matched: game.matched.slice() });
+      try { await inTurn(async () => { await saves.set("slot1", { ...game, deck: game.deck.slice(), matched: game.matched.slice() }); }); }
+      catch (err) {
+        // Too many moves in a minute (a failed human check is a 429 too): the game goes out when the server says so.
+        if (err.code !== "rate_limited" || err.retryAfter > 9) throw err;
+        dirty = true; await new Promise((next) => setTimeout(next, (err.retryAfter || 2) * 1000));
+      }
     }
     $("saved").textContent = "Game saved.";
-    if (!$("owner-box").hidden) showOwner();
+    if (!$("owner-box").hidden && !$("owner-box").querySelector("button:disabled, [data-sure]")) showOwner();
   } catch (err) {
     $("saved").textContent = "Game not saved. You can keep playing. " + err.message;
-    $("retry").hidden = false;
+    $("retry").hidden = false; $("saved").classList.add("fail");
   } finally { writing = false; }
 }
-$("retry").addEventListener("click", save);
+// Leaving would lose moves the server has not confirmed or has refused: the browser asks first.
+addEventListener("beforeunload", (e) => { if (writing || !$("retry").hidden) e.preventDefault(); });
+// The pressed button goes, so the keyboard goes on with the game.
+$("retry").addEventListener("click", () => { save(); (buttons.find((b) => !b.classList.contains("face")) || $("replay")).focus({ preventScroll: true }); });
+// The status line: below the list, after a failed Remove in its row (`at`).
+const ownerLine = $("owner-status");
+function ownerSay(text, at = $("owner-box")) { at.append(ownerLine); ownerLine.textContent = text; }
+// Remove asks first: a slip or a row that moved takes nothing away. The question goes after 4 seconds.
+let gone;
+function ask(b, sure = true) {
+  clearTimeout(b.wait); b.style.minWidth = b.offsetWidth + "px";
+  b.toggleAttribute("data-sure", sure); b.textContent = sure ? "Sure?" : "Remove";
+  if (sure) { gone = performance.now(); b.wait = setTimeout(ask, 4000, b, false); }
+}
 function ownerRow(d) {
-  const li = document.createElement("li"), text = document.createElement("span"), button = document.createElement("button");
+  const li = document.createElement("li"), text = document.createElement("span"), info = document.createElement("small"), rm = document.createElement("button");
   const v = d.value;
-  text.textContent = (d.visitor ? "Visitor " + d.visitor : "Author") +
-    (valid(v) ? " · " + v.matched.length + " of 6 pairs · " + v.moves + " moves" : " · Saved game");
-  button.type = "button";
-  button.className = "action";
-  button.textContent = "Remove";
-  button.addEventListener("click", async () => {
-    button.disabled = true;
-    try { await saves.removeById(d.id); await showOwner(); }
-    catch (err) { button.disabled = false; $("owner-status").textContent = err.message; }
+  info.textContent = valid(v) ? v.matched.length + " of 6 pairs · " + v.moves + (v.moves === 1 ? " move" : " moves") : "Saved game";
+  text.append(d.visitor ? "Visitor " + d.visitor : "Author", info);
+  rm.type = "button"; rm.className = "action"; rm.textContent = "Remove";
+  // A held Enter presses once.
+  rm.onkeydown = (e) => !(e.repeat && e.key === "Enter");
+  rm.addEventListener("click", async () => {
+    // A double press, or the row just moved.
+    if (performance.now() - gone < 500) return;
+    if (!("sure" in rm.dataset)) return ask(rm);
+    ask(rm, false); rm.disabled = true;
+    try {
+      await saves.removeById(d.id);
+      ownerSay("Removed.");
+      const next = li.nextElementSibling || li.previousElementSibling;
+      li.remove(); gone = performance.now(); (next ? next.lastChild : ownerLine).focus();
+    } catch (err) { rm.disabled = false; rm.focus(); ownerSay(err.message, li); li.scrollIntoView({ block: "nearest" }); }
   });
-  li.append(text, button);
+  li.append(text, rm);
   return li;
 }
-async function showOwner(more = false) {
-  const generation = ++ownerRead;
-  $("owner-more").hidden = true;
+let ownerNext = null;
+async function showOwner(more) {
+  const was = gone;
   try {
-    const docs = await saves.list({ all: true, limit: 50, order: "-updatedAt", cursor: more ? cursor : null });
-    if (generation !== ownerRead) return;
+    const docs = await saves.list({ all: true, limit: 50, order: "-updatedAt", cursor: more ? ownerNext : null });
+    // Read before the last Remove: that game must not come back.
+    if (gone !== was && !more) return;
     if (!more) $("owner-list").replaceChildren();
-    $("owner-list").append(...docs.map(ownerRow));
-    cursor = docs.next;
-    $("owner-more").hidden = !cursor;
-    $("owner-status").textContent = $("owner-list").childElementCount ? "" : "No saved games yet.";
-  } catch (err) {
-    if (generation === ownerRead) { $("owner-status").textContent = err.message; $("owner-more").hidden = !cursor; }
-  }
+    const rows = docs.map(ownerRow);
+    $("owner-list").append(...rows);
+    // After Show more the first new row gets the focus.
+    if (more) rows[0]?.lastChild.focus({ preventScroll: true });
+    ownerNext = docs.next; $("owner-more").hidden = !docs.next;
+    ownerSay($("owner-list").childElementCount ? "" : "No saved games yet.");
+  } catch (err) { ownerSay(err.message); }
 }
-$("owner-more").addEventListener("click", () => showOwner(true));
+$("owner-more").addEventListener("click", async ({ target }) => {
+  target.disabled = true; await showOwner(true); target.disabled = false;
+  if (document.activeElement === document.body) target.focus();
+});
 async function start() {
   render();
   try {
-    const s = window.bp && await bp.state();
-    if (!s) throw new Error("Saving is unavailable here.");
+    // A short failure is asked once more. `never`: this copy cannot save at all, then the SDK answers without asking.
+    let s = window.bp && await bp.state(), never = Boolean(window.bp);
+    if (never && !s) { setTimeout(() => { never = false; }); s = await bp.state(); }
+    if (!s) throw new Error(!never ? "Saving is not available right now. Reload the page or try again later." : bp.state.reason === "embedded" ? "Open this page in its own tab to keep your game." : "This copy does not save games.");
     const collection = s.col("saves");
     const previous = await collection.get("slot1");
     if (previous !== null && !valid(previous)) throw new Error("The saved game could not be restored.");
-    if (previous) { game = previous; started = true; [$("board"), ...buttons].forEach((e) => e.classList.add("calm")); }
+    // Another tab may have sent its newer game meanwhile.
+    if (previous && !started) restore(previous);
     saves = collection;
     $("saved").textContent = previous ? "Saved game restored." : "";
-    $("outcome").textContent = previous ? "Welcome back. Pick a tile." : "Pick any tile to start.";
     if (s.onRole) s.onRole((r) => { const own = r === "owner"; $("owner-strip").hidden = $("owner-box").hidden = !own; if (own) showOwner(); });
   } catch (err) {
     $("privacy").hidden = true;
-    $("saved").textContent = "You can play without saving. " + err.message;
+    $("saved").textContent = err.message + " You can play without saving.";
   }
   ready = true;
+  $("outcome").textContent = started ? "Welcome back. Pick a tile." : "Pick any tile to start.";
   render();
 }
 start();

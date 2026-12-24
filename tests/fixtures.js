@@ -1,0 +1,212 @@
+// One template on a local Page data server: own port, own data, any number of visitors, no outside host.
+// By hand: node tests/fixtures.js <slug>
+import { chromium, expect, test as base } from '@playwright/test';
+import { createDev } from 'brewpage-data/dev';
+import { randomBytes } from 'node:crypto';
+import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { createServer } from 'node:http';
+import { tmpdir } from 'node:os';
+import { basename, dirname, join, resolve } from 'node:path';
+
+export { expect };
+
+const TEMPLATES = join(import.meta.dirname, '..', 'templates');
+// Says who the visitor is on the local server: `v:<name>` or `owner`.
+const COOKIE = 'bp-dev-v';
+// Second wall behind the routes, for sockets too: no name but localhost resolves.
+const LOCAL_ONLY = '--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE localhost, EXCLUDE 127.0.0.1';
+// A request to an outside host, stopped by the routes or, for a socket, by the second wall.
+const OUTSIDE = /^outside request|ERR_NAME_NOT_RESOLVED/;
+const PUBLIC = /^https:\/\/brewpage\.app\/(js\/state[\w-]*\.js|vendor\/three\/[\w./-]+\.js)$/;
+
+// Public scripts are read once per worker.
+const scripts = new Map();
+async function publicScript(url) {
+    if (!scripts.has(url)) {
+        const answer = await fetch(url);
+        if (!answer.ok) throw new Error(`${url} answered ${answer.status}`);
+        scripts.set(url, await answer.text());
+    }
+    return scripts.get(url);
+}
+
+// Settings come from the page's own bp-template-state block, with `demo` from demo.json (the page as BrewPage demonstrates it).
+async function serve(slug, demo) {
+    const dir = join(TEMPLATES, slug);
+    const block = readFileSync(join(dir, 'index.html'), 'utf8').match(/<script type="application\/json" id="bp-template-state">(.*?)<\/script>/s);
+    const state = JSON.parse(demo ? readFileSync(join(dir, 'demo.json'), 'utf8') : block?.[1] ?? '{}');
+    // The local server insists on server code: a page without any gets an endpoint nobody calls.
+    const stub = existsSync(join(dir, 'lambda.js')) ? {} : { source: 'export const endpoints = { none() {} };' };
+    const dev = await createDev({ dir, kind: 'html', state, ...stub });
+    const { url } = await dev.listen();
+    const wrapper = createServer((_, res) => res.setHeader('content-type', 'text/html; charset=utf-8').end(wrapperPage(slug, url)));
+    await new Promise((done) => { wrapper.listen(0, '127.0.0.1', done); });
+    const close = async () => {
+        wrapper.close();
+        wrapper.closeAllConnections();
+        await dev.close();
+    };
+    const fileLists = Object.entries(state.collections ?? {}).filter(([, list]) => list.files).map(([name]) => [name, true]);
+    return { slug, dev, url, framedUrl: `http://localhost:${wrapper.address().port}/`, close, fileLists, files: new Map() };
+}
+
+// Another port is the same site but another origin, like brewpage.app around <name>.brewpage.app.
+function wrapperPage(slug, url) {
+    const downloads = slug === 'file-drop' ? 'allow-downloads' : '';
+    return `<!doctype html><title>Framed</title><meta name="viewport" content="width=device-width, initial-scale=1">
+<style>:root { color-scheme: light dark } body { margin: 1rem } iframe { display: block; width: 100%; height: 640px; border: 0 }</style>
+<iframe title="Page" src="${url}" allow="clipboard-write; fullscreen"
+sandbox="allow-scripts allow-forms allow-popups allow-popups-to-escape-sandbox allow-modals allow-same-origin ${downloads}"></iframe>`;
+}
+
+// The local server takes no uploads: lists with `files: true` get theirs answered here, readable by their visitor and the author.
+async function answerFiles(context, { url, fileLists, files }) {
+    await context.route(`${url}_bp/state/v1`, async (route) => {
+        const response = await route.fetch();
+        await route.fulfill({ response, json: { ...await response.json(), files: Object.fromEntries(fileLists) } });
+    });
+    await context.route(/\/_bp\/state\/v1\/[\w-]+\/_files(\/|$)/, async (route) => {
+        const request = route.request();
+        const { pathname } = new URL(request.url());
+        const visitor = (await context.cookies(url)).find((cookie) => cookie.name === COOKIE)?.value;
+        if (request.method() === 'POST') {
+            const headers = request.headers(), body = request.postDataBuffer();
+            const id = randomBytes(16).toString('base64url'), contentType = headers['content-type'];
+            files.set(`${pathname}/${id}`, { body, contentType, visitor });
+            const name = decodeURIComponent(headers['x-bp-name']);
+            const json = { id, url: `${pathname}/${id}`, name, contentType, sizeBytes: body.length, createdAt: new Date().toISOString() };
+            return route.fulfill({ status: 201, json });
+        }
+        const file = files.get(pathname);
+        if (!file || ![file.visitor, 'owner'].includes(visitor)) {
+            return route.fulfill({ status: 404, json: { status: 404, code: 'STATE_NOT_FOUND', message: 'Not found.' } });
+        }
+        if (request.method() !== 'DELETE') return route.fulfill({ body: file.body, contentType: file.contentType });
+        files.delete(pathname);
+        return route.fulfill({ status: 204 });
+    });
+}
+
+// Makes a browser context one visitor of the served page; every problem it meets goes to `report`.
+async function enter(context, site, visitor, report) {
+    const value = visitor === 'owner' ? 'owner' : `v:${visitor}`;
+    await context.addCookies([{ name: COOKIE, value, url: site.url, httpOnly: true, sameSite: 'Strict' }]);
+    context.on('weberror', (e) => report(`page error: ${e.error().stack ?? e.error()}`));
+    context.on('console', (message) => {
+        const { url } = message.location();
+        // Reading an entry that is not there yet is a normal 404 of Page data.
+        const absent = url.startsWith(`${site.url}_bp/state/v1/`) && message.text().includes('status of 404');
+        if (message.type() === 'error' && !absent) report(`console error: ${message.text()} (${url})`);
+    });
+    await context.route('**/*', async (route) => {
+        const url = route.request().url();
+        if (url.startsWith(site.url) || url === site.framedUrl) return route.continue();
+        if (PUBLIC.test(url)) {
+            const body = await publicScript(url);
+            return route.fulfill({ body, contentType: 'text/javascript', headers: { 'access-control-allow-origin': '*' } });
+        }
+        report(`outside request: ${route.request().method()} ${url}`);
+        return route.abort('blockedbyclient');
+    });
+    if (site.fileLists.length) await answerFiles(context, site);
+}
+
+async function leave(context) {
+    await context.unrouteAll({ behavior: 'ignoreErrors' });
+    await context.close();
+}
+
+// The four rows of width, theme and way of acting: `touch` on a phone, `keys` on a desktop.
+export const matrix = (touch, keys) => [[375, touch], [1280, keys]]
+    .flatMap(([width, act]) => ['light', 'dark'].map((theme) => ({ width, theme, act })));
+
+export const test = base.extend({
+    launchOptions: [{ args: [LOCAL_ONLY] }, { option: true, scope: 'worker' }],
+    // test.use({ demo: true }) serves the page with the settings of demo.json.
+    demo: [false, { option: true }],
+    app: async ({ browser, demo }, use, testInfo) => {
+        const site = await serve(basename(dirname(testInfo.file)), demo);
+        const problems = [], expected = [], contexts = [];
+        // Page -> names its pictures may have; the last one opened comes last.
+        const pictures = new Map();
+        const app = {
+            // A new browser of this visitor, resolves to its page. framed: the template is in page.frameLocator('iframe').
+            // now: the time its clock shows when the page opens; page.clock moves it on.
+            async open({ visitor = 'ada', framed = false, width = 1280, theme = 'light', reducedMotion = false, now } = {}) {
+                const phone = width < 768;
+                const context = await browser.newContext({
+                    viewport: { width, height: phone ? 812 : 800 }, hasTouch: phone, colorScheme: theme,
+                    reducedMotion: reducedMotion ? 'reduce' : 'no-preference', locale: 'en-US', timezoneId: 'UTC',
+                });
+                contexts.push(context);
+                await enter(context, site, visitor, (problem) => problems.push(problem));
+                const page = await context.newPage();
+                pictures.set(page, (framed ? ['framed'] : ['start', 'done', 'error', 'author']).map((moment) => `${width}-${theme}-${moment}`));
+                if (now !== undefined) await page.clock.install({ time: now });
+                await page.goto(framed ? site.framedUrl : site.url);
+                return page;
+            },
+            visitor: (name, options) => app.open({ ...options, visitor: name }),
+            owner: (options) => app.open({ ...options, visitor: 'owner' }),
+            // What the server holds now: [{ id, key, value, visitor, version, createdAt, updatedAt }], oldest first.
+            entries: (list) => site.dev.data.list(list),
+            // Messages the page's server code sent to its author.
+            notices: () => site.dev.notices(),
+            // Console or page error this test causes on purpose; it must come, any other one and any outside request fails the test.
+            expectError: (pattern) => { expected.push(pattern); },
+            // Opens `page` again as a copy that cannot save: 404 = published without Page data, 503 = not available right now.
+            async withoutPageData(page, status = 404) {
+                await page.route('**/_bp/state/v1', (route) => route.fulfill({ status, json: { status, message: 'Not available.' } }));
+                app.expectError(new RegExp(`status of ${status}`));
+                await page.reload();
+            },
+            // Picture of the page opened last, or of `page`. Saved only when SHOTS_DIR is set.
+            async shot(name, page = [...pictures.keys()].at(-1)) {
+                const names = pictures.get(page);
+                if (!names.includes(name)) throw new Error(`shot "${name}" does not fit this page: ${names.join(', ')}`);
+                if (!process.env.SHOTS_DIR) return;
+                const path = resolve(process.env.SHOTS_DIR, site.slug, `${name}.png`);
+                await page.screenshot({ path, fullPage: true, animations: 'disabled' });
+            },
+        };
+        try {
+            await use(app);
+        } finally {
+            await Promise.all(contexts.map(leave));
+            await site.close();
+        }
+        const surprises = problems.filter((problem) => OUTSIDE.test(problem) || !expected.some((pattern) => problem.match(pattern)));
+        const missing = expected.filter((pattern) => !problems.some((problem) => problem.match(pattern)));
+        expect({ surprises, missing }, 'errors of the page, requests to outside hosts, expected errors that never came').toEqual({ surprises: [], missing: [] });
+    },
+});
+
+if (import.meta.main) {
+    const slug = process.argv[2];
+    if (!slug || !existsSync(join(TEMPLATES, slug, 'index.html'))) {
+        console.error('usage: node tests/fixtures.js <slug>');
+        process.exit(2);
+    }
+    const site = await serve(slug);
+    const profile = mkdtempSync(join(tmpdir(), 'brewpage-templates-'));
+    const context = await chromium.launchPersistentContext(profile, {
+        args: [LOCAL_ONLY, '--remote-debugging-port=0'], handleSIGINT: false, handleSIGTERM: false, handleSIGHUP: false,
+    });
+    const stop = async () => {
+        await leave(context);
+        await site.close();
+        rmSync(profile, { recursive: true, force: true });
+    };
+    for (const signal of ['SIGINT', 'SIGTERM', 'SIGHUP']) process.once(signal, stop);
+    await enter(context, site, 'ada', console.log);
+    // The switch only changes the cookie; another person's browser also holds nothing the page stored.
+    await context.route('**/_bp/dev/api/as', async (route) => {
+        const frames = context.pages().flatMap((page) => page.frames()).filter((frame) => frame.url().startsWith(site.url));
+        await Promise.all(frames.map((frame) => frame.evaluate(() => { localStorage.clear(); sessionStorage.clear(); })));
+        await route.continue();
+    });
+    await context.pages()[0].goto(site.url);
+    const [port] = readFileSync(join(profile, 'DevToolsActivePort'), 'utf8').split('\n');
+    console.log(`Page      ${site.url}\nFramed    ${site.framedUrl}\nVisitor   ${site.url}_bp/dev/ switches it`);
+    console.log(`Browser   http://127.0.0.1:${port} (remote debugging)\nCtrl+C ends both.`);
+}

@@ -1,0 +1,17 @@
+{
+  "name": "brewpage-templates",
+  "description": "Page templates for BrewPage and the browser tests that keep them working",
+  "private": true,
+  "type": "module",
+  "license": "SEE LICENSE IN LICENSE",
+  "engines": {
+    "node": ">=26.15.1"
+  },
+  "scripts": {
+    "test": "node tests/run.js"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.1",
+    "brewpage-data": "0.4.0"
+  }
+}

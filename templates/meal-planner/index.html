@@ -52,10 +52,13 @@ input:focus-visible, button:focus-visible, a:focus-visible { outline: 2px solid 
 .seg { display: grid; grid-template-columns: 2fr 3fr; margin-bottom: 1rem; padding: 3px; border-radius: 12px; background: var(--soft); }
 .seg button { min-height: 38px; padding: .3rem .5rem; background: transparent; color: var(--muted); }
 .seg button[aria-pressed="true"] { background: var(--card); color: var(--ink); box-shadow: 0 1px 3px rgb(60 20 10 / .2); }
+.seg i:empty { visibility: hidden; }
 .seg i { position: relative; display: inline-block; min-width: 1.5rem; margin-left: .3rem; padding: 0 .4rem; border-radius: 999px; background: var(--accent); color: var(--accent-ink); font-size: .8rem; font-style: normal; font-variant-numeric: tabular-nums; }
 @media screen and (max-width: 759.98px) { [data-tab="week"] #list-box, [data-tab="list"] #week-box { display: none; } }
 h2 { margin: 0; font-size: 1.35rem; line-height: 1.3; }
-.week-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .25rem 1rem; }
+.week-top { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem .5rem; }
+.week-top h2 { margin-right: auto; }
+@media (max-width: 419.98px), (min-width: 760px) and (max-width: 799.98px) { .week-top button { padding-inline: .5rem; font-size: .9rem; } }
 /* The week: a day label and a dinner card per evening; the dish list opens inside the evening. */
 .days { list-style: none; margin: .75rem 0 0; padding: 0; display: grid; gap: .5rem; }
 .day { display: grid; grid-template-columns: 3rem 1fr; align-items: center; column-gap: .5rem; }
@@ -69,7 +72,7 @@ h2 { margin: 0; font-size: 1.35rem; line-height: 1.3; }
 .dinner[aria-expanded="true"]::after { transform: translateY(25%) rotate(225deg); }
 .dinner.empty { border-style: dashed; background: transparent; color: var(--muted); }
 .today .dinner { border-color: var(--accent); }
-.dishes { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: .4rem; margin: .4rem 0 .25rem; padding: .5rem; border-radius: 14px; background: var(--soft); }
+.dishes { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: .4rem; margin: .4rem 0 .25rem; padding: .5rem; border-radius: 14px; background: var(--soft); scroll-margin: .5rem; }
 .dish { display: grid; grid-template-columns: 44px 1fr; align-items: center; gap: .5rem; padding: .35rem .5rem .35rem .35rem; background: var(--card); color: var(--ink); font-size: .88rem; line-height: 1.25; text-align: left; }
 .dish svg { width: 44px; height: 44px; }
 .dish small { display: block; font-weight: 400; color: var(--muted); }
@@ -78,6 +81,9 @@ h2 { margin: 0; font-size: 1.35rem; line-height: 1.3; }
 /* The shopping list: a notepad page, one block per aisle, a whole line ticks. */
 .pad { padding: 1.5rem 1rem 1rem; border: 1px solid var(--line); border-radius: 14px; background: radial-gradient(circle, var(--bg) 3.5px, transparent 4px) 50% 5px / 22px 12px repeat-x var(--card); }
 .pad-top { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 1rem; }
+/* The mark flies left of the count, where the line is empty: below it lies the bar. */
+.count .fly { left: -.6rem; top: .25rem; bottom: auto; }
+.count .fly.down { top: 0; }
 .count { position: relative; margin: 0; font-size: .9rem; color: var(--muted); }
 .count.full { color: var(--ok-ink); font-weight: 600; }
 .count i { font-style: normal; font-variant-numeric: tabular-nums; }
@@ -97,7 +103,7 @@ h2 { margin: 0; font-size: 1.35rem; line-height: 1.3; }
 .row input:checked { border-color: var(--ok-ink); background: var(--ok-ink); }
 .row input:checked::before { content: ""; width: 6px; height: 11px; margin-top: -3px; border: solid var(--card); border-width: 0 2.5px 2.5px 0; transform: rotate(45deg); }
 .row input:checked ~ span { color: var(--muted); text-decoration: line-through; font-weight: 400; }
-.row .x { flex: none; width: 36px; padding: 0; background: transparent; color: var(--muted); font-size: 1.2rem; }
+.row .x { flex: none; min-width: 36px; padding: 0 .4rem; background: transparent; color: var(--muted); font-size: 1.2rem; }
 .row .err { flex: 1 1 100%; margin-bottom: .4rem; }
 .more { display: flex; flex-wrap: wrap; gap: .25rem .5rem; margin-top: 1rem; }
 .more label { flex: 1 1 100%; font-size: .9rem; font-weight: 600; }
@@ -131,6 +137,10 @@ h2 { margin: 0; font-size: 1.35rem; line-height: 1.3; }
 .fly { position: absolute; left: 50%; bottom: 100%; font-size: .75rem; font-weight: 700; line-height: 1.2; white-space: nowrap; pointer-events: none; color: var(--ok-ink); animation: fly .8s ease-out both; }
 .fly.down { top: 100%; bottom: auto; color: var(--muted); animation-name: sink; }
 .fly::before { content: attr(data-t); }
+/* On the tab the mark takes the place of the number in its pill for a moment: it crosses nothing. */
+.seg .fly { inset: 0; line-height: 1.2rem; color: var(--accent-ink); animation: swap .9s both; }
+.seg i:has(.fly) { color: transparent; }
+@keyframes swap { from, to { opacity: 0; } 20%, 80% { opacity: 1; } }
 @keyframes fly { from { opacity: 0; transform: translate(-50%, .15rem); } 25% { opacity: 1; } to { opacity: 0; transform: translate(-50%, -.6rem); } }
 @keyframes sink { from { opacity: 0; transform: translate(-50%, 0); } 25% { opacity: 1; } to { opacity: 0; transform: translate(-50%, .6rem); } }
 /* Notice at the top of the page: slides in, leaves on its own; never takes layout space. */
@@ -142,21 +152,22 @@ h2 { margin: 0; font-size: 1.35rem; line-height: 1.3; }
 @media (prefers-reduced-motion: reduce) { .toast, .meter i, .dinner::after { transition: none; } .fly { display: none; } }
 .note { margin: 0 0 1rem; padding: .6rem .8rem; border-radius: 10px; background: var(--note-bg); color: var(--note); font-size: .9rem; }
 .note a { color: inherit; }
-.off #privacy, .off .saved { display: none; }
+.off #privacy, .off .saved, .off .shared, .alone .shared, main:not(.alone) .solo { display: none; }
 #owner-box h2 { font-size: 1.1rem; margin: .5rem 0 .75rem; display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .5rem; }
 #owner-box h2 small { font: 400 .85rem system-ui, sans-serif; color: var(--muted); }
 #owner-box button { background: transparent; color: var(--ink); border: 1px solid var(--line); }
 #owner-list { list-style: none; margin: 0; padding: 0; display: grid; gap: .5rem; }
-#owner-list li { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; padding: .5rem .5rem .5rem 1rem; background: var(--card); border: 1px solid var(--line); border-radius: 12px; }
-#owner-list li > span { flex: 1 1 12rem; min-width: 0; }
-#owner-list small, #owner-list li.empty { display: block; font-size: .8rem; color: var(--muted); }
-#owner-list .err { flex: 1 1 100%; margin: 0; }
+#owner-list li { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem .75rem; padding: .5rem .5rem .5rem 1rem; background: var(--card); border: 1px solid var(--line); border-radius: 12px; overflow-wrap: anywhere; }
+#owner-list li > span { flex: 1; min-width: 0; }
+#owner-list small { display: block; font-size: .8rem; color: var(--muted); }
+#owner-list #owner-status { flex-basis: 100%; margin: 0; color: inherit; }
+#app [data-sure] { background: var(--accent); color: var(--accent-ink); font-size: 1rem; }
 #owner-more { margin-top: .6rem; }
-.status { min-height: 1.5rem; margin: .75rem 0 0; font-size: .9rem; color: var(--muted); }
-footer { margin-top: 2.5rem; font-size: .85rem; color: var(--muted); text-align: center; }
+.status { margin: .75rem 0 0; font-size: .9rem; color: var(--muted); }
+.status:empty { margin: 0; }
+.status:focus { outline: none; }
+footer { margin-top: 2rem; font-size: .75rem; line-height: 1.4; color: var(--muted); text-align: center; }
 footer p { margin: 0; }
-/* 44 px tap target from inline padding: it never changes the line height. */
-footer a { color: inherit; padding-block: calc((44px - 1em) / 2); }
 /* Inside a frame below 760 px (html.framed, set by the first script): the same parts, tighter. */
 @media (max-width: 759.98px) {
   :where(.framed) main { padding: 1rem .875rem; }
@@ -172,8 +183,7 @@ footer a { color: inherit; padding-block: calc((44px - 1em) / 2); }
   :where(.framed) .dinner { min-height: 62px; padding-block: .25rem; }
   :where(.framed) .dinner svg { width: 52px; height: 52px; }
   :where(.framed) .pad { padding: 1.35rem .875rem .875rem; }
-  :where(.framed) main > footer { margin-top: .75rem; font-size: .8rem; line-height: 1.45; }
-  :where(.framed) footer p { display: inline; }
+  :where(.framed) footer { margin-top: .75rem; }
 }
 /* On paper: the week beside the list on one sheet, empty evenings and open items stay to be filled in by hand. */
 @page { margin: 12mm; }
@@ -183,7 +193,7 @@ footer a { color: inherit; padding-block: calc((44px - 1em) / 2); }
   .table { place-items: start; min-height: 0; margin: 0 0 4mm; padding: 0; background: none; }
   .menu { padding: 0; box-shadow: none; }
   h1 { font-size: 22pt; }
-  .table > svg, .lead, .saved, .seg, .people button, #fill, .more, .foot, .ask, .dishes, .x, .meter, .toast, .err, .note, .dinner::after, #owner-strip, #owner-box, footer { display: none !important; }
+  .table > svg, .lead, .saved, .seg, .people button, #fill, #again, .more, .foot, .ask, .dishes, .x, .meter, .toast, .err, .note, .dinner::after, #owner-strip, #owner-box, footer { display: none !important; }
   .people { position: absolute; top: 2mm; right: 0; margin: 0; }
   .cols { display: grid; grid-template-columns: 64mm 1fr; align-items: start; gap: 8mm; margin: 0; }
   .days { gap: 2mm; margin-top: 2mm; }
@@ -200,7 +210,7 @@ footer a { color: inherit; padding-block: calc((44px - 1em) / 2); }
   .row input:checked::before { width: 1mm; height: 2mm; margin-top: -.5mm; border-width: 0 1.5px 1.5px 0; }
 }
 /* Author view (role owner): the strip on top and the owner block are marked; visitors never get them. */
-#owner-strip { margin: 0 0 1.25rem; padding: .6rem .9rem; border-radius: 10px; background: var(--accent); color: var(--accent-ink); font-size: .9rem; text-align: left; }
+#owner-strip { margin: 0 0 1.25rem; padding: .6rem .9rem; border-radius: 10px; background: var(--accent); color: var(--accent-ink); font-size: .9rem; text-align: left; text-wrap: balance; }
 #owner-box { margin-top: 2rem; padding: 0 1rem 1rem; border: 2px solid var(--accent); border-radius: 14px; background: var(--card); background: color-mix(in srgb, var(--accent) 7%, var(--card)); text-align: left; }
 #owner-box .only-you { display: inline-block; margin: 1rem 0 0; padding: .15rem .6rem; border-radius: 999px; background: var(--accent); color: var(--accent-ink); font-size: .75rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
 </style>
@@ -221,12 +231,12 @@ footer a { color: inherit; padding-block: calc((44px - 1em) / 2); }
   <symbol id="a-basket" viewBox="0 0 96 96"><path d="M20 48C20-6 76-6 76 48" fill="none" stroke="#9a5f2c" stroke-width="5"/><g transform="rotate(20 64 46)"><rect x="57" y="12" width="14" height="42" rx="7" fill="#e6b56c"/><path d="M61 21l6 4M61 30l6 4M61 39l6 4" stroke="#b9783a" stroke-width="2.6" stroke-linecap="round"/></g><path d="M31 24c-4-6-4-11 0-14 3 3 4 8 2 14M34 25c1-6 5-9 10-9-1 5-4 8-9 10" fill="#4b8b39"/><path d="M24 50l5-23q4-4 9 0l5 23z" fill="#f28c28"/><path d="M29 33h5M34 41h5" stroke="#c96a14" stroke-width="2" stroke-linecap="round"/><path d="M44 48c-6-14 0-24 8-27 7 8 8 18 2 27z" fill="#6fae52"/><path d="M50 46c0-7 0-12 2-18" stroke="#b5dba0" stroke-width="2" stroke-linecap="round" fill="none"/><circle cx="58" cy="42" r="9" fill="#cf3b29"/><path d="M54 35l4 2 4-3" fill="none" stroke="#4b8b39" stroke-width="2.6" stroke-linecap="round"/><path d="M12 48h72l-8 34q-1 5-6 5H26q-5 0-6-5z" fill="#c98a48"/><path d="M16 61h64M19 74h58M32 52l4 35M48 52v35M64 52l-4 35" stroke="#a96c31" stroke-width="2.5"/><rect x="9" y="45" width="78" height="9" rx="4.5" fill="#e0a765"/></symbol>
 </svg>
 <main id="app" data-tab="week">
-  <p id="owner-strip" hidden><b>Author view:</b> you see everything visitors saved. Visitors never see the highlighted part.</p>
+  <p id="owner-strip" hidden><b>Author view:</b> you also see the highlighted part below. Visitors never see it.</p>
   <header class="table">
     <svg aria-hidden="true"><use href="#a-pasta"/></svg><svg aria-hidden="true"><use href="#a-fish"/></svg><svg aria-hidden="true"><use href="#a-rice"/></svg><svg aria-hidden="true"><use href="#a-pancake"/></svg>
     <div class="menu">
       <h1>Meal planner</h1>
-      <p class="lead">Pick a dinner for each evening. The ingredients add up into one shopping list, sorted by aisle.</p>
+      <p class="lead">Pick a dinner for each evening. The ingredients add up into one shopping list, sorted by aisle.<span class="shared"> Everybody who sees this week can change it.</span><span class="solo"> You see only your own week here.</span></p>
     </div>
   </header>
 
@@ -238,12 +248,12 @@ footer a { color: inherit; padding-block: calc((44px - 1em) / 2); }
   <p class="saved" id="saved">Loading...</p>
   <div class="seg" role="group" aria-label="Show">
     <button type="button" data-show="week" aria-pressed="true">Week</button>
-    <button type="button" data-show="list" aria-pressed="false">Shopping list<i id="open">0</i></button>
+    <button type="button" data-show="list" aria-pressed="false">Shopping list<i id="open"></i></button>
   </div>
 
   <div class="cols">
     <section id="week-box" aria-labelledby="week-h">
-      <div class="week-top"><h2 id="week-h">This week</h2><button id="fill" type="button" disabled>Fill my week</button></div>
+      <div class="week-top"><h2 id="week-h" tabindex="-1">This week</h2><button class="ghost" id="again" type="button" hidden>New week</button><button id="fill" type="button" disabled>Fill the week</button></div>
       <ol class="days" id="days"></ol>
     </section>
     <section class="pad" id="list-box" aria-labelledby="list-h">
@@ -254,7 +264,7 @@ footer a { color: inherit; padding-block: calc((44px - 1em) / 2); }
       <form class="more" id="more-form">
         <label for="more">Add something else</label>
         <input type="text" id="more" maxlength="40" autocomplete="off" placeholder="Olive oil">
-        <button disabled>Add</button>
+        <button class="ghost" disabled>Add</button>
       </form>
       <div class="foot" id="foot">
         <button class="ghost" id="untick" type="button" disabled>Clear ticks</button>
@@ -262,7 +272,7 @@ footer a { color: inherit; padding-block: calc((44px - 1em) / 2); }
         <button class="ghost" id="print" type="button">Print</button>
       </div>
       <div class="ask" id="ask" hidden>
-        <p>Start a new week? This clears the dinners, the ticks and everything added to the list.</p>
+        <p>Start a new week? This clears the dinners, the ticks and everything added to the list<span class="shared">, for everybody who sees this week</span>.</p>
         <button id="renew-yes" type="button">Yes, new week</button>
         <button class="ghost" id="renew-no" type="button">Keep this week</button>
       </div>
@@ -275,29 +285,41 @@ footer a { color: inherit; padding-block: calc((44px - 1em) / 2); }
 
   <section id="owner-box" aria-labelledby="owner-h" hidden>
     <p class="only-you">Only you</p>
-    <h2 id="owner-h">Who changed the week <small>Only you, the page's owner, see this.</small></h2>
+    <h2 id="owner-h">Who changed the week <small>Only you, this page's author, see this.</small></h2>
     <ul id="owner-list"></ul>
     <button id="owner-more" type="button" hidden>Show more</button>
-    <p class="status" id="owner-status" role="status" aria-live="polite"></p>
+    <p class="status" id="owner-status" role="status" aria-live="polite" tabindex="-1"></p>
   </section>
 
   <footer>
     <p id="privacy">What you enter is saved on BrewPage and can be read by this page's author.</p>
-    <p>Made with a BrewPage template. Make your own: <a href="https://brewpage.app/templates" target="_blank" rel="noopener">brewpage.app/templates</a></p>
-  </footer>
+<!-- gen:links -->
+<style>
+#bp-links { margin: 0 -.3rem; font-size: .75rem; }
+#bp-links a { display: inline-flex; align-items: center; gap: .4em; min-height: 24px; margin-inline: .3rem; padding: 0; vertical-align: top; color: inherit; }
+#bp-links svg { width: 1.2em; height: 1.2em; fill: currentColor; }
+</style>
+<nav id="bp-links" aria-label="About this template">
+<a href="https://brewpage.app/templates/meal-planner" target="_blank" rel="noopener">BrewPage template: Meal planner</a>
+<a href="https://brewpage.app/templates/habit-tracker" target="_blank" rel="noopener">Habit tracker</a> <a href="https://brewpage.app/templates/todo-planner" target="_blank" rel="noopener">To-do planner</a> <a href="https://brewpage.app/templates" target="_blank" rel="noopener">All templates</a>
+<a href="https://github.com/kochetkov-ma/brewpage-templates/tree/main/templates/meal-planner" target="_blank" rel="noopener nofollow"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .5C5.73.5.66 5.58.66 11.84c0 4.95 3.21 9.15 7.67 10.63.56.1.77-.24.77-.54 0-.27-.01-.97-.02-1.9-3.12.68-3.78-1.5-3.78-1.5-.51-1.3-1.25-1.65-1.25-1.65-1.02-.7.08-.68.08-.68 1.13.08 1.72 1.16 1.72 1.16 1 1.72 2.63 1.22 3.28.94.1-.73.39-1.22.71-1.5-2.49-.28-5.11-1.25-5.11-5.54 0-1.22.44-2.22 1.15-3.01-.12-.28-.5-1.42.11-2.96 0 0 .94-.3 3.08 1.15.89-.25 1.85-.37 2.8-.38.95.01 1.91.13 2.8.38 2.14-1.45 3.08-1.15 3.08-1.15.61 1.54.22 2.68.11 2.96.71.79 1.15 1.79 1.15 3.01 0 4.3-2.62 5.25-5.12 5.53.4.35.76 1.02.76 2.07 0 1.49-.01 2.7-.01 3.07 0 .3.2.65.78.54 4.45-1.49 7.66-5.69 7.66-10.63C23.34 5.58 18.26.5 12 .5z"/></svg>Code on GitHub</a>
+<a href="https://github.com/kochetkov-ma/brewpage-templates/tree/main/templates/meal-planner#make-it-with-yasna" target="_blank" rel="noopener nofollow">Make one with a Yasna prompt</a> <a href="https://yasna.bot/en/" target="_blank" rel="noopener nofollow">Yasna, a personal cloud AI agent</a>
+</nav>
+<!-- /gen:links -->
+</footer>
 </main>
 
 <!-- The dishes: the author edits this list. "items" = name, amount for "serves" people, unit (pcs, g, ml, bunch, ...), aisle.
      The same name and unit add up in the list. "art": pasta, soup, tray, taco, rice, potato, fish or pancake. Keep each dish's id. -->
 <script type="application/json" id="recipes">[
-{"id":"r1","name":"Tomato pasta","mins":25,"serves":2,"art":"pasta","items":[["Tomatoes",400,"g","Vegetables"],["Onions",1,"pcs","Vegetables"],["Basil",1,"bunch","Vegetables"],["Pasta",200,"g","Cupboard"]]},
-{"id":"r2","name":"Lentil soup","mins":35,"serves":2,"art":"soup","items":[["Lentils",200,"g","Cupboard"],["Onions",2,"pcs","Vegetables"],["Carrots",3,"pcs","Vegetables"],["Tomatoes",200,"g","Vegetables"],["Bread",1,"loaf","Bakery"]]},
-{"id":"r3","name":"Tray-baked chicken and peppers","mins":45,"serves":2,"art":"tray","items":[["Chicken",400,"g","Fridge"],["Peppers",3,"pcs","Vegetables"],["Potatoes",500,"g","Vegetables"],["Lemon",1,"pcs","Vegetables"]]},
-{"id":"r4","name":"Bean tacos","mins":20,"serves":2,"art":"taco","items":[["Tortillas",6,"pcs","Bakery"],["Beans",400,"g","Cupboard"],["Peppers",1,"pcs","Vegetables"],["Yoghurt",150,"g","Fridge"],["Lemon",1,"pcs","Vegetables"]]},
-{"id":"r5","name":"Egg fried rice","mins":20,"serves":2,"art":"rice","items":[["Rice",200,"g","Cupboard"],["Eggs",3,"pcs","Fridge"],["Peas",150,"g","Fridge"],["Carrots",1,"pcs","Vegetables"]]},
-{"id":"r6","name":"Baked potatoes with beans","mins":60,"serves":2,"art":"potato","items":[["Potatoes",600,"g","Vegetables"],["Beans",400,"g","Cupboard"],["Cheese",80,"g","Fridge"]]},
-{"id":"r7","name":"Fish with greens","mins":25,"serves":2,"art":"fish","items":[["Fish",300,"g","Fridge"],["Green beans",250,"g","Vegetables"],["Potatoes",400,"g","Vegetables"],["Lemon",1,"pcs","Vegetables"]]},
-{"id":"r8","name":"Pancake supper","mins":30,"serves":2,"art":"pancake","items":[["Flour",200,"g","Cupboard"],["Eggs",2,"pcs","Fridge"],["Milk",300,"ml","Fridge"],["Apples",2,"pcs","Vegetables"]]}
+{"id":"r1","name":"Tomato pasta","mins":25,"serves":2,"art":"pasta","items":[["Tomatoes",400,"g","Fruit and vegetables"],["Onions",1,"pcs","Fruit and vegetables"],["Basil",1,"bunch","Fruit and vegetables"],["Pasta",200,"g","Cupboard"]]},
+{"id":"r2","name":"Lentil soup","mins":35,"serves":2,"art":"soup","items":[["Lentils",200,"g","Cupboard"],["Onions",2,"pcs","Fruit and vegetables"],["Carrots",3,"pcs","Fruit and vegetables"],["Tomatoes",200,"g","Fruit and vegetables"],["Bread",1,"loaf","Bakery"]]},
+{"id":"r3","name":"Tray-baked chicken and peppers","mins":45,"serves":2,"art":"tray","items":[["Chicken",400,"g","Fridge"],["Peppers",3,"pcs","Fruit and vegetables"],["Potatoes",500,"g","Fruit and vegetables"],["Lemon",1,"pcs","Fruit and vegetables"]]},
+{"id":"r4","name":"Bean tacos","mins":20,"serves":2,"art":"taco","items":[["Tortillas",6,"pcs","Bakery"],["Beans",400,"g","Cupboard"],["Peppers",1,"pcs","Fruit and vegetables"],["Yoghurt",150,"g","Fridge"],["Lemon",1,"pcs","Fruit and vegetables"]]},
+{"id":"r5","name":"Egg fried rice","mins":20,"serves":2,"art":"rice","items":[["Rice",200,"g","Cupboard"],["Eggs",3,"pcs","Fridge"],["Peas",150,"g","Fridge"],["Carrots",1,"pcs","Fruit and vegetables"]]},
+{"id":"r6","name":"Baked potatoes with beans","mins":60,"serves":2,"art":"potato","items":[["Potatoes",600,"g","Fruit and vegetables"],["Beans",400,"g","Cupboard"],["Cheese",80,"g","Fridge"]]},
+{"id":"r7","name":"Fish with greens","mins":25,"serves":2,"art":"fish","items":[["Fish",300,"g","Fridge"],["Green beans",250,"g","Fruit and vegetables"],["Potatoes",400,"g","Fruit and vegetables"],["Lemon",1,"pcs","Fruit and vegetables"]]},
+{"id":"r8","name":"Pancake supper","mins":30,"serves":2,"art":"pancake","items":[["Flour",200,"g","Cupboard"],["Eggs",2,"pcs","Fridge"],["Milk",300,"ml","Fridge"],["Apples",2,"pcs","Fruit and vegetables"]]}
 ]</script>
 <script type="application/json" id="bp-template-state">{"collections":{"week":{"mode":"shared","maxDocsPerVisitor":1,"choices":{"tick":["0","1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30","31"]}}}}</script>
 <script>
@@ -391,11 +413,12 @@ function mine(cells, others, id) {
 const nextTick = (was) => String(((was ? was.tick | 0 : Math.random() * 32) + 1) & 31);
 const value = (won, k) => (won[k] ? won[k][1] : "");
 const dinners = (won, recipes) => DAYS.map((_, d) => { const id = value(won, "d." + d); return recipes.has(id) ? id : ""; });
-// Only the sum is rounded: g and ml to the nearest 5, kg and l to one decimal, everything else up to the next half.
-const rounded = (n, unit) => (unit === "g" || unit === "ml" ? Math.max(5, Math.round(n / 5) * 5) : /^(kg|l)$/i.test(unit) ? Math.max(1, Math.round(n * 10)) / 10 : Math.ceil(n * 2 - 1e-9) / 2);
-// Plural for lower-case Latin words only.
+// Only the sum is rounded: g and ml to the nearest 5, kg and l to one decimal, everything counted up to the next whole one.
+const rounded = (n, unit) => (unit === "g" || unit === "ml" ? Math.max(5, Math.round(n / 5) * 5) : /^(kg|l)$/i.test(unit) ? Math.max(1, Math.round(n * 10)) / 10 : Math.ceil(n - 1e-9));
+// From 1,000 g and ml on in kg and l. Plural for lower-case Latin words only.
 function amount(n, unit) {
-  const num = n % 1 === .5 ? (n > 1 ? Math.floor(n).toLocaleString("en-US") : "") + "½" : n.toLocaleString("en-US");
+  if (n >= 1000 && /^(g|ml)$/.test(unit)) return amount(+(n / 1000).toFixed(2), unit === "g" ? "kg" : "l");
+  const num = n.toLocaleString("en-US");
   if (unit === "pcs") return num;
   return num + " " + (n <= 1 || !/^[a-z]+$/.test(unit) || /^(k?g|m?l|[cd]l|tsp|tbsp|oz|lb|cm)$/.test(unit) ? unit : unit.replace(/f$/, "v").replace(/(v|s|x|ch|sh)$/, "$1e") + "s");
 }
@@ -411,7 +434,7 @@ function shopping(recipes, won) {
   list.forEach((r) => (r.need = rounded(r.need, r.unit)));
   const extras = Object.keys(won).filter((k) => EXTRA.test(k) && value(won, k)).sort((a, b) => won[a][0] - won[b][0] || (a < b ? -1 : 1));
   for (const k of extras) list.push({ key: "t." + k, name: value(won, k), unit: "", aisle: "Also", need: 1, extra: k });
-  for (const r of list) { r.have = value(won, r.key) || 0; r.done = r.have >= r.need; }
+  for (const r of list) { const have = value(won, r.key); r.have = have ? rounded(have, r.unit) : 0; r.done = r.have >= r.need; }
   return list;
 }
 // Dishes for the empty evenings; one comes back only after every dish was used.
@@ -451,7 +474,7 @@ function pick(d) {
   if (d < 0) days[open].b.focus(); else { dishes.setAttribute("aria-label", "Dinner for " + DAYS[d]); days[d].li.append(dishes); }
   open = d; dishes.hidden = d < 0;
   view();
-  if (d >= 0) days[d].b.scrollIntoView({ block: "nearest" });
+  if (d >= 0) dishes.scrollIntoView({ block: "nearest" });
 }
 dishes.addEventListener("click", (e) => {
   const b = e.target.closest("button"), id = b && b.dataset.dish, d = open;
@@ -474,7 +497,8 @@ function viewWeek() {
   });
   dishes.querySelectorAll(".dish").forEach((b) => b.setAttribute("aria-pressed", open >= 0 && b.dataset.dish === days[open].id));
   $("off").hidden = open < 0 || !days[open].id;
-  $("fill").disabled = !ready || !RECIPES.size || days.every((x) => x.id);
+  // "Fill the week" keeps its place, so a double press never lands on "New week".
+  $("fill").disabled = !ready || !RECIPES.size || days.every((x) => x.id); $("again").hidden = !days.some((x) => x.id);
 }
 // Same nodes in the same order are left alone, so a ticked line keeps its focus.
 function place(box, nodes) {
@@ -488,7 +512,12 @@ function itemOf(r) {
   li.querySelector("input").addEventListener("change", (e) => { const x = list.find((y) => y.key === r.key); change({ [r.key]: e.target.checked ? x.need : 0 }, "", li.firstElementChild); });
   const x = li.querySelector(".x");
   x.hidden = !r.extra; x.setAttribute("aria-label", "Remove " + r.name);
-  x.addEventListener("click", () => { change({ [r.extra]: "", [r.key]: 0 }, "Removed: " + r.name + ".", $("more-form")); $("list-h").focus(); });
+  x.addEventListener("click", () => {
+    if (!meant(x)) return;
+    const next = li.nextElementSibling || li.previousElementSibling;
+    change({ [r.extra]: "", [r.key]: 0 }, "Removed: " + r.name + ".", $("more-form"));
+    (next ? next.lastChild : $("more-form").querySelector("button")).focus({ preventScroll: true });
+  });
   return li;
 }
 function viewList() {
@@ -510,7 +539,7 @@ function viewList() {
   count.classList.toggle("full", list.length > 0 && !left);
   if (list.length && !left) count.textContent = "Everything is in the basket.";
   else count.replaceChildren(...(list.length ? [el("i", "", n), " of " + list.length + " in the basket"] : []));
-  $("open").textContent = left; $("meter").style.transform = "scaleX(" + (list.length ? n / list.length : 0) + ")";
+  $("open").textContent = ready ? left : ""; $("meter").style.transform = "scaleX(" + (list.length ? n / list.length : 0) + ")";
   // The mark flies at the number in sight: what is left on the phone tab, what is in the basket beside the week.
   if (painted) { if ($("open").offsetParent) bump($("open"), left - before.length + done(before)); else bump(count, n - done(before)); }
   $("none").hidden = list.length > 0;
@@ -529,47 +558,131 @@ function view() {
 <script>
 // The other controls: each turns a press into cells for change().
 const filled = (which) => Object.keys(won).filter((k) => which(k) && value(won, k));
-const empty = (keys, msg) => change(Object.fromEntries(keys.map((k) => [k, k[0] === "t" ? 0 : ""])), msg, $("foot"));
+const empty = (keys, msg, at) => change(Object.fromEntries(keys.map((k) => [k, k[0] === "t" ? 0 : ""])), msg, at);
 const on = (id, fn, type = "click") => $(id).addEventListener(type, fn);
-function cook(d) { const n = (value(won, "p") || PEOPLE) + d; change({ p: n }, "Saved: cooking for " + n + ".", $("saved")); }
+function cook(d) { const n = (value(won, "p") || PEOPLE) + d; change({ p: n }, "Saved: cooking for " + n + ".", $("saved")); if (n === 1) $("many").focus(); if (n === MOST) $("fewer").focus(); }
 on("fewer", () => cook(-1)); on("many", () => cook(1));
 on("fill", () => {
   const was = dinners(won, RECIPES), cells = {};
   fill(was, [...RECIPES.keys()], Math.random).forEach((id, d) => { if (!was[d]) cells["d." + d] = id; });
-  change(cells, "Your week is filled and saved.", $("fill").parentElement);
+  change(cells, "The week is filled and saved.", $("fill").parentElement, true); days[0].b.focus();
 });
 const tabs = document.querySelectorAll("[data-show]");
 tabs.forEach((b) => b.addEventListener("click", () => { $("app").dataset.tab = b.dataset.show; tabs.forEach((x) => x.setAttribute("aria-pressed", x === b)); }));
 on("more-form", (e) => {
-  const text = txt($("more").value, 40), id = Array.from({ length: 6 }, () => Math.floor(Math.random() * 36).toString(36)).join("");
+  const text = txt($("more").value, 40), twin = list.find((r) => r.name.toLowerCase() === text.toLowerCase()), id = Array.from({ length: 6 }, () => Math.floor(Math.random() * 36).toString(36)).join("");
   e.preventDefault(); $("more").focus();
   if (!text) return oops("Write what you need first.", $("more-form"));
+  if (twin) return oops("Already in the list: " + twin.name + ".", $("more-form"));
   $("more").value = ""; change({ ["x." + id]: text }, "Saved: " + text + ".", $("more-form"));
 }, "submit");
-on("untick", () => empty(filled((k) => k[0] === "t"), "Ticks cleared."));
-function ask(yes, next) { $("ask").hidden = !yes; $("foot").hidden = yes; $(next).focus(); }
-on("renew", () => ask(true, "renew-yes")); on("renew-no", () => ask(false, "renew"));
-on("renew-yes", () => { ask(false, "list-h"); empty(filled((k) => k !== "p"), "A new week is ready."); });
+// Remove asks first: a slip or a row that moved takes nothing away. The question goes after 4 seconds.
+let gone;
+function ask(b, sure = true) {
+  clearTimeout(b.wait); b.style.minWidth = b.offsetWidth + "px"; b.word ||= b.textContent; b.says ||= b.getAttribute("aria-label") || b.word;
+  b.toggleAttribute("data-sure", sure); b.textContent = sure ? "Sure?" : b.word; b.setAttribute("aria-label", (sure ? "Sure? " : "") + b.says);
+  if (sure) { gone = performance.now(); b.wait = setTimeout(ask, 4000, b, false); }
+}
+// True at the second press. A double press does not count, nor one on a row that just moved.
+function meant(b) {
+  if (performance.now() - gone < 500) return false;
+  const sure = "sure" in b.dataset; ask(b, !sure); return sure;
+}
+// A held Enter presses once.
+document.addEventListener("keydown", (e) => { if (e.repeat && e.key === "Enter") e.preventDefault(); });
+on("untick", (e) => { if (!meant(e.target)) return; empty(filled((k) => k[0] === "t"), "Ticks cleared.", $("foot")); $("renew").focus({ preventScroll: true }); });
+// "New week" stands over a week with a dinner and under the list; the question opens right below the one pressed.
+let asker = null;
+function renew(e) { asker = e.target; asker.parentElement.after($("ask")); $("ask").hidden = false; $("renew-no").focus(); }
+function asked(next) { $("ask").hidden = true; next.focus(); }
+on("renew", renew); on("again", renew); on("renew-no", () => asked(asker));
+on("renew-yes", () => { asked(asker.closest("section").querySelector("h2")); empty(filled((k) => k !== "p"), "A new week is ready.", asker.parentElement); });
 on("print", () => print());
 // A frame prints cut or not at all.
 $("print").hidden = document.documentElement.classList.contains("framed");
+const plain = (e) => (e && e.message) || "Something went wrong and this wasn't saved. Please try again.";
+const passing = (e) => !e || e.code === "network" || e.code === "rate_limited" || e.status >= 500;
 function ago(iso) {
   const m = Math.round((Date.now() - Date.parse(iso)) / 60000);
   return m < 1 ? "just now" : m < 60 ? m + " min ago" : m < 1440 ? Math.round(m / 60) + " h ago" : new Date(iso).toLocaleDateString();
 }
+// An entry in words, so the author can tell the rows apart: what somebody typed, then the rest.
+function changesOf(c) {
+  const all = Object.keys(c), ticks = all.filter((k) => k[0] === "t" && c[k][1]).length;
+  const says = all.filter((k) => /^[dp]/.test(k)).sort().map((k) => { const v = c[k][1]; return k === "p" ? "for " + v : DAYS[k[2]].slice(0, 3) + ": " + (RECIPES.has(v) ? RECIPES.get(v).name : "free"); });
+  const typed = all.filter((k) => k[0] === "x").sort().map((k) => c[k][1] || "an item removed").join(", "), rest = says.concat(ticks ? ticks + (ticks === 1 ? " tick" : " ticks") : []).join(", ");
+  return [typed, rest || (typed ? "" : "Ticks cleared")];
+}
+document.addEventListener("input", ({ target: t }) => { if (t.maxLength > 0 && t.value.length >= t.maxLength) oops("This field is full: " + t.maxLength + " characters fit.", $("more-form")); });
+function line(text, bad) { $("saved").textContent = text; $("saved").classList.toggle("bad", !!bad); }
+// The author's list follows the others: each reading of the totals reads it too, while it is one page long and nothing is being saved.
+// It is redrawn only if it changed, no question stands and no mouse rests on it; an answer older than the last Remove is dropped.
+const rowKey = (d) => d.id + d.updatedAt;
+function follow() {
+  const list = $("owner-list"), was = gone;
+  const busy = () => gone !== was || $("owner-box").hidden || list.children.length > 50 || $("owner-box").querySelector("button:disabled, [data-sure]") || (matchMedia("(hover: hover)").matches && list.matches(":hover"));
+  const same = (docs) => docs.map(rowKey).join() === [...list.children].map((li) => li.dataset.key).join();
+  // The rows move: the double-press guard starts again.
+  if (!busy()) showOwner(false, (docs) => busy() || same(docs) || void (gone = performance.now()));
+}
+// "Today" moves on in a page left open past midnight.
+setInterval(viewWeek, 60000);
 view();
 </script>
 <script>
+// What this browser keeps: the week while there is no Page data, the open tab and a typed word over a reload.
+const note = $("note"), KEY = "meal-planner-week:" + location.pathname, OFF = "Your week stays in this browser only.", LATER = "Sharing is not available right now. Reload the page or try again later. Until then your week is kept in this browser.";
+try {
+  const [word, tab] = JSON.parse(sessionStorage.getItem(KEY)) || [];
+  $("more").value = word || ""; tabs.forEach((b) => b.dataset.show === tab && b.click());
+} catch (e) { /* nothing kept */ }
+addEventListener("pagehide", () => { try { sessionStorage.setItem(KEY, JSON.stringify([$("more").value, $("app").dataset.tab])); } catch (e) { /* not kept */ } });
+const copy = () => JSON.stringify({ ...saved, at: Date.now() });
+// Without Page data the week stays in this browser (localStorage); `mem`: storage refused, it lasts until a reload.
+function keep(at) { if (mem) return false; try { localStorage.setItem(KEY, copy()); return true; } catch (e) { oops("This browser did not keep your week.", at); return false; } }
+function take(raw) { try { saved = cellsOf(JSON.parse(raw)); } catch (e) { /* unreadable: an empty week */ } view(); }
+function local(text, link) {
+  let raw = null;
+  try { raw = localStorage.getItem(KEY); } catch (e) { mem = true; }
+  take(raw);
+  // Saved in another tab: this one goes on from there.
+  addEventListener("storage", (e) => { if (e.key === KEY && e.newValue) take(e.newValue); });
+  $("app").classList.add("off");
+  note.textContent = mem ? "Your week is not saved here: it lasts until you reload." + (link ? " Open this page in its own tab to save it on BrewPage." : "") : text;
+  if (link) { const a = el("a", "", "Open it"); a.href = location.href; a.target = "_blank"; a.rel = "noopener"; note.append(" ", a); }
+  note.hidden = false; go();
+}
+function go() {
+  ready = true;
+  document.querySelectorAll(".dinner, .more button").forEach((b) => (b.disabled = false));
+  $("none-text").textContent = "Pick a dinner and its ingredients land here.";
+  line("Saves itself."); view();
+}
+// Kept in this browser while saving was away: the copy joins the entry and goes only once that is saved (`carried`).
+// It takes the free cells, and own ones if it is newer; what somebody else picked stays: this visitor could not see it.
+let carried = false;
+function carry() {
+  let c = null;
+  try { c = JSON.parse(localStorage.getItem(KEY)); } catch (e) { /* no copy */ }
+  if (!c) return;
+  const newer = !savedAt || c.at > Date.parse(savedAt), cells = Object.entries(cellsOf(c)).filter(([k]) => !value(won, k) || (newer && won[k][2] === myId)).map(([k, [, v]]) => [k, v]);
+  if (!cells.length) return localStorage.removeItem(KEY);
+  carried = true; change(Object.fromEntries(cells), "Saved.", $("saved"));
+}
+// Each save changes a tick, so totals that differ from the entries read here mean somebody saved: read again.
+const tally = (by) => Object.keys(by || {}).filter((k) => by[k]).sort().map((k) => k + ":" + by[k]).join();
+function known() { const by = {}; for (const t of others.map((o) => o.tick).concat(tick || [])) by[t] = (by[t] || 0) + 1; return tally(by); }
+// A private list gives visitors only their own week: if more people are counted, the page says so. `shared`: others were read once.
+let shared = null, heads = 0;
+function solo() { $("app").classList.toggle("alone", shared === false && heads > +!!myId); }
+</script>
+<script>
 // Page data: shared list "week", one entry per visitor (key "me") with only their own changes, a new tick per save.
-const note = $("note"), KEY = "meal-planner-week:" + location.pathname, OFF = "Saving on BrewPage is not available here right now, so your week is saved for this browser only.";
-const plain = (e) => (e && e.message) || "Something went wrong and this wasn't saved. Please try again.";
-const passing = (e) => !e || e.code === "network" || e.code === "rate_limited" || e.status >= 500;
-let week = null, live = false, mem = false, timer = 0, sent = 0, failing = false, tick = "", heard = null, said = "", spot = null, free = null, chain = Promise.resolve();
-function line(text, bad) { $("saved").textContent = text; $("saved").classList.toggle("bad", !!bad); }
-// Own change: painted at once with 1 + the highest number seen, saved a moment later.
-function change(cells, msg, at) {
+let week = null, live = false, mem = false, timer = 0, sent = 0, failing = false, tick = "", savedAt = "", heard = null, said = "", spot = null, free = null, chain = Promise.resolve();
+// Own change: painted at once with 1 + the highest number seen, saved a moment later. `idea`: it gives way to a dinner somebody picked meanwhile.
+function change(cells, msg, at, idea) {
   if (!ready || !Object.keys(cells).length) return;
-  for (const k in cells) pending[k] = [clock + 1, cells[k]];
+  for (const k in cells) pending[k] = [clock + 1, cells[k], idea];
   if (!week) { saved = mine([saved, pending], [], ""); pending = cellsOf(); view(); if (keep(at) && msg) status.textContent = msg; return; }
   if (msg) said = msg;
   spot = at;
@@ -580,9 +693,12 @@ function change(cells, msg, at) {
 }
 // Changes of 600 ms go out together, one save at a time, at most 30 a minute.
 function send(ms) { if (!timer) timer = setTimeout(push, Math.max(ms, sent + 2100 - Date.now())); }
-function push() { clearTimeout(timer); timer = 0; chain = chain.then(save); }
+// Two tabs of one visitor write the same entry: one after the other.
+function push() { clearTimeout(timer); timer = 0; chain = chain.then(() => (navigator.locks ? navigator.locks.request(KEY, save) : save())); }
 // Phone locked right after a tick: save now.
 document.addEventListener("visibilitychange", () => { if (document.hidden && timer) push(); });
+// The browser asks before a page with an unsaved change is left.
+addEventListener("beforeunload", (e) => { if (free) e.preventDefault(); });
 function settle(batch) {
   for (const k in batch) if (pending[k] === batch[k]) delete pending[k];
   view();
@@ -593,14 +709,14 @@ async function save() {
   if (!Object.keys(batch).length) return;
   sent = Date.now(); said = "";
   try {
-    // The stored entry first: another device of this person may have saved, or the author removed it.
-    const was = await week.get("me"), own = mine([cellsOf(was && was.c), batch], others, myId), t = nextTick(was);
+    await read();
+    const own = mine([saved, batch], others, myId), t = nextTick(myId && { tick });
     const d = await week.set("me", { v: 1, c: own, tick: t });
     myId = d.id; saved = own; tick = t;
     if (msg || failing) status.textContent = msg || "Saved.";
-    failing = false; settle(batch); if (!Object.keys(pending).length) line("All changes saved.");
+    failing = false; settle(batch); if (!Object.keys(pending).length) line("All saved.");
+    if (carried) { carried = false; localStorage.removeItem(KEY); }
     if (!live) await counts();
-    if (!$("owner-box").hidden) showOwner();
   } catch (e) {
     if (passing(e)) {
       said = said || msg;
@@ -610,81 +726,86 @@ async function save() {
     }
     // Refused: typed items go back first, the rest of the batch is tried again.
     const typed = Object.keys(batch).filter((k) => EXTRA.test(k) && batch[k][1]);
-    failing = false; line("Not saved.");
+    failing = carried = false; line("Not saved.");
     settle(typed.length ? Object.fromEntries(typed.map((k) => [k, batch[k]])) : batch);
     oops(e.code === "too_large" ? "The list is full. Remove something to add more." : plain(e), at);
   }
 }
 addEventListener("online", () => { if (failing) push(); });
-// Everybody's entries, page by page; unsaved own changes stay on top.
+// Everybody's entries. Own changes that still wait go one above a newer number, an idea below a dinner that is there.
 async function read() {
   const docs = [];
-  let next = null;
-  do { const page = await week.list({ order: "createdAt", limit: 100, cursor: next }); docs.push(...page); next = page.next; } while (next);
-  const all = docs.map((d) => ({ id: d.id, mine: d.mine === true, c: cellsOf(d.value && d.value.c), tick: d.value && d.value.tick })), own = all.find((d) => d.mine);
-  others = all.filter((d) => !d.mine); myId = own ? own.id : ""; saved = own ? own.c : cellsOf(); tick = own ? own.tick : "";
+  let cursor;
+  do { const page = await week.list({ order: "createdAt", limit: 100, cursor }); docs.push(...page); cursor = page.next; } while (cursor);
+  const all = docs.map((d) => ({ id: d.id, mine: d.mine === true, c: cellsOf(d.value && d.value.c), tick: d.value && d.value.tick, at: d.updatedAt }));
+  others = all.filter((d) => !d.mine);
+  ({ id: myId, c: saved, tick, at: savedAt } = all.find((d) => d.mine) || { id: "", c: cellsOf(), tick: "", at: "" });
+  shared = shared || others.length > 0;
+  const now = merge([...others, { id: myId, c: saved }]);
+  for (const k in pending) { const c = pending[k], [n, v] = now[k] || [0]; c[0] = c[2] && RECIPES.has(v) ? 0 : Math.max(c[0], n + 1); }
   if (ready) view();
-  if (!$("owner-box").hidden) showOwner();
 }
-// Each save changes a tick, so totals that differ from the entries read here mean somebody saved: read again.
-const tally = (by) => Object.keys(by || {}).filter((k) => by[k]).sort().map((k) => k + ":" + by[k]).join();
-function known() { const by = {}; for (const t of others.map((o) => o.tick).concat(tick || [])) by[t] = (by[t] || 0) + 1; return tally(by); }
 function moved(st) {
+  follow();
   const now = tally(st && st.by);
   if (now === heard) return;
-  heard = now;
-  chain = chain.then(() => (now === known() ? null : read())).catch(() => { heard = null; });
+  heard = now; heads = (st && st.count) || 0;
+  chain = chain.then(async () => { if (now !== known()) await read(); solo(); }).catch(() => { heard = null; });
 }
 async function counts() { try { moved(await week.stats({ countBy: "tick" })); } catch (e) { /* the next save asks again */ } }
-// Owner block: one row per visitor, the number of changes only, each with Remove.
-async function showOwner(cursor) {
-  const ul = $("owner-list"), more = $("owner-more"), st = $("owner-status");
-  if (cursor) st.textContent = "";
-  more.disabled = true;
+// Owner block: one row per visitor, what they changed, each with Remove.
+// The status line: below the list, after a failed Remove in its row (`at`).
+const ownerLine = $("owner-status");
+function ownerSay(text, at = $("owner-box")) { at.append(ownerLine); ownerLine.textContent = text; }
+// `keep` (from follow) says whether the rows shown stay.
+let ownerNext = null;
+async function showOwner(more, keep) {
   try {
-    const docs = await week.list({ all: true, order: "createdAt", limit: 50, cursor });
-    if (!cursor) ul.replaceChildren(...(docs.length ? [] : [el("li", "empty", "No changes yet.")]));
-    for (const d of docs) {
-      const n = Object.keys(cellsOf(d.value && d.value.c)).length, who = d.mine === true ? "You" : d.visitor ? "Visitor " + d.visitor : "Author";
-      const li = el("li"), sp = el("span"), b = el("button", "", "Remove");
-      sp.append(el("b", "", who), el("small", "", n + (n === 1 ? " change · " : " changes · ") + ago(d.updatedAt)));
-      b.type = "button"; b.setAttribute("aria-label", "Remove the changes of " + who);
-      b.addEventListener("click", async () => {
-        b.disabled = true;
-        try { await week.removeById(d.id); li.remove(); st.textContent = "Removed."; chain = chain.then(read).catch(() => {}); }
-        catch (e) { oops(plain(e), b); b.disabled = false; }
-      });
-      li.append(sp, b); ul.append(li);
-    }
-    more.hidden = !docs.next; more.onclick = () => showOwner(docs.next);
-  } catch (e) { st.textContent = plain(e); } finally { more.disabled = false; }
+    const docs = await week.list({ all: true, limit: 50, order: "createdAt", cursor: more ? ownerNext : null });
+    if (keep && keep(docs)) return;
+    // The focused row keeps the focus; after Show more the first new row gets it.
+    const at = more ? docs[0]?.id : document.activeElement.dataset.id;
+    if (!more) $("owner-list").replaceChildren();
+    for (const d of docs) $("owner-list").append(ownerRow(d));
+    for (const rm of $("owner-list").querySelectorAll("button")) if (rm.dataset.id === at) rm.focus({ preventScroll: true });
+    ownerNext = docs.next; $("owner-more").hidden = !docs.next;
+    ownerSay($("owner-list").children.length ? "" : "No changes yet.");
+  } catch (e) {
+    if (!keep) ownerSay(plain(e));
+  }
 }
-// Without Page data the week stays in this browser (localStorage); `mem`: storage refused, it lasts until a reload.
-function keep(at) { if (mem) return false; try { localStorage.setItem(KEY, JSON.stringify(saved)); return true; } catch (e) { oops("This browser did not keep your week.", at); return false; } }
-function local(text, link) {
-  let raw = null;
-  try { raw = localStorage.getItem(KEY); } catch (e) { mem = true; }
-  try { saved = cellsOf(JSON.parse(raw)); } catch (e) { /* unreadable: an empty week */ }
-  $("app").classList.add("off");
-  note.textContent = mem ? "Your week is not saved here: it lasts until you reload." + (link ? " Open this page in its own tab to save it on BrewPage." : "") : text;
-  if (link) { const a = el("a", "", "Open it"); a.href = location.href; a.target = "_blank"; a.rel = "noopener"; note.append(" ", a); }
-  note.hidden = false; go();
+function ownerRow(d) {
+  const [typed, rest] = changesOf(cellsOf(d.value && d.value.c)), who = typed + (typed && rest && ", ") + rest, li = el("li"), main = el("span"), rm = el("button", "", "Remove");
+  main.append(el("b", "", typed), who.slice(typed.length), el("small", "", (d.mine === true ? "you" : d.visitor ? "visitor " + d.visitor : "author") + " · " + ago(d.updatedAt)));
+  rm.type = "button"; rm.setAttribute("aria-label", "Remove these changes: " + who); rm.dataset.id = d.id; li.dataset.key = rowKey(d);
+  rm.addEventListener("click", async () => {
+    if (!meant(rm)) return;
+    rm.disabled = true;
+    try {
+      await week.removeById(d.id); ownerSay("Removed.");
+      const next = li.nextElementSibling || li.previousElementSibling;
+      li.remove(); gone = performance.now(); (next ? next.lastChild : ownerLine).focus();
+      chain = chain.then(read).catch(() => {});
+    } catch (e) { rm.disabled = false; rm.focus(); ownerSay(plain(e), li); li.scrollIntoView({ block: "nearest" }); }
+  });
+  li.append(main, rm);
+  return li;
 }
-function go() {
-  ready = true;
-  document.querySelectorAll(".dinner, .more button").forEach((b) => (b.disabled = false));
-  $("none-text").textContent = "Pick a dinner and its ingredients land here.";
-  line("Changes are saved."); view();
-}
+$("owner-more").addEventListener("click", async ({ target }) => {
+  target.disabled = true; await showOwner(true); target.disabled = false;
+  if (document.activeElement === document.body) target.focus();
+});
 // The controls stay disabled until bp.state() and the first read answer, so an early click is never lost.
 async function start() {
-  if (!window.bp) return local(OFF);
-  const s = await bp.state();
-  if (!s) return bp.state.reason === "embedded" ? local("Your week is saved for this browser only. Open this page in its own tab to save it on BrewPage.", true) : local(OFF);
+  if (!window.bp) return local(LATER);
+  // A short failure is asked once more. `never`: this copy cannot save at all, then the SDK answers without asking.
+  let s = await bp.state(), never = true;
+  if (!s) { setTimeout(() => { never = false; }); s = await bp.state(); }
+  if (!s) return bp.state.reason === "embedded" ? local("Your week is saved for this browser only. Open this page in its own tab to save it on BrewPage.", true) : local(never ? OFF : LATER);
   week = s.col("week");
   if (s.onRole) s.onRole((r) => { const own = r === "owner"; $("owner-strip").hidden = $("owner-box").hidden = !own; if (own) showOwner(); });
   try { await read(); } catch (e) { line("Not loaded."); $("none-text").textContent = "The week could not be loaded. Reload the page to try again."; return oops(plain(e), $("saved")); }
-  go();
+  go(); carry();
   if (week.onStats) { week.onStats({ countBy: "tick" }, moved); live = true; } else await counts();
 }
 start();

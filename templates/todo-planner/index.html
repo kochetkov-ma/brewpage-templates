@@ -10,7 +10,7 @@
 :root {
   color-scheme: light;
   --bg: #e6ecf4; --card: #ffffff; --ink: #172033; --muted: #4f5b70; --line: #c5d0e0; --box: #76839a;
-  --accent: #2456a6; --accent-ink: #ffffff; --ok-ink: #1d5c33; --edit: #9a5800; --note: #6b4a00; --note-bg: #fff3d6;
+  --accent: #2456a6; --accent-ink: #ffffff; --ok-ink: #1d5c33; --note: #6b4a00; --note-bg: #fff3d6;
   /* Paper: blue rules, a red margin line, a yellow highlighter for today. */
   --rule: #d9e4f2; --margin: #efb2b2; --hl: #ffe45c; --hl-ink: #172033; --today: #fffbe6;
   --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 9l6 6 6-6' fill='none' stroke='%2376839a' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
@@ -19,7 +19,7 @@
   :root {
     color-scheme: dark;
     --bg: #0d121d; --card: #172033; --ink: #e8eefa; --muted: #a7b3c9; --line: #37445c; --box: #8592ab;
-    --accent: #8fb4ff; --accent-ink: #0b1630; --ok-ink: #9be0b0; --edit: #ffc266; --note: #ffd58a; --note-bg: #33270f;
+    --accent: #8fb4ff; --accent-ink: #0b1630; --ok-ink: #9be0b0; --note: #ffd58a; --note-bg: #33270f;
     --rule: #26324a; --margin: #7d4757; --hl: #f2d64b; --today: #1e2a42;
   }
 }
@@ -37,7 +37,7 @@ input, select, button { font: inherit; color: inherit; }
 :is(input, select, button, a):focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 /* One box for every button: same border width, padding and font, so a pair in a row has one height. */
 button { font-weight: 600; border: 1px solid transparent; border-radius: 8px; padding: .4rem 1rem; min-height: 40px; background: var(--accent); color: var(--accent-ink); cursor: pointer; }
-button.ghost { background: transparent; color: var(--ink); border-color: var(--box); }
+button.ghost, #owner-box button { background: transparent; color: var(--ink); border-color: var(--box); }
 button[disabled], input[disabled], select[disabled] { opacity: .6; cursor: progress; }
 .controls { display: flex; flex-wrap: wrap; gap: .75rem 1rem; margin-bottom: 1rem; }
 /* View switch: Today, Week, All; the pressed one is filled. */
@@ -57,15 +57,15 @@ button[disabled], input[disabled], select[disabled] { opacity: .6; cursor: progr
 .sheet { border: 1px solid var(--line); border-radius: 6px; background: var(--card); box-shadow: 0 12px 24px -20px rgba(10, 20, 40, .6); }
 .sheet::before { content: ""; display: block; height: 1.25rem; background: radial-gradient(circle, var(--bg) .22rem, var(--line) .23rem .28rem, transparent .29rem) 0 0 / 1.75rem 100% round; }
 .sheet > .err { margin: 0 .75rem .75rem; }
-.prog { display: flex; align-items: center; gap: .75rem; margin: 0; padding: .25rem .75rem .75rem; font-size: .9rem; color: var(--muted); }
+.prog { display: flex; align-items: center; gap: 2rem; margin: 0; padding: .25rem .75rem .75rem; font-size: .9rem; color: var(--muted); }
 .prog > span:first-child { flex: none; }
 .prog b { color: var(--ink); font-variant-numeric: tabular-nums; }
 .cnt { position: relative; }
-.cnt b { font-size: 1.25rem; }
+#done-n { font-size: 1.25rem; }
 .bar { flex: 1; height: .375rem; border-radius: 999px; background: var(--rule); }
 .bar i { display: block; width: 0; height: 100%; border-radius: inherit; background: var(--accent); transition: width .3s ease; }
 .prog.full .bar i { background: var(--ok-ink); }
-.prog.full .cnt b { color: var(--ok-ink); }
+.prog.full #done-n { color: var(--ok-ink); }
 /* Groups: a weekday, Anytime, or To do / Done; the 1 px gaps are the lines between them. */
 .list { display: grid; gap: 1px; padding-top: 1px; border-radius: 0 0 5px 5px; background: var(--line); overflow: hidden; }
 .group { position: relative; display: flex; flex-direction: column; min-width: 0; background: var(--card); }
@@ -86,7 +86,9 @@ button[disabled], input[disabled], select[disabled] { opacity: .6; cursor: progr
 .task.done .txt { color: var(--muted); text-decoration: line-through 1px var(--accent); }
 .txt { flex: 1; min-width: 0; }
 .chip { flex: none; font-size: .75rem; font-weight: 600; color: var(--muted); }
-.task .del { flex: none; align-self: stretch; display: grid; place-items: center; width: 40px; min-height: 0; padding: 0; border: 0; background: transparent; color: var(--muted); }
+/* In All the days stand in one column: a row without a bin keeps its place free. */
+.list[data-view="all"] .task:not(:has(.del)) label { padding-right: calc(.75rem + 40px); }
+.task .del { flex: none; align-self: stretch; display: grid; place-items: center; width: 40px; min-height: 0; padding: 0; border: 0; background: transparent; color: var(--muted); font-size: .75rem; }
 .task .del:hover:enabled { color: var(--ink); }
 .task .del:focus-visible { outline-offset: -3px; }
 .task .del svg { width: 18px; height: 18px; }
@@ -107,36 +109,38 @@ button[disabled], input[disabled], select[disabled] { opacity: .6; cursor: progr
 /* From 640 px an open pad: two columns; the week takes four from 960 px. */
 @media (min-width: 640px) { .list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (min-width: 960px) { .list[data-view="week"] { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
-/* +n / −n float over the count and vanish, taking no layout space. */
-.fly { position: absolute; left: 50%; bottom: 100%; font-size: .75rem; font-weight: 700; line-height: 1.2; white-space: nowrap; pointer-events: none; color: var(--ok-ink); animation: fly .8s ease-out both; }
-.fly.down { top: 100%; bottom: auto; color: var(--muted); animation-name: sink; }
-.fly.edit { color: var(--edit); animation-duration: .9s; }
+/* +n / −n rise between the count and the bar and vanish, taking no layout space. */
+.fly { position: absolute; left: calc(100% + 1rem); bottom: .25rem; font-size: .75rem; font-weight: 700; line-height: 1.2; white-space: nowrap; pointer-events: none; color: var(--ok-ink); animation: fly .8s ease-out both; }
+.fly.down { color: var(--muted); }
 .fly::before { content: attr(data-t); }
 @keyframes fly { from { opacity: 0; transform: translate(-50%, .15rem); } 25% { opacity: 1; } to { opacity: 0; transform: translate(-50%, -.6rem); } }
-@keyframes sink { from { opacity: 0; transform: translate(-50%, 0); } 25% { opacity: 1; } to { opacity: 0; transform: translate(-50%, .6rem); } }
 /* Notice at the top of the page: slides in, leaves on its own; never takes layout space. */
 .toast { position: fixed; z-index: 9; top: .75rem; left: 50%; width: max-content; max-width: calc(100% - 2rem); margin: 0; padding: .45rem 1rem; border-radius: 12px; background: var(--ink); color: var(--bg); font-size: .9rem; font-weight: 600; text-align: center; box-shadow: 0 4px 16px rgba(0, 0, 0, .2); pointer-events: none; opacity: 0; transform: translate(-50%, calc(-100% - 1rem)); transition: transform .3s ease, opacity .3s ease; }
 .toast.show { opacity: 1; transform: translate(-50%, 0); }
 /* An error also stays in flow right after the control that failed, until the next input or notice. */
 .err { display: block; margin: .25rem 0 0; padding: .4rem .75rem; border-radius: 10px; background: var(--note-bg); color: var(--note); font-size: .9rem; font-weight: 600; overflow-wrap: anywhere; }
 .note { margin: 0 0 1rem; padding: .6rem .8rem; border-radius: 10px; background: var(--note-bg); color: var(--note); font-size: .9rem; }
-.note a { color: inherit; }
+.note a { color: inherit; padding-block: .6rem; }
 .off #privacy { display: none; }
 #owner-box h2 { font-size: 1.1rem; margin: .5rem 0 .25rem; }
 #owner-box .small { margin: 0 0 .75rem; font-size: .85rem; color: var(--muted); }
-#owner-box button { background: transparent; color: var(--ink); border-color: var(--line); }
 #owner-list { list-style: none; margin: 0; padding: 0; display: grid; gap: .5rem; }
-#owner-list li { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .75rem; padding: .5rem .5rem .5rem 1rem; background: var(--card); border: 1px solid var(--line); border-radius: 12px; }
-#owner-list li > span { flex: 1 1 12rem; min-width: 0; }
-#owner-list small, #owner-list li.empty { display: block; font-size: .8rem; color: var(--muted); }
+#owner-list li { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem .75rem; padding: .5rem .5rem .5rem 1rem; background: var(--card); border: 1px solid var(--line); border-radius: 12px; }
+#owner-list li > span { flex: 1; min-width: 0; }
+#owner-list small { display: block; font-size: .8rem; color: var(--muted); }
+:is(#list, #owner-list) [data-sure] { background: var(--accent); color: var(--accent-ink); }
+/* The question of a bin grows over the empty edge of its row, so nothing moves. */
+#list [data-sure] { width: 2.75rem; margin-left: calc(40px - 2.75rem); outline-color: var(--accent-ink); }
+/* A failed Remove shows its reason in its own row. */
+#owner-list #owner-status { flex-basis: 100%; margin: 0; color: inherit; }
 #owner-more { margin-top: .6rem; }
-.status { min-height: 1.25rem; margin: .5rem 0 0; font-size: .9rem; color: var(--muted); }
-footer { margin-top: 2.5rem; font-size: .85rem; color: var(--muted); text-align: center; }
+.status { margin: .75rem 0 0; font-size: .9rem; color: var(--muted); }
+.status:empty { margin: 0; }
+.status:focus { outline: none; }
+footer { margin-top: 2.5rem; font-size: .75rem; line-height: 1.4; color: var(--muted); text-align: center; }
 footer p { margin: 0; }
-/* 44 px tap target from inline padding: it never changes the line height. */
-footer a { color: inherit; padding-block: calc((44px - 1em) / 2); }
 /* Author view (role owner): the strip on top and the owner block are marked; visitors never get them. */
-#owner-strip { margin: 0 0 1.25rem; padding: .6rem .9rem; border-radius: 10px; background: var(--accent); color: var(--accent-ink); font-size: .9rem; text-align: left; }
+#owner-strip { margin: 0 0 1.25rem; padding: .6rem .9rem; border-radius: 10px; background: var(--accent); color: var(--accent-ink); font-size: .9rem; text-align: left; text-wrap: balance; }
 #owner-box { margin-top: 2rem; padding: 0 1rem 1rem; border: 2px solid var(--accent); border-radius: 14px; background: var(--card); background: color-mix(in srgb, var(--accent) 7%, var(--card)); text-align: left; }
 #owner-box .only-you { display: inline-block; margin: 1rem 0 0; padding: .15rem .6rem; border-radius: 999px; background: var(--accent); color: var(--accent-ink); font-size: .75rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
 /* Inside a frame below 760 px (html.framed, set by the first script): the same parts, tighter. */
@@ -151,8 +155,7 @@ footer a { color: inherit; padding-block: calc((44px - 1em) / 2); }
   :where(.framed) .sheet::before { height: 1rem; }
   :where(.framed) .prog { padding-bottom: .5rem; }
   :where(.framed) .tools { margin-top: .625rem; }
-  :where(.framed) main > footer { margin-top: .75rem; font-size: .8rem; line-height: 1.45; }
-  :where(.framed) footer p { display: inline; }
+  :where(.framed) footer { margin-top: .75rem; }
 }
 @media (prefers-reduced-motion: reduce) {
   .fly { display: none; }
@@ -163,12 +166,12 @@ footer a { color: inherit; padding-block: calc((44px - 1em) / 2); }
 </head>
 <body>
 <main id="app">
-  <p id="owner-strip" hidden><b>Author view:</b> you see everything visitors saved. Visitors never see the highlighted part.</p>
+  <p id="owner-strip" hidden><b>Author view:</b> you also see the highlighted part below. Visitors never see it.</p>
   <header>
     <div>
       <p class="kicker">To-do list and week planner</p>
       <h1>This week</h1>
-      <p class="lead">Tick tasks off as you finish them and add your own. <span id="keep">Your tasks and ticks are saved for this browser.</span></p>
+      <p class="lead">Tick tasks off, add your own. Every Monday ready-made ones reopen and your done ones stay only in the tab All.</p>
     </div>
     <svg viewBox="0 0 96 70" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
       <path d="M8 44c5 4 9 9 14 16C30 50 39 42 51 36" stroke="var(--accent)" stroke-width="6"/>
@@ -196,7 +199,7 @@ footer a { color: inherit; padding-block: calc((44px - 1em) / 2); }
   </div>
 
   <div class="sheet">
-    <p class="prog" id="prog"><span><span id="scope">Today</span>: <span class="cnt" id="done-c"><b id="done-n">0</b></span> of <b id="total-n">0</b> done</span><span class="bar" aria-hidden="true"><i id="bar"></i></span></p>
+    <p class="prog" id="prog"><span class="cnt" id="done-c"><span id="scope">Today</span>: <b id="done-n">0</b> of <b id="total-n">0</b> done</span><span class="bar" aria-hidden="true"><i id="bar"></i></span></p>
     <div class="list" id="list" data-view="today"></div>
   </div>
 
@@ -204,22 +207,34 @@ footer a { color: inherit; padding-block: calc((44px - 1em) / 2); }
     <p class="saved" id="saved">Loading your list...</p>
     <button type="button" class="ghost" id="clear" disabled>Clear done</button>
   </div>
-  <p class="confirm" id="clear-ask" hidden>Remove your finished tasks and untick the plan? <span class="pair"><button type="button" id="clear-yes">Yes, clear</button><button type="button" class="ghost" id="clear-keep">Keep them</button></span></p>
+  <p class="confirm" id="clear-ask" hidden><span id="clear-q"></span> <span class="pair"><button type="button" id="clear-yes" aria-describedby="clear-q">Yes, clear</button><button type="button" class="ghost" id="clear-keep">Keep them</button></span></p>
   <template id="bin"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="m19 6-1 14H6L5 6"/><path d="M10 11v6m4-6v6"/></svg></template>
 
   <section id="owner-box" aria-labelledby="owner-h" hidden>
     <p class="only-you">Only you</p>
     <h2 id="owner-h">Lists in use</h2>
-    <p class="small">How far each visitor got. What they typed is not shown here.</p>
+    <p class="small">How far each visitor got this week. What they typed is not shown here.</p>
     <ul id="owner-list"></ul>
     <button id="owner-more" type="button" hidden>Show more</button>
-    <p class="status" id="owner-status" role="status" aria-live="polite"></p>
+    <p class="status" id="owner-status" role="status" aria-live="polite" tabindex="-1"></p>
   </section>
 
   <footer>
     <p id="privacy">What you enter is saved on BrewPage and can be read by this page's author.</p>
-    <p>Made with a BrewPage template. Make your own: <a href="https://brewpage.app/templates" target="_blank" rel="noopener">brewpage.app/templates</a></p>
-  </footer>
+<!-- gen:links -->
+<style>
+#bp-links { margin: 0 -.3rem; font-size: .75rem; }
+#bp-links a { display: inline-flex; align-items: center; gap: .4em; min-height: 24px; margin-inline: .3rem; padding: 0; vertical-align: top; color: inherit; }
+#bp-links svg { width: 1.2em; height: 1.2em; fill: currentColor; }
+</style>
+<nav id="bp-links" aria-label="About this template">
+<a href="https://brewpage.app/templates/todo-planner" target="_blank" rel="noopener">BrewPage template: To-do planner</a>
+<a href="https://brewpage.app/templates/product-backlog" target="_blank" rel="noopener">Product backlog</a> <a href="https://brewpage.app/templates/file-drop" target="_blank" rel="noopener">Expense Sheet</a> <a href="https://brewpage.app/templates" target="_blank" rel="noopener">All templates</a>
+<a href="https://github.com/kochetkov-ma/brewpage-templates/tree/main/templates/todo-planner" target="_blank" rel="noopener nofollow"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .5C5.73.5.66 5.58.66 11.84c0 4.95 3.21 9.15 7.67 10.63.56.1.77-.24.77-.54 0-.27-.01-.97-.02-1.9-3.12.68-3.78-1.5-3.78-1.5-.51-1.3-1.25-1.65-1.25-1.65-1.02-.7.08-.68.08-.68 1.13.08 1.72 1.16 1.72 1.16 1 1.72 2.63 1.22 3.28.94.1-.73.39-1.22.71-1.5-2.49-.28-5.11-1.25-5.11-5.54 0-1.22.44-2.22 1.15-3.01-.12-.28-.5-1.42.11-2.96 0 0 .94-.3 3.08 1.15.89-.25 1.85-.37 2.8-.38.95.01 1.91.13 2.8.38 2.14-1.45 3.08-1.15 3.08-1.15.61 1.54.22 2.68.11 2.96.71.79 1.15 1.79 1.15 3.01 0 4.3-2.62 5.25-5.12 5.53.4.35.76 1.02.76 2.07 0 1.49-.01 2.7-.01 3.07 0 .3.2.65.78.54 4.45-1.49 7.66-5.69 7.66-10.63C23.34 5.58 18.26.5 12 .5z"/></svg>Code on GitHub</a>
+<a href="https://github.com/kochetkov-ma/brewpage-templates/tree/main/templates/todo-planner#make-it-with-yasna" target="_blank" rel="noopener nofollow">Make one with a Yasna prompt</a> <a href="https://yasna.bot/en/" target="_blank" rel="noopener nofollow">Yasna, a personal cloud AI agent</a>
+</nav>
+<!-- /gen:links -->
+</footer>
 </main>
 
 <script type="application/json" id="bp-template-state">{"collections":{"tasks":{"mode":"private","maxDocsPerVisitor":1}}}</script>
@@ -287,7 +302,9 @@ const DAYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"];
 const NAMES = { mon: "Monday", tue: "Tuesday", wed: "Wednesday", thu: "Thursday", fri: "Friday", sat: "Saturday", sun: "Sunday" };
 const MAX_TEXT = 80, CAP = 16384, enc = new TextEncoder();
 const weekday = () => DAYS[(new Date().getDay() + 6) % 7];
-let TODAY = weekday();
+// Monday of this week by the visitor's clock: ticks count until the next one.
+const monday = (plus = 0) => { const d = new Date(); d.setDate(d.getDate() - (d.getDay() + 6) % 7 + plus); return [d.getFullYear(), d.getMonth() + 1, d.getDate()].join("-"); };
+let TODAY = weekday(), WEEK = monday();
 const FULL = "Your list is full. Delete some tasks or clear done ones to add more.";
 const dayOf = (d) => (typeof d === "string" && DAYS.includes(d.trim().slice(0, 3).toLowerCase()) ? d.trim().slice(0, 3).toLowerCase() : null);
 const cut = (t, n = MAX_TEXT) => (typeof t === "string" ? t.trim().slice(0, n).replace(/[\ud800-\udbff]$/, "").trim() : "");
@@ -306,24 +323,37 @@ function readPlan(json) {
   return out;
 }
 const RAW = readPlan($("plan").textContent), PLAN = RAW || [], PIDS = PLAN.map((p) => p.id);
-// Every saved value passes here: own tasks [id, text, day, done] and ticked plan ids; anything else is dropped.
+// Every saved value passes here: own tasks [id, text, day, done: 1, 2 = in an earlier week] and plan ids ticked in week `w` (none = this week).
 // 2,000 rows: more than one 16 KiB entry can hold, so a real list is never cut.
 function clean(v) {
-  const o = v && typeof v === "object" ? v : {}, t = [], x = [];
+  // Ticks made further east may carry next Monday already.
+  const o = v && typeof v === "object" ? v : {}, w = o.w === monday(7) ? o.w : WEEK, now = [undefined, w].includes(o.w), t = [], x = [];
   for (const r of Array.isArray(o.t) ? o.t.slice(0, 2000) : []) {
     const text = Array.isArray(r) ? cut(r[1]) : "";
     if (!text || !Number.isInteger(r[0]) || r[0] < 1 || r[0] > 1e9 || t.some((q) => q[0] === r[0])) continue;
-    t.push([r[0], text, dayOf(r[2]), r[3] === 1 ? 1 : 0]);
+    t.push([r[0], text, dayOf(r[2]), r[3] === 1 ? (now ? 1 : 2) : r[3] === 2 ? 2 : 0]);
   }
-  for (const id of Array.isArray(o.x) ? o.x.slice(0, 500) : []) if (PIDS.includes(id) && !x.includes(id)) x.push(id);
-  return { v: 1, t, x };
+  for (const id of Array.isArray(o.x) && now ? o.x.slice(0, 500) : []) if (PIDS.includes(id) && !x.includes(id)) x.push(id);
+  return { v: 1, w, t, x };
 }
+// A copy made without the saved list joins it: ticks of both, a task that stands in both only once.
+function merge(v, c) {
+  const m = clean(v), had = m.t.slice(), { t, x } = clean(c);
+  m.x = [...new Set(m.x.concat(x))];
+  for (const [, text, day, done] of t) {
+    const q = had.find((r) => r[1] === text && r[2] === day && (r[3] !== 2 || done === 2));
+    if (q) q[3] = q[3] || done; else m.t.push([nextId(m), text, day, done]);
+  }
+  return m;
+}
+const nextId = (m) => m.t.reduce((a, r) => Math.max(a, r[0]), 0) + 1;
 let view = "today", ready = false, hit = "", me = clean(null);
 const items = () => PLAN.map((p) => ({ k: "p-" + p.id, text: p.text, day: p.day, done: me.x.includes(p.id), own: false }))
-  .concat(me.t.map((r) => ({ k: "o-" + r[0], text: r[1], day: r[2], done: r[3] === 1, own: true })));
+  .concat(me.t.map((r) => ({ k: "o-" + r[0], text: r[1], day: r[2], done: r[3] > 0, old: r[3] === 2, own: true })));
 const rank = (i) => (i.day ? DAYS.indexOf(i.day) : 7), byDay = (a) => a.sort((p, q) => rank(p) - rank(q));
 function groups(all) {
-  const on = (d) => all.filter((i) => i.day === d);
+  // An own task done in an earlier week stands only in All.
+  const on = (d) => all.filter((i) => i.day === d && !i.old);
   if (view === "today") return [[NAMES[TODAY], true, on(TODAY)], ["Anytime", false, on(null)]];
   if (view === "week") return DAYS.map((d) => [NAMES[d], d === TODAY, on(d)]).concat([["Anytime", false, on(null)]]);
   return [["To do", false, byDay(all.filter((i) => !i.done))], ["Done", false, byDay(all.filter((i) => i.done))]];
@@ -336,30 +366,40 @@ function row(i) {
   li.append(lab);
   if (i.own) {
     const b = el("button", "del"); b.type = "button"; b.id = "d-" + i.k; b.disabled = !ready;
-    b.setAttribute("aria-label", "Delete: " + i.text); b.append($("bin").content.cloneNode(true)); li.append(b);
+    b.dataset.label = "Delete: " + i.text; ask(b, false); li.append(b);
   }
   return li;
 }
 function render() {
-  const f = document.activeElement && document.activeElement.id, gs = groups(items()), shown = gs.flatMap((g) => g[2]), done = shown.filter((i) => i.done).length;
+  const f = document.activeElement && document.activeElement.id, gs = groups(items()), shown = gs.flatMap((g) => g[2]);
+  // No number is told before the saved list is read.
+  const count = (a) => (ready ? a.filter((i) => i.done).length : "–"), done = count(shown);
   $("list").replaceChildren(...gs.map(([name, now, rows], g) => {
     const sec = el("section", now ? "group today" : "group"), h = el("h2"), list = el(rows.length ? "ul" : "p", rows.length ? "tasks" : "empty");
     h.id = "g" + g; sec.setAttribute("aria-labelledby", h.id); h.append(el("span", "", name));
     if (now) h.firstChild.append(el("em", "now", "Today"));
-    if (rows.length && view !== "all") h.append(el("small", "", rows.filter((i) => i.done).length + " of " + rows.length + " done"));
+    if (rows.length && view !== "all") h.append(el("small", "", count(rows) + " of " + rows.length + " done"));
     if (rows.length) list.append(...rows.map(row)); else list.textContent = view !== "all" ? "Nothing planned." : g ? "Nothing done yet." : "Nothing left to do.";
     sec.append(h, list); return sec;
   }));
   $("list").dataset.view = view;
   $("scope").textContent = view === "today" ? "Today" : view === "week" ? "This week" : "All tasks";
   $("done-n").textContent = done; $("total-n").textContent = shown.length;
-  $("bar").style.width = shown.length ? Math.round((done / shown.length) * 100) + "%" : "0";
+  $("bar").style.width = ready && shown.length ? Math.round((done / shown.length) * 100) + "%" : "0";
   $("prog").classList.toggle("full", shown.length > 0 && done === shown.length);
   if (f && $(f) && document.activeElement !== $(f)) $(f).focus({ preventScroll: true });
 }
 </script>
 <script>
 // Controls: view switch, tick, delete, add, clear done; a change shows at once, the last script saves it.
+let gone;
+// Remove and Delete ask first: a slip or a row that moved takes nothing away. The question goes after 4 seconds.
+function ask(b, sure = true) {
+  clearTimeout(b.wait); b.style.minWidth = b.offsetWidth + "px";
+  b.toggleAttribute("data-sure", sure); b.replaceChildren(sure ? "Sure?" : b.className ? $("bin").content.cloneNode(true) : "Remove");
+  b.setAttribute("aria-label", (sure ? "Sure? " : "") + b.dataset.label);
+  if (sure) { gone = performance.now(); b.wait = setTimeout(ask, 4000, b, false); }
+}
 const textOf = (k) => (items().find((i) => i.k === k) || { text: "" }).text;
 function ago(iso) {
   const m = Math.round((Date.now() - Date.parse(iso)) / 60000);
@@ -370,6 +410,7 @@ const spot = (k) => { const li = k && $("list").querySelector('li[data-k="' + k 
 // One change: tried on a copy and refused when the entry would pass the size cap; else shown at once, then saved.
 function change(fn, msg, k) {
   if (!ready) return false;
+  roll(); question.hidden = true;
   const next = clean(me);
   fn(next);
   if (size(next) > CAP) { render(); oops(FULL, spot(k)); return false; }
@@ -389,98 +430,207 @@ $("views").addEventListener("click", (e) => {
   for (const x of $("views").children) x.setAttribute("aria-pressed", x === b);
   render();
 });
+// A row leaves its place: the focus goes to a neighbour, also over the edge of a group, never to a place out of sight.
+function leave(li, fn, msg) {
+  const all = [...$("list").querySelectorAll(".task")], i = all.indexOf(li), near = li.nextElementSibling || all[i - 1] || all[i + 1];
+  if (!change(fn, msg, li.dataset.k)) return;
+  gone = performance.now(); ((near && $("c-" + near.dataset.k)) || $("new-text")).focus({ preventScroll: true });
+}
 $("list").addEventListener("change", (e) => {
-  const li = e.target.closest("li.task"), on = e.target.checked;
-  if (li) change((m) => tick(m, li.dataset.k, on), (on ? "Done: " : "Back on the list: ") + textOf(li.dataset.k), li.dataset.k);
+  const li = e.target.closest("li.task"), k = li.dataset.k, on = e.target.checked, how = [(m) => tick(m, k, on), (on ? "Done: " : "Back on the list: ") + textOf(k)];
+  // In All a tick moves the row to the other group.
+  if (view === "all") leave(li, ...how); else change(...how, k);
 });
 $("list").addEventListener("click", (e) => {
+  // The next row just slid under a double press, or the bin just asked.
+  if (performance.now() - gone < 500) return e.preventDefault();
   const b = e.target.closest(".del"), li = b && b.closest("li");
   if (!li) return;
-  const k = li.dataset.k, near = li.nextElementSibling || li.previousElementSibling;
-  if (change((m) => { m.t = m.t.filter((r) => "o-" + r[0] !== k); }, "Deleted: " + textOf(k), k)) ((near && $("c-" + near.dataset.k)) || $("new-text")).focus();
+  if (!("sure" in b.dataset)) return ask(b);
+  leave(li, (m) => { m.t = m.t.filter((r) => "o-" + r[0] !== li.dataset.k); }, "Deleted: " + textOf(li.dataset.k));
 });
 $("add-form").addEventListener("submit", (e) => {
   e.preventDefault();
   if (!ready) return;
-  const text = cut($("new-text").value), day = dayOf($("new-day").value), id = me.t.reduce((a, r) => Math.max(a, r[0]), 0) + 1;
+  const text = cut($("new-text").value), day = dayOf($("new-day").value), id = nextId(me);
   if (!text) { $("new-text").focus(); return oops("Type a task first.", $("add-form")); }
-  if (change((m) => m.t.push([id, text, day, 0]), "Added to " + (day === TODAY ? "today" : day ? NAMES[day] : "Anytime") + ".", "o-" + id)) $("new-text").value = "";
+  const away = view === "today" && day && day !== TODAY;
+  if (change((m) => m.t.push([id, text, day, 0]), "Added to " + (day === TODAY ? "today" : day ? NAMES[day] : "Anytime") + (away ? ". Press Week to see it." : "."), "o-" + id)) $("new-text").value = "";
 });
-const ask = $("clear-ask");
-$("clear").addEventListener("click", () => { ask.hidden = false; $("clear-yes").focus(); });
-$("clear-keep").addEventListener("click", () => { ask.hidden = true; $("clear").focus(); });
+document.addEventListener("input", (e) => {
+  if (e.target.id === "new-text" && e.target.value.length >= MAX_TEXT) oops("A task holds " + MAX_TEXT + " characters at most.", $("add-form"));
+});
+// Clear done deletes own tasks and unticks the ready-made ones, in every view on all days: the question and the notice name both.
+const question = $("clear-ask");
+function clearing(del, untick) {
+  const d = items().filter((i) => i.done), own = d.filter((i) => i.own).length, week = d.length - own, many = (n, w) => n + " " + w + (n === 1 ? "" : "s");
+  const text = [own && del + " " + many(own, "done task") + " of your own", week && untick + " " + many(week, "ready-made task")].filter(Boolean).join(" and ");
+  return text && text[0].toUpperCase() + text.slice(1);
+}
+$("clear").addEventListener("click", () => {
+  const text = clearing("delete", "untick");
+  if (!text) return void ($("status").textContent = "Nothing is done yet.");
+  $("clear-q").textContent = text + ", on all days?"; question.hidden = false; $("clear-keep").focus();
+});
+$("clear-keep").addEventListener("click", () => { question.hidden = true; $("clear").focus(); });
+// A held Enter presses once, so it opens the question and leaves it open.
+document.addEventListener("keydown", (e) => { if (e.repeat && e.key === "Enter") e.preventDefault(); });
 $("clear-yes").addEventListener("click", () => {
-  const n = items().filter((i) => i.done).length;
-  ask.hidden = true; $("clear").focus();
-  if (!n) return void ($("status").textContent = "Nothing is done yet.");
-  change((m) => { m.t = m.t.filter((r) => r[3] !== 1); m.x = []; }, "Cleared " + n + (n === 1 ? " done task." : " done tasks."), "");
+  $("clear").focus();
+  change((m) => { m.t = m.t.filter((r) => !r[3]); m.x = []; }, clearing("deleted", "unticked") + ".", "");
 });
-// Day picker with "(today)"; past midnight (checked once a minute and when the tab shows again) Today moves on, a default pick with it.
+// Day picker with "(today)".
 function picker(pick) {
   $("new-day").replaceChildren(...[["", "Anytime"]].concat(DAYS.map((d) => [d, NAMES[d] + (d === TODAY ? " (today)" : "")])).map(([v, t]) => {
     const o = el("option", "", t); o.value = v; o.selected = v === pick; return o;
   }));
 }
+// Past midnight an open page moves on: checked once a minute and when the tab shows again.
+// A default pick goes with it, on Monday the ticks go.
 function roll() {
-  const d = weekday(), v = $("new-day").value, was = TODAY;
-  if (d === was) return;
-  TODAY = d; picker(v === was ? d : v); render();
+  const d = weekday(), w = monday(), v = $("new-day").value, was = TODAY;
+  if (d === was && w === WEEK) return;
+  TODAY = d; WEEK = w; me = clean(me); saved = clean(saved);
+  picker(v === was ? d : v); render();
 }
 picker(TODAY);
+// A task typed but not added survives a reload of the tab, with its day (null = today).
+const UNSENT = "bp-todo-unsent:" + location.pathname;
+addEventListener("pagehide", () => {
+  const t = $("new-text").value, d = $("new-day").value;
+  try { sessionStorage.setItem(UNSENT, JSON.stringify(t && [t, d === TODAY ? null : d])); } catch (e) { /* not kept */ }
+});
+try { const [t, d] = JSON.parse(sessionStorage.getItem(UNSENT)); if (t) { $("new-text").value = t; picker(d ?? TODAY); } } catch (e) { /* nothing kept */ }
 setInterval(roll, 60000);
 document.addEventListener("visibilitychange", roll);
 render();
 </script>
 <script>
+// Tabs of one browser share the entry: each change goes to the others at once, so every save holds them all. A message is
+// [value, saved, where it is kept]; `away`: another tab is still saving, a read brings old data; `moves`: changes so far.
+let tabs = { postMessage() {} }, away = false, moves = 0;
+try { tabs = new BroadcastChannel("bp-tabs:" + location.pathname); } catch (e) { /* blocked like the storage: each tab for itself */ }
+const share = (done) => { moves++; tabs.postMessage([value(), done, kept()]); };
+tabs.onmessage = ({ data: [v, done, where] }) => {
+  if (where !== kept()) return;
+  moves++; away = !done; take(v, done);
+  if (done && !$("owner-box").hidden) showOwner();
+};
+// Shown again, a tab reads the entry too; an answer that comes after a change, or none, says nothing new.
+async function reread() {
+  const at = moves;
+  if (document.hidden || !ready || away || busy()) return;
+  try { const v = await read(); if (moves === at) take(v, true); } catch (e) { /* not read: the page goes on with its own */ }
+}
+document.addEventListener("visibilitychange", reread);
+// Kept in this browser while saving was away: the copy joins the entry and goes with the first save that holds it.
+const copy = () => JSON.stringify(value());
+let drop = () => {};
+function carry(key, join, save) {
+  let raw = null, c = null;
+  try { raw = localStorage.getItem(key); c = JSON.parse(raw); } catch (e) { /* no copy */ }
+  if (!c) return;
+  // A tab still without saving may have kept more since: that copy stays.
+  drop = () => { if (localStorage.getItem(key) === raw) localStorage.removeItem(key); };
+  take(join(value(), c), true);
+  save().catch(() => {});
+}
+</script>
+<script>
 // Page data: private list "tasks", one entry "me" per visitor; without it, this browser's localStorage under KEY.
 const KEY = "bp-todo-planner:" + location.pathname, note = $("note");
-const plain = (e) => (e && e.message) || "Something went wrong and this wasn't saved. Please try again.";
-let s = null, tasks = null, store = null, saved = me, saving = null, dirty = false, said = "", savedText = "Saved for this browser.";
+const plain = (e) => (e && e.message) || "Something went wrong. Please try again.";
+const unsaved = (t) => "Your change was not saved. " + t + (/again/.test(t) ? "" : " Try again later.");
+let s = null, never = !!window.bp, tasks = null, store = null, saved = me, saving = null, dirty = false, said = "", savedText = "Saved for this browser.";
 async function write(v) {
   if (tasks) return tasks.set("me", v);
   // A refused write (storage full) goes to this tab only, as a refused read does: the change stays, the note says so.
-  if (store) try { store.setItem(KEY, JSON.stringify(v)); } catch (e) { store = null; savedText = ""; say(); }
+  if (store) try { store.setItem(KEY, copy()); } catch (e) { store = null; savedText = ""; say(); }
 }
 // Writes the whole entry; changes made meanwhile go in the next round. A failed write puts the last saved list back.
 function persist(msg, k) {
-  dirty = true; said = [msg, k];
+  dirty = true; said = [msg, k]; share(false);
   return saving || (saving = (async () => {
     $("status").textContent = "Saving...";
     try {
       while (dirty) { dirty = false; const v = clean(me); await write(v); saved = v; }
+      share(true); drop();
       $("status").textContent = said[0]; $("saved").textContent = savedText;
       if (!$("owner-box").hidden) showOwner();
+      return true;
     } catch (e) {
       if (held) held.clear();
-      me = clean(saved); render();
-      oops(e && e.code === "too_large" ? FULL : plain(e), spot(said[1]));
+      const box = $("new-text"), lost = me.t.filter((r) => !saved.t.some((q) => q[0] === r[0] && q[1] === r[1])).map((r) => r[1]);
+      me = clean(saved); share(true); render();
+      // A task that was not added goes back into the empty field; any other one is named.
+      if (!box.value) box.value = lost.pop() || "";
+      oops((e && e.code === "too_large" ? FULL : unsaved(plain(e))) + (lost.length ? " Not added: " + lost.join(", ") : ""), spot(said[1]));
     } finally { saving = null; }
   })());
 }
-// Owner block: one row per visitor's list, counts only (never what they typed), each with Remove.
-async function showOwner(cursor) {
-  const ul = $("owner-list"), more = $("owner-more"), st = $("owner-status");
-  if (cursor) st.textContent = "";
-  more.disabled = true;
-  try {
-    const docs = await tasks.list({ all: true, order: "-updatedAt", limit: 50, cursor });
-    if (!cursor) ul.replaceChildren(...(docs.length ? [] : [el("li", "empty", "No lists saved yet.")]));
-    for (const d of docs) {
-      const v = clean(d.value), mine = d.mine === true, who = mine ? "You" : d.visitor ? "Visitor " + d.visitor : "Author";
-      const n = PLAN.length + v.t.length, done = v.x.length + v.t.filter((r) => r[3] === 1).length;
-      const li = el("li"), sp = el("span"), b = el("button", "", "Remove");
-      sp.append(el("b", "", who), el("small", "", done + " of " + n + " done · " + v.t.length + (v.t.length === 1 ? " own task" : " own tasks") + (ago(d.updatedAt) ? " · " + ago(d.updatedAt) : "")));
-      b.type = "button"; b.setAttribute("aria-label", "Remove the list of " + who);
-      b.addEventListener("click", async () => {
-        b.disabled = true;
-        try { await tasks.removeById(d.id); if (mine) { me = saved = clean(null); render(); } await showOwner(); st.textContent = "Removed."; }
-        catch (e) { st.textContent = plain(e); b.disabled = false; }
-      });
-      li.append(sp, b); ul.append(li);
-    }
-    more.hidden = !docs.next; more.onclick = () => showOwner(docs.next);
-  } catch (e) { st.textContent = plain(e); } finally { more.disabled = false; }
+const value = () => clean(me), kept = () => (tasks ? "pd" : store ? "ls" : "mem"), busy = () => saving || !(tasks || store);
+const read = async () => (tasks ? tasks.get("me") : JSON.parse(store.getItem(KEY)) ?? value());
+// List of another tab; a save on its way now goes out once more, with it.
+function take(v, done) {
+  roll();
+  const m = clean(v), moved = JSON.stringify(m) !== JSON.stringify(value());
+  if (done) saved = m;
+  if (!moved) return;
+  me = m; dirty = !!saving;
+  if (question.contains(document.activeElement)) $("clear").focus();
+  question.hidden = true; render();
 }
+// Ticks of the first version carry no week: written back once with this one, else no Monday ends them.
+function adopt(v) {
+  if (v && !v.w) write(me).catch(() => {});
+}
+// Author's block: one row per visitor's list, counts only, never what they typed.
+// The status line: below the list, after a failed Remove in its row (`at`).
+const ownerLine = $("owner-status");
+function ownerSay(text, at = $("owner-box")) { at.append(ownerLine); ownerLine.textContent = text; }
+let ownerNext = null, ownerRead = 0;
+async function showOwner(more) {
+  const run = ++ownerRead;
+  try {
+    const docs = await tasks.list({ all: true, limit: 50, order: "-updatedAt", cursor: more ? ownerNext : null });
+    if (run !== ownerRead) return;
+    // The focused row keeps the focus; after Show more the first new row gets it.
+    const list = $("owner-list"), at = more ? "rm-" + docs[0]?.id : document.activeElement.id;
+    if (!more) list.replaceChildren();
+    list.append(...docs.map(ownerRow));
+    if ($(at)) $(at).focus({ preventScroll: true });
+    ownerNext = docs.next; $("owner-more").hidden = !docs.next;
+    ownerSay(list.children.length ? "" : "No lists saved yet.");
+  } catch (e) { if (run === ownerRead) ownerSay(plain(e)); }
+}
+function ownerRow(d) {
+  const v = clean(d.value), mine = d.mine === true, who = mine ? "You" : d.visitor ? "Visitor " + d.visitor : "Author";
+  const t = v.t.filter((r) => r[3] !== 2), n = PLAN.length + t.length, done = v.x.length + t.filter((r) => r[3]).length;
+  const li = el("li"), main = el("span"), rm = el("button");
+  main.append(el("b", "", who), el("small", "", done + " of " + n + " done · " + v.t.length + (v.t.length === 1 ? " own task" : " own tasks") + (ago(d.updatedAt) ? " · " + ago(d.updatedAt) : "")));
+  rm.type = "button"; rm.id = "rm-" + d.id; rm.dataset.label = "Remove the list of " + who; ask(rm, false);
+  // A held Enter presses once.
+  rm.onkeydown = (e) => !(e.repeat && e.key === "Enter");
+  rm.addEventListener("click", async () => {
+    // A double press, or the row just moved.
+    if (performance.now() - gone < 500) return;
+    if (!("sure" in rm.dataset)) return ask(rm);
+    ask(rm, false); rm.disabled = true;
+    try {
+      await tasks.removeById(d.id);
+      if (mine) { me = saved = clean(null); share(true); render(); }
+      ownerSay("Removed.");
+      const next = li.nextElementSibling || li.previousElementSibling;
+      li.remove(); gone = performance.now(); (next ? next.lastChild : ownerLine).focus();
+    } catch (e) { rm.disabled = false; rm.focus(); ownerSay(plain(e), li); li.scrollIntoView({ block: "nearest" }); }
+  });
+  li.append(main, rm);
+  return li;
+}
+$("owner-more").addEventListener("click", async ({ target }) => {
+  target.disabled = true; await showOwner(true); target.disabled = false;
+  if (document.activeElement === document.body) target.focus();
+});
 function go(text) {
   ready = true; savedText = text; $("saved").textContent = text;
   document.querySelectorAll("#add-form input, #add-form select, #add-form button, #clear").forEach((c) => (c.disabled = false));
@@ -488,27 +638,37 @@ function go(text) {
 }
 // No Page data here: the list lives in this browser's localStorage (or only in this tab), and the note says why.
 function say() {
+  const framed = never && bp.state.reason === "embedded";
   note.textContent = (RAW ? "" : "This page's plan couldn't be read. ")
-    + (window.bp && bp.state.reason === "embedded" ? "Saving on BrewPage works when this page is open in its own tab." : "Saving on BrewPage is not available on this page right now.")
-    + (store ? " Your tasks are kept in this browser instead." : " Your changes last until you close this page.");
-  if (window.bp && bp.state.reason === "embedded") { const a = el("a", "", "Open it"); a.href = location.href; a.target = "_blank"; a.rel = "noopener"; note.append(" ", a); }
-  note.hidden = false; $("keep").hidden = !store;
+    + (framed ? "Saving on BrewPage works when this page is open in its own tab. " : never ? "" : "Saving on BrewPage is not available right now. Reload the page or try again later. ")
+    + (!store ? "Your changes last until you close this page." : framed ? "Your tasks and ticks are kept in this browser instead." : never ? "Your tasks and ticks stay in this browser only." : "Until then your tasks and ticks are kept in this browser.");
+  if (framed) { const a = el("a", "", "Open it"); a.href = location.href; a.target = "_blank"; a.rel = "noopener"; note.append(" ", a); }
+  note.hidden = false;
 }
 function offline() {
   $("app").classList.add("off");
   let raw = null;
   try { store = window.localStorage; raw = store.getItem(KEY); } catch (e) { store = null; }
-  try { me = saved = clean(JSON.parse(raw)); } catch (e) { /* unreadable: an empty list */ }
+  try { const v = JSON.parse(raw); me = saved = clean(v); adopt(v); } catch (e) { /* unreadable: an empty list */ }
   say();
   go(store ? "Kept in this browser." : "");
 }
 async function start() {
   if (!RAW) { note.textContent = "This page's plan couldn't be read, so only your own tasks show."; note.hidden = false; }
-  try { if (window.bp) s = await bp.state(); } catch (e) { s = null; }
+  // A short failure is asked once more. `never`: this copy cannot save at all, then the SDK answers without asking.
+  if (never) s = await bp.state();
+  if (never && !s) { const t = setTimeout(() => { never = false; }); s = await bp.state(); clearTimeout(t); }
   if (!s) return offline();
   tasks = s.col("tasks");
   if (s.onRole) s.onRole((r) => { const own = r === "owner"; $("owner-strip").hidden = $("owner-box").hidden = !own; if (own) showOwner(); });
-  try { me = saved = clean(await tasks.get("me")); }
+  const at = moves;
+  try {
+    const v = await tasks.get("me");
+    if (moves === at) me = saved = clean(v);
+    // Refused, the joined list stays in view: no line calls it saved.
+    carry(KEY, merge, () => persist("Saved.").then((ok) => { if (!ok) $("saved").textContent = ""; }));
+    adopt(v);
+  }
   catch (e) { $("saved").textContent = ""; return oops("Your list couldn't be loaded: " + plain(e) + " Reload the page to try again.", $("prog")); }
   go("Saved for this browser.");
 }

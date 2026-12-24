@@ -11,7 +11,7 @@
   color-scheme: light;
   --bg: #f8efe9; --card: #ffffff; --ink: #241d1a; --muted: #655a54; --line: #dccabf; --rim: #a18d80;
   --accent: #1f4e9c; --accent-ink: #ffffff; --knew: #1f6b45; --knew-ink: #ffffff; --again: #8f4308; --again-bg: #fdeedd;
-  --note: #6b4a00; --note-bg: #fff3d6; --ok-ink: #1d5c33; --edit: #9a5800;
+  --note: #6b4a00; --note-bg: #fff3d6; --ok-ink: #1d5c33;
   /* The painted wall tile: covers an answer and runs along the top of the page. */
   --tile: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cpath fill='%23fdfaf4' d='M0 0h48v48H0z'/%3E%3Cpath fill='%231f4e9c' d='M0 0h13A13 13 0 0 1 0 13zM48 0v13A13 13 0 0 1 35 0zM0 48V35a13 13 0 0 1 13 13zM48 48H35a13 13 0 0 1 13-13z'/%3E%3Cpath fill='none' stroke='%231f4e9c' stroke-width='2' d='M24 5l19 19-19 19L5 24z'/%3E%3Cpath fill='%23dd9a2b' d='M24 11l4 9 9 4-9 4-4 9-4-9-9-4 9-4z'/%3E%3Ccircle cx='24' cy='24' r='3' fill='%23b5482a'/%3E%3C/svg%3E");
 }
@@ -20,7 +20,7 @@
     color-scheme: dark;
     --bg: #17120f; --card: #241d19; --ink: #f3ece7; --muted: #b9aca3; --line: #4a3d35; --rim: #8d7c70;
     --accent: #9dbcf0; --accent-ink: #0e1726; --knew: #7fd1a1; --knew-ink: #0d2618; --again: #ffc58a; --again-bg: #3a2711;
-    --note: #ffd58a; --note-bg: #33270f; --ok-ink: #9fdcb2; --edit: #ffc266;
+    --note: #ffd58a; --note-bg: #33270f; --ok-ink: #9fdcb2;
     --tile: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cpath fill='%23322821' d='M0 0h48v48H0z'/%3E%3Cpath fill='%235a80c8' d='M0 0h13A13 13 0 0 1 0 13zM48 0v13A13 13 0 0 1 35 0zM0 48V35a13 13 0 0 1 13 13zM48 48H35a13 13 0 0 1 13-13z'/%3E%3Cpath fill='none' stroke='%235a80c8' stroke-width='2' d='M24 5l19 19-19 19L5 24z'/%3E%3Cpath fill='%23cf9133' d='M24 11l4 9 9 4-9 4-4 9-4-9-9-4 9-4z'/%3E%3Ccircle cx='24' cy='24' r='3' fill='%23c25f41'/%3E%3C/svg%3E");
   }
 }
@@ -32,32 +32,32 @@ main { max-width: 62rem; margin: 0 auto; padding: 2.5rem 1.25rem 3rem; }
 header { max-width: 40rem; margin-bottom: 1.25rem; }
 h1 { font: 700 2rem/1.15 Georgia, "Times New Roman", serif; margin: 0 0 .4rem; }
 .lead { margin: 0; color: var(--muted); }
-.note { margin: 0 0 1rem; padding: .6rem .8rem; border-radius: 10px; background: var(--note-bg); color: var(--note); font-size: .9rem; }
+.note { margin: 0 0 1.25rem; padding: .6rem .8rem; border-radius: 10px; background: var(--note-bg); color: var(--note); font-size: .9rem; }
 .note a { color: inherit; }
 .study { display: grid; gap: 1rem; }
 /* Where the cards are: new, then boxes 1 to 5; slips stand in each box, the box of the card on the table is filled. */
 .count { display: flex; align-items: end; gap: .75rem; }
 .due { flex: none; margin: 0; font-size: .8rem; line-height: 1.25; color: var(--muted); }
 .due b { display: block; font-size: 2.25rem; font-weight: 800; line-height: 1; letter-spacing: -.02em; color: var(--ink); }
-.piles { flex: 1; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)) auto; gap: .375rem; margin: 0; padding: 0; list-style: none; font-size: .75rem; line-height: 1.25; text-align: center; color: var(--muted); }
-.piles li { display: flex; flex-direction: column; justify-content: end; }
-.piles li::before { content: ""; height: calc(min(var(--k, 0), 8) * 4px); margin: 0 12%; background: repeating-linear-gradient(to top, var(--card) 0 3px, var(--rim) 0 4px); border: solid var(--rim); border-width: 0 1px; transition: height .35s ease; }
+.piles { flex: 1; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)) auto; gap: .375rem; margin: 0; padding: 0; list-style: none; font-size: .75rem; line-height: 1.25; text-align: center; color: var(--muted); --slip: 4px; }
+/* Room for eight slips at any time: the buttons below stay in place while a pile shrinks. */
+.piles li { display: flex; flex-direction: column; justify-content: end; min-height: 4.875rem; }
+.piles li::before { content: ""; height: calc(min(var(--k, 0), 8) * var(--slip)); margin: 0 12%; background: repeating-linear-gradient(to top, var(--card) 0 calc(var(--slip) - 1px), var(--rim) 0 var(--slip)); border: solid var(--rim); border-width: 0 1px; transition: height .35s ease; }
 .piles b { padding: .125rem 0; border: 1px solid var(--rim); border-radius: 2px 2px 7px 7px; background: var(--card); color: var(--ink); font-size: 1rem; }
 .piles .on b { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
 .piles .on { color: var(--ink); font-weight: 600; }
 .cnt { position: relative; font-variant-numeric: tabular-nums; }
-/* +n / −n float over a number and vanish, taking no layout space. */
+/* +n / −n rise above a number and vanish, taking no layout space; below it stands its label. */
 .fly { position: absolute; left: 50%; bottom: 100%; font-size: .75rem; font-weight: 700; line-height: 1.2; white-space: nowrap; pointer-events: none; color: var(--ok-ink); animation: fly .8s ease-out both; }
-.fly.down { top: 100%; bottom: auto; color: var(--muted); animation-name: sink; }
-.fly.edit { color: var(--edit); animation-duration: .9s; }
+.fly.down { color: var(--muted); }
+.piles .fly { bottom: calc(100% + min(var(--k, 0), 8) * var(--slip)); }
 .fly::before { content: attr(data-t); }
-@keyframes fly { from { opacity: 0; transform: translate(-50%, .15rem); } 25% { opacity: 1; } to { opacity: 0; transform: translate(-50%, -.6rem); } }
-@keyframes sink { from { opacity: 0; transform: translate(-50%, 0); } 25% { opacity: 1; } to { opacity: 0; transform: translate(-50%, .6rem); } }
+@keyframes fly { from { opacity: 0; transform: translate(-50%, .15rem); } 25% { opacity: 1; } to { opacity: 0; transform: translate(-50%, -.3rem); } }
 /* Notice at the top of the page: slides in, leaves on its own; never takes layout space. */
 .toast { position: fixed; z-index: 9; top: .75rem; left: 50%; width: max-content; max-width: calc(100% - 2rem); margin: 0; padding: .45rem 1rem; border-radius: 12px; background: var(--ink); color: var(--bg); font-size: .9rem; font-weight: 600; text-align: center; box-shadow: 0 4px 16px rgba(0, 0, 0, .2); pointer-events: none; opacity: 0; transform: translate(-50%, calc(-100% - 1rem)); transition: transform .3s ease, opacity .3s ease; }
 .toast.show { opacity: 1; transform: translate(-50%, 0); }
 /* An error also stays in flow right after the control that failed, until the next input or notice. */
-.err { display: block; margin: .25rem 0 0; padding: .4rem .75rem; border-radius: 10px; background: var(--note-bg); color: var(--note); font-size: .9rem; font-weight: 600; overflow-wrap: anywhere; }
+.err { display: block; margin: .625rem 0 0; padding: .4rem .75rem; border-radius: 10px; background: var(--note-bg); color: var(--note); font-size: .9rem; font-weight: 600; overflow-wrap: anywhere; }
 /* The card on top of the pile: the answer keeps its space under the tiles, so uncovering it moves nothing. */
 .card { display: grid; grid-template-rows: auto minmax(6.5rem, 1fr) minmax(7.5rem, auto); min-height: 17.5rem; overflow: hidden; background: var(--card); border: 1px solid var(--rim); border-radius: 14px; box-shadow: 0 6px 0 -1px var(--card), 0 6px 0 0 var(--rim), 0 12px 0 -1px var(--card), 0 12px 0 0 var(--rim); text-align: center; overflow-wrap: anywhere; }
 /* Nothing left today: the last message over a band of tiles. */
@@ -88,6 +88,9 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outlin
 .row button { flex: 1; }
 #again { background: var(--again-bg); color: var(--again); border-color: var(--again); }
 #knew { background: var(--knew); color: var(--knew-ink); }
+/* The second tap of a double tap must not press what just came up under the finger. */
+#show, #again, #knew, .pair { animation: wake .4s step-end; }
+@keyframes wake { from { pointer-events: none; } }
 .keys { margin: .5rem 0 0; color: var(--muted); font-size: .8rem; text-align: center; }
 .foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 1rem; }
 .saved { flex: 1 1 10rem; margin: 0; color: var(--muted); font-size: .85rem; }
@@ -96,65 +99,67 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outlin
 .confirm .pair { display: flex; align-items: stretch; gap: .5rem; }
 @media (hover: none) { .keys { display: none; } }
 /* Very narrow: the due count takes its own line, so the pile labels keep apart. */
-@media (max-width: 339.98px) { .count { display: grid; gap: .25rem; } .due b { display: inline; } }
+@media (max-width: 339.98px) { .count { display: grid; gap: 1rem; margin-top: .5rem; } .due b { display: inline; } }
 @media (prefers-reduced-motion: reduce) { .toast, .answer::after, .piles li::before { transition: none; } .fly { display: none; } }
 /* From 760 px the table: a big card on the left, the boxes and the progress on the right. */
 @media (min-width: 760px) {
   .study { grid-template: auto 1fr / minmax(0, 1fr) 19rem; gap: 1.5rem 2.5rem; }
   .desk { grid-area: 1 / 1 / span 2; }
   .card { grid-template-rows: auto minmax(11rem, 1fr) minmax(9.5rem, auto); min-height: 23rem; }
-  .count { display: grid; gap: .25rem; }
+  .count { display: grid; gap: 1.25rem; }
   .due { font-size: 1.1rem; }
   .due b { display: inline-block; margin-right: .25rem; font-size: 3.25rem; }
-  .piles { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .piles { grid-template-columns: repeat(6, minmax(0, 1fr)); --slip: 6px; }
   .piles li { min-height: 6.5rem; }
-  .piles li::before { height: calc(min(var(--k, 0), 8) * 6px); background: repeating-linear-gradient(to top, var(--card) 0 5px, var(--rim) 0 6px); }
   .piles b { padding: .3rem 0; font-size: 1.15rem; }
   .foot { align-content: start; }
 }
-.status { min-height: 1.25rem; margin: .5rem 0 0; font-size: .9rem; color: var(--muted); }
+.status { margin: .75rem 0 0; font-size: .9rem; color: var(--muted); }
+.status:empty { margin: 0; }
+.status:focus { outline: none; }
 #owner-box h2 { font-size: 1.1rem; margin: .5rem 0 .75rem; }
 #owner-list { list-style: none; margin: 0; padding: 0; display: grid; gap: .5rem; }
-#owner-list li { display: flex; align-items: center; gap: .75rem; padding: .5rem .5rem .5rem 1rem; background: var(--card); border: 1px solid var(--line); border-radius: 12px; overflow-wrap: anywhere; }
+#owner-list li { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem .75rem; padding: .5rem .5rem .5rem 1rem; background: var(--card); border: 1px solid var(--line); border-radius: 12px; overflow-wrap: anywhere; }
 #owner-list li > span { flex: 1; min-width: 0; }
 #owner-list small { display: block; font-size: .8rem; color: var(--muted); }
+/* A failed Remove shows its reason in its own row. */
+#owner-list #owner-status { flex-basis: 100%; margin: 0; color: inherit; }
 #owner-box button { background: transparent; color: var(--ink); border: 1px solid var(--rim); padding: .4rem 1rem; }
+#owner-list [data-sure] { background: var(--accent); color: var(--accent-ink); }
 .acts { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .75rem; }
-footer { margin-top: 2.5rem; font-size: .85rem; color: var(--muted); text-align: center; }
+footer { margin-top: 1.75rem; font-size: .75rem; line-height: 1.4; color: var(--muted); text-align: center; }
 footer p { margin: 0; }
-/* 44 px tap target from inline padding: it never changes the line height. */
-footer a { color: inherit; padding-block: calc((44px - 1em) / 2); }
 /* Inside a frame below 760 px (html.framed, set by the first script): the same parts, tighter. */
 @media (max-width: 759.98px) {
   :where(.framed) body::before { height: 1rem; background-size: 1rem; }
   :where(.framed) main { padding: 1rem .875rem; }
-  :where(.framed) header { margin-bottom: .75rem; }
+  :where(.framed) header { margin-bottom: 1rem; }
   :where(.framed) h1 { font-size: 1.4rem; margin-bottom: .25rem; }
   :where(.framed) .lead { font-size: .9rem; line-height: 1.4; }
   :where(.framed) .study { gap: .75rem; }
   :where(.framed) .due b { font-size: 1.75rem; }
   :where(.framed) .piles b { font-size: .9rem; }
-  :where(.framed) .piles li::before { height: calc(min(var(--k, 0), 8) * 3px); background: repeating-linear-gradient(to top, var(--card) 0 2px, var(--rim) 0 3px); }
-  :where(.framed) .card { grid-template-rows: auto minmax(4.5rem, 1fr) minmax(6rem, auto); min-height: 13rem; }
+  :where(.framed) .piles { --slip: 3px; }
+  :where(.framed) .piles li { min-height: 4.25rem; }
+  :where(.framed) .card { grid-template-rows: auto minmax(4.5rem, 1fr) minmax(6.875rem, auto); min-height: 13rem; }
   :where(.framed) .front { font-size: 1.9rem; }
   :where(.framed) .front.long { font-size: 1.25rem; }
   :where(.framed) .back { font-size: 1.3rem; }
   :where(.framed) .row { margin-top: 1.25rem; }
-  :where(.framed) main > footer { margin-top: .75rem; font-size: .8rem; line-height: 1.45; }
-  :where(.framed) footer p { display: inline; }
+  :where(.framed) footer { margin-top: .75rem; }
 }
 /* Author view (role owner): the strip on top and the owner block are marked; visitors never get them. */
-#owner-strip { margin: 0 0 1.25rem; padding: .6rem .9rem; border-radius: 10px; background: var(--accent); color: var(--accent-ink); font-size: .9rem; text-align: left; }
+#owner-strip { margin: 0 0 1.25rem; padding: .6rem .9rem; border-radius: 10px; background: var(--accent); color: var(--accent-ink); font-size: .9rem; text-align: left; text-wrap: balance; }
 #owner-box { margin-top: 2rem; padding: 0 1rem 1rem; border: 2px solid var(--accent); border-radius: 14px; background: var(--card); background: color-mix(in srgb, var(--accent) 7%, var(--card)); text-align: left; }
 #owner-box .only-you { display: inline-block; margin: 1rem 0 0; padding: .15rem .6rem; border-radius: 999px; background: var(--accent); color: var(--accent-ink); font-size: .75rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
 </style>
 </head>
 <body>
 <main>
-  <p id="owner-strip" hidden><b>Author view:</b> you see everything visitors saved. Visitors never see the highlighted part.</p>
+  <p id="owner-strip" hidden><b>Author view:</b> you also see the highlighted part below. Visitors never see it.</p>
   <header>
     <h1>Spanish flashcards</h1>
-    <p class="lead">Twelve everyday words. Say the answer to yourself, then check. Cards you know come back later, cards you miss come back sooner.</p>
+    <p class="lead">Say the answer to yourself, then check. A card you know moves up a box and rests longer, a missed one rests in box 1 once you know it.</p>
   </header>
 
   <p class="note" id="note" hidden></p>
@@ -206,18 +211,30 @@ footer a { color: inherit; padding-block: calc((44px - 1em) / 2); }
     <h2 id="owner-h">Learners</h2>
     <ul id="owner-list"></ul>
     <p class="acts"><button id="owner-more" type="button" hidden>Show more</button><button id="owner-refresh" type="button">Refresh</button></p>
-    <p class="status" id="owner-status" role="status" aria-live="polite"></p>
+    <p class="status" id="owner-status" role="status" aria-live="polite" tabindex="-1"></p>
   </section>
 
   <footer>
     <p id="privacy">What you enter is saved on BrewPage and can be read by this page's author.</p>
-    <p>Made with a BrewPage template. Make your own: <a href="https://brewpage.app/templates" target="_blank" rel="noopener">brewpage.app/templates</a></p>
-  </footer>
+<!-- gen:links -->
+<style>
+#bp-links { margin: 0 -.3rem; font-size: .75rem; }
+#bp-links a { display: inline-flex; align-items: center; gap: .4em; min-height: 24px; margin-inline: .3rem; padding: 0; vertical-align: top; color: inherit; }
+#bp-links svg { width: 1.2em; height: 1.2em; fill: currentColor; }
+</style>
+<nav id="bp-links" aria-label="About this template">
+<a href="https://brewpage.app/templates/flashcard-deck" target="_blank" rel="noopener">BrewPage template: Flashcards</a>
+<a href="https://brewpage.app/templates/spin-the-wheel" target="_blank" rel="noopener">Spin the wheel</a> <a href="https://brewpage.app/templates/quiz" target="_blank" rel="noopener">Quiz with answers</a> <a href="https://brewpage.app/templates" target="_blank" rel="noopener">All templates</a>
+<a href="https://github.com/kochetkov-ma/brewpage-templates/tree/main/templates/flashcard-deck" target="_blank" rel="noopener nofollow"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .5C5.73.5.66 5.58.66 11.84c0 4.95 3.21 9.15 7.67 10.63.56.1.77-.24.77-.54 0-.27-.01-.97-.02-1.9-3.12.68-3.78-1.5-3.78-1.5-.51-1.3-1.25-1.65-1.25-1.65-1.02-.7.08-.68.08-.68 1.13.08 1.72 1.16 1.72 1.16 1 1.72 2.63 1.22 3.28.94.1-.73.39-1.22.71-1.5-2.49-.28-5.11-1.25-5.11-5.54 0-1.22.44-2.22 1.15-3.01-.12-.28-.5-1.42.11-2.96 0 0 .94-.3 3.08 1.15.89-.25 1.85-.37 2.8-.38.95.01 1.91.13 2.8.38 2.14-1.45 3.08-1.15 3.08-1.15.61 1.54.22 2.68.11 2.96.71.79 1.15 1.79 1.15 3.01 0 4.3-2.62 5.25-5.12 5.53.4.35.76 1.02.76 2.07 0 1.49-.01 2.7-.01 3.07 0 .3.2.65.78.54 4.45-1.49 7.66-5.69 7.66-10.63C23.34 5.58 18.26.5 12 .5z"/></svg>Code on GitHub</a>
+<a href="https://github.com/kochetkov-ma/brewpage-templates/tree/main/templates/flashcard-deck#make-it-with-yasna" target="_blank" rel="noopener nofollow">Make one with a Yasna prompt</a> <a href="https://yasna.bot/en/" target="_blank" rel="noopener nofollow">Yasna, a personal cloud AI agent</a>
+</nav>
+<!-- /gen:links -->
+</footer>
 </main>
 
 <script type="application/json" id="deck">[
   {"id": "c1", "front": "hola", "back": "hello", "note": "Works any time of day."},
-  {"id": "c2", "front": "gracias", "back": "thank you", "note": "The answer is \"de nada\": you're welcome."},
+  {"id": "c2", "front": "gracias", "back": "thank you", "note": "The reply is \"de nada\": you're welcome."},
   {"id": "c3", "front": "por favor", "back": "please", "note": ""},
   {"id": "c4", "front": "el agua", "back": "the water", "note": "Feminine, but it takes \"el\"."},
   {"id": "c5", "front": "la casa", "back": "the house, home", "note": "\"En casa\" means at home."},
@@ -269,8 +286,8 @@ function oops(text, at) { errLine.textContent = text; at.after(errLine); documen
 }
 </script>
 <script>
-const $ = (id) => document.getElementById(id);
-// Leitner boxes 1-5: a card you knew moves up one box and returns after DAYS[box] days; a card you missed goes to box 1, due today.
+// Model, no page access. Leitner boxes 1-5 (5 = learned): a card you knew moves up one box and returns after DAYS[box] days.
+// A missed card is saved as box 0, due today, and drawn in box 1: known again, it leaves today in box 1, not in box 2.
 const BOXES = 5, DAYS = [0, 1, 2, 4, 8, 16], MAX_DAY = 99999, ID_RE = /^[A-Za-z0-9_-]{1,40}$/;
 const line = (v) => (typeof v === "string" ? v.trim().slice(0, 500) : "");
 const today = () => { const d = new Date(); return Math.floor((d.getTime() - d.getTimezoneOffset() * 60000) / 864e5); };
@@ -287,12 +304,12 @@ function readDeck(raw) {
   }
   return out;
 }
-// Saved value -> Map id -> [box, due day], deck ids only; any other key or shape is dropped (entries are untrusted).
+// Saved value -> Map id -> [box 0-5, due day], deck ids only; any other key or shape is dropped (entries are untrusted).
 function clean(v, ids) {
   const c = v && typeof v === "object" && v.c && typeof v.c === "object" && !Array.isArray(v.c) ? v.c : {}, out = new Map();
   for (const id of ids) {
     const p = Object.prototype.hasOwnProperty.call(c, id) ? c[id] : null;
-    if (Array.isArray(p) && p.length === 2 && Number.isInteger(p[0]) && p[0] >= 1 && p[0] <= BOXES && Number.isInteger(p[1]) && p[1] >= 0 && p[1] <= MAX_DAY) out.set(id, [p[0], p[1]]);
+    if (Array.isArray(p) && p.length === 2 && Number.isInteger(p[0]) && p[0] >= 0 && p[0] <= BOXES && Number.isInteger(p[1]) && p[1] >= 0 && p[1] <= MAX_DAY) out.set(id, [p[0], p[1]]);
   }
   return out;
 }
@@ -303,8 +320,17 @@ function pack(prog, ids) {
   return { c };
 }
 function step(p, knew, day) {
-  const box = knew ? Math.min((p ? p[0] : 0) + 1, BOXES) : 1;
-  return [box, knew ? day + DAYS[box] : day];
+  const box = knew ? Math.min((p ? p[0] : 0) + 1, BOXES) : 0;
+  return [box, day + DAYS[box]];
+}
+// Grades of a copy made without the saved boxes: each counts once, for a card that was due that day.
+function merge(v, c) {
+  const out = clean(v, IDS);
+  for (const [id, q] of clean(c, IDS)) {
+    const p = out.get(id), day = q[1] - DAYS[q[0]];
+    if (!p) out.set(id, q); else if (p[1] <= day) out.set(id, step(p, q[0] > 0, day));
+  }
+  return pack(out, IDS);
 }
 // Today's queue: reviews due (oldest first), then new cards, both in deck order.
 function queueOf(prog, deck, day) {
@@ -323,30 +349,39 @@ function counts(prog, deck, day) {
   return n;
 }
 // Cards per pile: new ones (0), then boxes 1 to 5.
+const pileOf = (p) => (p ? p[0] || 1 : 0);
 function pilesOf(prog, deck) {
   const k = Array(BOXES + 1).fill(0);
-  for (const c of deck) k[prog.has(c.id) ? prog.get(c.id)[0] : 0]++;
+  for (const c of deck) k[pileOf(prog.get(c.id))]++;
   return k;
 }
+</script>
+<script>
+const $ = (id) => document.getElementById(id);
 // Largest entry: the page's settings block (maxDocBytes), else the 16 KiB default.
 function maxBytes() {
   try { const n = JSON.parse($("bp-template-state").textContent).maxDocBytes; return Number.isInteger(n) && n >= 1024 ? n : 16384; } catch (e) { return 16384; }
 }
+// Where progress is kept, and the lines that say so.
+const LOCAL_KEY = "bp-flashcard-deck-progress:" + location.pathname, LATE_KEY = LOCAL_KEY + ":late", GAP = 2500, MAX_BYTES = maxBytes(), FULL = $("full").textContent;
+const IDLE = { wait: "", mem: "", ls: "Progress is kept in this browser's storage.", pd: "Progress is saved for this browser." };
+const MEM = "Progress is not saved here: it lasts until you reload.";
 const DECK = readDeck($("deck").textContent), IDS = DECK.map((c) => c.id), byId = new Map(DECK.map((c) => [c.id, c]));
 // Every counter on the page: due today and the six piles.
 const cnt = { due: $("n-due"), 0: $("n-new"), 1: $("n-1"), 2: $("n-2"), 3: $("n-3"), 4: $("n-4"), 5: $("n-learned") };
-let prog = new Map(), queue = [], shown = false, ready = false, full = false, last = null;
+let prog = new Map(), queue = [], shown = false, opened = 0, ready = false, full = false, last = null, day = 0;
 function paint() {
-  const day = today(), n = { due: counts(prog, DECK, day).due, ...pilesOf(prog, DECK) }, card = byId.get(queue[0]), p = card && prog.get(card.id);
-  // Only a changed number is rewritten, so a mark still flying over it stays.
-  for (const k of Object.keys(cnt)) if (!last || last[k] !== n[k]) { cnt[k].textContent = n[k]; if (last) bump(cnt[k], n[k] - last[k]); }
+  day = today();
+  const n = { due: counts(prog, DECK, day).due, ...pilesOf(prog, DECK) }, card = byId.get(queue[0]), p = card && prog.get(card.id);
+  // Only a changed number is rewritten, so a mark still flying over it stays; none is told before the saved progress is read.
+  for (const k of Object.keys(cnt)) if (!last || last[k] !== n[k]) { cnt[k].textContent = ready ? n[k] : "–"; if (last) bump(cnt[k], n[k] - last[k]); }
   last = n;
-  [...$("piles").children].forEach((li, k) => { li.style.setProperty("--k", n[k]); li.classList.toggle("on", !!card && k === (p ? p[0] : 0)); });
+  [...$("piles").children].forEach((li, k) => { li.style.setProperty("--k", n[k]); li.classList.toggle("on", !!card && k === pileOf(p)); });
   $("card").classList.toggle("end", !card);
   $("answer").hidden = $("keys").hidden = !card;
   $("later").hidden = !!card;
   if (card) {
-    $("tag").textContent = p ? "Box " + p[0] + " of " + BOXES : "New card";
+    $("tag").textContent = !p ? "New card" : p[0] === BOXES ? "Learned" : "Box " + pileOf(p) + " of " + (BOXES - 1);
     $("front").textContent = card.front;
     $("front").classList.toggle("long", card.front.length > 24);
     $("back").textContent = card.back;
@@ -358,7 +393,7 @@ function paint() {
     for (const [, q] of prog) if (q[1] > day && (soon === null || q[1] < soon)) soon = q[1];
     $("tag").textContent = DECK.length ? "Done" : "No cards";
     $("front").textContent = DECK.length ? "All done for today" : "This deck has no cards yet";
-    $("later").textContent = !DECK.length ? "" : soon === day + 1 ? "Next cards are due tomorrow." : soon ? "Next cards are due in " + (soon - day) + " days." : "Come back tomorrow.";
+    $("later").textContent = !DECK.length ? "" : "Next cards are due " + (soon === day + 1 ? "tomorrow." : "in " + (soon - day) + " days.");
   }
   $("show").hidden = !card || shown;
   $("again").hidden = $("knew").hidden = !card || !shown;
@@ -371,82 +406,154 @@ function restart(v) {
   $("full").hidden = true;
   paint();
 }
+// Past midnight an open page moves on: checked once a minute and when the tab shows again.
+function roll() {
+  if (day === today()) return;
+  const done = !queue.length;
+  if (done) queue = queueOf(prog, DECK, today());
+  last = null; paint();
+  if (done && document.activeElement === $("card")) $("show").focus();
+}
 function deal() {
   if (!still.matches) $("card").animate([{ transform: "translateY(.4rem)", opacity: .4 }, { transform: "none", opacity: 1 }], { duration: 180, easing: "ease-out" });
 }
+// The keyboard goes on with the card.
+const onward = () => (!queue.length ? $("card") : shown ? $("knew") : $("show")).focus({ preventScroll: true });
 function reveal() {
   if (!ready || shown || !queue.length) return;
-  shown = true; paint(); $("knew").focus();
+  shown = true; opened = performance.now(); paint(); $("knew").focus();
 }
 function answer(knew) {
   if (!ready || !shown || !queue.length) return;
-  const id = queue.shift(), day = today();
-  prog.set(id, step(prog.get(id), knew, day));
+  const id = queue.shift(), now = today();
+  prog = new Map(prog).set(id, step(prog.get(id), knew, now));
   if (!knew) queue.push(id);
-  if (!queue.length) queue = queueOf(prog, DECK, day);
+  if (!queue.length) queue = queueOf(prog, DECK, now);
   shown = false;
   hold(persist()).catch((err) => oops(err.message, $("grade-row")));
   paint(); deal();
-  (queue.length ? $("show") : $("card")).focus();
+  onward();
 }
 function note(text, link) {
   $("note").textContent = text;
   if (link) { const a = document.createElement("a"); a.href = location.href; a.target = "_blank"; a.rel = "noopener"; a.textContent = "Open it"; $("note").append(" ", a); }
   $("note").hidden = false;
 }
+// Remove asks first: a slip or a row that moved takes nothing away. The question goes after 4 seconds.
+function ask(b, sure = true) {
+  clearTimeout(b.wait); b.style.minWidth = b.offsetWidth + "px";
+  b.toggleAttribute("data-sure", sure); b.textContent = sure ? "Sure?" : "Remove";
+  if (sure) { gone = performance.now(); b.wait = setTimeout(ask, 4000, b, false); }
+}
 $("show").addEventListener("click", reveal);
 $("answer").addEventListener("click", reveal);
-$("again").addEventListener("click", () => answer(false));
-$("knew").addEventListener("click", () => answer(true));
+// A second Space or Enter right after Show answer must not grade the card (a second tap: CSS wake).
+const grade = (knew) => (e) => { if (e.detail || performance.now() - opened > 400) answer(knew); };
+$("again").addEventListener("click", grade(false));
+$("knew").addEventListener("click", grade(true));
 document.addEventListener("keydown", (e) => {
+  // A held Enter or Space presses once, else it runs through the deck.
+  if (e.repeat && (e.key === "Enter" || e.key === " ")) e.preventDefault();
   if (e.altKey || e.ctrlKey || e.metaKey || e.repeat || !ready || (e.target.closest && e.target.closest("#reset-row, #owner-box"))) return;
   if (shown && (e.key === "1" || e.key === "2")) { e.preventDefault(); answer(e.key === "2"); }
   else if (!shown && (e.key === " " || e.key === "Enter") && e.target === document.body) { e.preventDefault(); reveal(); }
 });
-$("reset").addEventListener("click", () => { $("reset").hidden = true; $("reset-ask").hidden = false; $("reset-yes").focus(); });
-$("reset-keep").addEventListener("click", () => { $("reset-ask").hidden = true; $("reset").hidden = false; $("reset").focus(); });
+$("reset").addEventListener("click", () => { $("reset").hidden = true; $("reset-ask").hidden = false; $("reset-keep").focus(); });
+$("reset-keep").addEventListener("click", () => { $("reset-ask").hidden = true; $("reset").hidden = false; onward(); });
 $("reset-yes").addEventListener("click", async () => {
   $("reset-yes").disabled = true; $("status").textContent = "Resetting...";
-  try { await wipe(); restart(null); deal(); $("saved").textContent = IDLE[mode]; $("status").textContent = "Progress reset: the deck starts again."; }
-  catch (err) { oops(err.message, $("reset-row")); }
-  finally { $("reset-yes").disabled = false; $("reset-ask").hidden = true; $("reset").hidden = false; $("reset").focus(); }
+  try { await wipe(); restart(null); share(true); deal(); $("saved").textContent = IDLE[mode]; $("status").textContent = "Progress reset: the deck starts again."; }
+  // Refused: the grades that waited go out after all.
+  catch (err) { oops("Your progress was not reset. " + err.message, $("reset-row")); persist().catch(() => {}); }
+  finally { $("reset-yes").disabled = false; $("reset-ask").hidden = true; $("reset").hidden = false; onward(); }
 });
+setInterval(roll, 60000);
+document.addEventListener("visibilitychange", roll);
 restart(null);
 </script>
 <script>
+// Tabs of one browser share the entry: each change goes to the others at once, so every save holds them all. A message is
+// [value, saved, where it is kept]; `away`: another tab is still saving, a read brings old data; `moves`: changes so far.
+let tabs = { postMessage() {} }, away = false, moves = 0;
+try { tabs = new BroadcastChannel("bp-tabs:" + location.pathname); } catch (e) { /* blocked like the storage: each tab for itself */ }
+const share = (done) => { moves++; tabs.postMessage([value(), done, kept()]); };
+tabs.onmessage = ({ data: [v, done, where] }) => {
+  if (where !== kept()) return;
+  moves++; away = !done; take(v, done);
+  if (done && !$("owner-box").hidden) showOwner();
+};
+// Progress of another tab; a write on its way now goes out once more, with it.
+function take(v) {
+  const f = document.activeElement;
+  if (JSON.stringify(pack(clean(v, IDS), IDS)) === JSON.stringify(value())) return;
+  restart(v);
+  if (inflight) waiters.push([() => {}, () => {}]);
+  if (f.hidden) onward();
+}
+// Shown again, a tab reads the entry too; an answer that comes after a change, or none, says nothing new.
+async function reread() {
+  const at = moves;
+  if (document.hidden || !ready || away || busy()) return;
+  try { const v = await read(); if (moves === at) take(v, true); } catch (e) { /* not read: the page goes on with its own */ }
+}
+document.addEventListener("visibilitychange", reread);
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden" && timer) { clearTimeout(timer); flush(); } });
+// Kept in this browser while saving was away: the copy joins the entry and goes with the first save that holds it.
+const copy = () => JSON.stringify(value());
+let drop = () => {};
+function carry(key, join, save) {
+  let raw = null, c = null;
+  try { raw = localStorage.getItem(key); c = JSON.parse(raw); } catch (e) { /* no copy */ }
+  if (!c) return;
+  // A tab still without saving may have kept more since: that copy stays.
+  drop = () => { if (localStorage.getItem(key) === raw) localStorage.removeItem(key); };
+  take(join(value(), c), true);
+  save().catch(() => {});
+}
+const forget = (key) => { try { localStorage.removeItem(key); } catch (e) { /* blocked */ } };
+</script>
+<script>
 // Page data: the progress map is one private entry "me" in the list "progress"; without Page data it stays in this browser's storage.
-const LOCAL_KEY = "bp-flashcard-deck-progress:" + location.pathname, GAP = 2500, MAX_BYTES = maxBytes(), FULL = $("full").textContent;
-const IDLE = { wait: "", mem: "", ls: "Progress is kept in this browser's storage.", pd: "Your progress is saved for this browser as you go." };
-const MEM = "Progress is not saved here: it lasts until you reload.";
-let store = null, mode = "wait", timer = 0, lastAt = 0, inflight = null, waiters = [], ownerNext = null, ownerRead = 0;
+let store = null, mode = "wait", timer = 0, lastAt = 0, inflight = null, waiters = [], retry = false, ownerNext = null, ownerRead = 0, gone;
 // Saves the whole map, at most one write per GAP ms (visitors write up to 30 times a minute); resolves once this grade is stored.
 function persist() {
   // A refused write (storage full) goes on in memory, as a refused read does: the grade stays, the note says so.
   if (mode === "ls") {
-    try { localStorage.setItem(LOCAL_KEY, JSON.stringify(pack(prog, IDS))); } catch (e) { mode = "mem"; note(MEM); $("saved").textContent = IDLE.mem; }
+    try { localStorage.setItem(LOCAL_KEY, copy()); share(true); } catch (e) { mode = "mem"; note(MEM); $("saved").textContent = IDLE.mem; }
     return Promise.resolve();
   }
   if (mode !== "pd" || full) return Promise.resolve();
+  share(false);
+  // A page that goes may take its last save with it: until it is saved, all stands here too and wins on the next visit.
+  try { localStorage.setItem(LATE_KEY, copy()); } catch (e) { /* blocked */ }
+  // A new grade does not wait for the next try of a refused save.
+  if (retry) { clearTimeout(timer); timer = 0; }
   return new Promise((ok, no) => { waiters.push([ok, no]); later(); });
 }
 function later(ms) {
   if (!timer && !inflight) timer = setTimeout(flush, ms ?? Math.max(0, lastAt + GAP - Date.now()));
 }
 async function flush() {
-  timer = 0;
+  timer = 0; retry = false;
   const batch = waiters.splice(0), v = pack(prog, IDS);
   if (!batch.length) return;
   lastAt = Date.now();
   try {
     if (new TextEncoder().encode(JSON.stringify(v)).length > MAX_BYTES) throw Object.assign(new Error(FULL), { code: "too_large" });
     await (inflight = store.set("me", v));
-    $("saved").textContent = "Progress saved for this browser.";
-    batch.forEach((w) => w[0]());
+    $("saved").textContent = "Progress saved for this browser."; errLine.remove();
+    batch.forEach((w) => w[0](true));
+    if (!waiters.length) { share(true); drop(); forget(LATE_KEY); }
   } catch (err) {
     if (err.code === "rate_limited") { waiters.unshift(...batch); inflight = null; later((err.retryAfter || 5) * 1000); return; }
-    if (err.code !== "too_large") return void batch.forEach((w) => w[1](err));
+    // Refused: the error is named once, the grades go out again in ten seconds or when the visitor leaves.
+    if (err.code !== "too_large") {
+      batch.forEach((w) => w[1](err));
+      waiters.unshift([() => {}, () => {}]); inflight = null; retry = true; later(10000);
+      $("saved").textContent = "Not saved yet. Trying again soon."; return;
+    }
     // List full: grades go on in this view; the note and the saved line say so.
-    full = true; $("full").hidden = false; $("status").textContent = FULL; $("saved").textContent = "Progress list full: new grades are not saved.";
+    full = true; forget(LATE_KEY); $("full").hidden = false; $("status").textContent = FULL; $("saved").textContent = "Progress list full: new grades are not saved.";
     batch.forEach((w) => w[0]());
   } finally {
     inflight = null;
@@ -455,70 +562,89 @@ async function flush() {
 }
 // Drops pending writes and waits for the one in flight, so nothing lands after a reset or removal.
 async function settle() {
-  clearTimeout(timer); timer = 0;
+  clearTimeout(timer); timer = 0; forget(LATE_KEY);
   waiters.splice(0).forEach((w) => w[0]());
   if (inflight) await inflight.catch(() => null);
 }
 async function wipe() {
   await settle();
   if (mode === "pd") await store.remove("me");
-  else if (mode === "ls") localStorage.removeItem(LOCAL_KEY);
+  forget(LOCAL_KEY);
 }
-document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden" && timer) { clearTimeout(timer); flush(); } });
+const value = () => pack(prog, IDS), kept = () => mode, busy = () => timer || inflight || full || mode === "mem";
+const read = async () => (mode === "pd" ? store.get("me") : JSON.parse(localStorage.getItem(LOCAL_KEY)) ?? value());
 // Author view: counts per visitor only (no entry text), each row removable.
+// The status line: below the list, after a failed Remove in its row (`at`).
+const ownerLine = $("owner-status");
+function ownerSay(text, at = $("owner-box")) { at.append(ownerLine); ownerLine.textContent = text; }
 function ownerRow(d) {
   const n = counts(clean(d.value, IDS), DECK, today()), li = document.createElement("li"), main = document.createElement("span"), meta = document.createElement("small"), rm = document.createElement("button");
   main.textContent = (d.visitor ? "Visitor " + d.visitor : "Author") + " · " + n.seen + " of " + DECK.length + " cards studied · " + n.learned + " learned";
   meta.textContent = new Date(d.updatedAt).toLocaleString([], { dateStyle: "medium", timeStyle: "short" });
   main.append(meta);
-  rm.type = "button"; rm.textContent = "Remove";
+  rm.type = "button"; rm.id = "rm-" + d.id; rm.textContent = "Remove";
+  // A held Enter presses once.
+  rm.onkeydown = (e) => !(e.repeat && e.key === "Enter");
   rm.addEventListener("click", async () => {
-    rm.disabled = true;
+    // A double press, or the row just moved.
+    if (performance.now() - gone < 500) return;
+    if (!("sure" in rm.dataset)) return ask(rm);
+    ask(rm, false); rm.disabled = true;
     try {
       if (d.mine) await settle();
       await store.removeById(d.id);
-      if (d.mine) { restart(null); $("saved").textContent = IDLE[mode]; }
-      li.remove(); $("owner-status").textContent = "Removed.";
-    } catch (err) { rm.disabled = false; $("owner-status").textContent = err.message; }
+      if (d.mine) { restart(null); share(true); $("saved").textContent = IDLE[mode]; }
+      ownerSay("Removed.");
+      const next = li.nextElementSibling || li.previousElementSibling;
+      li.remove(); gone = performance.now(); (next ? next.lastChild : ownerLine).focus();
+    } catch (err) { if (d.mine) persist().catch(() => {}); rm.disabled = false; rm.focus(); ownerSay(err.message, li); li.scrollIntoView({ block: "nearest" }); }
   });
   li.append(main, rm);
   return li;
 }
 async function showOwner(more) {
   const gen = ++ownerRead;
-  $("owner-more").hidden = true;
   try {
     const docs = await store.list({ all: true, limit: 50, order: "-updatedAt", cursor: more ? ownerNext : null });
     if (gen !== ownerRead) return;
-    if (!more) $("owner-list").replaceChildren();
-    $("owner-list").append(...docs.map(ownerRow));
+    // The focused row keeps the focus; after Show more the first new row gets it.
+    const list = $("owner-list"), at = more ? "rm-" + docs[0]?.id : document.activeElement.id;
+    if (!more) list.replaceChildren();
+    list.append(...docs.map(ownerRow));
+    if ($(at)) $(at).focus({ preventScroll: true });
     ownerNext = docs.next; $("owner-more").hidden = !docs.next;
-    $("owner-status").textContent = $("owner-list").children.length ? "" : "No progress saved yet.";
-  } catch (err) { if (gen === ownerRead) { $("owner-status").textContent = err.message; $("owner-more").hidden = !ownerNext; } }
+    ownerSay(list.children.length ? "" : "No progress saved yet.");
+  } catch (err) { if (gen === ownerRead) ownerSay(err.message); }
 }
-$("owner-more").addEventListener("click", () => showOwner(true));
+$("owner-more").addEventListener("click", async ({ target }) => {
+  target.disabled = true; await showOwner(true); target.disabled = false;
+  if (document.activeElement === document.body) target.focus();
+});
 $("owner-refresh").addEventListener("click", () => showOwner());
 // Without Page data: this browser's storage, else nothing kept; the saving line goes, the note says why.
-function local(reason) {
+function local(never) {
   let raw = null, v = null;
   try { raw = localStorage.getItem(LOCAL_KEY); mode = "ls"; } catch (e) { mode = "mem"; }
   try { v = JSON.parse(raw); } catch (e) { v = null; }
   $("privacy").hidden = true;
   restart(v);
   if (mode === "mem") note(MEM);
-  else if (reason === "embedded") note("Inside this frame your progress is kept in this browser's storage. Open the page in its own tab to save it on BrewPage.", true);
-  else note("Saving on BrewPage is not available here, so your progress is kept in this browser's storage.");
+  else if (never && bp.state.reason === "embedded") note("Inside this frame your progress is kept in this browser's storage. Open the page in its own tab to save it on BrewPage.", true);
+  else note(never ? "Your progress stays in this browser only." : "Saving on BrewPage is not available right now. Reload the page or try again later. Until then your progress is kept in this browser.");
   $("saved").textContent = mode === "ls" && prog.size ? "Progress restored from this browser's storage." : IDLE[mode];
 }
 // Grades stay off until saved progress is back, so a grade never races the restore.
 async function start() {
-  let s = null;
-  try { s = window.bp && await bp.state(); } catch (e) { s = null; }
+  // A short failure is asked once more. `never`: this copy cannot save at all, then the SDK answers without asking.
+  let s = window.bp && await bp.state(), never = !!window.bp;
+  if (never && !s) { setTimeout(() => { never = false; }); s = await bp.state(); }
   if (s) {
     store = s.col("progress");
     try {
-      restart(await store.get("me"));
       mode = "pd";
+      const at = moves, v = await store.get("me");
+      if (moves === at) restart(v);
+      carry(LATE_KEY, (v, c) => c, persist); carry(LOCAL_KEY, merge, persist);
       $("saved").textContent = prog.size ? "Progress restored for this browser." : IDLE.pd;
     } catch (err) {
       mode = "mem";
@@ -526,8 +652,8 @@ async function start() {
       $("saved").textContent = "";
     }
     if (s.onRole) s.onRole((r) => { const own = r === "owner"; $("owner-strip").hidden = $("owner-box").hidden = !own; if (own) showOwner(); });
-  } else local(window.bp && bp.state.reason);
-  ready = true;
+  } else local(never);
+  ready = true; last = null;
   paint();
 }
 start();

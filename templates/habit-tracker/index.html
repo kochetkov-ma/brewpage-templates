@@ -47,7 +47,7 @@ h1 { align-self: end; font-size: clamp(1.6rem, 4.5vw, 2rem); line-height: 1.15; 
 @keyframes spin { from { transform: rotate(-1turn); } }
 .sum { margin: 0; font-size: .75rem; font-weight: 600; line-height: 1.25; text-align: center; color: var(--muted); }
 .sum b, .st b { position: relative; display: inline-block; min-width: 1ch; font-variant-numeric: tabular-nums; }
-.sum b { display: block; font-size: 2rem; line-height: 1; color: var(--ink); }
+.sum b { display: block; width: fit-content; margin: 0 auto; font-size: 2rem; line-height: 1; color: var(--ink); }
 .seg { grid-column: 1 / -1; display: flex; margin-top: 1.25rem; border-radius: 10px; background: color-mix(in srgb, var(--ink) 8%, var(--bg)); }
 .seg button { flex: 1; background: transparent; color: var(--ink); }
 .seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); }
@@ -62,7 +62,7 @@ h1 { align-self: end; font-size: clamp(1.6rem, 4.5vw, 2rem); line-height: 1.15; 
 .habit { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: .25rem .75rem; padding: .625rem .5rem .5rem; border-top: 1px solid var(--line); }
 .hname { padding-left: .5rem; font-weight: 700; line-height: 1.3; overflow-wrap: anywhere; }
 /* The streak is the prize: the biggest thing in the row, in the habit's colour. */
-.st { display: grid; grid-template-columns: auto auto; align-items: center; column-gap: .5rem; padding-right: .5rem; font-size: .75rem; line-height: 1.3; color: var(--muted); }
+.st { display: grid; grid-template-columns: auto auto; align-items: center; column-gap: 1.25rem; padding-right: .5rem; font-size: .75rem; line-height: 1.3; color: var(--muted); }
 .st .cur { grid-row: span 2; font-size: 1.75rem; font-weight: 800; line-height: 1; text-align: right; color: var(--c); }
 .st .cur.zero { color: var(--muted); font-weight: 600; }
 .days { grid-column: 1 / -1; }
@@ -94,20 +94,20 @@ select { width: 100%; min-height: 40px; font: inherit; color: var(--ink); border
 .mnav button { display: inline-flex; align-items: center; justify-content: center; min-width: 40px; padding: .4rem; }
 .mnav button[disabled] { opacity: .4; }
 .facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .5rem; margin: 0; }
-.facts div { padding: .625rem .75rem; border: 1px solid var(--line); border-radius: 12px; background: var(--card); }
+.facts div { display: flex; flex-direction: column; justify-content: space-between; padding: .625rem .75rem; border: 1px solid var(--line); border-radius: 12px; background: var(--card); }
 .facts dt { font-size: .75rem; color: var(--muted); }
 .facts dd { margin: 0; font-size: .85rem; color: var(--muted); }
 .facts b { position: relative; display: inline-block; font-size: 1.5rem; line-height: 1.2; font-variant-numeric: tabular-nums; color: var(--c); }
 .small { margin: 0; font-size: .85rem; color: var(--muted); }
 #saved-line { margin-top: .875rem; }
 .note { margin: 0 0 1rem; padding: .6rem .8rem; border-radius: 10px; background: var(--note-bg); color: var(--note); font-size: .9rem; }
-.note a { color: inherit; padding-block: calc((44px - 1em) / 2); }
+.note a { color: inherit; padding-block: .6rem; }
 #retry { margin: .5rem 0; }
 /* From 760 px one line per habit: name, seven beads under their dates, streak; today's column is tinted. */
 @media (min-width: 760px) {
   .today { grid-row: 1 / span 3; }
   .seg { grid-column: 1; justify-self: start; min-width: 13rem; }
-  .sheet { position: relative; --week: 26.25rem; --st: 7.5rem; --today: linear-gradient(to left, var(--band) calc(100% / 7), transparent 0); }
+  .sheet { position: relative; --week: 26.25rem; --st: 8.25rem; --today: linear-gradient(to left, var(--band) calc(100% / 7), transparent 0); }
   #week-h { position: absolute; top: 1.3rem; left: 1.25rem; width: auto; height: auto; margin: 0; clip-path: none; font-size: .85rem; font-weight: 600; color: var(--muted); }
   #whead { width: var(--week); margin: 0 calc(var(--st) + 2rem) 0 auto; padding: .625rem 0 .5rem; background: var(--today); }
   .habit { grid-template-columns: minmax(0, 1fr) var(--week) var(--st); gap: 0 1rem; padding: 0 1rem; }
@@ -119,12 +119,11 @@ select { width: 100%; min-height: 40px; font: inherit; color: var(--ink); border
   .cal .day { min-height: 3rem; }
   .facts { grid-template-columns: 1fr; align-content: start; }
 }
-/* +n / −n float over a number and vanish, taking no layout space. */
-.fly { position: absolute; left: 50%; bottom: 100%; font-size: .75rem; font-weight: 700; line-height: 1.2; white-space: nowrap; pointer-events: none; color: var(--ok-ink); animation: fly .8s ease-out both; }
-.fly.down { top: 100%; bottom: auto; color: var(--muted); animation-name: sink; }
+/* +n / −n rise beside a number and vanish; they take no layout space. */
+.fly { position: absolute; left: calc(100% + .625rem); bottom: .25rem; font-size: .75rem; font-weight: 700; line-height: 1.2; white-space: nowrap; pointer-events: none; color: var(--ok-ink); animation: fly .8s ease-out both; }
+.fly.down { color: var(--muted); }
 .fly::before { content: attr(data-t); }
 @keyframes fly { from { opacity: 0; transform: translate(-50%, .15rem); } 25% { opacity: 1; } to { opacity: 0; transform: translate(-50%, -.6rem); } }
-@keyframes sink { from { opacity: 0; transform: translate(-50%, 0); } 25% { opacity: 1; } to { opacity: 0; transform: translate(-50%, .6rem); } }
 /* Notice at the top of the page: slides in, leaves on its own; never takes layout space. */
 .toast { position: fixed; z-index: 9; top: .75rem; left: 50%; width: max-content; max-width: calc(100% - 2rem); margin: 0; padding: .45rem 1rem; border-radius: 12px; background: var(--ink); color: var(--bg); font-size: .9rem; font-weight: 600; text-align: center; box-shadow: 0 4px 16px rgba(0, 0, 0, .2); pointer-events: none; opacity: 0; transform: translate(-50%, calc(-100% - 1rem)); transition: transform .3s ease, opacity .3s ease; }
 .toast.show { opacity: 1; transform: translate(-50%, 0); }
@@ -134,14 +133,17 @@ select { width: 100%; min-height: 40px; font: inherit; color: var(--ink); border
 #owner-box h2 { font-size: 1.1rem; margin: .5rem 0 .75rem; display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .5rem; }
 #owner-box h2 small { font-weight: 400; color: var(--muted); font-size: .85rem; }
 #owner-list { list-style: none; margin: 0; padding: 0; display: grid; gap: .5rem; }
-#owner-list li { display: flex; align-items: center; gap: .75rem; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: .5rem .5rem .5rem 1rem; overflow-wrap: anywhere; }
+#owner-list li { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem .75rem; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: .5rem .5rem .5rem 1rem; overflow-wrap: anywhere; }
 #owner-list .body { flex: 1; min-width: 0; font-size: .9rem; }
+#owner-list [data-sure] { background: var(--accent); color: var(--accent-ink); }
+/* A failed Remove shows its reason in its own row. */
+#owner-list #owner-status { flex-basis: 100%; margin: 0; color: inherit; }
 #owner-more { margin-top: .6rem; }
-.status { min-height: 1.25rem; margin: .5rem 0 0; font-size: .9rem; color: var(--muted); }
-footer { margin-top: 2.5rem; font-size: .85rem; color: var(--muted); text-align: center; }
+.status { margin: .75rem 0 0; font-size: .9rem; color: var(--muted); }
+.status:empty { margin: 0; }
+.status:focus { outline: none; }
+footer { margin-top: 1.75rem; font-size: .75rem; line-height: 1.4; color: var(--muted); text-align: center; }
 footer p { margin: 0; }
-/* 44 px tap target from inline padding: it never changes the line height. */
-footer a { color: inherit; padding-block: calc((44px - 1em) / 2); }
 /* Inside a frame below 760 px (html.framed, set by the first script): the same parts, tighter. */
 @media (max-width: 759.98px) {
   :where(.framed) main { padding: 1rem .875rem; }
@@ -153,18 +155,17 @@ footer a { color: inherit; padding-block: calc((44px - 1em) / 2); }
   :where(.framed) .sum b { font-size: 1.5rem; }
   :where(.framed) .seg { margin-top: .75rem; }
   :where(.framed) .month { gap: .75rem; }
-  :where(.framed) main > footer { margin-top: .75rem; font-size: .8rem; line-height: 1.45; }
-  :where(.framed) footer p { display: inline; }
+  :where(.framed) footer { margin-top: .75rem; }
 }
 /* Author view (role owner): the strip on top and the owner block are marked; visitors never get them. */
-#owner-strip { margin: 0 0 1.25rem; padding: .6rem .9rem; border-radius: 10px; background: var(--accent); color: var(--accent-ink); font-size: .9rem; text-align: left; }
+#owner-strip { margin: 0 0 1.25rem; padding: .6rem .9rem; border-radius: 10px; background: var(--accent); color: var(--accent-ink); font-size: .9rem; text-align: left; text-wrap: balance; }
 #owner-box { margin-top: 2rem; padding: 0 1rem 1rem; border: 2px solid var(--accent); border-radius: 14px; background: var(--card); background: color-mix(in srgb, var(--accent) 7%, var(--card)); text-align: left; }
 #owner-box .only-you { display: inline-block; margin: 1rem 0 0; padding: .15rem .6rem; border-radius: 999px; background: var(--accent); color: var(--accent-ink); font-size: .75rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
 </style>
 </head>
 <body>
 <main id="app">
-  <p id="owner-strip" hidden><b>Author view:</b> you see everything visitors saved. Visitors never see the highlighted part.</p>
+  <p id="owner-strip" hidden><b>Author view:</b> you also see the highlighted part below. Visitors never see it.</p>
   <header>
     <h1>My daily habits</h1>
     <p class="lead">Tap a day when you've done it. Every day in a row adds to your streak.</p>
@@ -225,13 +226,25 @@ footer a { color: inherit; padding-block: calc((44px - 1em) / 2); }
     <h2 id="owner-h">Visitors' trackers <small>Counts only, one row per visitor.</small></h2>
     <ul id="owner-list"></ul>
     <button id="owner-more" type="button" hidden>Show more</button>
-    <p class="status" id="owner-status" role="status" aria-live="polite"></p>
+    <p class="status" id="owner-status" role="status" aria-live="polite" tabindex="-1"></p>
   </section>
 
   <footer>
     <p id="privacy">What you enter is saved on BrewPage and can be read by this page's author.</p>
-    <p>Made with a BrewPage template. Make your own: <a href="https://brewpage.app/templates" target="_blank" rel="noopener">brewpage.app/templates</a></p>
-  </footer>
+<!-- gen:links -->
+<style>
+#bp-links { margin: 0 -.3rem; font-size: .75rem; }
+#bp-links a { display: inline-flex; align-items: center; gap: .4em; min-height: 24px; margin-inline: .3rem; padding: 0; vertical-align: top; color: inherit; }
+#bp-links svg { width: 1.2em; height: 1.2em; fill: currentColor; }
+</style>
+<nav id="bp-links" aria-label="About this template">
+<a href="https://brewpage.app/templates/habit-tracker" target="_blank" rel="noopener">BrewPage template: Habit tracker</a>
+<a href="https://brewpage.app/templates/todo-planner" target="_blank" rel="noopener">To-do planner</a> <a href="https://brewpage.app/templates/product-backlog" target="_blank" rel="noopener">Product backlog</a> <a href="https://brewpage.app/templates" target="_blank" rel="noopener">All templates</a>
+<a href="https://github.com/kochetkov-ma/brewpage-templates/tree/main/templates/habit-tracker" target="_blank" rel="noopener nofollow"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .5C5.73.5.66 5.58.66 11.84c0 4.95 3.21 9.15 7.67 10.63.56.1.77-.24.77-.54 0-.27-.01-.97-.02-1.9-3.12.68-3.78-1.5-3.78-1.5-.51-1.3-1.25-1.65-1.25-1.65-1.02-.7.08-.68.08-.68 1.13.08 1.72 1.16 1.72 1.16 1 1.72 2.63 1.22 3.28.94.1-.73.39-1.22.71-1.5-2.49-.28-5.11-1.25-5.11-5.54 0-1.22.44-2.22 1.15-3.01-.12-.28-.5-1.42.11-2.96 0 0 .94-.3 3.08 1.15.89-.25 1.85-.37 2.8-.38.95.01 1.91.13 2.8.38 2.14-1.45 3.08-1.15 3.08-1.15.61 1.54.22 2.68.11 2.96.71.79 1.15 1.79 1.15 3.01 0 4.3-2.62 5.25-5.12 5.53.4.35.76 1.02.76 2.07 0 1.49-.01 2.7-.01 3.07 0 .3.2.65.78.54 4.45-1.49 7.66-5.69 7.66-10.63C23.34 5.58 18.26.5 12 .5z"/></svg>Code on GitHub</a>
+<a href="https://github.com/kochetkov-ma/brewpage-templates/tree/main/templates/habit-tracker#make-it-with-yasna" target="_blank" rel="noopener nofollow">Make one with a Yasna prompt</a> <a href="https://yasna.bot/en/" target="_blank" rel="noopener nofollow">Yasna, a personal cloud AI agent</a>
+</nav>
+<!-- /gen:links -->
+</footer>
 </main>
 
 <script type="application/json" id="habits">[
@@ -338,6 +351,13 @@ function setDay(m, id, d, on) {
   h[id] = s.slice(0, at) + (on ? n | b : n & ~b).toString(16) + s.slice(at + 1);
   return pack({ start, h });
 }
+// Days checked in a copy made without the saved ones join them.
+function merge(v, c) {
+  let m = clean(v);
+  const { start, h } = clean(c);
+  for (const id of Object.keys(h)) for (let i = 0; i < h[id].length * 4; i++) if (bit(h[id], i)) m = setDay(m, id, start + i, true);
+  return entry(m);
+}
 // Current streak: days in a row up to today, or up to yesterday while today is still open; best: the longest run.
 function streaks(m, id, today) {
   const s = m.h[id] || "";
@@ -404,20 +424,22 @@ function paint() {
     n.textContent = date(d).getUTCDate(); h.className = d === today ? "now" : ""; h.replaceChildren(WD.format(date(d)), n);
   });
   let n = 0;
+  // No number is told before the saved checks are read.
+  const put = (b, v) => { b.textContent = ready ? v : "–"; };
   for (const r of rows) {
     const s = streaks(model, r.x.id, today), on = done(model, r.x.id, today);
-    r.cur.textContent = s.cur; r.best.textContent = s.best; n += on ? 1 : 0;
+    put(r.cur, s.cur); put(r.best, s.best); n += on ? 1 : 0;
     r.cur.classList.toggle("zero", !s.cur); r.bead.classList.toggle("on", on);
     r.cells.forEach(draw);
   }
-  $("done").textContent = n; $("total").textContent = rows.length;
+  put($("done"), n); $("total").textContent = rows.length;
   $("today").classList.toggle("all", n > 0 && n === rows.length);
   cal.forEach(draw);
-  const end = Math.min(today, first(month, 1) - 1), s = streaks(model, pick, today);
+  const after = first(month, 1), end = Math.min(today, after - 1), s = streaks(model, pick, today);
   let k = 0;
   for (let d = month; d <= end; d++) k += done(model, pick, d) ? 1 : 0;
-  $("m-done").textContent = k; $("m-days").textContent = Math.max(0, end - month + 1);
-  $("m-cur").textContent = s.cur; $("m-best").textContent = s.best;
+  put($("m-done"), k); $("m-days").textContent = Math.max(0, end - month + 1);
+  put($("m-cur"), s.cur); put($("m-best"), s.best); $("next").disabled = after > today;
   tint($("month"), Math.max(0, HABITS.findIndex((x) => x.id === pick)));
 }
 function buildMonth() {
@@ -425,7 +447,6 @@ function buildMonth() {
   $("month-h").textContent = MON.format(date(m));
   cal = Array.from({ length: len }, (_, i) => cell(() => pick, () => m + i, String(i + 1)));
   $("cal").replaceChildren(...Array.from({ length: lead }, () => document.createElement("span")), ...cal.map((c) => c.b));
-  $("next").disabled = m + len > today;
   paint();
 }
 function tap(id, d, b) {
@@ -455,25 +476,30 @@ function view(week) {
 $("v-week").addEventListener("click", () => view(true));
 $("v-month").addEventListener("click", () => view(false));
 $("prev").addEventListener("click", () => { month = first(month, -1); buildMonth(); });
-$("next").addEventListener("click", () => { month = first(month, 1); buildMonth(); });
+// This month is the last one: Next month is off there, the focus moves to its neighbour.
+$("next").addEventListener("click", () => { month = first(month, 1); buildMonth(); if ($("next").disabled) $("prev").focus(); });
 $("pick").addEventListener("change", () => { pick = $("pick").value; paint(); });
-// Past midnight the grid moves on by itself: checked once a minute and whenever the tab shows again.
-function tick() { if (dayOf(new Date()) !== today) { if ($("month").hidden) paint(); else buildMonth(); } }
-setInterval(tick, 60000);
-document.addEventListener("visibilitychange", tick);
+// Past midnight an open page moves on: checked once a minute and when the tab shows again.
+function roll() {
+  if (today !== dayOf(new Date())) paint();
+}
+setInterval(roll, 60000);
+document.addEventListener("visibilitychange", roll);
 paint();
 </script>
 <script>
+function line() {
+  $("saved-line").textContent = mem ? "Your checks last until you reload." : checks ? "Your checks are saved for this browser." : "Your checks are kept in this browser's storage.";
+}
 function begin() {
-  ready = true; saved = model;
-  $("saved-line").textContent = mem ? "Your checks last until you reload." : "Your checks are saved for this browser.";
-  paint();
+  ready = true; saved = model; line(); paint();
 }
 // No Page data here: the checks stay in this browser's localStorage (in memory once it refuses a read or a write), and the note says why.
-let framed = false;
+let framed = false, never = !!window.bp;
 function say() {
-  note.textContent = (framed ? "Saving on BrewPage needs this page in its own tab, so here " : "Saving on BrewPage isn't available here, so ")
-    + (mem ? "your checks last until you reload." : "your checks are saved for this browser.");
+  note.textContent = never && !framed ? (mem ? "Your checks last until you reload." : "Your checks stay in this browser only.")
+    : (framed ? "Saving on BrewPage needs this page in its own tab, so here " : "Saving on BrewPage is not available right now. Reload the page or try again later. Until then ")
+      + (mem ? "your checks are gone after a reload." : "your checks are kept in this browser" + (framed ? "'s storage." : "."));
   if (framed) { const a = document.createElement("a"); a.href = location.href; a.target = "_blank"; a.rel = "noopener"; a.textContent = "Open it"; note.append(" ", a); }
 }
 function local(inFrame) {
@@ -487,7 +513,7 @@ function local(inFrame) {
 function keep(m) {
   if (size(m) > CAP) throw Object.assign(new Error(FULL), { code: "too_large" });
   if (mem) return;
-  try { localStorage.setItem(KEY, JSON.stringify(entry(m))); } catch (e) { mem = true; say(); $("saved-line").textContent = "Your checks last until you reload."; }
+  try { localStorage.setItem(KEY, copy()); } catch (e) { mem = true; say(); line(); }
 }
 function ago(iso) {
   const m = Math.round((Date.now() - Date.parse(iso)) / 60000);
@@ -496,67 +522,149 @@ function ago(iso) {
 const summary = (m) => plural(Object.keys(m.h).length, "habit") + " · " + plural(total(m), "check");
 </script>
 <script>
-let checks = null, saving = false, again = false, ownerNext = null, ownerRead = 0;
-const plain = (e) => (e && e.message) || "Something went wrong and this wasn't saved. Please try again.";
+// Tabs of one browser share the entry: each change goes to the others at once, so every save holds them all. A message is
+// [value, saved, where it is kept]; `away`: another tab is still saving, a read brings old data; `moves`: changes so far.
+let tabs = { postMessage() {} }, away = false, moves = 0;
+try { tabs = new BroadcastChannel("bp-tabs:" + location.pathname); } catch (e) { /* blocked like the storage: each tab for itself */ }
+const share = (done) => { moves++; tabs.postMessage([value(), done, kept()]); };
+tabs.onmessage = ({ data: [v, done, where] }) => {
+  if (where !== kept()) return;
+  moves++; away = !done; take(v, done);
+  if (done && !$("owner-box").hidden) showOwner();
+};
+// Shown again, a tab reads the entry too; an answer that comes after a change, or none, says nothing new.
+async function reread() {
+  const at = moves;
+  if (document.hidden || !ready || away || busy()) return;
+  try { const v = await read(); if (moves === at) take(v, true); } catch (e) { /* not read: the page goes on with its own */ }
+}
+document.addEventListener("visibilitychange", reread);
+// Kept in this browser while saving was away: the copy joins the entry and goes with the first save that holds it.
+const copy = () => JSON.stringify(value());
+let drop = () => {};
+function carry(key, join, save) {
+  let raw = null, c = null;
+  try { raw = localStorage.getItem(key); c = JSON.parse(raw); } catch (e) { /* no copy */ }
+  if (!c) return;
+  // A tab still without saving may have kept more since: that copy stays.
+  drop = () => { if (localStorage.getItem(key) === raw) localStorage.removeItem(key); };
+  take(join(value(), c), true);
+  save().catch(() => {});
+}
+</script>
+<script>
+let checks = null, saving = false, again = false, ownerNext = null, ownerRead = 0, gone;
+const plain = (e) => (e && e.message) || "Something went wrong. Please try again.";
+const unsaved = (t) => "Your change was not saved. " + t + (/again/.test(t) ? "" : " Try again later.");
 // One writer: taps during a save go out with the next one; a failed save puts the last saved checks back.
 async function save() {
-  again = true;
+  again = true; share(false);
   if (saving) return;
   saving = true; status.textContent = "Saving...";
   try {
     while (again) {
       again = false;
       const m = model;
-      if (checks) await checks.set("me", entry(m)); else keep(m);
+      try { if (checks) await checks.set("me", entry(m)); else keep(m); }
+      catch (e) {
+        // Too many writes in a minute: the taps stay and go out when the server says so.
+        if (e.code !== "rate_limited") throw e;
+        again = true; await new Promise((ok) => setTimeout(ok, (e.retryAfter || 5) * 1000)); continue;
+      }
       marks(saved, m); saved = m;
     }
+    share(true); drop(); line();
     status.textContent = mem ? "" : "Saved.";
     if (!$("owner-box").hidden) showOwner();
+    return true;
   } catch (e) {
-    again = false; model = saved; paint();
-    oops(e && (e.code === "too_large" || e.code === "quota") ? FULL : plain(e), spot);
+    again = false; model = saved; share(true); paint();
+    oops(e && (e.code === "too_large" || e.code === "quota") ? FULL : unsaved(plain(e)), spot);
   } finally { saving = false; }
 }
 // Own checks first: the days stay off until they are read, so a tap never writes over saved checks.
 async function load() {
   ready = false; $("retry").hidden = true; $("saved-line").textContent = "Loading your checks...";
-  try { model = clean(await checks.get("me")); begin(); }
+  const at = moves;
+  try {
+    const v = await checks.get("me");
+    if (moves === at) model = clean(v);
+    // Refused, the joined checks stay in view: no line calls them saved.
+    carry(KEY, merge, () => save().then((ok) => { if (!ok) $("saved-line").textContent = ""; }));
+    begin();
+  }
   catch (e) { $("saved-line").textContent = "Your checks couldn't load. " + plain(e); $("retry").hidden = false; paint(); }
 }
+const value = () => entry(model), kept = () => (mem ? "mem" : checks ? "pd" : "ls"), busy = () => saving || mem;
+const read = async () => (checks ? checks.get("me") : JSON.parse(localStorage.getItem(KEY)) ?? value());
+// Checks of another tab; a save on its way now goes out once more, with them.
+function take(v, done) {
+  const m = clean(v), moved = JSON.stringify(entry(m)) !== JSON.stringify(value());
+  if (done) saved = m;
+  if (moved) { model = m; again = saving; paint(); }
+}
 // Owner block: counts per visitor (habits with a check, checks, last change), never more; each row with Remove.
+// The status line: below the list, after a failed Remove in its row (`at`).
+const ownerLine = $("owner-status");
+function ownerSay(text, at = $("owner-box")) { at.append(ownerLine); ownerLine.textContent = text; }
 async function showOwner(more) {
-  const run = ++ownerRead, ul = $("owner-list"), st = $("owner-status");
-  $("owner-more").hidden = true;
+  const run = ++ownerRead;
   try {
     const docs = await checks.list({ all: true, limit: 50, order: "-updatedAt", cursor: more ? ownerNext : null });
     if (run !== ownerRead) return;
-    if (!more) ul.replaceChildren();
-    ul.append(...docs.map(ownerRow));
+    // The focused row keeps the focus; after Show more the first new row gets it.
+    const list = $("owner-list"), at = more ? "rm-" + docs[0]?.id : document.activeElement.id;
+    if (!more) list.replaceChildren();
+    list.append(...docs.map(ownerRow));
+    if ($(at)) $(at).focus({ preventScroll: true });
     ownerNext = docs.next; $("owner-more").hidden = !ownerNext;
-    st.textContent = ul.children.length ? "" : "No one has checked a day yet.";
-  } catch (e) { if (run === ownerRead) { st.textContent = plain(e); $("owner-more").hidden = !ownerNext; } }
+    ownerSay(list.children.length ? "" : "No one has checked a day yet.");
+  } catch (e) { if (run === ownerRead) ownerSay(plain(e)); }
+}
+// Remove asks first: a slip or a row that moved takes nothing away. The question goes after 4 seconds.
+function ask(b, sure = true) {
+  clearTimeout(b.wait); b.style.minWidth = b.offsetWidth + "px";
+  b.toggleAttribute("data-sure", sure); b.textContent = sure ? "Sure?" : "Remove";
+  b.setAttribute("aria-label", (sure ? "Sure? " : "") + b.dataset.label);
+  if (sure) { gone = performance.now(); b.wait = setTimeout(ask, 4000, b, false); }
 }
 function ownerRow(d) {
-  const li = document.createElement("li"), t = document.createElement("span"), b = document.createElement("button"), who = d.visitor ? "Visitor " + d.visitor : "Author";
+  const li = document.createElement("li"), t = document.createElement("span"), rm = document.createElement("button"), who = d.visitor ? "Visitor " + d.visitor : "Author";
   t.className = "body"; t.textContent = who + " · " + summary(clean(d.value)) + " · " + ago(d.updatedAt || d.createdAt);
-  b.type = "button"; b.className = "ghost"; b.textContent = "Remove"; b.setAttribute("aria-label", "Remove the checks of " + who);
-  b.addEventListener("click", async () => {
-    b.disabled = true;
-    try { await checks.removeById(d.id); if (d.mine) await load(); await showOwner(); $("owner-status").textContent = "Removed."; }
-    catch (e) { b.disabled = false; $("owner-status").textContent = plain(e); }
+  rm.type = "button"; rm.id = "rm-" + d.id; rm.className = "ghost"; rm.dataset.label = "Remove the checks of " + who; ask(rm, false);
+  // A held Enter presses once.
+  rm.onkeydown = (e) => !(e.repeat && e.key === "Enter");
+  rm.addEventListener("click", async () => {
+    // A double press, or the row just moved.
+    if (performance.now() - gone < 500) return;
+    if (!("sure" in rm.dataset)) return ask(rm);
+    ask(rm, false); rm.disabled = true;
+    try {
+      await checks.removeById(d.id);
+      if (d.mine) { model = saved = empty(); share(true); paint(); }
+      ownerSay("Removed.");
+      const next = li.nextElementSibling || li.previousElementSibling;
+      li.remove(); gone = performance.now(); (next ? next.lastChild : ownerLine).focus();
+    } catch (e) { rm.disabled = false; rm.focus(); ownerSay(plain(e), li); li.scrollIntoView({ block: "nearest" }); }
   });
-  li.append(t, b);
+  li.append(t, rm);
   return li;
 }
 async function start() {
-  const s = window.bp && await bp.state();
-  if (!s) return local(!!window.bp && bp.state.reason === "embedded");
+  // A short failure is asked once more. `never`: this copy cannot save at all, then the SDK answers without asking.
+  let s = never && await bp.state();
+  if (never && !s) { const t = setTimeout(() => { never = false; }); s = await bp.state(); clearTimeout(t); }
+  if (!s) return local(never && bp.state.reason === "embedded");
   checks = s.col("checks");
   if (s.onRole) s.onRole((r) => { const own = r === "owner"; $("owner-strip").hidden = $("owner-box").hidden = !own; if (own) showOwner(); });
   await load();
 }
-$("retry").addEventListener("click", load);
-$("owner-more").addEventListener("click", () => showOwner(true));
+// Read at last, the keyboard goes on from the day right above.
+$("retry").addEventListener("click", async () => { await load(); ($("retry").hidden ? rows.at(-1)?.cells[6].b : $("retry"))?.focus({ preventScroll: true }); });
+$("owner-more").addEventListener("click", async ({ target }) => {
+  target.disabled = true; await showOwner(true); target.disabled = false;
+  if (document.activeElement === document.body) target.focus();
+});
 start();
 </script>
 </body>

@@ -1,0 +1,428 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Event RSVP</title>
+<script>if (self !== top) document.documentElement.classList.add("framed");</script>
+<script src="https://brewpage.app/js/state.js"></script>
+<style>
+:root {
+  color-scheme: light;
+  --bg: #fbf4ef; --card: #ffffff; --ink: #2a1c47; --muted: #665a7c; --line: #cbbfd8;
+  --accent: #5b3cc4; --accent-ink: #ffffff; --soft: #eee8fb; --note: #6b4a00; --note-bg: #fff3d6;
+  --ok: #e8f6ec; --ok-ink: #1d5c33; --edit: #9a5800;
+  --sky: #fdeedd; --sky-low: #fbdcc4; --say: #54436e; --edge: #efcdb3;
+  --dusk: #ec8f8c; --sun: #ffd27a; --far: #c98aa6; --near: #7d5497; --roof: #34235c; --lit: #ffdf9a; --bulb: #f59e1b; --wire: #54407a;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --bg: #110e1d; --card: #1c1830; --ink: #f0ebff; --muted: #b3abcb; --line: #4a4270;
+    --accent: #ab9bff; --accent-ink: #170f3b; --soft: #29224a; --note: #ffd58a; --note-bg: #33270f;
+    --ok: #16301f; --ok-ink: #9be0b0; --edit: #ffc266;
+    --sky: #19143a; --sky-low: #271e52; --say: #c4bbe2; --edge: #3a3064;
+    --dusk: #74427f; --sun: #ffe9bd; --far: #3a2b66; --near: #241b48; --roof: #0d0a1c; --lit: #ffd27a; --bulb: #ffd98f; --wire: #7a6bb0;
+  }
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+main { max-width: 560px; margin: 0 auto; padding: 2.5rem 1.25rem 3rem; }
+/* The invitation: words in the sky, the rooftop below them; the lights hang at 60% of the scene's height, under the words. */
+.invite { --scene: 12rem; position: relative; overflow: hidden; margin-bottom: 1.25rem; padding: 1.75rem 1.25rem calc(var(--scene) * .6 + .5rem); border: 1px solid var(--edge); border-radius: 18px; background: linear-gradient(var(--sky), var(--sky-low)); text-align: center; }
+.scene { position: absolute; inset: auto 0 0; width: 100%; height: var(--scene); overflow: visible; }
+.kicker { margin: 0; font-size: .8rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--accent); }
+h1 { margin: .35rem 0 .6rem; font: 800 clamp(1.8rem, 10vw, 2.35rem)/1.05 "Avenir Next", "Century Gothic", Futura, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; letter-spacing: -.02em; }
+h1 span { display: block; margin-top: .35em; font-size: 1.25rem; line-height: 1.2; letter-spacing: 0; }
+.lead { max-width: 24rem; margin: 0 auto; color: var(--say); text-wrap: balance; }
+.far { fill: var(--far); }
+.near { fill: var(--near); }
+.roof { fill: var(--roof); }
+.lit { fill: var(--lit); }
+.sun { fill: var(--sun); }
+.glow { stop-color: var(--dusk); }
+.wire { fill: none; stroke: var(--wire); stroke-width: 1.4; }
+.bulbs { fill: none; stroke: var(--bulb); stroke-width: 8; stroke-linecap: round; stroke-dasharray: 0 27; }
+.glass { transform-box: fill-box; transform-origin: 50% 100%; }
+/* A saved Yes: the lights run along the string and the glasses touch, once. */
+.cheer .bulbs { animation: run .5s linear 2; }
+.cheer .glass { animation: clink .6s ease-in-out; }
+.cheer .glass + .glass { animation-name: clink-back; }
+@keyframes run { to { stroke-dashoffset: -27; } }
+@keyframes clink { 45% { transform: rotate(16deg); } }
+@keyframes clink-back { 45% { transform: rotate(-16deg); } }
+form { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 1.25rem; display: grid; gap: 1rem; transition: background-color .4s, border-color .4s; }
+form.in { background: var(--ok); border-color: var(--ok-ink); border-color: color-mix(in srgb, var(--ok-ink) 45%, var(--line)); }
+label, legend { display: block; font-weight: 600; font-size: .9rem; margin-bottom: .35rem; padding: 0; }
+input[type="text"], select { width: 100%; min-height: 40px; font: inherit; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: .4rem .75rem; }
+form.in :is(input[type="text"], select, .seg) { background: var(--card); }
+fieldset { min-width: 0; border: 0; margin: 0; padding: 0; }
+/* One track with three answers; the picked one is filled. */
+.seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3px; padding: 3px; border: 1px solid var(--line); border-radius: 12px; background: var(--bg); }
+.seg label { position: relative; display: grid; margin: 0; }
+.seg input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+.seg span { display: flex; align-items: center; justify-content: center; min-height: 32px; border-radius: 8px; padding: 0 .25rem; background: var(--soft); text-align: center; }
+.seg label:hover span { background: color-mix(in srgb, var(--accent) 18%, var(--soft)); }
+.seg input:checked + span { background: var(--accent); color: var(--accent-ink); forced-color-adjust: none; }
+.seg input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 3px; }
+/* The question and its short list share a line; the chevron is drawn, so it fits both themes. */
+.guests { display: flex; align-items: center; justify-content: space-between; gap: .75rem; }
+.guests label { margin: 0; }
+.pick { position: relative; flex: 0 1 10rem; }
+.pick::after { content: ""; position: absolute; top: 50%; right: 1rem; width: .5rem; height: .5rem; margin-top: -.4rem; border: solid var(--muted); border-width: 0 2px 2px 0; transform: rotate(45deg); pointer-events: none; }
+select { appearance: none; padding-right: 2.25rem; cursor: pointer; }
+.guests:has(select:disabled) { opacity: .55; }
+input:focus-visible, select:focus-visible, button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+button { font: inherit; font-weight: 600; border: 1px solid transparent; border-radius: 10px; padding: .4375rem 1.4rem; min-height: 40px; background: var(--accent); color: var(--accent-ink); cursor: pointer; transition: transform .15s; }
+button:not([disabled]):active { transform: scale(.97); }
+button[disabled] { opacity: .6; cursor: progress; }
+.row { display: flex; align-items: center; gap: .75rem; flex-wrap: wrap; }
+.hint { flex: 1 1 10rem; margin: 0; font-size: .85rem; line-height: 1.4; color: var(--muted); text-wrap: balance; }
+.done { display: flex; align-items: flex-start; gap: .5rem; margin: 0; font-size: .9rem; color: var(--ok-ink); overflow-wrap: anywhere; }
+.tick { flex: none; display: grid; place-items: center; width: 1.25rem; height: 1.25rem; margin-top: .1rem; border-radius: 50%; background: var(--ok-ink); color: var(--ok); }
+.tick::before { content: ""; width: .3rem; height: .6rem; margin-top: -.15rem; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg); }
+h2 { font-size: 1.1rem; margin: 1.5rem 0 .6rem; }
+/* Totals: one ticket torn into three parts; "coming" leads, your own answer is tinted. */
+.totals { display: grid; grid-template-columns: 1.3fr 1fr 1fr; margin: 0; padding: 0; border: 1px solid var(--line); border-radius: 16px; background: var(--card); list-style: none; }
+.totals li { display: flex; flex-direction: column; justify-content: flex-end; padding: .7rem .5rem .75rem; text-align: center; }
+.totals li + li { border-left: 2px dashed var(--line); }
+.totals li:first-child { border-radius: 15px 0 0 15px; }
+.totals li:last-child { border-radius: 0 15px 15px 0; }
+.totals b { position: relative; font-size: 1.7rem; line-height: 1.15; font-variant-numeric: tabular-nums; }
+.totals [data-c="yes"] b { color: var(--accent); font-size: 2.3rem; line-height: 1; }
+.totals li > span { font-size: .85rem; color: var(--muted); }
+.totals li.mine { background: var(--soft); }
+.totals li.mine > span { color: var(--ink); font-weight: 600; }
+.totals li.mine > span::after { content: " \2713"; }
+.total { margin: .5rem 0 0; font-size: .85rem; color: var(--muted); text-align: center; }
+/* +n / −n / "changed" float over a total and vanish, taking no layout space. */
+.fly { position: absolute; left: 50%; bottom: 100%; font-size: .75rem; font-weight: 700; line-height: 1.2; white-space: nowrap; pointer-events: none; color: var(--ok-ink); animation: fly .8s ease-out both; }
+.fly.down { top: 100%; bottom: auto; color: var(--muted); animation-name: sink; }
+.fly.edit { color: var(--edit); animation-duration: .9s; }
+.fly::before { content: attr(data-t); }
+@keyframes fly { from { opacity: 0; transform: translate(-50%, .15rem); } 25% { opacity: 1; } to { opacity: 0; transform: translate(-50%, -.6rem); } }
+@keyframes sink { from { opacity: 0; transform: translate(-50%, 0); } 25% { opacity: 1; } to { opacity: 0; transform: translate(-50%, .6rem); } }
+/* Notice at the top of the page: slides in, leaves on its own; never takes layout space. */
+.toast { position: fixed; z-index: 9; top: .75rem; left: 50%; width: max-content; max-width: calc(100% - 2rem); margin: 0; padding: .45rem 1rem; border-radius: 12px; background: var(--ink); color: var(--bg); font-size: .9rem; font-weight: 600; text-align: center; box-shadow: 0 4px 16px rgba(0, 0, 0, .2); pointer-events: none; opacity: 0; transform: translate(-50%, calc(-100% - 1rem)); transition: transform .3s ease, opacity .3s ease; }
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+/* An error also stays in flow right after the control that failed, until the next input or notice. */
+.err { display: block; margin: .25rem 0 0; padding: .4rem .75rem; border-radius: 10px; background: var(--note-bg); color: var(--note); font-size: .9rem; font-weight: 600; overflow-wrap: anywhere; }
+.note { margin: 0 0 1rem; padding: .6rem .8rem; border-radius: 10px; background: var(--note-bg); color: var(--note); font-size: .9rem; }
+.note a { color: inherit; padding-block: .6rem; }
+@media (prefers-reduced-motion: reduce) { form, .toast, button { transition: none; } .fly { display: none; } .cheer :is(.bulbs, .glass) { animation: none; } button:not([disabled]):active { transform: none; } }
+#owner-box h2 { margin-top: .5rem; display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .5rem; }
+#owner-box h2 small { font-weight: 400; color: var(--muted); font-size: .85rem; }
+.people { margin: 0 0 .6rem; font-weight: 600; }
+#owner-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 24rem), 1fr)); gap: .5rem; }
+#owner-list li { display: flex; align-items: center; gap: .75rem; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: .5rem .5rem .5rem 1rem; overflow-wrap: anywhere; }
+#owner-list li > span { flex: 1; min-width: 0; }
+#owner-list small { display: block; font-size: .8rem; color: var(--muted); }
+#owner-box button { background: transparent; color: var(--ink); border: 1px solid var(--line); padding: .4375rem 1rem; }
+#owner-more { margin-top: .6rem; }
+.status { margin: .75rem 0 0; font-size: .9rem; color: var(--muted); }
+.status:empty { margin: 0; }
+footer { margin-top: 2.5rem; font-size: .85rem; color: var(--muted); text-align: center; }
+footer p { margin: 0; }
+/* 44 px tap target from inline padding: it never changes the line height. */
+footer a { color: inherit; padding-block: calc((44px - 1em) / 2); }
+/* From 860 px the invitation stands beside the form and the totals, as tall as both. */
+@media (min-width: 860px) {
+  main { display: grid; grid-template-columns: 1.1fr 1fr; column-gap: 1.5rem; max-width: 980px; }
+  #owner-strip { grid-area: 1 / 1 / 2 / 3; }
+  .invite { --scene: 17rem; grid-area: 2 / 1 / 5 / 2; margin: 0; padding-top: 2.5rem; }
+  .invite h1 { font-size: 3rem; }
+  .invite h1 span { font-size: 1.4rem; }
+  .note { grid-area: 2 / 2; align-self: start; }
+  form { grid-area: 3 / 2; }
+  #totals-box { grid-area: 4 / 2; }
+  #owner-box { grid-area: 5 / 1 / 6 / 3; }
+  main > footer { grid-area: 6 / 1 / 7 / 3; }
+}
+/* Inside a frame below 760 px (html.framed, set by the first script): the same parts, tighter. */
+@media (max-width: 759.98px) {
+  :where(.framed) main { padding: 1rem .875rem; }
+  :where(.framed) .invite { --scene: 9rem; margin-bottom: .75rem; padding: .875rem .75rem calc(var(--scene) * .6 + .25rem); }
+  :where(.framed) h1 { font-size: 1.6rem; margin: .2rem 0 .3rem; }
+  :where(.framed) h1 span { font-size: 1rem; margin-top: .2em; }
+  :where(.framed) .lead { font-size: .9rem; line-height: 1.4; }
+  :where(.framed) form { padding: .875rem; gap: .75rem; }
+  :where(.framed) h2 { margin: 1rem 0 .5rem; }
+  :where(.framed) .totals li { padding: .4rem; }
+  :where(.framed) .totals b { font-size: 1.4rem; }
+  :where(.framed) main > footer { margin-top: .75rem; font-size: .8rem; line-height: 1.45; }
+  :where(.framed) footer p { display: inline; }
+}
+/* Author view (role owner): the strip on top and the owner block are marked; visitors never get them. */
+#owner-strip { margin: 0 0 1.25rem; padding: .6rem .9rem; border-radius: 10px; background: var(--accent); color: var(--accent-ink); font-size: .9rem; text-align: left; }
+#owner-box { margin-top: 2rem; padding: 0 1rem 1rem; border: 2px solid var(--accent); border-radius: 14px; background: var(--card); background: color-mix(in srgb, var(--accent) 7%, var(--card)); text-align: left; }
+#owner-box .only-you { display: inline-block; margin: 1rem 0 0; padding: .15rem .6rem; border-radius: 999px; background: var(--accent); color: var(--accent-ink); font-size: .75rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
+</style>
+</head>
+<body>
+<main>
+  <p id="owner-strip" hidden><b>Author view:</b> you see everything visitors saved. Visitors never see the highlighted part.</p>
+  <header class="invite" id="invite">
+    <p class="kicker">You're invited</p>
+    <h1>Rooftop party <span>Saturday at 7 pm</span></h1>
+    <p class="lead">Music, snacks and a sunset view. Let us know if you can make it; you can change your reply later.</p>
+    <svg class="scene" viewBox="0 0 480 270" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
+      <defs><linearGradient id="dusk" x2="0" y2="1"><stop class="glow" offset="0" stop-opacity="0"/><stop class="glow" offset="1"/></linearGradient></defs>
+      <rect x="-480" y="70" width="1440" height="180" fill="url(#dusk)"/>
+      <circle class="sun" cx="302" cy="161" r="29"/>
+      <g id="city">
+        <path class="far" d="M0 250V168h34v-22h30v30h26v-44h12v-10h6v10h12v52h36v-28h40v40h34v-24h20v-14h26v36h52v-30h16l14-16 14 16v24h30v-38h34v26h44v74z"/>
+        <path class="near" d="M0 250v-46h48v-34h44v48h40v-24h58v30h66v-18h38v26h50v-44h52v28h36v-40h48v74z"/>
+        <path class="lit" d="M144 204h7v9h-7zM168 204h7v9h-7zM356 200h7v9h-7zM372 200h7v9h-7zM372 216h7v9h-7zM460 188h7v9h-7zM460 204h7v9h-7z"/>
+      </g>
+      <use href="#city" x="-480"/><use href="#city" x="480"/>
+      <path class="roof" d="M-480 236h1440v34H-480zM28 108h4v130h-4zM448 108h4v130h-4z"/>
+      <path class="wire" d="M30 110Q135 172 240 118Q345 172 450 110"/>
+      <path class="bulbs" d="M43 122Q138 176 240 123Q342 176 437 122"/>
+      <path class="roof" d="M176 196h128v6H176zM236 202h8v36h-8zM60 180h36v58H60zM398 214h34l-4 24h-26z"/>
+      <path class="near" d="M78 191a5 5 0 1 0 .1 0zM78 207a9 9 0 1 0 .1 0z"/>
+      <path class="roof" d="M414 216c-22-6-24-24-22-36 14 6 21 18 22 36c-3-22 3-38 14-46 6 18 0 34-14 46c4-14 14-22 26-22-2 14-12 22-26 22z"/>
+      <path class="lit glass" d="M221 166h16l-3 15q-1 4-4 4v8h5v3h-12v-3h5v-8q-3 0-4-4z"/>
+      <path class="lit glass" d="M243 166h16l-3 15q-1 4-4 4v8h5v3h-12v-3h5v-8q-3 0-4-4z"/>
+    </svg>
+  </header>
+
+  <p class="note" id="note" hidden></p>
+  <p class="toast" id="status" role="status" aria-live="polite"></p>
+
+  <form id="rsvp">
+    <div><label for="name">Your name</label><input id="name" type="text" maxlength="60" autocomplete="name" required></div>
+    <fieldset>
+      <legend>Are you coming?</legend>
+      <div class="seg">
+        <label><input type="radio" name="coming" value="yes"><span>Yes</span></label>
+        <label><input type="radio" name="coming" value="maybe"><span>Maybe</span></label>
+        <label><input type="radio" name="coming" value="no"><span>Can't come</span></label>
+      </div>
+    </fieldset>
+    <div class="guests">
+      <label for="guests">People with you</label>
+      <span class="pick"><select id="guests">
+        <option value="0">Just me</option><option value="1">+1</option><option value="2">+2</option>
+        <option value="3">+3</option><option value="4">+4</option><option value="5">+5</option>
+      </select></span>
+    </div>
+    <div class="row">
+      <button id="send" type="submit" disabled>Send reply</button>
+      <p class="hint" id="hint">The page's author sees your name; other visitors see the totals.</p>
+    </div>
+    <p class="done" id="done" hidden><span class="tick" aria-hidden="true"></span><span id="done-text"></span></p>
+  </form>
+
+  <section id="totals-box" aria-labelledby="totals-h">
+    <h2 id="totals-h">Replies so far</h2>
+    <ul class="totals">
+      <li data-c="yes"><b>0</b><span>coming</span></li>
+      <li data-c="maybe"><b>0</b><span>maybe</span></li>
+      <li data-c="no"><b>0</b><span>can't</span></li>
+    </ul>
+    <p class="total" id="total"></p>
+  </section>
+
+  <section id="owner-box" aria-labelledby="owner-h" hidden>
+    <p class="only-you">Only you</p>
+    <h2 id="owner-h">Guest list <small>Only you, the page's owner, see this.</small></h2>
+    <p class="people" id="people"></p>
+    <ul id="owner-list"></ul>
+    <button id="owner-more" type="button" hidden>Show more</button>
+    <p class="status" id="owner-status" role="status" aria-live="polite"></p>
+  </section>
+
+  <footer>
+    <p id="privacy">What you enter is saved on BrewPage and can be read by this page's author.</p>
+    <p>Made with a BrewPage template. Make your own: <a href="https://brewpage.app/templates" target="_blank" rel="noopener">brewpage.app/templates</a></p>
+  </footer>
+</main>
+
+<script type="application/json" id="bp-template-state">{"collections":{"rsvps":{"mode":"private","choices":{"coming":["yes","maybe","no"]}}}}</script>
+<script>
+// Notice, error line, marks: each status text slides in at the top and leaves ("Saving..." waits); oops() also keeps an error
+// in flow after the control that failed; bump() floats "+n" / "−n", fly() any mark; hold() keeps an own write's marks for its answer.
+const still = window.matchMedia("(prefers-reduced-motion: reduce)"), errLine = document.createElement("span");
+let held = null, holds = 0, edits = [];
+function fly(c, text, kind) {
+  if (still.matches || !text) return;
+  const m = document.createElement("span");
+  m.className = "fly " + kind; m.dataset.t = text; m.setAttribute("aria-hidden", "true");
+  ["animationend", "animationcancel"].forEach((e) => m.addEventListener(e, () => m.remove()));
+  c.append(m);
+}
+function bump(c, d, dp = 0) {
+  if (held) return void held.set(c, [(held.has(c) ? held.get(c)[0] : 0) + d, dp]);
+  d = +d.toFixed(dp);
+  if (d) fly(c, (d > 0 ? "+" : "−") + Math.abs(d), d > 0 ? "up" : "down");
+}
+// Repaints during an own write move numbers only; once it is saved the net moves fly, and `at` (an edit) says "changed".
+async function hold(p, at) {
+  held = held || new Map(); holds++;
+  try { const r = await p; if (at) edits.push(at); return r; }
+  finally {
+    if (!--holds) { const h = held, e = edits; held = null; edits = []; h.forEach((v, c) => e.includes(c) || bump(c, ...v)); e.forEach((c) => fly(c, "changed", "edit")); }
+  }
+}
+function oops(text, at) { errLine.textContent = text; at.after(errLine); document.getElementById("status").textContent = text; }
+{
+  const t = document.getElementById("status");
+  let h = 0;
+  errLine.className = "err";
+  new MutationObserver(() => {
+    clearTimeout(h); t.classList.toggle("show", !!t.textContent);
+    if (t.textContent !== errLine.textContent) errLine.remove();
+    if (!t.textContent.endsWith("...")) h = setTimeout(() => t.classList.remove("show"), 2600);
+  }).observe(t, { childList: true, characterData: true, subtree: true });
+  document.addEventListener("input", () => errLine.remove());
+}
+</script>
+<script>
+const $ = (id) => document.getElementById(id);
+const note = $("note"), status = $("status"), acts = $("send").parentNode;
+const ANSWERS = { yes: "coming", maybe: "maybe", no: "can't come" };
+const OFF = "Saving is not available on this page right now.";
+const plain = (e) => (e && e.message) || "Something went wrong and this wasn't saved. Please try again.";
+const guestsOf = (v) => Math.min(5, Math.max(0, parseInt(v && v.guests, 10) || 0));
+const answerOf = (v) => (v && typeof v.coming === "string" && Object.prototype.hasOwnProperty.call(ANSWERS, v.coming) ? v.coming : "");
+const picked = () => { const r = document.querySelector('input[name="coming"]:checked'); return r ? r.value : ""; };
+let rsvps = null, mine = null, later = 0, live = false, drawn = null;
+
+// Nothing is saved here: hide the form, the totals and the saving line, show why.
+function showNote(text, link) {
+  $("rsvp").hidden = true; $("totals-box").hidden = true; $("privacy").hidden = true;
+  note.textContent = text;
+  if (link) { const a = document.createElement("a"); a.href = location.href; a.target = "_blank"; a.rel = "noopener"; a.textContent = "Open it"; note.append(" ", a); }
+  note.hidden = false;
+}
+
+function ago(iso) {
+  const m = Math.round((Date.now() - Date.parse(iso)) / 60000);
+  return m < 1 ? "just now" : m < 60 ? m + " min ago" : new Date(iso).toLocaleString([], { dateStyle: "medium", timeStyle: "short" });
+}
+
+// Nobody comes along with "Can't come".
+function syncGuests() { $("guests").disabled = picked() === "no"; }
+document.querySelectorAll('input[name="coming"]').forEach((r) => r.addEventListener("change", syncGuests));
+
+// The invitation celebrates a saved Yes (CSS skips it under reduced motion).
+function cheer() { const i = $("invite"); i.classList.remove("cheer"); void i.offsetWidth; i.classList.add("cheer"); }
+
+// One reply per visitor under the fixed key "me"; a second save replaces it. Saved: the form turns green and says so.
+function showMine(v) {
+  mine = v;
+  const a = answerOf(v), ok = !!a;
+  document.querySelectorAll(".totals li").forEach((li) => li.classList.toggle("mine", li.dataset.c === a));
+  $("rsvp").classList.toggle("in", ok); $("done").hidden = !ok; $("hint").hidden = ok;
+  if (!ok) { $("send").textContent = "Send reply"; return; }
+  const g = guestsOf(v), extra = a !== "no" && g ? " with " + g + (g === 1 ? " guest" : " guests") : "";
+  const say = a === "yes" ? "You're coming" + extra + "." : a === "maybe" ? "You might come" + extra + "." : "You can't come this time.";
+  $("done-text").replaceChildren(bp.text(String(v.name || "") + ": " + say + " Change anything above and save again to update your reply."));
+  $("name").value = v.name || "";
+  document.querySelector('input[name="coming"][value="' + a + '"]').checked = true;
+  $("guests").value = String(g);
+  $("send").textContent = "Update my reply";
+  syncGuests();
+}
+
+// Totals for everyone; each part marks what moved since the last numbers drawn (an own changed answer: "changed").
+function paintTotals(st) {
+  const by = (st && st.by) || {};
+  let sum = 0;
+  document.querySelectorAll(".totals li").forEach((li) => {
+    const c = li.dataset.c, n = by[c] || 0, b = li.querySelector("b");
+    sum += n; b.firstChild.data = n;
+    if (drawn) bump(b, n - (drawn[c] || 0));
+  });
+  drawn = by;
+  $("total").textContent = sum ? sum + (sum === 1 ? " reply" : " replies") + " in all." : "No replies yet.";
+}
+
+async function showTotals() {
+  try {
+    paintTotals(await rsvps.stats({ countBy: "coming" }));
+  } catch (e) {
+    $("total").textContent = "The totals can't be shown right now. " + plain(e);
+  }
+}
+
+$("rsvp").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  if (!rsvps) return;
+  const coming = picked(), v = { name: $("name").value.trim(), coming, guests: coming === "no" ? 0 : Number($("guests").value) };
+  if (!v.name || !v.coming) return oops(v.name ? "Pick Yes, Maybe or Can't come first." : "Add your name first.", acts);
+  $("send").disabled = true; status.textContent = "Saving...";
+  try {
+    await hold(rsvps.set("me", v), answerOf(mine) && document.querySelector('.totals [data-c="' + v.coming + '"] b'));
+    status.textContent = "Thanks, " + v.name + "! Your reply is saved." + (live ? "" : " Totals update within half a minute.");
+    showMine(v);
+    if (v.coming === "yes") cheer();
+    if (!$("owner-box").hidden) await showOwner();
+    if (!live) { clearTimeout(later); later = setTimeout(showTotals, 31000); }
+  } catch (err) {
+    oops(plain(err), acts);
+  } finally {
+    $("send").disabled = false;
+  }
+});
+
+// Owner block: every reply, only for the page's owner (the server decides), and a head count over the loaded rows.
+let ownerNext = null, loaded = [];
+async function showOwner(more) {
+  $("owner-more").hidden = true;
+  try {
+    const docs = await rsvps.list({ all: true, order: "createdAt", limit: 50, cursor: more ? ownerNext : null });
+    if (!more) { $("owner-list").replaceChildren(); loaded = []; }
+    for (const d of docs) { $("owner-list").append(ownerRow(d)); loaded.push(d); }
+    ownerNext = docs.next; $("owner-more").hidden = !docs.next;
+    $("owner-status").textContent = loaded.length ? "" : "No replies yet.";
+    countPeople();
+  } catch (e) {
+    $("owner-status").textContent = plain(e); $("owner-more").hidden = !ownerNext;
+  }
+}
+function countPeople() {
+  const n = loaded.reduce((s, d) => s + (answerOf(d.value) === "yes" ? 1 + guestsOf(d.value) : 0), 0);
+  $("people").textContent = "People coming: " + n + ($("owner-more").hidden ? "" : " so far (more replies below)");
+}
+function ownerRow(d) {
+  const v = d.value || {}, a = answerOf(v), g = guestsOf(v), li = document.createElement("li"), main = document.createElement("span"), who = document.createElement("b"), meta = document.createElement("small"), rm = document.createElement("button");
+  who.append(bp.text(v.name), " · " + (a ? ANSWERS[a] : "no answer") + (a && a !== "no" && g ? " +" + g : ""));
+  meta.textContent = (d.visitor ? "visitor " + d.visitor : "author") + " · " + ago(d.updatedAt || d.createdAt);
+  main.append(who, meta);
+  rm.type = "button"; rm.textContent = "Remove"; rm.setAttribute("aria-label", "Remove the reply of " + String(v.name == null ? "" : v.name));
+  rm.addEventListener("click", async () => {
+    rm.disabled = true;
+    try {
+      await rsvps.removeById(d.id); li.remove(); loaded = loaded.filter((x) => x !== d); countPeople();
+      $("owner-status").textContent = "Removed." + (live ? "" : " Totals update within half a minute.");
+      showMine(await rsvps.get("me"));
+    }
+    catch (e) { rm.disabled = false; $("owner-status").textContent = plain(e); }
+  });
+  li.append(main, rm);
+  return li;
+}
+$("owner-more").addEventListener("click", () => showOwner(true));
+
+// Send stays disabled until bp.state() answers, so an early click is never lost. col.onStats repaints the totals right after this
+// page's own save or removal and again with the server's numbers; an SDK copy without it reads them, and again half a minute after a save.
+async function start() {
+  if (!window.bp) return showNote(OFF);
+  const s = await bp.state();
+  if (!s) return bp.state.reason === "embedded" ? showNote("Open this page in its own tab to save.", true) : showNote(OFF);
+  rsvps = s.col("rsvps");
+  if (s.onRole) s.onRole((r) => { const own = r === "owner"; $("owner-strip").hidden = $("owner-box").hidden = !own; if (own) showOwner(); });
+  if (rsvps.onStats) { rsvps.onStats({ countBy: "coming" }, paintTotals); live = true; } else await showTotals();
+  try {
+    showMine(await rsvps.get("me"));
+  } catch (err) {
+    oops(plain(err), acts);
+  }
+  $("send").disabled = false;
+}
+start();
+</script>
+</body>
+</html>

@@ -1,0 +1,441 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Riddle lock</title>
+<script>if (self !== top) document.documentElement.classList.add("framed");</script>
+<script src="https://brewpage.app/js/state.js"></script>
+<style>
+:root {
+  color-scheme: light;
+  --bg: #faf8ff; --card: #ffffff; --ink: #1f1640; --muted: #5d5480; --edge: #8a7cc8; --line: #e4ddf7;
+  --accent: #5b2fd6; --accent-ink: #ffffff; --tint: #efe9ff; --pop: #2ee6a6; --ok: #e3f8ef; --ok-ink: #0b6b50;
+  --close: #8a4b00; --note: #6b4a00; --note-bg: #fff3d6; --glow: 6px;
+  --disp: ui-rounded, "SF Pro Rounded", "Nunito", system-ui, sans-serif;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --bg: #120d24; --card: #1b1533; --ink: #ece8ff; --muted: #b0a7d6; --edge: #7a6cb8; --line: #2e2652;
+    --accent: #b9a4ff; --accent-ink: #170f33; --tint: #2a2150; --pop: #5ef2c0; --ok: #10302a; --ok-ink: #8fe8c6;
+    --close: #ffc266; --note: #ffd58a; --note-bg: #33270f; --glow: 10px;
+  }
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { position: relative; margin: 0; color: var(--ink); font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  background: radial-gradient(var(--line) 1px, transparent 1.5px) 0 0 / 18px 18px, var(--bg); }
+main { max-width: 36rem; margin: 0 auto; padding: 2.5rem 1.25rem 3rem; text-align: center; }
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+/* Margin doodles (wide screens) and their short strip under the lock (narrow ones): decoration only. */
+.scatter { display: none; position: absolute; inset: 0; overflow: hidden; pointer-events: none; color: var(--muted); opacity: .55; }
+.scatter svg { position: absolute; transform: rotate(var(--r)); animation: drift 7s ease-in-out infinite alternate; }
+.strip { display: flex; justify-content: center; gap: 1.5rem; margin: 1.5rem 0 0; color: var(--muted); opacity: .55; }
+.strip svg:nth-child(odd) { transform: translateY(5px) rotate(-10deg); }
+.strip svg:nth-child(even) { transform: translateY(-3px) rotate(8deg); }
+@media (min-width: 960px) { .scatter { display: block; } .strip { display: none; } }
+.pp { fill: var(--card); }
+.ac { fill: var(--accent); fill-opacity: .22; }
+@keyframes drift { to { transform: translateY(-6px) rotate(calc(var(--r) + 2deg)); } }
+header { margin-bottom: 1.5rem; }
+.tags { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: .5rem; margin: 0 0 .875rem; }
+.lam-chip { display: inline-flex; align-items: center; gap: .35rem; height: 28px; padding: 0 .625rem; border: 1px solid color-mix(in srgb, var(--accent) 35%, var(--card)); border-radius: 999px; background: var(--tint); color: var(--accent); font: 600 .75rem/1 var(--mono); text-decoration: none; }
+.lam-chip:hover { border-color: var(--accent); }
+.kicker { font-size: .75rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+h1 { margin: 0; font: 800 clamp(1.9rem, 1.2rem + 3vw, 2.4rem)/1.1 var(--disp); letter-spacing: -.02em; }
+.key-line { display: block; width: 280px; max-width: 100%; height: auto; margin: .5rem auto 0; color: var(--accent); }
+.lead { margin: .625rem 0 0; color: var(--muted); text-wrap: balance; }
+/* The one frame: lock, riddle, answer row, server reply. */
+.lockbox { --gap: .75rem; display: grid; justify-items: center; gap: var(--gap); padding: 1.25rem; background: var(--card); border: 1px solid var(--edge); border-radius: 16px;
+  box-shadow: 0 1px 0 var(--line), 0 12px 32px -18px color-mix(in srgb, var(--accent) 40%, transparent); transition: background-color .4s, border-color .4s; }
+.lockbox.open { background: var(--ok); border-color: color-mix(in srgb, var(--ok-ink) 45%, var(--edge)); }
+.lock-wrap { position: relative; width: 72px; height: 72px; }
+.lock { display: block; width: 100%; height: 100%; overflow: visible; color: var(--ink); transition: filter .45s; }
+.lock .body { fill: var(--tint); transition: fill .45s; }
+.shackle { transform-origin: 32px 21px; transition: transform .45s cubic-bezier(.2, .9, .3, 1.4); }
+.lockbox:not(.tried):not(.open) .shackle { animation: breathe 4s ease-in-out infinite; }
+.open .shackle { transform: translateY(-7px) rotate(12deg); }
+.open .lock .body { fill: color-mix(in srgb, var(--pop) 35%, var(--tint)); }
+.open .lock { filter: drop-shadow(0 0 var(--glow) var(--pop)); }
+.lock-wrap.shake { animation: shake .32s ease-in-out; }
+.lock-wrap.wiggle { animation: wiggle .3s ease-in-out; }
+@keyframes breathe { 0%, 84%, 100% { transform: none; } 92% { transform: translateY(-1px); } }
+@keyframes shake { 20% { transform: translateX(-6px); } 40% { transform: translateX(6px); } 60% { transform: translateX(-4px); } 80% { transform: translateX(4px); } }
+@keyframes wiggle { 33% { transform: rotate(-4deg); } 66% { transform: rotate(4deg); } }
+/* Wrong: the lock rattles between two marks. Close: the shackle nearly lets go. Right: a key slides in, turns, then it opens (.turning). */
+.turnkey { display: none; position: absolute; left: -20%; top: 22.5%; width: 80%; height: 80%; color: var(--accent); transform-origin: 87.500% 50%; }
+@media (prefers-reduced-motion: no-preference) {
+  .lock-wrap::before, .lock-wrap::after { content: ""; position: absolute; top: 40%; width: 18%; height: 42%; border: 3px solid transparent; border-radius: 50%; opacity: 0; }
+  .lock-wrap::before { left: -14%; border-left-color: var(--close); }
+  .lock-wrap::after { right: -14%; border-right-color: var(--close); }
+  .shake::before, .shake::after { animation: rattle .45s ease-out; }
+  .wiggle .shackle { animation: almost .55s ease-out; }
+  .turning .turnkey { display: block; animation: turnkey .72s ease-in-out both; }
+  .lockbox.turning, .turning .lock, .turning .lock .body, .turning .shackle { transition-delay: .5s; }
+  .turning .burst.go i { animation-delay: .5s; animation-fill-mode: forwards; }
+  .turning .solved { animation: rise .3s .5s ease-out backwards; }
+}
+@keyframes rattle { 25%, 60% { opacity: 1; } }
+@keyframes almost { 35%, 60% { transform: translateY(-5px) rotate(5deg); } }
+@keyframes turnkey { from { opacity: 0; transform: translateX(-120%); } 25% { opacity: 1; } 48%, 58% { transform: none; } 85% { opacity: 1; transform: rotate(90deg); } to { opacity: 0; transform: rotate(90deg); } }
+/* Confetti from the lock's centre, only when it opens. */
+.burst { position: absolute; left: 50%; top: 55%; width: 0; height: 0; pointer-events: none; }
+.burst i { position: absolute; left: -4px; top: -4px; width: 8px; height: 8px; border-radius: 2px; background: var(--accent); opacity: 0; }
+.burst i:nth-child(3n+2) { width: 7px; height: 7px; border-radius: 50%; background: var(--pop); }
+.burst i:nth-child(3n) { left: -6px; top: -6px; width: 12px; height: 12px; border-radius: 0; background: var(--close); clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%); }
+.burst i:nth-child(7n) { background: var(--ink); }
+.burst.go i { animation: burst .7s cubic-bezier(.15, .7, .3, 1) both; }
+@keyframes burst { from { opacity: 1; transform: scale(.4); } 70% { opacity: 1; } to { opacity: 0; transform: translate(var(--dx), var(--dy)) rotate(var(--rot)); } }
+.riddle { max-width: 28rem; margin: 0; font: italic 1.2rem/1.45 Georgia, "Times New Roman", serif; text-wrap: balance; }
+.riddle::before { content: "\201C"; } .riddle::after { content: "\201D"; }
+#guess-form { width: 100%; max-width: 24rem; }
+.row { display: grid; grid-template-columns: 1fr auto; gap: .5rem; margin-top: .4rem; }
+#answer { min-width: 0; height: 40px; padding: 0 .75rem; font: inherit; color: var(--ink); text-align: center; background: var(--bg); border: 1px solid var(--edge); border-radius: 10px; }
+#answer::placeholder { color: var(--muted); opacity: 1; }
+#answer.flash { animation: flash .5s ease-out; }
+@keyframes flash { 30% { border-color: var(--note); box-shadow: 0 0 0 2px color-mix(in srgb, var(--note) 30%, transparent); } }
+button { font: inherit; font-weight: 600; cursor: pointer; }
+#unlock { display: inline-flex; align-items: center; justify-content: center; gap: .4rem; height: 40px; padding: 0 1.25rem; border: 0; border-radius: 10px; background: var(--accent); color: var(--accent-ink); }
+#unlock:hover { background: color-mix(in srgb, var(--accent) 86%, var(--ink)); }
+#unlock:active { transform: translateY(1px); }
+#unlock[disabled] { opacity: .6; cursor: progress; }
+.dots { display: none; letter-spacing: .1em; }
+#unlock[aria-busy="true"] .dots { display: inline; }
+.dots i { font-style: normal; animation: dot 1s infinite; }
+.dots i:nth-child(2) { animation-delay: .15s; } .dots i:nth-child(3) { animation-delay: .3s; }
+@keyframes dot { 0%, 100% { opacity: .25; } 40% { opacity: 1; } }
+@media (max-width: 340px) { .row { grid-template-columns: 1fr; } }
+.reply { min-height: 1.5rem; margin: 0; font-size: .9375rem; }
+.reply.in { animation: rise .2s ease-out; }
+/* Open: the line only speaks to screen readers, so it gives its room back. */
+.open .reply { min-height: 0; margin-top: calc(-1 * var(--gap)); }
+.reply .pill { display: inline-flex; align-items: center; height: 22px; margin-right: .4rem; padding: 0 .4rem; border-radius: 6px; background: var(--tint); color: var(--accent); font: 600 .75rem/1 var(--mono); vertical-align: 1px; }
+.reply.close .say { color: var(--close); font-weight: 600; }
+.reply .hint { display: block; margin-top: .2rem; font-size: .875rem; color: var(--muted); }
+.reply.calm { color: var(--muted); }
+@keyframes rise { from { opacity: 0; transform: translateY(6px); } }
+.solved { display: grid; gap: .25rem; }
+.solved p, .solved h2 { margin: 0; }
+.big { font: 800 1.75rem/1.1 var(--disp); letter-spacing: -.02em; color: var(--ok-ink); }
+.big:focus { outline: none; }
+.rank { font: 800 2.5rem/1 var(--disp); font-variant-numeric: tabular-nums; color: var(--accent); vertical-align: -.15em; }
+.answer { font-size: .9375rem; color: var(--muted); }
+.answer span { font-weight: 600; color: var(--ink); }
+.meta { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: .5rem; margin: 0; font-size: .8rem; color: var(--muted); }
+/* Solver count: a pill; +n / −n float over it and vanish, taking no layout space. */
+.cnt { position: relative; padding: .1rem .6rem; border: 1px solid var(--edge); border-radius: 999px; background: var(--bg); color: var(--muted); font-weight: 700; font-variant-numeric: tabular-nums; }
+.fly { position: absolute; left: 50%; bottom: 100%; font-size: .75rem; font-weight: 700; line-height: 1.2; white-space: nowrap; pointer-events: none; color: var(--ok-ink); animation: fly .8s ease-out both; }
+.fly.down { top: 100%; bottom: auto; color: var(--muted); animation-name: sink; }
+.fly::before { content: attr(data-t); }
+@keyframes fly { from { opacity: 0; transform: translate(-50%, .15rem); } 25% { opacity: 1; } to { opacity: 0; transform: translate(-50%, -.6rem); } }
+@keyframes sink { from { opacity: 0; transform: translate(-50%, 0); } 25% { opacity: 1; } to { opacity: 0; transform: translate(-50%, .6rem); } }
+.proof { max-width: 28rem; margin: .875rem auto 0; font-size: .85rem; color: var(--muted); text-wrap: balance; animation: rise .3s ease-out; }
+.proof svg { margin-right: .35rem; vertical-align: -2px; color: var(--accent); }
+input:focus-visible, button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+/* Notice at the top of the page: slides in, leaves on its own; never takes layout space. */
+.toast { position: fixed; z-index: 9; top: .75rem; left: 50%; width: max-content; max-width: calc(100% - 2rem); margin: 0; padding: .45rem 1rem; border-radius: 12px; background: var(--ink); color: var(--bg); font-size: .9rem; font-weight: 600; text-align: center; box-shadow: 0 4px 16px rgba(0, 0, 0, .2); pointer-events: none; opacity: 0; transform: translate(-50%, calc(-100% - 1rem)); transition: transform .3s ease, opacity .3s ease; }
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+/* An error also stays in flow right after the control that failed, until the next input or notice. */
+.err { display: block; margin: .4rem 0 0; padding: .4rem .75rem; border-radius: 10px; background: var(--note-bg); color: var(--note); font-size: .9rem; font-weight: 600; overflow-wrap: anywhere; }
+.status { min-height: 1.5rem; margin: .75rem 0 0; font-size: .9rem; color: var(--muted); }
+.note { margin: 0 0 1rem; padding: .6rem .8rem; border-radius: 10px; background: var(--note-bg); color: var(--note); font-size: .9rem; }
+.note a { color: inherit; }
+/* Inside a frame below 760 px (html.framed, set by the first script): the same parts, tighter. */
+@media (max-width: 759.98px) {
+  :where(.framed) main { padding: 1rem .875rem; }
+  :where(.framed) header { margin-bottom: .75rem; }
+  :where(.framed) .tags { margin-bottom: .5rem; }
+  :where(.framed) h1 { font-size: 1.25rem; }
+  :where(.framed) .key-line { width: 200px; margin-top: .25rem; }
+  :where(.framed) .lead { margin-top: .375rem; font-size: .9rem; }
+  :where(.framed) .lockbox { --gap: .5rem; padding: .875rem; }
+  :where(.framed) .row { margin-top: 0; }
+  :where(.framed) .lock-wrap { width: 48px; height: 48px; }
+  :where(.framed) .riddle { font-size: 1rem; }
+  :where(.framed) .rank { font-size: 2rem; }
+  :where(.framed) .proof { margin-top: .5rem; }
+  :where(.framed) .strip { display: none; }
+  :where(.framed) main > footer { margin-top: .75rem; }
+  :where(.framed) footer p { display: inline; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .scatter svg, .lockbox .shackle, .lock-wrap, .reply, .proof, #answer, .dots i { animation: none !important; }
+  .lockbox, .lock, .lock .body, .shackle, .toast { transition: none; }
+  .fly, .burst { display: none; }
+}
+#owner-box h2 { font-size: 1.1rem; margin: 2rem 0 .75rem; display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .5rem; }
+#owner-box h2 small { font-weight: 400; color: var(--muted); font-size: .85rem; }
+#owner-list { list-style: none; margin: 0; padding: 0; display: grid; gap: .5rem; }
+#owner-list li { display: flex; align-items: center; gap: .75rem; padding: .375rem .375rem .375rem 1rem; background: var(--card); border: 1px solid var(--line); border-radius: 12px; overflow-wrap: anywhere; }
+#owner-list li > span { flex: 1; min-width: 0; }
+#owner-list small { display: block; font-size: .8rem; color: var(--muted); }
+#owner-box button { min-height: 36px; padding: 0 1rem; border: 1px solid var(--edge); border-radius: 10px; background: transparent; color: var(--ink); }
+#owner-more { margin-top: .75rem; }
+footer { margin-top: 1.75rem; font-size: .8rem; line-height: 1.45; color: var(--muted); text-align: center; }
+footer p { margin: 0; }
+/* 44 px tap target from inline padding: it never changes the line height. */
+footer a { color: inherit; padding-block: calc((44px - 1em) / 2); }
+/* Author view (role owner): the strip on top and the owner block are marked; visitors never get them. */
+#owner-strip { margin: 0 0 1.25rem; padding: .6rem .9rem; border-radius: 10px; background: var(--accent); color: var(--accent-ink); font-size: .9rem; text-align: left; }
+#owner-box { margin-top: 2rem; padding: 0 1rem 1rem; border: 2px solid var(--accent); border-radius: 14px; background: var(--card); background: color-mix(in srgb, var(--accent) 7%, var(--card)); text-align: left; }
+#owner-box .only-you { display: inline-block; margin: 1rem 0 0; padding: .15rem .6rem; border-radius: 999px; background: var(--accent); color: var(--accent-ink); font-size: .75rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
+#owner-box h2 { margin-top: .5rem; }
+</style>
+</head>
+<body>
+<main>
+  <p id="owner-strip" hidden><b>Author view:</b> you see everything visitors saved. Visitors never see the highlighted part.</p>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+    <symbol id="i-key" viewBox="0 0 48 48"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle class="pp" cx="15" cy="24" r="9"/><circle class="ac" cx="15" cy="24" r="3.5"/><path d="M24 24h18M37 24v6M32 24v4"/></g></symbol>
+    <symbol id="i-lock" viewBox="0 0 48 48"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-6a7 7 0 0 1 14 0v6"/><rect class="ac" x="11" y="21" width="26" height="21" rx="5"/><circle cx="24" cy="30" r="2.5"/><path d="M24 32.5v3.5"/></g></symbol>
+    <symbol id="i-ask" viewBox="0 0 48 48"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path class="ac" d="M8 10a4 4 0 0 1 4-4h24a4 4 0 0 1 4 4v18a4 4 0 0 1-4 4H21l-9 7v-7a4 4 0 0 1-4-4z"/><path d="M19.5 15a4.5 4.5 0 1 1 6.3 4.1c-1.2.6-1.8 1.4-1.8 2.9"/><path d="M24 26.5v.1"/></g></symbol>
+    <symbol id="i-bulb" viewBox="0 0 48 48"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path class="ac" d="M24 5a12 12 0 0 0-7 21.7c1.3 1 2 2.3 2 3.8V33h10v-2.5c0-1.5.7-2.8 2-3.8A12 12 0 0 0 24 5z"/><path d="M19 37.5h10M21 42h6M20.5 20l3.5 4 3.5-4"/></g></symbol>
+    <symbol id="i-piece" viewBox="0 0 48 48"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path class="pp" d="M9 14h8.5a4.5 4.5 0 1 1 9 0H35v8.5a4.5 4.5 0 1 1 0 9V40h-8.5a4.5 4.5 0 1 0-9 0H9z"/><circle class="ac" cx="22" cy="27" r="5"/></g></symbol>
+    <symbol id="i-glass" viewBox="0 0 48 48"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle class="pp" cx="20" cy="20" r="12"/><circle class="ac" cx="20" cy="20" r="7.5"/><path d="M29 29l11 11" stroke-width="3.5"/></g></symbol>
+    <symbol id="i-star" viewBox="0 0 48 48"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path class="ac" d="M24 5c1.6 9.6 4.4 12.4 14 14-9.6 1.6-12.4 4.4-14 14-1.6-9.6-4.4-12.4-14-14 9.6-1.6 12.4-4.4 14-14z"/><path d="M37 31c.6 3.4 1.6 4.4 5 5-3.4.6-4.4 1.6-5 5-.6-3.4-1.6-4.4-5-5 3.4-.6 4.4-1.6 5-5z"/></g></symbol>
+    <symbol id="i-lam" viewBox="-6 -6 44 44"><rect class="pp" x="-1" y="-1" width="34" height="34" rx="6" fill="none" stroke="currentColor" stroke-width="2"/><path fill="currentColor" d="M7.5 6H14.5L24.5 26H20L16.06 18.11L12.5 26H8L13.69 13.37L11.75 9.5H7.5Z"/></symbol>
+  </svg>
+  <div class="scatter" aria-hidden="true">
+    <svg width="54" height="54" style="left:calc(50% - 18rem - 150px);top:5%;--r:-14deg;animation-delay:-1s"><use href="#i-key"/></svg>
+    <svg width="44" height="44" style="left:calc(50% - 18rem - 80px);top:19%;--r:10deg;animation-delay:-3s;animation-duration:8s"><use href="#i-star"/></svg>
+    <svg width="58" height="58" style="left:calc(50% - 18rem - 160px);top:34%;--r:8deg;animation-delay:-2s;animation-duration:6s"><use href="#i-ask"/></svg>
+    <svg width="46" height="46" style="left:calc(50% - 18rem - 90px);top:50%;--r:-9deg;animation-delay:-.5s"><use href="#i-lam"/></svg>
+    <svg width="52" height="52" style="left:calc(50% - 18rem - 150px);top:65%;--r:14deg;animation-delay:-2.5s;animation-duration:8s"><use href="#i-bulb"/></svg>
+    <svg width="42" height="42" style="left:calc(50% - 18rem - 76px);top:81%;--r:-16deg;animation-delay:-1.5s;animation-duration:6s"><use href="#i-piece"/></svg>
+    <svg width="48" height="48" style="right:calc(50% - 18rem - 96px);top:4%;--r:12deg;animation-delay:-2s;animation-duration:6s"><use href="#i-lock"/></svg>
+    <svg width="56" height="56" style="right:calc(50% - 18rem - 166px);top:18%;--r:-10deg;animation-delay:-.5s"><use href="#i-piece"/></svg>
+    <svg width="46" height="46" style="right:calc(50% - 18rem - 84px);top:34%;--r:-6deg;animation-delay:-3s;animation-duration:8s"><use href="#i-glass"/></svg>
+    <svg width="54" height="54" style="right:calc(50% - 18rem - 156px);top:49%;--r:9deg;animation-delay:-1s;animation-duration:6s"><use href="#i-key"/></svg>
+    <svg width="40" height="40" style="right:calc(50% - 18rem - 80px);top:65%;--r:-12deg;animation-delay:-2.5s"><use href="#i-star"/></svg>
+    <svg width="56" height="56" style="right:calc(50% - 18rem - 154px);top:80%;--r:6deg;animation-delay:-1.5s;animation-duration:8s"><use href="#i-lam"/></svg>
+  </div>
+  <header>
+    <p class="tags"><a class="lam-chip" href="https://brewpage.app/lambda" target="_blank" rel="noopener"><svg viewBox="0 0 32 32" width="14" height="14" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M5 0H27A5 5 0 0 1 32 5V27A5 5 0 0 1 27 32H5A5 5 0 0 1 0 27V5A5 5 0 0 1 5 0ZM7.5 6H14.5L24.5 26H20L16.06 18.11L12.5 26H8L13.69 13.37L11.75 9.5H7.5Z"/></svg>Brew Lambda</a><span class="kicker">Riddle of the week</span></p>
+    <h1>Can you crack it?</h1>
+    <svg class="key-line" width="280" height="20" viewBox="0 0 280 20" fill="none" stroke="currentColor" stroke-linecap="round" aria-hidden="true"><path d="M2 10H238" stroke-width="1.5"/><path d="M24 10v5M38 10v7M52 10v4M66 10v6" stroke-width="2"/><circle cx="246" cy="10" r="8" stroke-width="1.5"/><circle cx="246" cy="10" r="2.5" fill="currentColor" stroke="none"/></svg>
+    <p class="lead">One riddle, one lock. The right answer opens it.</p>
+  </header>
+
+  <p class="note" id="note" hidden></p>
+  <p class="toast" id="status" role="status" aria-live="polite"></p>
+
+  <section class="lockbox" id="box" aria-label="Riddle">
+    <div class="lock-wrap" id="lock">
+      <svg class="lock" viewBox="0 0 48 48" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path class="shackle" d="M16 21v-6a8 8 0 0 1 16 0v14" stroke-width="2.5"/><rect class="body" x="10" y="21" width="28" height="21" rx="6" stroke-width="2"/><circle cx="24" cy="30" r="2.6" stroke-width="2"/><path d="M24 32.6v4" stroke-width="2"/></g></svg>
+      <svg class="turnkey" viewBox="0 0 48 48" aria-hidden="true"><use href="#i-key"/></svg>
+      <div class="burst" id="burst" aria-hidden="true"><i style="--dx:-64px;--dy:-40px;--rot:140deg"></i><i style="--dx:-46px;--dy:-66px;--rot:-90deg"></i><i style="--dx:-12px;--dy:-78px;--rot:200deg"></i><i style="--dx:20px;--dy:-74px;--rot:-160deg"></i><i style="--dx:50px;--dy:-60px;--rot:120deg"></i><i style="--dx:70px;--dy:-30px;--rot:-210deg"></i><i style="--dx:76px;--dy:6px;--rot:90deg"></i><i style="--dx:58px;--dy:36px;--rot:-120deg"></i><i style="--dx:28px;--dy:52px;--rot:180deg"></i><i style="--dx:-6px;--dy:58px;--rot:-60deg"></i><i style="--dx:-38px;--dy:46px;--rot:150deg"></i><i style="--dx:-66px;--dy:22px;--rot:-180deg"></i><i style="--dx:-78px;--dy:-10px;--rot:70deg"></i><i style="--dx:34px;--dy:-90px;--rot:240deg"></i></div>
+    </div>
+    <p class="riddle" id="riddle">I have keys but open no locks. I have space but no room. You can enter, but you can't go outside. What am I?</p>
+    <form id="guess-form" novalidate>
+      <label class="vh" for="answer">Your answer</label>
+      <div class="row" id="row"><input id="answer" type="text" maxlength="40" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Your answer"><button id="unlock" type="submit" disabled><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="12" r="4.500"/><path d="M11.500 12H22M20 12v4.500M16 12v3.200"/></svg><span id="unlock-t">Unlock</span><span class="dots" aria-hidden="true"><i>.</i><i>.</i><i>.</i></span></button></div>
+    </form>
+    <p class="reply" id="reply" aria-live="polite"></p>
+    <div class="solved" id="solved" hidden>
+      <h2 class="big" id="solved-h" tabindex="-1">Unlocked!</h2>
+      <p><span id="rank-pre">You're</span> <b class="rank">#<span id="rank"></span></b> <span id="rank-post">to crack it.</span></p>
+      <p class="answer">The answer: <span id="answer-text"></span></p>
+    </div>
+    <p class="meta"><span class="cnt" id="count" hidden><span id="count-t"></span></span><span id="tries"></span></p>
+  </section>
+
+  <p class="proof" id="proof" hidden><svg viewBox="0 0 32 32" width="14" height="14" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M5 0H27A5 5 0 0 1 32 5V27A5 5 0 0 1 27 32H5A5 5 0 0 1 0 27V5A5 5 0 0 1 5 0ZM7.5 6H14.5L24.5 26H20L16.06 18.11L12.5 26H8L13.69 13.37L11.75 9.5H7.5Z"/></svg><span>Checked on the server by Brew Lambda. The answer isn't in this page, so View source won't help.</span></p>
+  <div class="strip" aria-hidden="true"><svg width="36" height="36"><use href="#i-key"/></svg><svg width="36" height="36"><use href="#i-ask"/></svg><svg width="36" height="36"><use href="#i-lam"/></svg><svg width="36" height="36"><use href="#i-star"/></svg></div>
+
+  <section id="owner-box" aria-labelledby="owner-h" hidden>
+    <p class="only-you">Only you</p>
+    <h2 id="owner-h">Solvers <small>Only you, the page's owner, see this.</small></h2>
+    <ul id="owner-list"></ul>
+    <button id="owner-more" type="button" hidden>Show more</button>
+    <p class="status" id="owner-status" role="status" aria-live="polite"></p>
+  </section>
+
+  <footer>
+    <p id="privacy">What you enter is saved on BrewPage and can be read by this page's author.</p>
+    <p>Made with a BrewPage template. Make your own: <a href="https://brewpage.app/templates" target="_blank" rel="noopener">brewpage.app/templates</a></p>
+  </footer>
+</main>
+
+<script type="application/json" id="bp-template-state">{"collections":{"solves":{"mode":"shared","write":"author"}}}</script>
+<script>
+// Notice, error line, marks: each status text slides in at the top and leaves ("Checking..." waits); oops() also keeps an
+// error in flow after the control that failed; bump() floats "+n" / "−n" over the count and takes no layout space.
+const still = window.matchMedia("(prefers-reduced-motion: reduce)"), errLine = document.createElement("span");
+function fly(c, text, kind) {
+  if (still.matches || !text) return;
+  const m = document.createElement("span");
+  m.className = "fly " + kind; m.dataset.t = text; m.setAttribute("aria-hidden", "true");
+  ["animationend", "animationcancel"].forEach((e) => m.addEventListener(e, () => m.remove()));
+  c.append(m);
+}
+function bump(c, d) { if (d) fly(c, (d > 0 ? "+" : "−") + Math.abs(d), d > 0 ? "up" : "down"); }
+function oops(text, at) { errLine.textContent = text; at.after(errLine); document.getElementById("status").textContent = text; }
+{
+  const t = document.getElementById("status");
+  let h = 0;
+  errLine.className = "err";
+  new MutationObserver(() => {
+    clearTimeout(h); t.classList.toggle("show", !!t.textContent);
+    if (t.textContent !== errLine.textContent) errLine.remove();
+    if (!t.textContent.endsWith("...")) h = setTimeout(() => t.classList.remove("show"), 2600);
+  }).observe(t, { childList: true, characterData: true, subtree: true });
+  document.addEventListener("input", () => errLine.remove());
+}
+// Visual beats: restart a one-shot animation class; after `wait` ms count a number up over 500 ms (instant with reduced motion).
+function replay(el, cls) { el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); }
+function countUp(el, n, wait) {
+  if (still.matches || n < 2) return void (el.textContent = n);
+  const t0 = performance.now() + wait;
+  const step = (t) => { const k = Math.min(1, Math.max(0, (t - t0) / 500)); el.textContent = Math.round(n * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(step); };
+  requestAnimationFrame(step);
+}
+// This browser's own record per riddle text (tries, rank, answer): a reload shows the open lock without a server run.
+const riddleKey = (() => { let h = 0; for (const c of document.getElementById("riddle").textContent.trim()) h = (h * 31 + c.codePointAt(0)) | 0; return "riddle:" + (h >>> 0).toString(36); })();
+const mem = (() => { try { return JSON.parse(localStorage.getItem(riddleKey)) || {}; } catch (e) { return {}; } })();
+function keep() { try { localStorage.setItem(riddleKey, JSON.stringify(mem)); } catch (e) { /* private mode: this visit only */ } }
+</script>
+<script>
+const $ = (id) => document.getElementById(id);
+const status = $("status"), form = $("guess-form"), row = $("row"), input = $("answer"), btn = $("unlock"), reply = $("reply");
+const OFF = "Saving is not available on this page right now.";
+const NO_CODE = "Answers can't be checked on this page yet: it has no server code.";
+const plain = (e) => (e && e.message) || "Something went wrong. Please try again.";
+// Only a 404 means this copy has no server code; 503 (paused, busy) and 403 (cookies) say why in place.
+const noServerCode = (err) => !!err && err.status === 404;
+let solves = null, live = false, last = null, floor = 0, noCode = false;
+
+// Nothing can be checked here: hide the answer row and the saving line, show why; the riddle stays readable.
+function showNote(text, link) {
+  form.hidden = true; $("privacy").hidden = true;
+  $("note").textContent = text;
+  if (link) { const a = document.createElement("a"); a.href = location.href; a.target = "_blank"; a.rel = "noopener"; a.textContent = "Open it"; $("note").append(" ", a); }
+  $("note").hidden = false;
+}
+
+// How many cracked it (a count only); `floor` holds an own solve until the server's total includes it.
+function paint(st, own) {
+  const got = (st && st.count) || 0, n = Math.max(got, floor), c = $("count");
+  if (!own && got >= floor) floor = 0;
+  $("count-t").textContent = n ? n + " cracked it" : "Nobody has cracked it yet";
+  c.hidden = false;
+  if (last !== null) bump(c, n - last);
+  last = n;
+}
+async function showCount() {
+  try { paint(await solves.stats()); } catch (e) { $("count").hidden = true; }
+}
+function paintTries() { const t = mem.t || 0; $("tries").textContent = t ? t + (t === 1 ? " try" : " tries") : ""; }
+
+function showSolved(anim) {
+  form.hidden = true; reply.replaceChildren();
+  // .turning goes on first: it holds the opening back until the key has turned.
+  if (anim) $("box").classList.add("turning");
+  $("box").classList.add("open");
+  $("rank-pre").textContent = mem.b ? "You cracked it before:" : "You're";
+  $("rank-post").textContent = mem.b ? "" : "to crack it.";
+  $("answer-text").textContent = mem.a || "";
+  $("solved").hidden = false;
+  if (!anim) return void ($("rank").textContent = mem.n);
+  replay($("burst"), "go"); countUp($("rank"), mem.n, 450);
+  // The form is gone: focus the result, the live line says the place.
+  const said = document.createElement("span");
+  said.className = "vh"; said.textContent = "Unlocked! " + (mem.b ? "You cracked it before: #" : "You're #") + mem.n + (mem.b ? "." : " to crack it.");
+  $("solved-h").focus(); reply.replaceChildren(said);
+}
+
+// The server's answer: a "λ server" tag, its line, an optional hint; text only, never markup.
+function say(r) {
+  reply.className = "reply" + (r.close ? " close" : "");
+  const tag = document.createElement("span"), line = document.createElement("span");
+  tag.className = "pill"; tag.textContent = "λ server";
+  line.className = "say"; line.textContent = String(r.say || "Not quite. Try again.");
+  reply.replaceChildren(tag, line);
+  if (r.hint) { const h = document.createElement("span"); h.className = "hint"; h.textContent = String(r.hint); reply.append(h); }
+  replay(reply, "in");
+}
+function calm() { reply.className = "reply calm"; reply.replaceChildren(NO_CODE); replay(reply, "in"); }
+
+form.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const answer = input.value.trim();
+  if (!answer) return oops("Type an answer first.", row);
+  if (!solves || btn.disabled) return;
+  $("box").classList.add("tried");
+  if (noCode) return calm();
+  const tries = (mem.t || 0) + 1;
+  btn.disabled = true; btn.setAttribute("aria-busy", "true"); $("unlock-t").textContent = "Checking";
+  status.textContent = "Checking...";
+  try {
+    const r = (await bp.lambda("guess", { answer, tries })) || {};
+    // A try counts once the server answered it (never on a refusal, timeout or lost connection).
+    mem.t = tries; keep(); paintTries();
+    status.textContent = "";
+    $("proof").hidden = false;
+    if (r.ok) {
+      mem.n = Number.isSafeInteger(r.rank) && r.rank > 0 ? r.rank : 1; mem.a = String(r.answer || answer); mem.b = !r.first; keep();
+      showSolved(true);
+      if (r.first && last !== null) { floor = last + 1; paint({ count: floor }, true); }
+      if (!live) await showCount();
+      if (!$("owner-box").hidden) await showOwner();
+    } else {
+      say(r);
+      replay($("lock"), r.close ? "wiggle" : "shake"); replay(input, "flash");
+      input.focus(); input.select();
+    }
+  } catch (err) {
+    if (noServerCode(err)) { noCode = true; status.textContent = ""; calm(); }
+    else oops(plain(err), row);
+  } finally {
+    btn.disabled = false; btn.removeAttribute("aria-busy"); $("unlock-t").textContent = "Unlock";
+  }
+});
+
+// Owner block: every solve, only for the page's owner (the server decides); values come from server code, read defensively.
+let ownerNext = null;
+async function showOwner(more) {
+  $("owner-more").hidden = true;
+  try {
+    const docs = await solves.list({ all: true, limit: 50, order: "-createdAt", cursor: more ? ownerNext : null });
+    if (!more) $("owner-list").replaceChildren();
+    for (const d of docs) $("owner-list").append(ownerRow(d));
+    ownerNext = docs.next; $("owner-more").hidden = !docs.next;
+    $("owner-status").textContent = $("owner-list").children.length ? "" : "No solvers yet.";
+  } catch (e) {
+    $("owner-status").textContent = plain(e); $("owner-more").hidden = !ownerNext;
+  }
+}
+function ownerRow(d) {
+  const v = d.value || {}, li = document.createElement("li"), main = document.createElement("span"), who = document.createElement("b"), meta = document.createElement("small"), rm = document.createElement("button");
+  const n = Number.isSafeInteger(v.n) ? v.n : 0, t = Number.isSafeInteger(v.tries) ? v.tries : 0;
+  who.textContent = n ? "Solver #" + n : "Solver";
+  meta.textContent = (t ? t + (t === 1 ? " try" : " tries") + " · " : "") + new Date(d.createdAt).toLocaleString([], { dateStyle: "medium", timeStyle: "short" });
+  main.append(who, meta);
+  rm.type = "button"; rm.textContent = "Remove";
+  rm.addEventListener("click", async () => {
+    rm.disabled = true; floor = 0;
+    try { await solves.removeById(d.id); li.remove(); $("owner-status").textContent = "Removed."; if (!live) await showCount(); }
+    catch (e) { rm.disabled = false; $("owner-status").textContent = plain(e); }
+  });
+  li.append(main, rm);
+  return li;
+}
+$("owner-more").addEventListener("click", () => showOwner(true));
+
+// Unlock stays disabled until bp.state() answers; the server code runs only on a press, never on load.
+async function start() {
+  paintTries();
+  if (mem.n) showSolved(false);
+  if (!window.bp) return showNote(OFF);
+  const s = await bp.state();
+  if (!s) return bp.state.reason === "embedded" ? showNote("Open this page in its own tab to save.", true) : showNote(OFF);
+  solves = s.col("solves");
+  if (solves.onStats) { solves.onStats({}, paint); live = true; } else await showCount();
+  btn.disabled = false;
+  if (s.onRole) s.onRole((r) => { const own = r === "owner"; $("owner-strip").hidden = $("owner-box").hidden = !own; if (own) showOwner(); });
+}
+start();
+</script>
+</body>
+</html>

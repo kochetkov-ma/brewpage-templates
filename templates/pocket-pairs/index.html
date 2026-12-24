@@ -1,0 +1,363 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pocket Pairs</title>
+<script>if (self !== top) document.documentElement.classList.add("framed");</script>
+<script src="https://brewpage.app/js/state.js"></script>
+<style>
+:root {
+  color-scheme: light;
+  --bg: #f3ecdc; --card: #fffaf0; --ink: #242e2a; --muted: #555e52; --line: #bcb7a3;
+  --accent: #24584f; --accent-ink: #fffaf0; --back: #24584f; --pattern: #bbd4b5;
+  --stamp: #944318; --paired: #ede8d2;
+  --f0: #a8431c; --f1: #24584f; --f2: #8a6200; --f3: #35528a; --f4: #7a3560; --f5: #4b5b78;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --bg: #1a2421; --card: #29332c; --ink: #f9f0dd; --muted: #c3c7b4; --line: #687668;
+    --accent: #bddac0; --accent-ink: #162822; --back: #375e55; --pattern: #d4e6bd;
+    --stamp: #ffc099; --paired: #343f32;
+    --f0: #ff9d70; --f1: #8fdcc0; --f2: #f5cb5c; --f3: #a3c0ff; --f4: #f0a3cf; --f5: #cbd6ee;
+  }
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.45 system-ui, sans-serif;
+  background-image: radial-gradient(color-mix(in srgb, var(--line) 50%, transparent) 1px, transparent 1.5px); background-size: 18px 18px; }
+main { max-width: 480px; margin: auto; padding: 2.5rem 1.25rem 3rem; }
+h1 { margin: 0; font: bold clamp(2.5rem, 9vw, 3.75rem)/1.04 Georgia, serif; letter-spacing: -.06em; }
+/* Hand-drawn underline under the title, in the stamp ink. */
+.squiggle { display: block; width: 11rem; height: .8rem; margin: .1rem 0 0 .1rem; color: var(--stamp); }
+.lead { margin: .45rem 0 1.1rem; color: var(--muted); }
+.score { display: flex; flex-wrap: wrap; gap: .5rem; align-items: baseline; padding: 0; margin: 0 0 .75rem; color: var(--muted); font-size: .9rem; }
+.score > span { padding: .2rem .75rem; border: 1px solid var(--line); border-radius: 999px; background: var(--card); }
+.score .best { margin-left: auto; padding-inline: 0; border-color: transparent; background: none; }
+.score .best:empty { display: none; }
+.score b { position: relative; color: var(--ink); font-size: 1.1rem; font-variant-numeric: tabular-nums; }
+/* The board sits on a card "table"; tiles turn over on it. */
+.table { position: relative; overflow: hidden; padding: .75rem; border: 1px solid var(--line); border-radius: 14px; background: var(--card); box-shadow: 0 10px 24px -18px rgba(36, 46, 42, .45); }
+#board { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .5rem; }
+button { font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+button:focus-visible { outline: 3px solid var(--stamp); outline-offset: 2px; }
+.tile { position: relative; display: grid; place-items: center; isolation: isolate; min-height: 40px; aspect-ratio: 1.12;
+  padding: 0; border: 1px solid var(--line); border-radius: .65rem; color: var(--pattern); background: var(--back);
+  box-shadow: 0 2px 0 var(--line); touch-action: manipulation; }
+.tile::before, .tile::after { content: ""; position: absolute; pointer-events: none; }
+.tile::before { inset: 4px; border: 1px solid currentColor; opacity: .55; border-radius: .4rem; }
+.tile::after { width: .85rem; height: .85rem; border: 3px double currentColor; transform: rotate(45deg); }
+.tile.face { background: var(--bg); color: var(--line); }
+.tile.face::after { display: none; }
+.tile.miss { border-color: var(--stamp); }
+.tile.match { background: var(--paired); box-shadow: none; }
+/* The six drawn faces, each in its own ink. */
+.tile svg { width: 58%; height: 72%; }
+.f0 { color: var(--f0); } .f1 { color: var(--f1); } .f2 { color: var(--f2); } .f3 { color: var(--f3); } .f4 { color: var(--f4); } .f5 { color: var(--f5); }
+.tile.match::before { content: "✓"; inset: .4rem .5rem auto auto; border: 0; color: var(--accent); opacity: 1; font: bold .8rem/1 system-ui, sans-serif; }
+.tile[aria-disabled="true"] { cursor: default; }
+/* Win: the six faces rain once over the table (shown only when every tile is matched). */
+.rain { position: absolute; inset: 0; pointer-events: none; }
+.rain svg { position: absolute; top: -2.5rem; left: calc(var(--at) * 8% + 1%); width: 2rem; height: 2rem; opacity: 0; }
+/* A move or a found pair floats a short mark over its number; it takes no layout space. */
+.fly { position: absolute; left: 50%; bottom: 100%; font-size: .75rem; font-weight: 700; line-height: 1.2; white-space: nowrap; pointer-events: none; color: var(--accent); animation: fly .8s ease-out both; }
+.fly::before { content: attr(data-t); }
+@keyframes fly { from { opacity: 0; transform: translate(-50%, .15rem); } 25% { opacity: 1; } to { opacity: 0; transform: translate(-50%, -.6rem); } }
+@media (prefers-reduced-motion: no-preference) {
+  .squiggle path { stroke-dasharray: 240; animation: draw .7s .15s ease-out both; }
+  @keyframes draw { from { stroke-dashoffset: 240; } }
+  .tile { animation: shut .3s ease-out; }
+  .tile.face { animation: turn .32s ease-out; }
+  .tile.miss { animation: turn .32s ease-out, shake .4s .36s ease-in-out; }
+  .tile.match { animation: turn .32s ease-out, glow .55s .2s ease-out; }
+  .tile.match svg { animation: hop .45s .25s ease-out; }
+  /* A new round turns the cards face down one after another. */
+  #board.deal > .tile { animation-delay: calc(var(--i) * 40ms); animation-fill-mode: backwards; }
+  .tile.match::before { animation: stamp .3s .2s cubic-bezier(.3, 1.6, .5, 1) both; }
+  @keyframes turn {
+    from { transform: perspective(480px) rotateY(180deg); background: var(--back); color: transparent; }
+    49.9% { background: var(--back); color: transparent; }
+    50% { transform: perspective(480px) rotateY(90deg); background: var(--bg); }
+    to { transform: perspective(480px) rotateY(0); }
+  }
+  @keyframes shut {
+    from { transform: perspective(480px) rotateY(-180deg); background: var(--bg); color: transparent; }
+    49.9% { background: var(--bg); color: transparent; }
+    50% { transform: perspective(480px) rotateY(-90deg); background: var(--back); }
+    to { transform: perspective(480px) rotateY(0); }
+  }
+  @keyframes shake { 20%, 60% { transform: translateX(-4px); } 40%, 80% { transform: translateX(4px); } }
+  @keyframes hop { 40% { transform: translateY(-14%) scale(1.15) rotate(-8deg); } 70% { transform: scale(.96) rotate(3deg); } }
+  @keyframes glow { from { box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 60%, transparent); } to { box-shadow: 0 0 0 9px transparent; } }
+  @keyframes stamp { from { transform: scale(0) rotate(-40deg); } }
+  #board:not(.calm):has(> .match):not(:has(> :not(.match))) + .rain svg { animation: rain 1.6s calc(var(--lag) * .13s) ease-in both; }
+  /* A restored game shows still: tiles it brought back and a restored win (no rain) stay calm. */
+  #board > .calm, #board > .calm::before, #board > .calm svg { animation: none; }
+  @keyframes rain { from { opacity: 0; transform: translateY(0) rotate(0); } 15% { opacity: 1; } 80% { opacity: 1; } to { opacity: 0; transform: translateY(24rem) rotate(220deg); } }
+}
+@media (prefers-reduced-motion: reduce) { .fly { display: none; } }
+/* What just happened and, after a win, Play again: one row, so the page keeps its height. */
+.turn { display: flex; align-items: center; justify-content: space-between; gap: .75rem; min-height: 1.9rem; margin-top: .4rem; }
+.outcome { margin: 0; font-size: .9rem; font-weight: 650; line-height: 1.15; text-wrap: balance; }
+.save { margin: .3rem 0; color: var(--muted); font-size: .85rem; overflow-wrap: anywhere; }
+.action { min-height: 40px; border: 1px solid var(--line); border-radius: 999px; padding: .4rem 1rem; color: var(--ink); background: var(--card); }
+#replay { flex: none; min-height: 1.9rem; padding-block: .1rem; background: var(--accent); color: var(--accent-ink); font-weight: 650; }
+/* Wide windows get a bigger table; wider than any frame that shows this page as a demo. */
+@media (min-width: 1200px) { main { max-width: 36rem; } }
+footer { margin-top: 1.25rem; color: var(--muted); font-size: .85rem; }
+footer p { margin: .3rem 0; }
+footer a { color: inherit; padding-block: calc((44px - 1em) / 2); }
+#owner-strip { margin: 0 0 1.25rem; padding: .6rem .9rem; border-radius: 10px; background: var(--accent); color: var(--accent-ink); font-size: .9rem; text-align: left; }
+#owner-box { margin-top: 2rem; padding: 0 1rem 1rem; border: 2px solid var(--accent); border-radius: 14px; background: var(--card); background: color-mix(in srgb, var(--accent) 7%, var(--card)); text-align: left; }
+#owner-box .only-you { display: inline-block; margin: 1rem 0 0; padding: .15rem .6rem; border-radius: 999px; background: var(--accent); color: var(--accent-ink); font-size: .75rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
+#owner-box h2 { font-size: 1.1rem; margin: .5rem 0; }
+#owner-list { padding: 0; margin: 0; list-style: none; }
+#owner-list li { display: flex; gap: .5rem; justify-content: space-between; align-items: center; border-top: 1px solid var(--line); padding: .4rem 0; }
+@media (max-width: 759.98px) {
+  :where(.framed) main { padding: 1rem .875rem; }
+  :where(.framed) h1 { font-size: 2.15rem; }
+  :where(.framed) .squiggle { width: 7.5rem; height: .6rem; }
+  :where(.framed) .lead { margin: .25rem 0 .65rem; }
+  :where(.framed) .score { margin-bottom: .5rem; }
+  :where(.framed) .table { padding: .5rem; }
+  :where(.framed) .tile { aspect-ratio: 1.28; }
+  :where(.framed) main > footer { margin-top: .65rem; font-size: .8rem; }
+  :where(.framed) footer p { display: inline; }
+}
+</style>
+</head>
+<body>
+<main>
+  <p id="owner-strip" hidden><b>Author view:</b> you see everything visitors saved. Visitors never see the highlighted part.</p>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+    <symbol id="f0" viewBox="0 0 48 48"><circle cx="24" cy="24" r="19" fill="currentColor"/><circle cx="24" cy="24" r="12" fill="none" stroke="var(--bg)" stroke-width="2.5"/></symbol>
+    <symbol id="f1" viewBox="0 0 48 48"><path d="M24 7 43 40H5z" fill="currentColor" stroke="currentColor" stroke-width="5" stroke-linejoin="round"/><path d="M24 19l9 16H15z" fill="none" stroke="var(--bg)" stroke-width="2.5" stroke-linejoin="round"/></symbol>
+    <symbol id="f2" viewBox="0 0 48 48"><path d="M24 5l5.8 12.2 13.2 1.8-9.7 9.3 2.5 13.4L24 35.2l-11.8 6.5 2.5-13.4L5 19l13.2-1.8z" fill="currentColor" stroke="currentColor" stroke-width="4" stroke-linejoin="round"/><path d="M24 16v14M18 21l12 6M30 21l-12 6" stroke="var(--bg)" stroke-width="2.5" stroke-linecap="round"/></symbol>
+    <symbol id="f3" viewBox="0 0 48 48"><path d="M24 5 41 24 24 43 7 24z" fill="currentColor" stroke="currentColor" stroke-width="5" stroke-linejoin="round"/><path d="M24 14l9 10-9 10-9-10z" fill="none" stroke="var(--bg)" stroke-width="2.5" stroke-linejoin="round"/></symbol>
+    <symbol id="f4" viewBox="0 0 48 48"><path d="M18 6h12v12h12v12H30v12H18V30H6V18h12z" fill="currentColor" stroke="currentColor" stroke-width="4" stroke-linejoin="round"/><path d="M24 12v24M12 24h24" stroke="var(--bg)" stroke-width="2.5" stroke-linecap="round"/></symbol>
+    <symbol id="f5" viewBox="0 0 48 48"><path d="M31 5a19.5 19.5 0 1 0 12 28A17 17 0 0 1 31 5z" fill="currentColor" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><path d="M15 17a14 14 0 0 0 8 20" fill="none" stroke="var(--bg)" stroke-width="2.5" stroke-linecap="round"/></symbol>
+  </svg>
+  <h1>Pocket Pairs</h1>
+  <svg class="squiggle" viewBox="0 0 220 16" aria-hidden="true"><path d="M3 10 C 28 3, 48 14, 76 8 S 122 2, 150 9 S 196 13, 217 5" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/></svg>
+  <p class="lead">Flip two tiles at a time. Find all six pairs in as few moves as you can.</p>
+  <p class="score"><span><b id="moves">0</b> <span id="move-unit">moves</span></span><span><b id="remaining">6</b> <span id="pair-unit">pairs left</span></span><span class="best" id="best"></span></p>
+  <div class="table">
+    <div id="board" role="group" aria-label="Memory tiles"></div>
+    <div class="rain" id="rain" aria-hidden="true"></div>
+  </div>
+  <div class="turn"><p id="outcome" class="outcome" role="status"></p><button type="button" id="replay" class="action" hidden>Play again</button></div>
+  <p id="saved" class="save" role="status">Loading your game…</p>
+  <button type="button" id="retry" class="action" hidden>Retry save</button>
+  <section id="owner-box" aria-labelledby="owner-h" hidden>
+    <p class="only-you">Only you</p>
+    <h2 id="owner-h">Saved games</h2>
+    <ul id="owner-list"></ul>
+    <button type="button" id="owner-more" class="action" hidden>Show more</button>
+    <p id="owner-status" class="save" role="status"></p>
+  </section>
+  <footer>
+    <p id="privacy">What you enter is saved on BrewPage and can be read by this page's author.</p>
+    <p>Made with a BrewPage template. <a href="https://brewpage.app/templates" target="_blank" rel="noopener">Browse templates</a></p>
+  </footer>
+</main>
+<script type="application/json" id="bp-template-state">{"collections":{"saves":{"mode":"private","maxDocsPerVisitor":1}}}</script>
+<script>
+"use strict";
+const $ = (id) => document.getElementById(id);
+const faces = ["Circle", "Triangle", "Star", "Diamond", "Cross", "Moon"];
+// The drawing of one face: symbol #f0 to #f5 in the ink of the same name.
+function draw(id) {
+  const ns = $("f" + id).namespaceURI, svg = document.createElementNS(ns, "svg"), use = document.createElementNS(ns, "use");
+  svg.setAttribute("class", "f" + id); svg.setAttribute("viewBox", "0 0 48 48"); svg.setAttribute("aria-hidden", "true");
+  use.setAttribute("href", "#f" + id); svg.append(use);
+  return svg;
+}
+function newRound(previous) {
+  const ids = faces.map((_, i) => i);
+  const deck = ids.concat(ids);
+  for (let i = deck.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [deck[i], deck[j]] = [deck[j], deck[i]];
+  }
+  if (previous && deck.every((id, i) => id === previous.deck[i])) deck.push(deck.shift());
+  return { deck, matched: [], moves: 0, best: previous ? previous.best : null };
+}
+function valid(v) {
+  return v && Array.isArray(v.deck) && v.deck.length === 12 &&
+    faces.every((_, i) => v.deck.filter(id => id === i).length === 2) &&
+    Array.isArray(v.matched) && v.matched.every(id => v.deck.includes(id)) &&
+    new Set(v.matched).size === v.matched.length &&
+    Number.isSafeInteger(v.moves) && v.moves >= v.matched.length &&
+    (v.best === null || (Number.isSafeInteger(v.best) && v.best >= 6));
+}
+let game = newRound(), open = [], ready = false, started = false;
+const buttons = game.deck.map((_, i) => {
+  const b = document.createElement("button");
+  b.type = "button";
+  b.className = "tile";
+  b.style.setProperty("--i", i);
+  b.addEventListener("click", () => flip(i));
+  $("board").append(b);
+  return b;
+});
+// Win: twelve faces wait above the table (--at across it, --lag behind the first).
+for (let i = 0; i < 12; i++) {
+  const drop = draw(i % 6);
+  drop.style.setProperty("--at", i * 5 % 12); drop.style.setProperty("--lag", i % 5);
+  $("rain").append(drop);
+}
+function render() {
+  $("moves").textContent = game.moves;
+  $("move-unit").textContent = game.moves === 1 ? "move" : "moves";
+  $("remaining").textContent = faces.length - game.matched.length;
+  $("pair-unit").textContent = game.matched.length === faces.length - 1 ? "pair left" : "pairs left";
+  $("best").textContent = game.best ? "Best " + game.best : "";
+  buttons.forEach((b, i) => {
+    const id = game.deck[i], name = faces[id];
+    const matched = game.matched.includes(id);
+    const shown = matched || open.includes(i);
+    if (shown !== b.classList.contains("face")) b.replaceChildren(...(shown ? [draw(id)] : []));
+    b.classList.toggle("face", shown);
+    b.classList.toggle("match", matched);
+    b.classList.toggle("miss", shown && !matched && open.length === 2);
+    b.disabled = !ready;
+    b.setAttribute("aria-disabled", String(!ready || shown || open.length === 2));
+    b.setAttribute("aria-label", "Tile " + (i + 1) + (shown ? ", " + name + (matched ? ", matched" : "") : ", face down"));
+  });
+  const won = game.matched.length === faces.length;
+  if (!won) $("board").classList.remove("calm");
+  $("replay").hidden = !won;
+  if (won) $("outcome").textContent = "All six pairs! Best score: " + game.best + " moves.";
+}
+function flip(i) {
+  const id = game.deck[i];
+  if (!ready || open.length === 2 || open.includes(i) || game.matched.includes(id)) return;
+  open.push(i);
+  buttons[i].classList.remove("calm"); $("board").classList.remove("deal");
+  if (open.length === 1) {
+    $("outcome").textContent = faces[id] + " — pick another tile.";
+    if (!started) { started = true; save(); }
+  } else {
+    game.moves++;
+    if (game.deck[open[0]] === id) {
+      game.matched.push(id);
+      open = [];
+      $("outcome").textContent = faces[id] + " pair!";
+      if (game.matched.length === faces.length) game.best = Math.min(game.best ?? game.moves, game.moves);
+    } else {
+      $("outcome").textContent = faces[game.deck[open[0]]] + " and " + faces[id] + " — try again.";
+      setTimeout(() => { open = []; render(); }, 850);
+    }
+    save();
+  }
+  render();
+}
+$("replay").addEventListener("click", () => {
+  game = newRound(game);
+  buttons.forEach((b) => b.classList.remove("calm")); $("board").classList.add("deal");
+  $("outcome").textContent = "New round. Best score: " + game.best + " moves.";
+  render();
+  buttons[0].focus();
+  save();
+});
+</script>
+<script>
+// Marks: after the visitor's first tap, a move floats "+1" over the moves and a found pair "−1" over the pairs left.
+{
+  const still = window.matchMedia("(prefers-reduced-motion: reduce)");
+  let playing = false;
+  $("board").addEventListener("click", () => { playing = true; }, true);
+  ["moves", "remaining"].forEach((id, k) => {
+    const c = $(id);
+    let last = c.textContent;
+    new MutationObserver(() => {
+      const d = +c.textContent - +last;
+      last = c.textContent;
+      if (!playing || still.matches || d !== (k ? -1 : 1)) return;
+      const m = document.createElement("span");
+      m.className = "fly"; m.dataset.t = k ? "−1" : "+1"; m.setAttribute("aria-hidden", "true");
+      ["animationend", "animationcancel"].forEach((e) => m.addEventListener(e, () => m.remove()));
+      c.append(m);
+    }).observe(c, { childList: true });
+  });
+}
+</script>
+<script>
+let saves = null, writing = false, dirty = false, cursor = null, ownerRead = 0;
+async function save() {
+  if (!saves) return;
+  dirty = true;
+  if (writing) return;
+  writing = true;
+  $("retry").hidden = true;
+  $("saved").textContent = "Saving…";
+  try {
+    while (dirty) {
+      dirty = false;
+      await saves.set("slot1", { ...game, deck: game.deck.slice(), matched: game.matched.slice() });
+    }
+    $("saved").textContent = "Game saved.";
+    if (!$("owner-box").hidden) showOwner();
+  } catch (err) {
+    $("saved").textContent = "Game not saved. You can keep playing. " + err.message;
+    $("retry").hidden = false;
+  } finally { writing = false; }
+}
+$("retry").addEventListener("click", save);
+function ownerRow(d) {
+  const li = document.createElement("li"), text = document.createElement("span"), button = document.createElement("button");
+  const v = d.value;
+  text.textContent = (d.visitor ? "Visitor " + d.visitor : "Author") +
+    (valid(v) ? " · " + v.matched.length + " of 6 pairs · " + v.moves + " moves" : " · Saved game");
+  button.type = "button";
+  button.className = "action";
+  button.textContent = "Remove";
+  button.addEventListener("click", async () => {
+    button.disabled = true;
+    try { await saves.removeById(d.id); await showOwner(); }
+    catch (err) { button.disabled = false; $("owner-status").textContent = err.message; }
+  });
+  li.append(text, button);
+  return li;
+}
+async function showOwner(more = false) {
+  const generation = ++ownerRead;
+  $("owner-more").hidden = true;
+  try {
+    const docs = await saves.list({ all: true, limit: 50, order: "-updatedAt", cursor: more ? cursor : null });
+    if (generation !== ownerRead) return;
+    if (!more) $("owner-list").replaceChildren();
+    $("owner-list").append(...docs.map(ownerRow));
+    cursor = docs.next;
+    $("owner-more").hidden = !cursor;
+    $("owner-status").textContent = $("owner-list").childElementCount ? "" : "No saved games yet.";
+  } catch (err) {
+    if (generation === ownerRead) { $("owner-status").textContent = err.message; $("owner-more").hidden = !cursor; }
+  }
+}
+$("owner-more").addEventListener("click", () => showOwner(true));
+async function start() {
+  render();
+  try {
+    const s = window.bp && await bp.state();
+    if (!s) throw new Error("Saving is unavailable here.");
+    const collection = s.col("saves");
+    const previous = await collection.get("slot1");
+    if (previous !== null && !valid(previous)) throw new Error("The saved game could not be restored.");
+    if (previous) { game = previous; started = true; [$("board"), ...buttons].forEach((e) => e.classList.add("calm")); }
+    saves = collection;
+    $("saved").textContent = previous ? "Saved game restored." : "";
+    $("outcome").textContent = previous ? "Welcome back. Pick a tile." : "Pick any tile to start.";
+    if (s.onRole) s.onRole((r) => { const own = r === "owner"; $("owner-strip").hidden = $("owner-box").hidden = !own; if (own) showOwner(); });
+  } catch (err) {
+    $("privacy").hidden = true;
+    $("saved").textContent = "You can play without saving. " + err.message;
+  }
+  ready = true;
+  render();
+}
+start();
+</script>
+</body>
+</html>

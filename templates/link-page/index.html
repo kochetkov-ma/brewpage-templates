@@ -1,0 +1,370 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mina Costa · links</title>
+<script>if (self !== top) document.documentElement.classList.add("framed");</script>
+<script src="https://brewpage.app/js/state.js"></script>
+<style>
+:root {
+  color-scheme: light;
+  --bg: #fbf6ef; --card: #ffffff; --ink: #2a2118; --muted: #6e6153; --line: #c9b49c;
+  --accent: #b4481f; --accent-ink: #ffffff; --ring: #f3c9a8; --ok: #e9f5ea; --ok-ink: #24572a; --note: #6b4a00; --note-bg: #fff3d6; --edit: #9a5800;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --bg: #16110c; --card: #211a13; --ink: #f4ebe1; --muted: #c2b19f; --line: #5a4836;
+    --accent: #f28c5c; --accent-ink: #1d120b; --ring: #5a3a26; --ok: #18301b; --ok-ink: #a6dcab; --note: #ffd58a; --note-bg: #33270f; --edit: #ffc266;
+  }
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { position: relative; margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+main { max-width: 480px; margin: 0 auto; padding: 2.5rem 1.25rem 3rem; text-align: center; }
+/* Old map lines behind the head; the portrait sits between two sprigs. */
+.map { position: absolute; z-index: -1; inset: 0 0 auto; width: 100%; height: 24rem; color: var(--line); opacity: .32; }
+.portrait { display: block; width: 19rem; max-width: 100%; height: 5.55rem; margin: 0 auto; overflow: visible; }
+h1 { margin: .75rem 0 .15rem; font: 700 1.9rem/1.2 "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; letter-spacing: -.01em; }
+.bio { margin: 0 0 .75rem; color: var(--muted); }
+.about { margin: 0 0 1.5rem; text-wrap: pretty; }
+ul { list-style: none; margin: 0; padding: 0; display: grid; gap: .65rem; }
+a.btn { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: .85rem; padding: .6rem .9rem .6rem .7rem; border: 1px solid var(--line); border-radius: 14px; background: var(--card); color: var(--ink); font-weight: 650; line-height: 1.35; text-align: left; text-decoration: none; transition: border-color .2s, box-shadow .2s, transform .2s; }
+a.btn small { display: block; font-size: .85rem; font-weight: 400; color: var(--muted); }
+a.btn:hover { border-color: var(--accent); box-shadow: 0 8px 18px -14px var(--accent); transform: translateY(-1px); }
+.ico { width: 44px; height: 44px; transition: transform .25s; }
+.ico g { fill: var(--card); stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.go { width: 20px; height: 20px; color: var(--muted); transition: transform .2s, color .2s; }
+a.btn:hover .ico { transform: rotate(-5deg) scale(1.06); }
+a.btn:hover .go { color: var(--accent); transform: translate(2px, -2px); }
+a.btn:active { transform: scale(.985); background: color-mix(in srgb, var(--accent) 7%, var(--card)); }
+/* Narrow: the arrow gives its room to the text, so each link keeps one line of it. */
+@media (max-width: 479.98px) { .go { display: none; } a.btn { grid-template-columns: auto 1fr; gap: .7rem; padding-right: .5rem; } }
+a:focus-visible, input:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.news-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .25rem .5rem; margin: 2rem 0 .25rem; }
+.news { margin: 0; font-weight: 700; }
+.news-lead { margin: 0 0 .75rem; color: var(--muted); font-size: .95rem; }
+form { display: flex; flex-wrap: wrap; gap: .5rem; padding: .75rem; border: 1px solid var(--line); border-radius: 14px; background: var(--card); text-align: left; transition: background-color .4s, border-color .4s; }
+form.in { background: var(--ok); border-color: var(--ok-ink); border-color: color-mix(in srgb, var(--ok-ink) 45%, var(--line)); }
+form.in input { background: var(--card); }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+input { flex: 1 1 12rem; min-width: 0; min-height: 40px; font: inherit; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: .5rem .7rem; }
+input::placeholder { color: var(--muted); opacity: 1; }
+button { flex: none; min-height: 40px; font: inherit; font-weight: 600; border: 0; border-radius: 10px; padding: .3rem 1.1rem; background: var(--accent); color: var(--accent-ink); cursor: pointer; }
+button[disabled] { opacity: .6; cursor: progress; }
+button.ghost { background: transparent; color: var(--ink); border: 1px solid var(--line); padding: .3rem .9rem; }
+.hint { flex: 1 1 100%; margin: 0; font-size: .85rem; color: var(--muted); }
+/* Subscriber count: a pill; +n / −n / "changed" float over it and vanish, taking no layout space. */
+.cnt { position: relative; padding: 0 .55rem; border: 1px solid var(--line); border-radius: 999px; background: var(--card); color: var(--muted); font-size: .8rem; font-weight: 700; line-height: 1.6; font-variant-numeric: tabular-nums; }
+.cnt.mine { background: var(--ok); border-color: var(--ok-ink); color: var(--ok-ink); }
+.fly { position: absolute; left: 50%; bottom: 100%; font-size: .75rem; font-weight: 700; line-height: 1.2; white-space: nowrap; pointer-events: none; color: var(--ok-ink); animation: fly .8s ease-out both; }
+.fly.down { top: 100%; bottom: auto; color: var(--muted); animation-name: sink; }
+.fly.edit { color: var(--edit); animation-duration: .9s; }
+.fly::before { content: attr(data-t); }
+@keyframes fly { from { opacity: 0; transform: translate(-50%, .15rem); } 25% { opacity: 1; } to { opacity: 0; transform: translate(-50%, -.6rem); } }
+@keyframes sink { from { opacity: 0; transform: translate(-50%, 0); } 25% { opacity: 1; } to { opacity: 0; transform: translate(-50%, .6rem); } }
+.mine-row { flex: 1 1 100%; display: flex; align-items: center; gap: .5rem; color: var(--ok-ink); font-size: .9rem; }
+.mine-row p { flex: 1; min-width: 0; margin: 0; overflow-wrap: anywhere; }
+.tick { flex: none; display: grid; place-items: center; width: 1.25rem; height: 1.25rem; border-radius: 50%; background: var(--ok-ink); color: var(--ok); }
+.tick::before { content: ""; width: .3rem; height: .6rem; margin-top: -.15rem; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg); }
+/* Notice at the top of the page: slides in, leaves on its own; never takes layout space. */
+.toast { position: fixed; z-index: 9; top: .75rem; left: 50%; width: max-content; max-width: calc(100% - 2rem); margin: 0; padding: .45rem 1rem; border-radius: 12px; background: var(--ink); color: var(--bg); font-size: .9rem; font-weight: 600; text-align: center; box-shadow: 0 4px 16px rgba(0, 0, 0, .2); pointer-events: none; opacity: 0; transform: translate(-50%, calc(-100% - 1rem)); transition: transform .3s ease, opacity .3s ease; }
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+/* An error also stays in flow right after the control that failed (here a row of its own), until the next input or notice. */
+.err { display: block; flex: 1 1 100%; margin: .25rem 0 0; padding: .4rem .75rem; border-radius: 10px; background: var(--note-bg); color: var(--note); font-size: .9rem; font-weight: 600; overflow-wrap: anywhere; }
+.status { min-height: 1.5rem; margin: .5rem 0 0; font-size: .9rem; color: var(--muted); }
+/* On load the sprigs draw themselves; joining stamps the tick. */
+@media (prefers-reduced-motion: no-preference) {
+  .stem { stroke-dasharray: 1; animation: draw .6s ease-out both; }
+  .leaf { animation: leaf .3s calc(.1s + var(--n) * .06s) ease-out both; }
+  .cnt.mine { animation: pop .45s ease-out; }
+  .tick { animation: stamp .35s cubic-bezier(.3, 1.6, .5, 1); }
+  @keyframes draw { from { stroke-dashoffset: 1; } }
+  @keyframes leaf { from { opacity: 0; scale: .2; } }
+  @keyframes pop { 40% { transform: scale(1.06); } }
+  @keyframes stamp { from { transform: scale(0) rotate(-40deg); } }
+}
+@media (prefers-reduced-motion: reduce) { form, .toast, a.btn, .ico, .go { transition: none; } .fly { display: none; } a.btn:hover, a.btn:active, a.btn:hover .ico, a.btn:hover .go { transform: none; } }
+.note { margin: 0; padding: .6rem .8rem; border-radius: 10px; background: var(--note-bg); color: var(--note); font-size: .9rem; }
+.note a { color: inherit; }
+#owner-box h2 { font-size: 1.1rem; margin: .5rem 0 .75rem; display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .5rem; }
+#owner-box h2 small { font-weight: 400; color: var(--muted); font-size: .85rem; }
+#owner-list { gap: .5rem; }
+#owner-list li { display: flex; align-items: center; gap: .75rem; padding: .5rem .5rem .5rem 1rem; background: var(--card); border: 1px solid var(--line); border-radius: 12px; overflow-wrap: anywhere; }
+#owner-list li > span { flex: 1; min-width: 0; }
+#owner-list small { display: block; font-size: .8rem; color: var(--muted); }
+#owner-box button { min-height: 36px; background: transparent; color: var(--ink); border: 1px solid var(--line); margin: .75rem .5rem 0 0; }
+#owner-list button { margin: 0; }
+footer { margin-top: 2.5rem; font-size: .85rem; color: var(--muted); }
+footer p { margin: 0; }
+/* 44 px tap target from inline padding: it never changes the line height. */
+footer a { color: inherit; padding-block: calc((44px - 1em) / 2); }
+/* Wide windows: who on the left, where to go on the right. */
+@media (min-width: 860px) {
+  main { display: grid; grid-template-columns: 21rem minmax(0, 1fr); column-gap: 4rem; max-width: 62rem; text-align: left; }
+  #owner-strip, #owner-box, footer { grid-column: 1 / -1; }
+  .me { position: sticky; top: 3rem; align-self: start; }
+  .portrait { width: 25rem; max-width: none; height: 7.57rem; margin-left: -8.75rem; }
+  .left { display: none; }
+  h1 { margin-top: 1.25rem; font-size: 2.6rem; }
+  .bio { font-size: 1.1rem; }
+  .news-head { justify-content: flex-start; }
+}
+/* Inside a frame below 760 px (html.framed, set by the first script): the same parts, tighter. */
+@media (max-width: 759.98px) {
+  :where(.framed) main { padding: 1rem .875rem; }
+  :where(.framed) .portrait { height: min(4.25rem, calc(20vw - 9px)); }
+  :where(.framed) h1 { font-size: 1.35rem; line-height: 1.15; margin: .4rem 0 .05rem; }
+  :where(.framed) .bio { margin-bottom: .5rem; font-size: .9rem; }
+  :where(.framed) .about { margin-bottom: .75rem; font-size: .9rem; }
+  :where(.framed) ul { gap: .4rem; }
+  :where(.framed) a.btn { gap: .6rem; padding: .35rem .6rem .35rem .5rem; }
+  :where(.framed) a.btn small { font-size: .8rem; }
+  :where(.framed) .ico { width: 38px; height: 38px; }
+  :where(.framed) .news-head { margin-top: 1rem; }
+  :where(.framed) .news-lead { margin-bottom: .5rem; font-size: .9rem; }
+  :where(.framed) main > footer { margin-top: .75rem; font-size: .8rem; line-height: 1.45; }
+  :where(.framed) footer p { display: inline; }
+}
+/* Author view (role owner): the strip on top and the owner block are marked; visitors never get them. */
+#owner-strip { margin: 0 0 1.25rem; padding: .6rem .9rem; border-radius: 10px; background: var(--accent); color: var(--accent-ink); font-size: .9rem; text-align: left; }
+#owner-box { margin-top: 2rem; padding: 0 1rem 1rem; border: 2px solid var(--accent); border-radius: 14px; background: var(--card); background: color-mix(in srgb, var(--accent) 7%, var(--card)); text-align: left; }
+#owner-box .only-you { display: inline-block; margin: 1rem 0 0; padding: .15rem .6rem; border-radius: 999px; background: var(--accent); color: var(--accent-ink); font-size: .75rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
+</style>
+</head>
+<body>
+<main>
+  <p id="owner-strip" hidden><b>Author view:</b> you see everything visitors saved. Visitors never see the highlighted part.</p>
+  <svg class="map" viewBox="0 0 1200 384" preserveAspectRatio="xMidYMin slice" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.5"><path d="M170 60c60-40 160-20 190 40s-10 130-90 140-170-30-170-90 30-64 70-90zM196 82c44-28 116-14 138 28s-8 94-66 102-124-22-124-66 22-44 52-64zM224 104c28-18 72-8 86 18s-4 60-42 64-78-14-78-42 14-28 34-40z"/><path d="M850 30c80-40 210-10 240 60s-30 170-130 180-210-40-206-120 40-94 96-120zM878 62c58-28 150-8 172 44s-22 122-94 130-150-30-148-86 30-68 70-88zM910 96c38-18 92-4 106 28s-14 74-58 78-92-18-90-52 18-42 42-54z"/><path d="M0 300c160-50 300 40 470 0s260-60 420-10 220 20 310-10M0 330c160-50 300 40 470 0s260-60 420-10 220 20 310-10M420 0c40 60-20 110 30 170s60 60 36 125M740 0c-30 50 20 90-10 150s-60 70-46 111"/></g><path d="M250 22c90 34 160-20 260-4s190 26 420-6" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-dasharray="7 8"/><path d="M940 6l13 13m0-13l-13 13" fill="none" stroke="var(--accent)" stroke-width="4" stroke-linecap="round"/></svg>
+  <header class="me">
+    <svg class="portrait" viewBox="0 0 304 92" aria-hidden="true">
+      <g class="left"><g id="sprig">
+        <g fill="none" stroke="#5f7f52" stroke-width="2.5" stroke-linecap="round"><path class="stem" pathLength="1" d="M108 66C82 72 48 62 18 28"/><path class="stem" pathLength="1" d="M82 64c5-6 7-12 6-20M48 53c5-7 6-14 4-23" stroke-width="1.5"/></g>
+        <g fill="#7fa06c"><g transform="translate(92 68) rotate(-150)"><path class="leaf" style="--n:0" d="M0 0c5-10 17-13 26-9C21 1 10 5 0 0z"/></g><g transform="translate(76 66) rotate(152)"><path class="leaf" style="--n:1" d="M0 0c5-10 17-13 26-9C21 1 10 5 0 0z"/></g><g transform="translate(62 60) rotate(-128)"><path class="leaf" style="--n:2" d="M0 0c5-10 17-13 26-9C21 1 10 5 0 0z"/></g><g transform="translate(46 52) rotate(170)"><path class="leaf" style="--n:3" d="M0 0c5-10 17-13 26-9C21 1 10 5 0 0z"/></g><g transform="translate(34 43) rotate(-112)"><path class="leaf" style="--n:4" d="M0 0c5-10 17-13 26-9C21 1 10 5 0 0z"/></g></g>
+        <g fill="var(--accent)"><circle class="leaf" style="--n:5" cx="16" cy="25" r="5"/><circle class="leaf" style="--n:5" cx="88" cy="44" r="4"/><circle class="leaf" style="--n:6" cx="52" cy="30" r="4"/></g>
+      </g></g>
+      <use href="#sprig" transform="translate(304 0) scale(-1 1)"/>
+      <circle cx="152" cy="46" r="44" fill="var(--card)" stroke="var(--ring)" stroke-width="4"/>
+      <g>
+        <circle cx="152" cy="46" r="42" fill="#f3c9a8"/>
+        <circle cx="152" cy="16" r="10" fill="#4b2c1f"/><path d="M125 48c-4-30 14-37 27-37s31 7 27 37c-1 11-4 19-9 23h-36c-5-4-8-12-9-23z" fill="#4b2c1f"/>
+        <path d="M144 58h16v16h-16z" fill="#dc9f78"/><path d="M122.6 76c8-4 18-5 29.4-5s21.4 1 29.4 5a42 42 0 0 1-58.8 0z" fill="#b4481f"/><path d="M142 71c2 6 18 6 20 0" fill="#dc9f78"/>
+        <ellipse cx="152" cy="45" rx="17.5" ry="20" fill="#f0bf9a"/><path d="M133 44c-1-17 8-24 19-24 12 0 20 8 19 24-8-2-15-8-18-15-4 8-12 13-20 15z" fill="#4b2c1f"/>
+        <g fill="#3a241a"><circle cx="145" cy="47" r="1.9"/><circle cx="159" cy="47" r="1.9"/></g><g fill="#e58f6f" opacity=".55"><circle cx="140" cy="53" r="3.2"/><circle cx="164" cy="53" r="3.2"/></g>
+        <path d="M146.5 55.5c3 3 8 3 11 0" fill="none" stroke="#a24a32" stroke-width="1.8" stroke-linecap="round"/>
+        <g transform="translate(-2 1) rotate(34 173 40)"><path d="M170 24h6v30h-6z" fill="#f2b84b"/><path d="M170 24h6l-3-8z" fill="#fbe7c8"/><path d="M172 18.5h2l-1-2.5z" fill="#3a241a"/></g>
+      </g>
+    </svg>
+    <h1>Mina Costa</h1>
+    <p class="bio">Illustrator. Plants, maps and small books.</p>
+    <p class="about">I draw wild plants and old city maps in ink and watercolour. My picture books are printed in small runs, and I sign every print in the shop by hand.</p>
+  </header>
+  <div>
+    <svg hidden><symbol id="go" viewBox="0 0 24 24"><path d="M7 17 17 7M9 7h8v8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol></svg>
+    <ul>
+      <li><a class="btn" href="https://brewpage.app/examples/link-page/portfolio.html" target="_blank" rel="noopener"><svg class="ico" style="--tint:#6f9a63" viewBox="0 0 48 48" aria-hidden="true"><path d="M6 13C10 4 34 2 41 9s5 27-3 32-27 4-32-3S3 20 6 13z" fill="var(--tint)" opacity=".32"/><g><path d="M9 15l10-4 11 4 9-4v23l-9 4-11-4-10 4z"/><path d="M19 11v23M30 15v23" fill="none"/><path d="M13 27l4-4 5 4 4-5 6 3" fill="none" stroke="var(--accent)" stroke-dasharray="3 3.4"/></g></svg><span>Portfolio<small>Book covers, maps and magazine work</small></span><svg class="go" aria-hidden="true"><use href="#go"/></svg></a></li>
+      <li><a class="btn" href="https://brewpage.app/examples/link-page/print-shop.html" target="_blank" rel="noopener"><svg class="ico" style="--tint:#e0a83e" viewBox="0 0 48 48" aria-hidden="true"><path d="M6 13C10 4 34 2 41 9s5 27-3 32-27 4-32-3S3 20 6 13z" fill="var(--tint)" opacity=".32"/><g><path d="M12 8h24v32H12z"/><path d="M17 13h14v22H17z" fill="none" stroke-width="1.5"/><path d="M24 32V19M24 27c-1-4-3-5-6-5 0 4 2 6 6 5zM24 23c0-4 2-6 6-6 0 4-2 6-6 6z" fill="none" stroke="var(--accent)"/></g></svg><span>Print shop<small>Signed A4 and A3 prints</small></span><svg class="go" aria-hidden="true"><use href="#go"/></svg></a></li>
+      <li><a class="btn" href="https://brewpage.app/examples/link-page/sketchbook.html" target="_blank" rel="noopener"><svg class="ico" style="--tint:#7fa3c4" viewBox="0 0 48 48" aria-hidden="true"><path d="M6 13C10 4 34 2 41 9s5 27-3 32-27 4-32-3S3 20 6 13z" fill="var(--tint)" opacity=".32"/><g><path d="M14 9h20a3 3 0 0 1 3 3v24a3 3 0 0 1-3 3H14z"/><path d="M11 14h6M11 21h6M11 28h6M11 35h6" fill="none"/><path d="M22 31l2-6 11-11 4 4-11 11z" stroke="var(--accent)"/></g></svg><span>Sketchbook<small>A new page from the studio every week</small></span><svg class="go" aria-hidden="true"><use href="#go"/></svg></a></li>
+      <li><a class="btn" href="https://brewpage.app/examples/link-page/contact.html" target="_blank" rel="noopener"><svg class="ico" style="--tint:#d98a7a" viewBox="0 0 48 48" aria-hidden="true"><path d="M6 13C10 4 34 2 41 9s5 27-3 32-27 4-32-3S3 20 6 13z" fill="var(--tint)" opacity=".32"/><g><path d="M7 14h34v22H7z"/><path d="M8 15l16 12 16-12" fill="none"/><circle cx="24" cy="27" r="4.5" fill="var(--accent)" stroke="none"/></g></svg><span>Write to me<small>Commissions and school visits</small></span><svg class="go" aria-hidden="true"><use href="#go"/></svg></a></li>
+    </ul>
+
+    <section id="news-box" aria-labelledby="news-h">
+      <div class="news-head"><p class="news" id="news-h">Monthly newsletter</p><span class="cnt" id="subs" hidden></span></div>
+      <p class="news-lead">New prints and sketches, once a month.</p>
+      <p class="note" id="note" hidden></p>
+      <p class="toast" id="status" role="status" aria-live="polite"></p>
+      <form id="join">
+        <label class="sr" for="email">Your email</label>
+        <input id="email" type="email" maxlength="120" autocomplete="email" placeholder="Your email" required>
+        <button id="send" type="submit" disabled>Join</button>
+        <p class="hint" id="hint">The page's author sees your email.</p>
+        <div class="mine-row" id="mine" hidden><span class="tick" aria-hidden="true"></span><p id="done"></p><button id="drop" class="ghost" type="button" aria-label="Remove my email from the list">Leave</button></div>
+      </form>
+    </section>
+  </div>
+
+  <section id="owner-box" aria-labelledby="owner-h" hidden>
+    <p class="only-you">Only you</p>
+    <h2 id="owner-h">Subscribers <small>Only you, the page's owner, see this.</small></h2>
+    <ul id="owner-list"></ul>
+    <button id="owner-copy" type="button">Copy emails</button>
+    <button id="owner-more" type="button" hidden>Show more</button>
+    <p class="status" id="owner-status" role="status" aria-live="polite"></p>
+  </section>
+
+  <footer>
+    <p id="privacy">What you enter is saved on BrewPage and can be read by this page's author.</p>
+    <p>Made with a BrewPage template. Make your own: <a href="https://brewpage.app/templates" target="_blank" rel="noopener">brewpage.app/templates</a></p>
+  </footer>
+</main>
+
+<script type="application/json" id="bp-template-state">{"collections":{"subscribers":{"mode":"private"}}}</script>
+<script>
+// Notice, error line, marks: each status text slides in at the top and leaves ("Saving..." waits); oops() also keeps an error
+// in flow after the control that failed; bump() floats "+n" / "−n", fly() any mark; hold() keeps an own write's marks for its answer.
+const still = window.matchMedia("(prefers-reduced-motion: reduce)"), errLine = document.createElement("span");
+let held = null, holds = 0, edits = [];
+function fly(c, text, kind) {
+  if (still.matches || !text) return;
+  const m = document.createElement("span");
+  m.className = "fly " + kind; m.dataset.t = text; m.setAttribute("aria-hidden", "true");
+  ["animationend", "animationcancel"].forEach((e) => m.addEventListener(e, () => m.remove()));
+  c.append(m);
+}
+function bump(c, d, dp = 0) {
+  if (held) return void held.set(c, [(held.has(c) ? held.get(c)[0] : 0) + d, dp]);
+  d = +d.toFixed(dp);
+  if (d) fly(c, (d > 0 ? "+" : "−") + Math.abs(d), d > 0 ? "up" : "down");
+}
+// Repaints during an own write move numbers only; once it is saved the net moves fly, and `at` (an edit) says "changed".
+async function hold(p, at) {
+  held = held || new Map(); holds++;
+  try { const r = await p; if (at) edits.push(at); return r; }
+  finally {
+    if (!--holds) { const h = held, e = edits; held = null; edits = []; h.forEach((v, c) => e.includes(c) || bump(c, ...v)); e.forEach((c) => fly(c, "changed", "edit")); }
+  }
+}
+function oops(text, at) { errLine.textContent = text; at.after(errLine); document.getElementById("status").textContent = text; }
+{
+  const t = document.getElementById("status");
+  let h = 0;
+  errLine.className = "err";
+  new MutationObserver(() => {
+    clearTimeout(h); t.classList.toggle("show", !!t.textContent);
+    if (t.textContent !== errLine.textContent) errLine.remove();
+    if (!t.textContent.endsWith("...")) h = setTimeout(() => t.classList.remove("show"), 2600);
+  }).observe(t, { childList: true, characterData: true, subtree: true });
+  document.addEventListener("input", () => errLine.remove());
+}
+</script>
+<script>
+const $ = (id) => document.getElementById(id);
+const status = $("status");
+const OFF = "Saving is not available on this page right now.";
+const plain = (e) => (e && e.message) || "Something went wrong and this wasn't saved. Please try again.";
+let subs = null, mine = null, last = null, live = false;
+
+// Nothing is saved here: the links stay, the sign-up and the saving line go, the note says why.
+function showNote(text, link) {
+  $("join").hidden = true; $("privacy").hidden = true;
+  $("note").textContent = text;
+  if (link) { const a = document.createElement("a"); a.href = location.href; a.target = "_blank"; a.rel = "noopener"; a.textContent = "Open it"; $("note").append(" ", a); }
+  $("note").hidden = false;
+}
+
+// How many joined, from every visitor (a count only, never an address); moves when anyone joins or leaves.
+function paint(st) {
+  const n = (st && st.count) || 0, c = $("subs");
+  c.textContent = n ? n + (n === 1 ? " subscriber" : " subscribers") : "Be the first to join"; c.hidden = false;
+  if (last !== null) bump(c, n - last);
+  last = n;
+}
+
+async function showCount() {
+  try { paint(await subs.stats()); } catch (e) { /* the count stays as it was */ }
+}
+
+// One address per visitor under the fixed key "me"; joining again replaces it. Joined: the form turns green and says so.
+function showMine(v) {
+  mine = v && typeof v.email === "string" ? v : null;
+  $("join").classList.toggle("in", !!mine); $("subs").classList.toggle("mine", !!mine);
+  $("mine").hidden = !mine; $("hint").hidden = !!mine;
+  $("send").textContent = mine ? "Update" : "Join";
+  if (!mine) return;
+  $("done").replaceChildren(bp.text("You're on the list: " + v.email + ". Send another address to change it."));
+  // The field gets back only an address it accepts; anything else leaves it empty for a fresh one.
+  const em = $("email"); em.value = v.email; if (!em.checkValidity()) em.value = "";
+}
+
+$("join").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  if (!subs) return;
+  const email = $("email").value.trim();
+  if (!email) return oops("Add your email first.", $("send"));
+  $("send").disabled = true; status.textContent = "Saving...";
+  try {
+    await hold(subs.set("me", { email }), !!mine && mine.email !== email && $("subs"));
+    status.textContent = "Thanks! You're on the list.";
+    showMine({ email });
+    if (!live) await showCount();
+    if (!$("owner-box").hidden) await showOwner();
+  } catch (err) {
+    oops(plain(err), $("send"));
+  } finally {
+    $("send").disabled = false;
+  }
+});
+
+$("drop").addEventListener("click", async () => {
+  if (!subs) return;
+  $("drop").disabled = $("send").disabled = true; status.textContent = "Removing...";
+  try {
+    await subs.remove("me");
+    status.textContent = "You're off the list.";
+    showMine(null);
+    if (!live) await showCount();
+    if (!$("owner-box").hidden) await showOwner();
+  } catch (err) {
+    oops(plain(err), $("mine"));
+  } finally {
+    $("drop").disabled = $("send").disabled = false;
+  }
+});
+
+// Owner block: every address, only for the page's owner (the server decides); text only, never markup.
+let ownerNext = null;
+async function showOwner(more) {
+  $("owner-more").hidden = true;
+  try {
+    const docs = await subs.list({ all: true, limit: 50, order: "-updatedAt", cursor: more ? ownerNext : null });
+    if (!more) $("owner-list").replaceChildren();
+    for (const d of docs) $("owner-list").append(ownerRow(d));
+    ownerNext = docs.next; $("owner-more").hidden = !docs.next;
+    $("owner-status").textContent = $("owner-list").children.length ? "" : "No subscribers yet.";
+  } catch (e) {
+    $("owner-status").textContent = plain(e); $("owner-more").hidden = !ownerNext;
+  }
+}
+function ownerRow(d) {
+  const v = d.value || {}, li = document.createElement("li"), main = document.createElement("span"), meta = document.createElement("small"), rm = document.createElement("button");
+  li.dataset.email = typeof v.email === "string" ? v.email : "";
+  meta.textContent = new Date(d.updatedAt).toLocaleString([], { dateStyle: "medium", timeStyle: "short" });
+  main.append(bp.text(v.email), meta);
+  rm.type = "button"; rm.textContent = "Remove";
+  rm.addEventListener("click", async () => {
+    rm.disabled = true;
+    try { await subs.removeById(d.id); li.remove(); $("owner-status").textContent = "Removed."; showMine(await subs.get("me")); if (!live) await showCount(); }
+    catch (e) { rm.disabled = false; $("owner-status").textContent = plain(e); }
+  });
+  li.append(main, rm);
+  return li;
+}
+$("owner-more").addEventListener("click", () => showOwner(true));
+$("owner-copy").addEventListener("click", async () => {
+  const emails = [...$("owner-list").children].map((li) => li.dataset.email).filter(Boolean);
+  if (!emails.length) { $("owner-status").textContent = "No emails to copy yet."; return; }
+  try { await navigator.clipboard.writeText(emails.join("\n")); $("owner-status").textContent = "Copied " + emails.length + (emails.length === 1 ? " email." : " emails."); }
+  catch (e) { $("owner-status").textContent = "Copying didn't work in this browser."; }
+});
+
+// Join stays disabled until bp.state() answers, so an early click is never lost. subs.onStats repaints the count
+// right after this page's own change and again as other visitors join or leave; an SDK copy without it reads it once.
+async function start() {
+  if (!window.bp) return showNote(OFF);
+  const s = await bp.state();
+  if (!s) return bp.state.reason === "embedded" ? showNote("Open this page in its own tab to save.", true) : showNote(OFF);
+  subs = s.col("subscribers");
+  if (subs.onStats) { subs.onStats({}, paint); live = true; } else await showCount();
+  try {
+    showMine(await subs.get("me"));
+  } catch (err) {
+    oops(plain(err), $("send"));
+  }
+  $("send").disabled = false;
+  if (s.onRole) s.onRole((r) => { const own = r === "owner"; $("owner-strip").hidden = $("owner-box").hidden = !own; if (own) showOwner(); });
+}
+start();
+</script>
+</body>
+</html>

@@ -1,0 +1,375 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Poll</title>
+<script>if (self !== top) document.documentElement.classList.add("framed");</script>
+<script src="https://brewpage.app/js/state.js"></script>
+<style>
+:root {
+  color-scheme: light;
+  --bg: #f2f7f6; --card: #ffffff; --ink: #14302b; --muted: #4f6b65; --line: #9fc2b9;
+  --accent: #0f7a66; --accent-ink: #ffffff; --bar: #bfe3da; --mine: #e3f4ef; --note: #6b4a00; --note-bg: #fff3d6;
+  --ok: #e8f6ec; --ok-ink: #1d5c33; --edit: #9a5800;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --bg: #0f1a18; --card: #15241f; --ink: #e3f1ed; --muted: #a3bdb6; --line: #3d5f56;
+    --accent: #4fd1b3; --accent-ink: #062019; --bar: #1f4d42; --mine: #18332c; --note: #ffd58a; --note-bg: #33270f;
+    --ok: #16301f; --ok-ink: #9be0b0; --edit: #ffc266;
+  }
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+main { max-width: 560px; margin: 0 auto; padding: 2.5rem 1.25rem 3rem; }
+header { text-align: center; margin-bottom: 1.5rem; }
+/* An empty plate with the question on it; it bobs once on load. */
+.icon { display: block; height: 3.375rem; margin: 0 auto; overflow: visible; animation: bob .9s .15s ease-in-out both; }
+.icon .plate { fill: var(--card); stroke: var(--line); stroke-width: 1.5; }
+.icon .tool { fill: none; stroke: var(--muted); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.icon .ask { fill: none; stroke: var(--accent); stroke-width: 4; stroke-linecap: round; }
+@keyframes bob { 30% { transform: translateY(-8px) rotate(-6deg); } 60% { transform: translateY(0) rotate(4deg); } 80% { transform: rotate(-2deg); } }
+h1 { font-size: 1.6rem; font-weight: 800; letter-spacing: -.01em; line-height: 1.2; margin: .25rem 0 .5rem; }
+.lead { margin: 0; color: var(--muted); text-wrap: balance; }
+form { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 1.25rem; display: grid; gap: .6rem; box-shadow: 0 14px 36px -22px color-mix(in srgb, var(--accent) 55%, transparent); transition: background-color .4s, border-color .4s; }
+form.in { background: var(--ok); border-color: var(--ok-ink); border-color: color-mix(in srgb, var(--ok-ink) 45%, var(--line)); }
+fieldset, .res { border: 0; margin: 0; padding: 0; display: grid; gap: .5rem; }
+legend, .res-h { font-weight: 700; margin: 0 0 .5rem; padding: 0; }
+/* After a vote "Your vote is in" ends the Results line, so the voted view keeps the vote view's height. */
+.res-h { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 .75rem; margin: 0; }
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.opt, .bar { position: relative; display: flex; align-items: center; gap: .6rem; min-width: 0; min-height: 40px; padding: .3125rem .75rem; border: 1px solid var(--line); border-radius: 10px; background: var(--card); }
+.opt { cursor: pointer; transition: border-color .2s, background-color .2s, transform .15s; }
+.opt:hover { border-color: var(--accent); }
+.opt:active { transform: scale(.985); }
+.opt:has(input:checked) { border-color: var(--accent); background: var(--mine); }
+.opt input { appearance: none; flex: none; width: 1.25rem; height: 1.25rem; margin: 0; border: 2px solid var(--muted); border-radius: 50%; background: var(--card); cursor: pointer; transition: border-width .15s, border-color .15s; }
+.opt input:checked { border: .4rem solid var(--accent); }
+/* Each option wears its dish on a disc; the picked one tilts. */
+.emo { flex: none; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--bar); line-height: 1; transition: transform .25s cubic-bezier(.3, 1.6, .5, 1); }
+.opt:has(input:checked) .emo { transform: scale(1.12) rotate(-8deg); }
+.txt { position: relative; flex: 1; min-width: 0; font-weight: 600; }
+/* Results view: bars grow from the left; the visitor's own option is checked and tinted; the percent counts up with the bar. */
+.bar .fill { position: absolute; inset: 0 auto 0 0; width: 0; border-radius: 9px; background: linear-gradient(90deg, var(--accent), var(--bar)); opacity: .35; transition: width .8s cubic-bezier(.2, .7, .2, 1); }
+.bar.mine { background: var(--mine); border-color: var(--accent); }
+/* A result row stays one line: the name fits beside percent and count (cut short only where nothing else fits). */
+.bar .txt { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+@property --p { syntax: "<integer>"; inherits: false; initial-value: 0; }
+.bar .pct { position: relative; color: transparent; font-size: .9rem; font-variant-numeric: tabular-nums; counter-reset: p var(--p); transition: --p .6s ease-out; }
+.bar .pct::after { content: counter(p) "%"; content: counter(p) "%" / ""; position: absolute; top: 0; right: 0; color: var(--ink); }
+/* The one option ahead of the rest gets a small chip. */
+.pick { position: relative; flex: none; padding: 0 .4rem; border: 1px solid var(--accent); border-radius: 999px; background: var(--card); color: var(--accent); font-size: .7rem; font-weight: 700; white-space: nowrap; animation: chip .3s cubic-bezier(.3, 1.6, .5, 1) both; }
+.bar:not(.top) .pick { display: none; }
+/* Below 300 px the chip goes (the longest bar still shows the lead). */
+.res { container-type: inline-size; }
+@container (max-width: 299.98px) { .pick { display: none; } }
+@keyframes chip { from { opacity: 0; transform: scale(.6); } }
+.ck { position: relative; flex: none; display: grid; place-items: center; width: 1.25rem; height: 1.25rem; color: var(--accent); }
+.ck::before { content: ""; width: .35rem; height: .7rem; margin-top: -.2rem; border: solid currentColor; border-width: 0 3px 3px 0; transform: rotate(45deg); }
+.bar:not(.mine) .ck { visibility: hidden; }
+.cnt { position: relative; min-width: 1.75rem; padding: 0 .4rem; border: 1px solid var(--line); border-radius: 999px; background: var(--bg); color: var(--muted); font-size: .8rem; font-weight: 700; text-align: center; font-variant-numeric: tabular-nums; }
+.bar.mine .cnt { background: var(--ok); border-color: var(--ok-ink); color: var(--ok-ink); }
+input:focus-visible, button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+/* One box for every button: same border width, padding and font, so a pair in a row has one height. */
+button { font: inherit; font-weight: 600; border: 1px solid transparent; border-radius: 10px; padding: .4375rem 1.4rem; min-height: 40px; background: var(--accent); color: var(--accent-ink); cursor: pointer; justify-self: start; transition: transform .15s, box-shadow .15s, background-color .15s; }
+button:not([disabled]):hover { transform: translateY(-1px); box-shadow: 0 6px 16px -8px var(--accent); }
+button:not([disabled]):active { transform: translateY(0); box-shadow: none; }
+button[disabled] { opacity: .6; cursor: progress; }
+button.ghost { background: transparent; color: var(--ink); border-color: var(--line); padding: .4375rem 1rem; }
+button.ghost:not([disabled]):hover { background: color-mix(in srgb, var(--accent) 8%, transparent); box-shadow: none; }
+/* A button pair stays on one line; on a narrow screen a label wraps inside its button and both keep one height. */
+.acts { display: flex; align-items: stretch; gap: .5rem; }
+@media (max-width: 400px) { form { padding: 1rem; } .opt, .bar { gap: .5rem; padding-inline: .625rem; } .acts button { padding-inline: .8rem; font-size: .9375rem; } }
+.you { display: flex; align-items: center; gap: .45rem; font-weight: 600; color: var(--ok-ink); }
+#poll:not(.in) .you { display: none; }
+.tick { flex: none; display: grid; place-items: center; width: 1.25rem; height: 1.25rem; border-radius: 50%; background: var(--ok-ink); color: var(--ok); }
+.you .tick { animation: chip .25s cubic-bezier(.3, 1.6, .5, 1) both; }
+.tick::before { content: ""; width: .3rem; height: .6rem; margin-top: -.15rem; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg); }
+/* The line is reserved (count pill height) before the first totals arrive, so nothing below it moves. */
+.total { display: flex; align-items: center; gap: .4rem; min-height: calc(1.2rem + 2px); margin: .25rem 0 0; font-size: .85rem; color: var(--muted); }
+/* +n / −n / "changed" float over a number and vanish, taking no layout space. */
+.fly { position: absolute; left: 50%; bottom: 100%; font-size: .75rem; font-weight: 700; line-height: 1.2; white-space: nowrap; pointer-events: none; color: var(--ok-ink); animation: fly .8s ease-out both; }
+.fly.down { top: 100%; bottom: auto; color: var(--muted); animation-name: sink; }
+.fly.edit { color: var(--edit); animation-duration: .9s; }
+.fly::before { content: attr(data-t); }
+@keyframes fly { from { opacity: 0; transform: translate(-50%, .15rem); } 25% { opacity: 1; } to { opacity: 0; transform: translate(-50%, -.6rem); } }
+@keyframes sink { from { opacity: 0; transform: translate(-50%, 0); } 25% { opacity: 1; } to { opacity: 0; transform: translate(-50%, .6rem); } }
+/* Notice at the top of the page: slides in, leaves on its own; never takes layout space. */
+.toast { position: fixed; z-index: 9; top: .75rem; left: 50%; width: max-content; max-width: calc(100% - 2rem); margin: 0; padding: .45rem 1rem; border-radius: 12px; background: var(--ink); color: var(--bg); font-size: .9rem; font-weight: 600; text-align: center; box-shadow: 0 4px 16px rgba(0, 0, 0, .2); pointer-events: none; opacity: 0; transform: translate(-50%, calc(-100% - 1rem)); transition: transform .3s ease, opacity .3s ease; }
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+/* An error also stays in flow right after the control that failed, until the next input or notice. */
+.err { display: block; margin: .25rem 0 0; padding: .4rem .75rem; border-radius: 10px; background: var(--note-bg); color: var(--note); font-size: .9rem; font-weight: 600; overflow-wrap: anywhere; }
+.status { margin: .75rem 0 0; font-size: .9rem; color: var(--muted); }
+.status:empty { margin: 0; }
+.note { margin: 0 0 1rem; padding: .6rem .8rem; border-radius: 10px; background: var(--note-bg); color: var(--note); font-size: .9rem; }
+.note a { color: inherit; padding-block: .6rem; }
+footer { margin-top: 2.5rem; font-size: .85rem; color: var(--muted); text-align: center; }
+footer p { margin: 0; }
+/* 44 px tap target from inline padding: it never changes the line height. */
+footer a { color: inherit; padding-block: calc((44px - 1em) / 2); }
+#owner-box h2 { font-size: 1.1rem; margin: .5rem 0 .75rem; display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .5rem; }
+#owner-box h2 small { font-weight: 400; color: var(--muted); font-size: .85rem; }
+#owner-list { list-style: none; margin: 0; padding: 0; display: grid; gap: .5rem; }
+#owner-list li { display: flex; align-items: center; gap: .75rem; padding: .5rem .5rem .5rem 1rem; background: var(--card); border: 1px solid var(--line); border-radius: 12px; overflow-wrap: anywhere; }
+#owner-list li > span { flex: 1; min-width: 0; }
+#owner-list small { display: block; font-size: .8rem; color: var(--muted); }
+#owner-box button { background: transparent; color: var(--ink); border: 1px solid var(--line); }
+#owner-more { margin-top: .75rem; }
+@media (prefers-reduced-motion: reduce) { form, .bar .fill, .bar .pct, .toast, .opt, .opt input, .emo, button { transition: none; } .fly { display: none; } .icon, .pick, .you .tick { animation: none; } button:not([disabled]):hover, .opt:active { transform: none; } }
+/* Inside a frame below 760 px (html.framed, set by the first script): the same parts, tighter; 40 px controls kept. */
+@media (max-width: 759.98px) {
+  :where(.framed) main { padding: 1rem .875rem; }
+  :where(.framed) header { margin-bottom: .75rem; }
+  :where(.framed) .icon { height: 1.875rem; }
+  :where(.framed) h1 { font-size: 1.25rem; margin: .125rem 0 .25rem; }
+  :where(.framed) .lead { font-size: .9rem; }
+  :where(.framed) form { padding: .875rem; gap: .625rem; }
+  :where(.framed) :is(fieldset, .res) { gap: .375rem; }
+  :where(.framed) legend { margin-bottom: .375rem; }
+  :where(.framed) :is(.opt, .bar) { padding-block: .25rem; }
+  :where(.framed) main > footer { margin-top: .75rem; font-size: .8rem; line-height: 1.45; }
+  :where(.framed) footer p { display: inline; }
+}
+/* Author view (role owner): the strip on top and the owner block are marked; visitors never get them. */
+#owner-strip { margin: 0 0 1.25rem; padding: .6rem .9rem; border-radius: 10px; background: var(--accent); color: var(--accent-ink); font-size: .9rem; text-align: left; }
+#owner-box { margin-top: 2rem; padding: 0 1rem 1rem; border: 2px solid var(--accent); border-radius: 14px; background: var(--card); background: color-mix(in srgb, var(--accent) 7%, var(--card)); text-align: left; }
+#owner-box .only-you { display: inline-block; margin: 1rem 0 0; padding: .15rem .6rem; border-radius: 999px; background: var(--accent); color: var(--accent-ink); font-size: .75rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
+</style>
+</head>
+<body>
+<main>
+  <p id="owner-strip" hidden><b>Author view:</b> you see everything visitors saved. Visitors never see the highlighted part.</p>
+  <header>
+    <svg class="icon" viewBox="0 0 96 54" aria-hidden="true">
+      <circle class="plate" cx="48" cy="27" r="25"/><circle class="plate" cx="48" cy="27" r="17"/>
+      <path class="ask" d="M42.5 22.5a5.5 5.5 0 1 1 7.5 5q-2 1-2 3M48 36.5h0"/>
+      <path class="tool" d="M7 6v10q0 5 5 5t5-5V6M12 6v42M84 48V6q-7 6-7 17 0 5 7 6"/>
+    </svg>
+    <h1>Team lunch poll</h1>
+    <p class="lead">Where should we go for lunch on Friday? One vote each; you can change yours.</p>
+  </header>
+
+  <p class="note" id="note" hidden></p>
+  <p class="toast" id="status" role="status" aria-live="polite"></p>
+
+  <form id="poll">
+    <fieldset id="pick">
+      <legend>Pick one</legend>
+      <label class="opt" data-c="pizza"><input type="radio" name="choice" value="pizza"><span class="emo" aria-hidden="true">🍕</span><span class="txt">Pizza place</span></label>
+      <label class="opt" data-c="ramen"><input type="radio" name="choice" value="ramen"><span class="emo" aria-hidden="true">🍜</span><span class="txt">Ramen bar</span></label>
+      <label class="opt" data-c="salad"><input type="radio" name="choice" value="salad"><span class="emo" aria-hidden="true">🥗</span><span class="txt">Salad corner</span></label>
+    </fieldset>
+    <div class="res" id="res" hidden>
+      <p class="res-h">Results <span class="you"><span class="tick" aria-hidden="true"></span>Your vote is in</span></p>
+      <div class="bar" data-k="pizza"><span class="fill"></span><span class="ck" aria-hidden="true"></span><span class="txt">Pizza place</span><span class="pick" aria-hidden="true">Top pick</span><span class="pct"></span><span class="cnt"><b>0</b><span class="vh"> votes</span></span></div>
+      <div class="bar" data-k="ramen"><span class="fill"></span><span class="ck" aria-hidden="true"></span><span class="txt">Ramen bar</span><span class="pick" aria-hidden="true">Top pick</span><span class="pct"></span><span class="cnt"><b>0</b><span class="vh"> votes</span></span></div>
+      <div class="bar" data-k="salad"><span class="fill"></span><span class="ck" aria-hidden="true"></span><span class="txt">Salad corner</span><span class="pick" aria-hidden="true">Top pick</span><span class="pct"></span><span class="cnt"><b>0</b><span class="vh"> votes</span></span></div>
+    </div>
+    <div class="acts" id="acts-vote"><button id="vote" type="submit" disabled>Vote</button><button id="peek" class="ghost" type="button">View results</button></div>
+    <div class="acts" id="acts-mine" hidden><button id="change" class="ghost" type="button">Change vote</button><button id="drop" class="ghost" type="button" aria-label="Remove my vote">Remove</button></div>
+    <div class="acts" id="acts-peek" hidden><button id="back" class="ghost" type="button">Back to vote</button></div>
+    <p class="total" id="total"><span class="cnt" id="sum" hidden><b></b></span><span id="total-text"></span></p>
+  </form>
+
+  <section id="owner-box" aria-labelledby="owner-h" hidden>
+    <p class="only-you">Only you</p>
+    <h2 id="owner-h">All votes <small>Only you, the page's owner, see this.</small></h2>
+    <ul id="owner-list"></ul>
+    <button id="owner-more" type="button" hidden>Show more</button>
+    <p class="status" id="owner-status" role="status" aria-live="polite"></p>
+  </section>
+
+  <footer>
+    <p id="privacy">What you enter is saved on BrewPage and can be read by this page's author.</p>
+    <p>Made with a BrewPage template. Make your own: <a href="https://brewpage.app/templates" target="_blank" rel="noopener">brewpage.app/templates</a></p>
+  </footer>
+</main>
+
+<script type="application/json" id="bp-template-state">{"collections":{"votes":{"mode":"private","choices":{"choice":["pizza","ramen","salad"]}}}}</script>
+<script>
+// Notice, error line, marks: each status text slides in at the top and leaves ("Saving..." waits); oops() also keeps an error
+// in flow after the control that failed; bump() floats "+n" / "−n", fly() any mark; hold() keeps an own write's marks for its answer.
+const still = window.matchMedia("(prefers-reduced-motion: reduce)"), errLine = document.createElement("span");
+let held = null, holds = 0, edits = [];
+function fly(c, text, kind) {
+  if (still.matches || !text) return;
+  const m = document.createElement("span");
+  m.className = "fly " + kind; m.dataset.t = text; m.setAttribute("aria-hidden", "true");
+  ["animationend", "animationcancel"].forEach((e) => m.addEventListener(e, () => m.remove()));
+  c.append(m);
+}
+function bump(c, d, dp = 0) {
+  if (held) return void held.set(c, [(held.has(c) ? held.get(c)[0] : 0) + d, dp]);
+  d = +d.toFixed(dp);
+  if (d) fly(c, (d > 0 ? "+" : "−") + Math.abs(d), d > 0 ? "up" : "down");
+}
+// Repaints during an own write move numbers only; once it is saved the net moves fly, and `at` (an edit) says "changed".
+async function hold(p, at) {
+  held = held || new Map(); holds++;
+  try { const r = await p; if (at) edits.push(at); return r; }
+  finally {
+    if (!--holds) { const h = held, e = edits; held = null; edits = []; h.forEach((v, c) => e.includes(c) || bump(c, ...v)); e.forEach((c) => fly(c, "changed", "edit")); }
+  }
+}
+function oops(text, at) { errLine.textContent = text; at.after(errLine); document.getElementById("status").textContent = text; }
+{
+  const t = document.getElementById("status");
+  let h = 0;
+  errLine.className = "err";
+  new MutationObserver(() => {
+    clearTimeout(h); t.classList.toggle("show", !!t.textContent);
+    if (t.textContent !== errLine.textContent) errLine.remove();
+    if (!t.textContent.endsWith("...")) h = setTimeout(() => t.classList.remove("show"), 2600);
+  }).observe(t, { childList: true, characterData: true, subtree: true });
+  document.addEventListener("input", () => errLine.remove());
+}
+</script>
+<script>
+const $ = (id) => document.getElementById(id);
+const note = $("note"), status = $("status");
+const NAMES = { pizza: "Pizza place", ramen: "Ramen bar", salad: "Salad corner" }, CHOICES = Object.keys(NAMES);
+const OFF = "Saving is not available on this page right now.";
+const plain = (e) => (e && e.message) || "Something went wrong and this wasn't saved. Please try again.";
+let votes = null, mine = null, last = null, drawn = null, view = "vote", live = false;
+
+// Nothing is saved here: hide the poll and the saving line, show why.
+function showNote(text, link) {
+  $("poll").hidden = true; $("privacy").hidden = true;
+  note.textContent = text;
+  if (link) { const a = document.createElement("a"); a.href = location.href; a.target = "_blank"; a.rel = "noopener"; a.textContent = "Open it"; note.append(" ", a); }
+  note.hidden = false;
+}
+
+// One vote per visitor under the fixed key "me"; totals count every vote. paint(st) draws the totals (st omitted: the last ones again).
+// Two views: "vote" (pick, Vote or View results) and "res" (bars, own option checked); new numbers mark what moved.
+function paint(st, grow) {
+  if (st) last = st;
+  const by = (last && last.by) || {}, was = st && drawn, res = view === "res";
+  let sum = 0, before = 0;
+  for (const c of CHOICES) { sum += by[c] || 0; if (was) before += was[c] || 0; }
+  // "Top pick" only for one option strictly ahead of every other.
+  const top = Math.max(...CHOICES.map((c) => by[c] || 0)), ahead = top > 0 && CHOICES.filter((c) => (by[c] || 0) === top).length === 1;
+  $("pick").hidden = res; $("res").hidden = !res;
+  $("acts-vote").hidden = res; $("acts-mine").hidden = !(res && mine); $("acts-peek").hidden = !(res && !mine);
+  $("poll").classList.toggle("in", res && !!mine);
+  document.querySelectorAll(".bar").forEach((el) => {
+    const c = el.dataset.k, n = by[c] || 0, pct = sum ? Math.round(n * 100 / sum) : 0, f = el.querySelector(".fill"), k = el.querySelector(".cnt"), p = el.querySelector(".pct");
+    // The percent counts up with its bar (CSS --p); the text stays the exact number for screen readers.
+    if (grow) { f.style.transition = p.style.transition = "none"; f.style.width = "0"; p.style.setProperty("--p", 0); void f.offsetWidth; f.style.transition = p.style.transition = ""; }
+    f.style.width = pct + "%"; p.textContent = pct + "%"; p.style.setProperty("--p", pct); k.firstChild.textContent = n;
+    el.classList.toggle("mine", !!mine && mine.choice === c);
+    el.classList.toggle("top", ahead && n === top);
+    if (was && (res || held)) bump(k, n - (was[c] || 0));
+  });
+  if (was) bump($("sum"), sum - before);
+  if (st) drawn = by;
+  $("sum").hidden = !last; $("sum").firstChild.textContent = last ? sum : "";
+  $("total-text").textContent = last ? (sum === 1 ? " vote" : " votes") + " so far" : "";
+  $("vote").textContent = mine ? "Save my vote" : "Vote";
+  $("peek").textContent = mine ? "Cancel" : "View results";
+}
+function go(v) { view = v; paint(undefined, v === "res"); }
+$("peek").addEventListener("click", () => go("res"));
+$("back").addEventListener("click", () => go("vote"));
+// Change vote preselects the stored choice, only when it is one of the options.
+$("change").addEventListener("click", () => { if (mine && CHOICES.includes(mine.choice)) document.querySelector('input[name="choice"][value="' + mine.choice + '"]').checked = true; go("vote"); });
+// The visible button row: an error line goes right after it.
+const row = () => [...document.querySelectorAll("#poll .acts")].find((a) => !a.hidden);
+
+// Reads the visitor's vote, and the totals once when col.onStats is missing (a failed read says so).
+async function show() {
+  try {
+    mine = await votes.get("me");
+    paint(live ? undefined : await votes.stats({ countBy: "choice" }));
+  } catch (e) {
+    oops(plain(e), row());
+  }
+}
+
+// Saved: the results view opens with the vote checked and tinted, then the marks of the save fly; a failed save stays on the vote view.
+$("poll").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  if (!votes) return;
+  const pick = document.querySelector('input[name="choice"]:checked');
+  if (!pick) return oops("Pick one first.", row());
+  const moved = !!mine && mine.choice !== pick.value, v = { choice: pick.value };
+  $("vote").disabled = true; status.textContent = "Saving...";
+  try {
+    await hold(votes.set("me", v).then(() => { mine = v; go("res"); }), moved && $("res").querySelector('[data-k="' + v.choice + '"] .cnt'));
+    status.textContent = moved ? "Vote changed to " + NAMES[v.choice] + "." : "Thanks! Your vote is counted.";
+    await show();
+    if (!$("owner-box").hidden) await showOwner();
+  } catch (err) {
+    oops(plain(err), row());
+  } finally {
+    $("vote").disabled = false;
+  }
+});
+
+$("drop").addEventListener("click", async () => {
+  if (!votes) return;
+  const was = mine;
+  $("drop").disabled = true; status.textContent = "Removing..."; mine = null; view = "vote";
+  try {
+    await votes.remove("me");
+    document.querySelectorAll('input[name="choice"]').forEach((r) => { r.checked = false; });
+    status.textContent = "Your vote is removed.";
+    await show();
+    if (!$("owner-box").hidden) await showOwner();
+  } catch (err) {
+    mine = was; go("res");
+    oops(plain(err), row());
+  } finally {
+    $("drop").disabled = false;
+  }
+});
+
+// Owner block: every vote, only for the page's owner (the server decides); text only, never markup.
+let ownerNext = null;
+async function showOwner(more) {
+  $("owner-more").hidden = true;
+  try {
+    const docs = await votes.list({ all: true, limit: 50, order: "-updatedAt", cursor: more ? ownerNext : null });
+    if (!more) $("owner-list").replaceChildren();
+    for (const d of docs) $("owner-list").append(ownerRow(d));
+    ownerNext = docs.next; $("owner-more").hidden = !docs.next;
+    $("owner-status").textContent = $("owner-list").children.length ? "" : "No votes yet.";
+  } catch (e) {
+    $("owner-status").textContent = plain(e); $("owner-more").hidden = !ownerNext;
+  }
+}
+function ownerRow(d) {
+  const v = d.value || {}, li = document.createElement("li"), main = document.createElement("span"), meta = document.createElement("small"), rm = document.createElement("button");
+  meta.textContent = (d.visitor ? "visitor " + d.visitor : "author") + " · " + new Date(d.updatedAt).toLocaleString([], { dateStyle: "medium", timeStyle: "short" });
+  main.append(bp.text(CHOICES.includes(v.choice) ? NAMES[v.choice] : v.choice), meta);
+  rm.type = "button"; rm.textContent = "Remove";
+  rm.addEventListener("click", async () => {
+    rm.disabled = true;
+    try { await votes.removeById(d.id); li.remove(); await show(); $("owner-status").textContent = "Removed." + (live ? "" : " Totals update within half a minute."); }
+    catch (e) { rm.disabled = false; $("owner-status").textContent = plain(e); }
+  });
+  li.append(main, rm);
+  return li;
+}
+$("owner-more").addEventListener("click", () => showOwner(true));
+
+// Vote stays disabled until bp.state() answers, so an early click is never lost. col.onStats repaints the totals right after this
+// page's own save or removal and again with the server's numbers; an SDK copy without it reads them on each call.
+async function start() {
+  if (!window.bp) return showNote(OFF);
+  const s = await bp.state();
+  if (!s) return bp.state.reason === "embedded" ? showNote("Open this page in its own tab to save.", true) : showNote(OFF);
+  votes = s.col("votes");
+  if (votes.onStats) { votes.onStats({ countBy: "choice" }, paint); live = true; }
+  await show();
+  if (mine) go("res");
+  $("vote").disabled = false;
+  if (s.onRole) s.onRole((r) => { const own = r === "owner"; $("owner-strip").hidden = $("owner-box").hidden = !own; if (own) showOwner(); });
+}
+start();
+</script>
+</body>
+</html>

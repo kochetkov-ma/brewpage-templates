@@ -1,0 +1,338 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guestbook</title>
+<script>if (self !== top) document.documentElement.classList.add("framed");</script>
+<script src="https://brewpage.app/js/state.js"></script>
+<style>
+:root {
+  color-scheme: light;
+  --bg: #fff8f1; --card: #ffffff; --ink: #2b2118; --muted: #6d5d50; --line: #c9b29c;
+  --accent: #b4441f; --accent-ink: #ffffff; --soft: #fff4c2; --note: #7a4a00; --note-bg: #fff3d6; --ok-ink: #24572a;
+  --n1: #fde7dc; --n2: #e3f1ea; --n3: #e6ecfb; --n4: #f3e8fa; --d1: #f9d9c9; --d2: #cfeadb; --d3: #d6def8; --tape: rgba(255, 255, 255, .6);
+  --f1: #c2481f; --f2: #1f7f5c; --f3: #3b63b8; --f4: #a86c00;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --bg: #17120e; --card: #221b15; --ink: #f3e9df; --muted: #bfae9e; --line: #5a4838;
+    --accent: #f08a5d; --accent-ink: #1b120c; --soft: #3a3317; --note: #ffd58a; --note-bg: #33270f; --ok-ink: #a6dcab;
+    --n1: #3a2a22; --n2: #1f3029; --n3: #232a3d; --n4: #30263d; --d1: #3b2a22; --d2: #22382f; --d3: #2a3150; --tape: rgba(255, 255, 255, .14);
+    --f1: #b9502c; --f2: #2b7d5f; --f3: #4a6cb3; --f4: #9a6a12;
+  }
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+/* A party wall: a paper garland over the title, sticky notes on the wall, confetti dots beside the column (never behind words). */
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  background-image: radial-gradient(circle at 14px 18px, var(--d1) 0 3px, transparent 3.5px), radial-gradient(circle at 74px 62px, var(--d2) 0 2.5px, transparent 3px), radial-gradient(circle at 38px 104px, var(--d3) 0 3px, transparent 3.5px);
+  background-size: 120px 120px; }
+main { max-width: 640px; margin: 0 auto; padding: 2.5rem 1.25rem 3rem; background: var(--bg); box-shadow: 0 0 1.5rem .75rem var(--bg); }
+header { text-align: center; margin-bottom: 1.75rem; }
+.garland { display: block; width: 20rem; max-width: 100%; height: auto; margin: 0 auto; overflow: visible; }
+.garland .line { fill: none; stroke: var(--muted); stroke-width: 1.6; stroke-linecap: round; }
+.garland .bits { fill: none; stroke-width: 6; stroke-linecap: round; }
+.garland text { fill: #fff; font: 800 15px ui-rounded, "SF Pro Rounded", system-ui, sans-serif; text-anchor: middle; }
+.flag { fill: var(--f1); }
+.garland g:nth-of-type(4n+2) .flag { fill: var(--f2); }
+.garland g:nth-of-type(4n+3) .flag { fill: var(--f3); }
+.garland g:nth-of-type(4n) .flag { fill: var(--f4); }
+h1 { font: 800 2.25rem/1.15 ui-rounded, "SF Pro Rounded", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; letter-spacing: -.01em; margin: .25rem 0 .4rem; }
+.lead { margin: 0; color: var(--muted); }
+form { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 1.25rem; display: grid; gap: .75rem; box-shadow: 0 12px 28px -20px rgba(43, 33, 24, .45); }
+label { display: block; font-weight: 600; font-size: .9rem; margin-bottom: .25rem; }
+input, textarea { width: 100%; min-height: 40px; font: inherit; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: .4rem .75rem; }
+textarea { min-height: 5.5rem; resize: vertical; }
+input:focus-visible, textarea:focus-visible, button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.row { display: flex; align-items: center; gap: .75rem; flex-wrap: wrap; }
+button { font: inherit; font-weight: 600; border: 0; border-radius: 999px; padding: .45rem 1.5rem; min-height: 40px; background: var(--accent); color: var(--accent-ink); cursor: pointer; transition: transform .15s; }
+button:not([disabled]):active { transform: scale(.97); }
+button[disabled] { opacity: .6; cursor: progress; }
+.small { flex: 1 1 14rem; margin: 0; font-size: .85rem; color: var(--muted); }
+.status { margin: .75rem 0 0; font-size: .9rem; color: var(--muted); }
+.status:empty { margin: 0; }
+/* Notice at the top of the page: slides in, leaves on its own; never takes layout space. */
+.toast { position: fixed; z-index: 9; top: .75rem; left: 50%; width: max-content; max-width: calc(100% - 2rem); margin: 0; padding: .45rem 1rem; border-radius: 12px; background: var(--ink); color: var(--bg); font-size: .9rem; font-weight: 600; text-align: center; box-shadow: 0 4px 16px rgba(0, 0, 0, .2); pointer-events: none; opacity: 0; transform: translate(-50%, calc(-100% - 1rem)); transition: transform .3s ease, opacity .3s ease; }
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+/* An error also stays in flow right after the control that failed, until the next input or notice. */
+.err { display: block; margin: .25rem 0 0; padding: .4rem .75rem; border-radius: 10px; background: var(--note-bg); color: var(--note); font-size: .9rem; font-weight: 600; overflow-wrap: anywhere; }
+/* Message count: a pill; +n / −n float over it and vanish, taking no layout space. */
+.cnt { position: relative; flex: none; padding: 0 .55rem; border: 1px solid var(--line); border-radius: 999px; background: var(--card); color: var(--muted); font-size: .8rem; font-weight: 700; line-height: 1.6; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.fly { position: absolute; left: 50%; bottom: 100%; font-size: .75rem; font-weight: 700; line-height: 1.2; white-space: nowrap; pointer-events: none; color: var(--ok-ink); animation: fly .8s ease-out both; }
+.fly.down { top: 100%; bottom: auto; color: var(--muted); animation-name: sink; }
+.fly::before { content: attr(data-t); }
+@keyframes fly { from { opacity: 0; transform: translate(-50%, .15rem); } 25% { opacity: 1; } to { opacity: 0; transform: translate(-50%, -.6rem); } }
+@keyframes sink { from { opacity: 0; transform: translate(-50%, 0); } 25% { opacity: 1; } to { opacity: 0; transform: translate(-50%, .6rem); } }
+/* A message just signed drops onto the wall with a small bounce; the garland's flags swing on load and after each Sign. */
+#wall li[data-new] { animation: land .5s cubic-bezier(.2, .8, .3, 1.2) both; }
+@keyframes land { from { opacity: 0; transform: translateY(-10px) scale(.95); } 60% { opacity: 1; transform: translateY(0) scale(1.02); } to { transform: none; } }
+.swing .flag { animation: swing 1s ease-in-out; }
+.swing g:nth-of-type(2n) .flag { animation-delay: .12s; }
+@keyframes swing { 25% { transform: rotate(12deg); } 55% { transform: rotate(-9deg); } 80% { transform: rotate(4deg); } }
+@media (prefers-reduced-motion: reduce) { .toast, #wall li, button { transition: none; } .fly { display: none; } #wall li[data-new], .swing .flag { animation: none; } button:not([disabled]):active { transform: none; } }
+.note { margin: 0 0 1rem; padding: .6rem .8rem; border-radius: 10px; background: var(--note-bg); color: var(--note); font-size: .9rem; }
+.note a { color: inherit; padding-block: .6rem; }
+h2 { font-size: 1.1rem; margin: 2rem 0 .75rem; display: flex; align-items: baseline; justify-content: space-between; gap: .5rem; }
+h2 small { font-weight: 400; color: var(--muted); font-size: .85rem; }
+#wall { list-style: none; margin: 0; padding: .35rem 0 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr)); gap: 1.1rem .9rem; }
+/* Sticky notes: four pastel tints in turn (never one per column), tape, a slight tilt that straightens on hover, the time at the foot. */
+#wall li { position: relative; display: flex; flex-direction: column; background: var(--n4); border: 1px solid color-mix(in srgb, var(--ink) 9%, transparent); border-radius: 10px; padding: .9rem 1rem .75rem; overflow-wrap: anywhere;
+  box-shadow: 0 8px 16px -12px rgba(43, 33, 24, .5); transition: rotate .2s ease, translate .2s ease; }
+#wall li::before { content: ""; position: absolute; top: -.45rem; left: 50%; width: 3.25rem; height: .9rem; margin-left: -1.625rem; rotate: -3deg; background: var(--tape); border: 1px solid color-mix(in srgb, var(--ink) 8%, transparent); border-radius: 2px; }
+#wall li:nth-child(4n+1) { background: var(--n1); rotate: -.8deg; }
+#wall li:nth-child(4n+2) { background: var(--n2); rotate: .8deg; }
+#wall li:nth-child(4n+3) { background: var(--n3); }
+#wall li:nth-child(4n) { rotate: -.4deg; }
+#wall li:hover { rotate: 0deg; translate: 0 -2px; }
+#wall li.mine { background: var(--soft); }
+#wall .who { font-weight: 700; margin-bottom: .1rem; }
+#wall .meta { font-size: .8rem; color: var(--muted); margin-top: auto; padding-top: .35rem; }
+#wall li.empty { grid-column: 1 / -1; color: var(--muted); text-align: center; background: transparent; border: 1px dashed var(--line); box-shadow: none; rotate: none; }
+#wall li.empty::before { display: none; }
+#owner-box h2 { flex-wrap: wrap; margin-top: .5rem; }
+#owner-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 24rem), 1fr)); gap: .5rem; }
+#owner-list li { display: flex; align-items: center; gap: .75rem; padding: .5rem .5rem .5rem 1rem; background: var(--card); border: 1px solid var(--line); border-radius: 12px; overflow-wrap: anywhere; }
+#owner-list li > span { flex: 1; min-width: 0; }
+#owner-list small { display: block; font-size: .8rem; color: var(--muted); }
+#owner-box button { background: transparent; color: var(--ink); border: 1px solid var(--line); padding: .4rem 1rem; }
+#owner-more { margin-top: .75rem; }
+footer { margin-top: 2.5rem; font-size: .85rem; color: var(--muted); text-align: center; }
+footer p { margin: 0; }
+/* 44 px tap target from inline padding: it never changes the line height. */
+footer a { color: inherit; padding-block: calc((44px - 1em) / 2); }
+/* From 860 px the wall widens to three notes a row; the head and the form keep their reading width. */
+@media (min-width: 860px) {
+  main { max-width: 980px; }
+  header, form, .note { max-width: 600px; margin-inline: auto; }
+  #wall { grid-template-columns: repeat(3, 1fr); }
+}
+/* Inside a frame below 760 px (html.framed, set by the first script): the same parts, tighter. */
+@media (max-width: 759.98px) {
+  :where(.framed) main { padding: 1rem .875rem; }
+  :where(.framed) header { margin-bottom: .75rem; }
+  :where(.framed) .garland { width: 12.5rem; }
+  :where(.framed) h1 { font-size: 1.35rem; margin: 0 0 .1rem; }
+  :where(.framed) .lead { font-size: .9rem; }
+  :where(.framed) form { padding: .875rem; gap: .625rem; }
+  :where(.framed) textarea { min-height: 4.5rem; }
+  :where(.framed) h2 { margin: 1rem 0 .5rem; }
+  :where(.framed) #wall { gap: .9rem .6rem; }
+  :where(.framed) #wall li { padding: .6rem .75rem .5rem; }
+  :where(.framed) main > footer { margin-top: .75rem; font-size: .8rem; line-height: 1.45; }
+  :where(.framed) footer p { display: inline; }
+}
+/* Author view (role owner): the strip on top and the owner block are marked; visitors never get them. */
+#owner-strip { margin: 0 0 1.25rem; padding: .6rem .9rem; border-radius: 10px; background: var(--accent); color: var(--accent-ink); font-size: .9rem; text-align: left; }
+#owner-box { margin-top: 2rem; padding: 0 1rem 1rem; border: 2px solid var(--accent); border-radius: 14px; background: var(--card); background: color-mix(in srgb, var(--accent) 7%, var(--card)); text-align: left; }
+#owner-box .only-you { display: inline-block; margin: 1rem 0 0; padding: .15rem .6rem; border-radius: 999px; background: var(--accent); color: var(--accent-ink); font-size: .75rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
+</style>
+</head>
+<body>
+<main>
+  <p id="owner-strip" hidden><b>Author view:</b> you see everything visitors saved. Visitors never see the highlighted part.</p>
+  <header>
+    <svg class="garland swing" id="party" viewBox="0 0 320 80" aria-hidden="true">
+      <path class="line" d="M6 10Q160 62 314 10"/>
+      <g transform="translate(34 18.6) rotate(15)"><path class="flag" d="M-17 0h34L0 40z"/><text y="16">W</text></g>
+      <g transform="translate(76 28.3) rotate(10)"><path class="flag" d="M-17 0h34L0 40z"/><text y="16">E</text></g>
+      <g transform="translate(118 34.1) rotate(5)"><path class="flag" d="M-17 0h34L0 40z"/><text y="16">L</text></g>
+      <g transform="translate(160 36)"><path class="flag" d="M-17 0h34L0 40z"/><text y="16">C</text></g>
+      <g transform="translate(202 34.1) rotate(-5)"><path class="flag" d="M-17 0h34L0 40z"/><text y="16">O</text></g>
+      <g transform="translate(244 28.3) rotate(-10)"><path class="flag" d="M-17 0h34L0 40z"/><text y="16">M</text></g>
+      <g transform="translate(286 18.6) rotate(-15)"><path class="flag" d="M-17 0h34L0 40z"/><text y="16">E</text></g>
+      <path class="bits" stroke="var(--d1)" d="M104 6h0M222 14h0M22 66h0"/><path class="bits" stroke="var(--d2)" d="M62 4h0M190 4h0M300 70h0"/><path class="bits" stroke="var(--d3)" d="M146 14h0M262 4h0M56 76h0"/>
+    </svg>
+    <h1>Guestbook</h1>
+    <p class="lead">Leave your name and a few kind words.</p>
+  </header>
+
+  <p class="note" id="note" hidden></p>
+  <p class="toast" id="status" role="status" aria-live="polite"></p>
+
+  <form id="sign-form">
+    <div>
+      <label for="who">Your name</label>
+      <input id="who" maxlength="40" autocomplete="given-name" required>
+    </div>
+    <div>
+      <label for="msg">Your message</label>
+      <textarea id="msg" maxlength="280" required></textarea>
+    </div>
+    <div class="row">
+      <button id="sign" type="submit" disabled>Sign</button>
+      <p class="small">Your message is saved and shown below. Others may read it.</p>
+    </div>
+  </form>
+
+  <section id="wall-box" aria-labelledby="wall-title">
+    <h2><span id="wall-title">Messages</span> <span class="cnt" id="count" hidden></span></h2>
+    <ul id="wall"></ul>
+  </section>
+
+  <section id="owner-box" aria-labelledby="owner-h" hidden>
+    <p class="only-you">Only you</p>
+    <h2 id="owner-h">All messages <small>Only you, the page's owner, see this.</small></h2>
+    <ul id="owner-list"></ul>
+    <button id="owner-more" type="button" hidden>Show more</button>
+    <p class="status" id="owner-status" role="status" aria-live="polite"></p>
+  </section>
+
+  <footer>
+    <p id="privacy">What you enter is saved on BrewPage and can be read by this page's author.</p>
+    <p>Made with a BrewPage template. Make your own: <a href="https://brewpage.app/templates" target="_blank" rel="noopener">brewpage.app/templates</a></p>
+  </footer>
+</main>
+
+<script type="application/json" id="bp-template-state">{"collections":{"guestbook":{"mode":"shared","maxDocsPerVisitor":5}}}</script>
+<script>
+// Notice, error line, marks: each status text slides in at the top and leaves ("Saving..." waits); oops() also keeps an error
+// in flow after the control that failed; bump() floats "+n" / "−n" over the count and takes no layout space.
+const still = window.matchMedia("(prefers-reduced-motion: reduce)"), errLine = document.createElement("span");
+function fly(c, text, kind) {
+  if (still.matches || !text) return;
+  const m = document.createElement("span");
+  m.className = "fly " + kind; m.dataset.t = text; m.setAttribute("aria-hidden", "true");
+  ["animationend", "animationcancel"].forEach((e) => m.addEventListener(e, () => m.remove()));
+  c.append(m);
+}
+function bump(c, d) { if (d) fly(c, (d > 0 ? "+" : "−") + Math.abs(d), d > 0 ? "up" : "down"); }
+function oops(text, at) { errLine.textContent = text; at.after(errLine); document.getElementById("status").textContent = text; }
+// The garland swings again (CSS skips it under reduced motion).
+function party() { const g = document.getElementById("party"); g.classList.remove("swing"); void g.getBoundingClientRect(); g.classList.add("swing"); }
+{
+  const t = document.getElementById("status");
+  let h = 0;
+  errLine.className = "err";
+  new MutationObserver(() => {
+    clearTimeout(h); t.classList.toggle("show", !!t.textContent);
+    if (t.textContent !== errLine.textContent) errLine.remove();
+    if (!t.textContent.endsWith("...")) h = setTimeout(() => t.classList.remove("show"), 2600);
+  }).observe(t, { childList: true, characterData: true, subtree: true });
+  document.addEventListener("input", () => errLine.remove());
+}
+</script>
+<script>
+const $ = (id) => document.getElementById(id);
+const note = $("note"), status = $("status"), wall = $("wall"), acts = $("sign").parentNode;
+const OFF = "Saving is not available on this page right now.";
+const plain = (e) => (e && e.message) || "Something went wrong and this wasn't saved. Please try again.";
+
+// Nothing is saved here: hide the form, the wall and the saving line, show why.
+function showNote(text, link) {
+  $("sign-form").hidden = true; $("wall-box").hidden = true; $("privacy").hidden = true;
+  note.textContent = text;
+  if (link) { const a = document.createElement("a"); a.href = location.href; a.target = "_blank"; a.rel = "noopener"; a.textContent = "Open it"; note.append(" ", a); }
+  note.hidden = false;
+}
+
+function ago(iso) {
+  const m = Math.round((Date.now() - Date.parse(iso)) / 60000);
+  return m < 1 ? "just now" : m < 60 ? m + " min ago" : new Date(iso).toLocaleString([], { dateStyle: "medium", timeStyle: "short" });
+}
+
+let book = null, last = null, busy = false, live = false;
+
+// Messages from every visitor (the total, also where the wall shows only your own); a change by others re-reads the wall.
+function paint(st) {
+  const n = (st && st.count) || 0, c = $("count"), d = last === null ? 0 : n - last;
+  c.textContent = n ? n + (n === 1 ? " message" : " messages") : "Be the first to sign"; c.hidden = false;
+  bump(c, d);
+  if (d && !busy) show();
+  last = n;
+}
+async function showCount() {
+  try { paint(await book.stats()); } catch (e) { /* the count stays as it was */ }
+}
+
+async function show(fresh) {
+  try {
+    const docs = await book.list({ order: "-createdAt", limit: 20 });
+    wall.replaceChildren();
+    if (!docs.length) {
+      const li = document.createElement("li"); li.className = "empty"; li.textContent = "Your message will show here.";
+      wall.append(li); return;
+    }
+    for (const d of docs) {
+      const li = document.createElement("li");
+      if (d.mine) li.className = "mine";
+      const v = d.value || {};
+      const who = document.createElement("span"); who.className = "who"; who.append(bp.text(v.name));
+      const meta = document.createElement("span"); meta.className = "meta"; meta.textContent = ago(d.createdAt) + (d.mine ? " · you" : "");
+      li.append(who, bp.text(v.text), meta);
+      wall.append(li);
+      if (fresh && d.mine && !wall.querySelector("[data-new]")) li.dataset.new = "";
+    }
+  } catch (e) {
+    oops(plain(e), wall);
+  }
+}
+
+$("sign-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  if (!book) return;
+  const name = $("who").value.trim(), text = $("msg").value.trim();
+  if (!name || !text) return oops("Add your name and a message first.", acts);
+  $("sign").disabled = true; status.textContent = "Saving..."; busy = true;
+  try {
+    await book.add({ name, text });
+    $("msg").value = ""; status.textContent = "Thanks, " + name + "! Your message is on the wall."; party();
+    await show(true);
+    if (!live) await showCount();
+    if (!$("owner-box").hidden) await showOwner();
+  } catch (err) {
+    oops(plain(err), acts);
+  } finally {
+    $("sign").disabled = false; busy = false;
+  }
+});
+
+// Owner block: every message, only for the page's owner (the server decides); text only, never markup.
+let ownerNext = null;
+async function showOwner(more) {
+  $("owner-more").hidden = true;
+  try {
+    const docs = await book.list({ all: true, limit: 50, cursor: more ? ownerNext : null });
+    if (!more) $("owner-list").replaceChildren();
+    for (const d of docs) $("owner-list").append(ownerRow(d));
+    ownerNext = docs.next; $("owner-more").hidden = !docs.next;
+    $("owner-status").textContent = $("owner-list").children.length ? "" : "Nothing saved yet.";
+  } catch (e) {
+    $("owner-status").textContent = plain(e); $("owner-more").hidden = !ownerNext;
+  }
+}
+function ownerRow(d) {
+  const v = d.value || {}, li = document.createElement("li"), main = document.createElement("span"), who = document.createElement("b"), meta = document.createElement("small"), rm = document.createElement("button");
+  who.append(bp.text(v.name));
+  meta.textContent = (d.visitor ? "visitor " + d.visitor : "author") + " · " + ago(d.createdAt);
+  main.append(who, " ", bp.text(v.text), meta);
+  rm.type = "button"; rm.textContent = "Remove";
+  rm.addEventListener("click", async () => {
+    rm.disabled = true;
+    busy = true;
+    try { await book.removeById(d.id); li.remove(); $("owner-status").textContent = "Removed."; await show(); if (!live) await showCount(); }
+    catch (e) { rm.disabled = false; $("owner-status").textContent = plain(e); }
+    finally { busy = false; }
+  });
+  li.append(main, rm);
+  return li;
+}
+$("owner-more").addEventListener("click", () => showOwner(true));
+
+// Sign stays disabled until bp.state() answers, so an early click is never lost. book.onStats moves the count
+// right after this page's own message and again as other visitors sign; an SDK copy without it reads it once.
+async function start() {
+  if (!window.bp) return showNote(OFF);
+  const s = await bp.state();
+  if (!s) return bp.state.reason === "embedded" ? showNote("Open this page in its own tab to save.", true) : showNote(OFF);
+  book = s.col("guestbook");
+  if (book.onStats) { book.onStats({}, paint); live = true; } else await showCount();
+  $("sign").disabled = false;
+  await show();
+  if (s.onRole) s.onRole((r) => { const own = r === "owner"; $("owner-strip").hidden = $("owner-box").hidden = !own; if (own) showOwner(); });
+}
+start();
+</script>
+</body>
+</html>

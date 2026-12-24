@@ -1,0 +1,675 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Coin Cave</title>
+<script>if (self !== top) document.documentElement.classList.add("framed");</script>
+<script src="https://brewpage.app/js/state.js"></script>
+<style>
+:root {
+  color-scheme: light;
+  --bg: #f4ecdf; --card: #fffaf0; --ink: #2c2117; --muted: #695846; --line: #cdb999; --fill: #f3dfb4;
+  --accent: #8a4a10; --accent-ink: #fffaf0; --note: #6b4a00; --note-bg: #fff3d6;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --bg: #17120d; --card: #241c14; --ink: #f5ecdd; --muted: #bfae97; --line: #4f3f2d; --fill: #45341c;
+    --accent: #f0b94a; --accent-ink: #241703; --note: #ffd58a; --note-bg: #33270f;
+  }
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+main { max-width: 560px; margin: 0 auto; padding: 2rem 1.25rem 3rem; text-align: center; }
+h1 { font-size: 2rem; font-weight: 850; letter-spacing: -.03em; line-height: 1.1; margin: 0 0 .25rem; }
+.lead { margin: 0 0 1rem; color: var(--muted); text-wrap: balance; }
+.note { margin: 0 0 1rem; padding: .6rem .8rem; border-radius: 10px; background: var(--note-bg); color: var(--note); font-size: .9rem; }
+.note a { color: inherit; }
+button { font: inherit; -webkit-tap-highlight-color: transparent; }
+button:focus-visible, a:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+.game { position: relative; display: grid; gap: .625rem; }
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); border: 1px solid var(--line); border-radius: 14px; background: var(--card); }
+.stat { position: relative; padding: .4rem .25rem; }
+.stat + .stat { border-left: 1px solid var(--line); }
+.stat b { display: block; font-size: 1.35rem; line-height: 1.3; font-variant-numeric: tabular-nums; }
+.stat span { font-size: .8rem; line-height: 1.3; color: var(--muted); }
+/* A coin: the counter's icon and the ones that fly to it. */
+.coin { display: inline-block; width: 1rem; height: 1rem; border-radius: 50%; background: radial-gradient(circle at 50% 50%, #ffd968 0 38%, #c98a14 40% 48%, #ffcf4d 50%); box-shadow: inset 0 0 0 1px #a86c08; }
+.stat .coin { margin-right: .3rem; vertical-align: -.2em; }
+/* +n / −n float over a number and vanish, taking no layout space (a bit larger in the game). */
+.fly { position: absolute; z-index: 4; left: 50%; bottom: 100%; font-size: .9rem; font-weight: 800; line-height: 1.2; white-space: nowrap; pointer-events: none; color: var(--accent); animation: fly .8s ease-out both; }
+.fly.down { top: 100%; bottom: auto; color: var(--muted); animation-name: sink; }
+.fly::before { content: attr(data-t); }
+.stat .fly.down { top: auto; bottom: 100%; }
+@keyframes fly { from { opacity: 0; transform: translate(-50%, .15rem) scale(.8); } 25% { opacity: 1; transform: translate(-50%, 0) scale(1.15); } to { opacity: 0; transform: translate(-50%, -.75rem) scale(1); } }
+@keyframes sink { from { opacity: 0; transform: translate(-50%, 0); } 25% { opacity: 1; } to { opacity: 0; transform: translate(-50%, .6rem); } }
+
+/* A layer's colours; its drawings are .l0 to .l4, and the cracks open with --crack (0 to 1). */
+.tone { --wall: #6b4a2f; --band: #5a3c25; --shade: #24170e; --rock: #a87449; --rock-lo: #6d4528; --vein: #ffd25c; --lamp: #ffcf7a; }
+.tone[data-layer="1"] { --wall: #9a5238; --band: #81412c; --shade: #2f130c; --rock: #cf8159; --rock-lo: #8f4a34; --vein: #ffd99a; }
+.tone[data-layer="2"] { --wall: #4c5b66; --band: #3f4c56; --shade: #151b20; --rock: #9dadb9; --rock-lo: #5b6c7b; --vein: #ffe069; }
+.tone[data-layer="3"] { --wall: #3b3a76; --band: #302f63; --shade: #11102b; --rock: #8f9cf0; --rock-lo: #5561b4; --vein: #a6f4ff; --lamp: #9fd8ff; }
+.tone[data-layer="4"] { --wall: #5a201f; --band: #461615; --shade: #1b0706; --rock: #6d3a3a; --rock-lo: #3d1c1e; --vein: #ff9a3d; --lamp: #ff7a3a; }
+/* Its own layer (will-change): without it Chrome drops the rounded corners after a gem. */
+.cave { position: relative; isolation: isolate; will-change: transform; overflow: hidden; display: grid; grid-template-rows: auto 1fr auto auto; justify-items: center; gap: .25rem; min-height: 20rem; padding: .7rem .85rem .5rem; border-radius: 18px; background: var(--shade); color: #fff6df; }
+.scene, .scene svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.scene { z-index: -1; }
+.scene .floor { inset: auto 0 -2px; height: 6.4rem; }
+.l0, .l1, .l2, .l3, .l4, .pile { display: none; }
+.cave[data-pile="1"] .pile:nth-of-type(1), .cave[data-pile="2"] .pile:nth-of-type(-n+2), .cave[data-pile="3"] .pile { display: inline; }
+.cave[data-layer="0"] .l0, .cave[data-layer="1"] .l1, .cave[data-layer="2"] .l2, .cave[data-layer="3"] .l3, .cave[data-layer="4"] .l4 { display: inline; }
+.layer-row { display: flex; align-items: center; justify-content: space-between; gap: .5rem; width: 100%; }
+/* The layer's name on a wooden sign, and the players' pill. */
+.layer { margin: 0; padding: .1rem .7rem; border: 1px solid #3a2413; border-radius: 5px; background: linear-gradient(#8a5a32, #6b4223); box-shadow: 0 2px 0 #2b1a0d; font-size: .9rem; font-weight: 700; transform-origin: 50% -1.5rem; }
+.cnt { position: relative; padding: 0 .6rem; border: 1px solid #fff6df66; border-radius: 999px; background: #0009; font-size: .8rem; font-weight: 700; line-height: 1.7; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.cnt.mine { border-color: var(--vein); }
+.cnt .fly { top: 100%; bottom: auto; color: #ffe79a; }
+#dig { position: relative; display: block; width: min(66%, 14rem); aspect-ratio: 1; margin: -.75rem auto -.4rem; align-self: end; padding: 0; border: 0; border-radius: 30%; background: transparent; cursor: pointer; touch-action: manipulation; }
+#dig:focus-visible { outline-color: var(--vein); outline-offset: -2px; }
+#dig[disabled] { opacity: .75; cursor: progress; }
+.rock.half { position: absolute; inset: 0; pointer-events: none; }
+.rock { display: block; width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 8px 5px #0008); transform-origin: 50% 90%; }
+/* Each crack line opens at its own moment (--at); the gem's light comes through once they are wide. */
+.cracks path { stroke-dasharray: 1; stroke-dashoffset: calc((1 - clamp(0, (var(--crack) - var(--at)) * 2.6, 1)) * 1px); transition: stroke-dashoffset .12s ease-out; }
+.shine { opacity: clamp(0, (var(--crack) - .4) * 1.7, 1); }
+.hid { opacity: 0; transition: opacity .3s; }
+.cave[data-lens="1"] .hid { opacity: .4; }
+.cave[data-lens="2"] .hid { opacity: .75; }
+/* The pickaxe head gets better metal as the pickaxe grows. */
+.cave { --head: #c3bcb1; }
+.cave[data-pick="1"] { --head: #dfe8ee; }
+.cave[data-pick="2"] { --head: #ffd25c; }
+.cave[data-pick="3"] { --head: #8ff0ff; }
+.pick { position: absolute; left: 68%; top: 2%; width: 46%; height: auto; overflow: visible; pointer-events: none; filter: drop-shadow(0 3px 2px #0007); transform-origin: 90% 92%; }
+.chip { position: absolute; width: 11px; height: 9px; background: var(--rock); clip-path: polygon(20% 0, 100% 30%, 75% 100%, 0 70%); pointer-events: none; }
+.chip:nth-of-type(3n) { background: var(--vein); }
+.plus { position: absolute; inset: auto 0 .25rem; color: #ffe79a; font-weight: 700; line-height: 1.4; text-shadow: 0 1px 2px #000; }
+#rewards, #fx { position: absolute; inset: 0; pointer-events: none; }
+#fx { z-index: 5; }
+#fx .coin, #fx .gem { position: absolute; left: -.5rem; top: -.5rem; }
+.gem { width: 1.5rem; height: 1.5rem; background: linear-gradient(135deg, #e8fffb 0 30%, #7fe6d3 31% 62%, #3fb8a5 63%); clip-path: polygon(25% 8%, 75% 8%, 100% 38%, 50% 100%, 0 38%); }
+.reward-pop { position: absolute; color: #ffdf70; white-space: nowrap; font: 900 1.65rem/1 system-ui, sans-serif; letter-spacing: -.05em;
+  -webkit-text-stroke: 3px #382414; paint-order: stroke fill; text-shadow: 0 3px 0 #382414; animation: reward-rise .9s linear both; }
+.reward-pop[data-gem] { color: #aaffed; font-size: 2.2rem; -webkit-text-stroke-color: #122d31; text-shadow: 0 3px 0 #122d31; animation-duration: 1.15s; }
+@keyframes reward-rise {
+  0% { opacity: 1; transform: translate(-50%, -65%) scale(.88); }
+  20% { transform: translate(calc(-50% + var(--drift) * .45), calc(-80% + var(--rise) * .42)) scale(1.15); }
+  68% { opacity: 1; transform: translate(calc(-50% + var(--drift)), calc(-80% + var(--rise))) scale(1); }
+  85% { opacity: 1; }
+  100% { opacity: 0; transform: translate(calc(-50% + var(--drift)), calc(-100% + var(--rise))); }
+}
+.milestones { display: grid; grid-template-columns: 1fr 1fr; gap: .15rem 1rem; width: 100%; text-align: left; font-size: .82rem; font-weight: 650; text-shadow: 0 1px 2px #000a; }
+.milestones div { display: grid; align-content: end; gap: .15rem; }
+.milestones progress { appearance: none; display: block; width: 100%; height: .45rem; border: 0; border-radius: 1rem; overflow: hidden; background: #ffffff38; color: var(--vein); }
+.milestones progress::-webkit-progress-bar { background: #ffffff38; }
+.milestones progress::-webkit-progress-value { background: var(--vein); }
+.milestones progress::-moz-progress-bar { background: var(--vein); }
+.find { min-height: 1.4rem; margin: 0; color: #ffe79a; font-size: .9rem; font-weight: 700; line-height: 1.4rem; text-shadow: 0 1px 2px #000; }
+
+/* The shaft on wide pages: every layer, the reached ones in colour, "here" on the current one. */
+.shaft { display: none; }
+/* The shop: one row per upgrade; the bar behind a locked one shows how close the coins are (--have, 0 to 1).
+   Prices stand beside the names: a button floating in the page's bottom right corner never covers them. */
+.shop { display: grid; gap: .4rem; }
+.shop button { display: grid; grid-template-columns: 1.5rem minmax(4.75rem, auto) 1fr; align-items: center; gap: .5rem; min-height: 40px; padding: .2rem .75rem; border: 1px solid var(--accent); border-radius: 10px; background: var(--accent); color: var(--accent-ink); font-weight: 700; line-height: 1.25; text-align: left; cursor: pointer; }
+.shop svg { width: 1.5rem; height: 1.5rem; }
+.shop small { font-size: .82rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+.shop button[disabled] { border-color: var(--line); background: linear-gradient(90deg, var(--fill) calc(var(--have) * 100%), var(--card) 0); color: var(--muted); cursor: not-allowed; }
+.shop button:not([disabled]):active, .ghost:active { transform: translateY(1px); }
+.resets { display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem; margin-top: .75rem; }
+.ghost { min-height: 36px; padding: .2rem 1rem; border: 1px solid var(--line); border-radius: 10px; background: transparent; color: var(--muted); font-size: .9rem; font-weight: 600; cursor: pointer; }
+.ghost.armed { border-color: var(--note); background: var(--note-bg); color: var(--note); }
+/* Notice at the top of the page: slides in, leaves on its own; never takes layout space. */
+.toast { position: fixed; z-index: 9; top: .75rem; left: 50%; width: max-content; max-width: calc(100% - 2rem); margin: 0; padding: .45rem 1rem; border-radius: 12px; background: var(--ink); color: var(--bg); font-size: .9rem; font-weight: 600; text-align: center; box-shadow: 0 4px 16px rgba(0, 0, 0, .2); pointer-events: none; opacity: 0; transform: translate(-50%, calc(-100% - 1rem)); transition: transform .3s ease, opacity .3s ease; }
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+/* An error also stays in flow right after the control that failed, until the next notice. */
+.err { display: block; flex: 1 1 100%; padding: .4rem .75rem; border-radius: 10px; background: var(--note-bg); color: var(--note); font-size: .9rem; font-weight: 600; overflow-wrap: anywhere; }
+#owner-box h2 { font-size: 1.1rem; margin: 2rem 0 .75rem; display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .5rem; }
+#owner-box h2 small { font-weight: 400; color: var(--muted); font-size: .85rem; }
+#owner-list { list-style: none; margin: 0; padding: 0; display: grid; gap: .5rem; }
+#owner-list li { display: flex; align-items: center; gap: .75rem; padding: .4rem .5rem .4rem 1rem; background: var(--card); border: 1px solid var(--line); border-radius: 12px; }
+#owner-list li > span { flex: 1; min-width: 0; }
+#owner-list small { display: block; font-size: .8rem; color: var(--muted); }
+#owner-box button { min-height: 36px; padding: .2rem 1rem; border: 1px solid var(--line); border-radius: 10px; background: transparent; color: var(--ink); font-weight: 600; cursor: pointer; }
+#owner-box button[disabled] { opacity: .6; cursor: progress; }
+#owner-more { margin-top: .75rem; }
+.status { min-height: 1.4rem; margin: .75rem 0 0; font-size: .9rem; color: var(--muted); }
+/* Side room: that corner button never covers the saving line. */
+footer { margin-top: 2rem; padding-inline: 2.5rem; font-size: .85rem; color: var(--muted); text-wrap: balance; }
+footer p { margin: 0; }
+/* 44 px tap target from inline padding: it never changes the line height. */
+footer a { color: inherit; padding-block: calc((44px - 1em) / 2); }
+/* Wide pages: the cave on the left, the numbers, the shop and the shaft beside it. */
+@media (min-width: 760px) {
+  main { max-width: 60rem; }
+  h1 { font-size: 2.5rem; }
+  .game { grid-template-columns: minmax(0, 1fr) 19rem; grid-template-rows: auto 1fr; gap: 1rem; }
+  .cave { grid-row: 1 / 3; min-height: 30rem; padding: 1rem 1.25rem .75rem; border-radius: 22px; }
+  .scene .floor { height: 7rem; }
+  .stats { grid-column: 2; grid-row: 1; }
+  .side { grid-column: 2; display: grid; grid-template-rows: auto 1fr auto; gap: 1rem; }
+  .shaft { display: grid; grid-auto-rows: 1fr; margin: 0; padding: 0; overflow: hidden; list-style: none; border-radius: 14px; color: #fff6df; font-size: .85rem; font-weight: 650; text-align: left; text-shadow: 0 1px 2px #0008; }
+  .shaft li { display: flex; align-items: center; justify-content: space-between; gap: .5rem; padding: .2rem .9rem; background: color-mix(in srgb, var(--wall) 30%, #17120f); transition: background-color .5s; }
+  .shaft .dug { background: var(--wall); }
+  .shaft .here { box-shadow: inset 0 0 0 3px var(--vein); }
+  .shaft .here:first-child { border-radius: 14px 14px 0 0; } .shaft .here:last-child { border-radius: 0 0 14px 14px; }
+  .resets { margin-top: 0; }
+  .stat { padding-block: .75rem; }
+  .shop button { grid-template-columns: 1.5rem 1fr; padding-block: .4rem; }
+  .shop small { grid-column: 2; margin-top: -.45rem; }
+  #dig { width: min(80%, 18rem); }
+}
+/* Inside a frame below 760 px (html.framed, set by the first script): the same parts, tighter. */
+@media (max-width: 759.98px) {
+  :where(.framed) main { padding: 1rem .875rem; }
+  :where(.framed) h1 { font-size: 1.25rem; letter-spacing: -.01em; line-height: 1.2; margin-bottom: .125rem; }
+  :where(.framed) .lead { margin-bottom: .75rem; font-size: .9rem; text-wrap: wrap; }
+  :where(.framed) .note { margin-bottom: .5rem; }
+  :where(.framed) .game { gap: .5rem; }
+  :where(.framed) .stat { padding: .15rem .25rem .2rem; }
+  :where(.framed) .stat b { font-size: 1.1rem; line-height: 1.2; }
+  :where(.framed) .stat span { font-size: .75rem; }
+  :where(.framed) .cave { gap: .1rem; min-height: 0; padding: .5rem .7rem .25rem; }
+  :where(.framed) .scene .floor { height: 5.4rem; }
+  :where(.framed) #dig { width: min(9.75rem, 48.5%); margin-top: -1.25rem; }
+  :where(.framed) .pick { top: calc(2% + 1.1rem); }
+  :where(.framed) .shop button { gap: .4rem; padding-inline: .6rem; }
+  :where(.framed) .shop small { font-size: .78rem; }
+  :where(.framed) .resets { margin-top: .5rem; }
+  :where(.framed) main > footer { margin-top: .75rem; padding-inline: 0; font-size: .8rem; line-height: 1.45; }
+  :where(.framed) footer p { display: inline; }
+}
+/* Slow life in the cave: the lamp breathes, crystals and embers glow. */
+@media (prefers-reduced-motion: no-preference) {
+  .plus { visibility: hidden; }
+  .glow { animation: glow 3.5s ease-in-out infinite alternate; }
+  .spark { animation: spark 4s linear infinite; }
+  .shop button:not([disabled]) { animation: ready .45s ease-out; }
+  @keyframes glow { from { opacity: .6; } }
+  @keyframes spark { from { transform: translateY(0); opacity: 0; } 20% { opacity: 1; } to { transform: translateY(-190px); opacity: 0; } }
+  @keyframes ready { 40% { transform: scale(1.025); box-shadow: 0 0 0 5px color-mix(in srgb, var(--accent) 30%, transparent); } }
+}
+@media (prefers-reduced-motion: reduce) { .toast, .cracks path, .hid { transition: none; } .fly, #rewards, #fx { display: none; } }
+/* Author view (role owner): the strip on top and the owner block are marked; visitors never get them. */
+#owner-strip { margin: 0 0 1.25rem; padding: .6rem .9rem; border-radius: 10px; background: var(--accent); color: var(--accent-ink); font-size: .9rem; text-align: left; }
+#owner-box { margin-top: 2rem; padding: 0 1rem 1rem; border: 2px solid var(--accent); border-radius: 14px; background: var(--card); background: color-mix(in srgb, var(--accent) 7%, var(--card)); text-align: left; }
+#owner-box .only-you { display: inline-block; margin: 1rem 0 0; padding: .15rem .6rem; border-radius: 999px; background: var(--accent); color: var(--accent-ink); font-size: .75rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
+#owner-box h2 { margin-top: .5rem; }
+</style>
+</head>
+<body>
+<main>
+  <p id="owner-strip" hidden><b>Author view:</b> you see everything visitors saved. Visitors never see the highlighted part.</p>
+  <h1>Coin Cave</h1>
+  <p class="lead">Tap the rock to dig. Spend coins on a stronger pickaxe or a brighter gem lens.</p>
+
+  <p class="note" id="note" hidden></p>
+  <p class="toast" id="saved" role="status" aria-live="polite"></p>
+
+  <fieldset id="controls" aria-label="Mining controls">
+  <div class="game" id="game">
+    <div class="stats">
+      <div class="stat"><b id="depth">0</b><span>Depth, m</span></div>
+      <div class="stat"><b id="coins">0</b><span><i class="coin" id="purse" aria-hidden="true"></i>Coins</span></div>
+      <div class="stat"><b id="per">1</b><span>Per tap</span></div>
+    </div>
+    <div class="cave tone" id="cave" data-layer="0">
+      <div class="scene" id="scene" aria-hidden="true">
+        <svg viewBox="0 0 600 400" preserveAspectRatio="xMidYMid slice" focusable="false">
+          <defs>
+            <pattern id="strata" width="300" height="96" patternUnits="userSpaceOnUse">
+              <path d="M0 14c50-12 100 10 150 2s100-8 150-2v22c-50-8-100 8-150 4S50 28 0 36z" fill="var(--band)"/>
+              <path d="M0 68c60 8 90-6 150 0s110 8 150 0" fill="none" stroke="var(--band)" stroke-width="5"/>
+              <path d="M36 52l12-5 9 6-5 8-13-1zM196 50l16-6 12 8-8 9-17-2zM262 82l9-4 8 5-5 6-10-1zM104 86l12-5 10 6-7 7-13-1z" fill="var(--rock)" opacity=".45"/>
+            </pattern>
+            <radialGradient id="lamp"><stop offset="0" stop-color="var(--lamp)" stop-opacity=".55"/><stop offset="1" stop-color="var(--lamp)" stop-opacity="0"/></radialGradient>
+          </defs>
+          <rect width="600" height="400" fill="var(--wall)"/>
+          <g id="strata-lines"><rect y="-96" width="600" height="600" fill="url(#strata)"/></g>
+          <g class="l0">
+            <path d="M236 0h128l70 400H166z" fill="#fff3c4" opacity=".13"/>
+            <path d="M112 0c6 40-10 62-2 100M114 46c16 16 18 30 14 48M154 0c-2 26 10 44 2 74M470 0c-6 44 18 62 8 108M472 56c-16 12-20 26-16 44M508 0c4 30-8 44-2 70" fill="none" stroke="#3d2614" stroke-width="6" stroke-linecap="round"/>
+            <path d="M450 262c10-13 20 9 31-3s19 5 25-7" fill="none" stroke="#e79a86" stroke-width="8" stroke-linecap="round"/>
+          </g>
+          <g class="l1" fill="none" stroke="#f3c7a4" stroke-width="5" stroke-linecap="round" opacity=".85">
+            <path d="M128 262a26 26 0 1 1 28-26 18 18 0 1 1-30-13 10 10 0 1 1 5 17"/>
+            <path d="M106 248l-7 5M112 262l-5 7M126 268l0 8M142 264l4 7M102 232l-9 0"/>
+            <path d="M462 226l34 30M456 232a7 7 0 1 1 4-10 7 7 0 1 1 6 0M490 260a7 7 0 1 0 10 2 7 7 0 1 0 2-10"/>
+          </g>
+          <g class="l2" transform="translate(0 32)">
+            <path d="M112 78h22v322h-22zM466 78h22v322h-22z" fill="#6e4a2b"/><path d="M92 56h416v26H92z" fill="#8a5f38"/>
+            <path d="M134 118l44-36h-24l-20 16zM466 118l-44-36h24l20 16z" fill="#5c3c22"/>
+            <path d="M104 66h180M330 72h150M118 120v90M478 150v110M126 250v80" fill="none" stroke="#4c3019" stroke-width="3" stroke-linecap="round"/>
+          </g>
+          <g class="l3 glow" transform="translate(0 -36)">
+            <path d="M96 330l-6-86 22-36 20 38-4 84zM132 336l10-58 20-22 10 28-12 52zM76 330l-20-44 10-24 22 26 4 42z" fill="#74e3f5"/>
+            <path d="M112 208l20 38-4 84h-16zM162 256l10 28-12 52h-10z" fill="#c9fbff"/>
+            <path d="M504 330l8-96-24-40-20 44 6 92zM470 336l-8-52-18-24-14 30 12 46zM524 330l22-40-8-26-22 28-6 38z" fill="#b48cf5"/>
+            <path d="M488 194l-20 44 6 92h14zM444 260l-14 30 12 46h10z" fill="#e2cdff"/>
+            <path d="M196 36l12 44 14-44zM382 36l10 58 14-58z" fill="#8fb8ff"/>
+          </g>
+          <g class="l4">
+            <path class="glow" d="M88 140l22 40-14 34 30 38-10 44M512 120l-26 46 20 36-28 40 12 50M110 180l26-8M506 202l24 8" fill="none" stroke="#ff8a2e" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>
+            <path class="glow" d="M0 288c80-14 150 10 230 0s170-10 370 2v110H0z" fill="#ff7a24"/>
+            <g fill="#ffc36b"><circle class="spark" cx="150" cy="288" r="4"/><circle class="spark" style="animation-delay:-1.4s" cx="206" cy="292" r="3"/><circle class="spark" style="animation-delay:-2.6s" cx="420" cy="288" r="4"/><circle class="spark" style="animation-delay:-.7s" cx="462" cy="290" r="3"/></g>
+          </g>
+          <circle class="glow" cx="300" cy="190" r="230" fill="url(#lamp)"/>
+        </svg>
+        <svg viewBox="0 0 100 100" preserveAspectRatio="none" focusable="false"><path fill="var(--shade)" d="M0 0H100V100H97L96 60 98 44 95 30 97 18 93 9 90 20 87 8 80 5 77 13 74 4 60 2 44 3 30 4 27 12 24 4 14 7 11 19 8 9 4 16 5 32 2 46 4 62 3 100H0Z"/></svg>
+        <svg class="floor" viewBox="0 0 600 100" preserveAspectRatio="xMidYMax slice" focusable="false">
+          <path fill="var(--shade)" d="M0 100V20l34-7 28 8 40-9 26 7 44-10 30 8 52-6 48 4 46-6 40 9 36-8 44 7 30-9 38 8 34-7 30 9v81z"/>
+          <ellipse cx="300" cy="18" rx="92" ry="9" opacity=".4"/>
+          <path d="M182 16l12-9 14 4 6 9-16 6-14-3zM410 20l8-9 12 1 7 9-12 5zM232 24l7-5 8 4-5 6-9-1z" fill="var(--rock-lo)"/>
+          <g fill="#ffcf4d" stroke="#a86c08" stroke-width="1.5">
+            <g class="pile"><ellipse cx="196" cy="24" rx="9" ry="4.5"/><ellipse cx="212" cy="27" rx="9" ry="4.5"/></g>
+            <g class="pile"><ellipse cx="398" cy="25" rx="9" ry="4.5"/><ellipse cx="416" cy="26" rx="9" ry="4.5"/><ellipse cx="406" cy="21" rx="9" ry="4.5"/><ellipse cx="407" cy="16" rx="9" ry="4.5"/></g>
+            <g class="pile"><ellipse cx="180" cy="28" rx="9" ry="4.5"/><ellipse cx="196" cy="19" rx="9" ry="4.5"/><ellipse cx="205" cy="22" rx="9" ry="4.5"/><ellipse cx="200" cy="14" rx="9" ry="4.5"/><ellipse cx="201" cy="9" rx="9" ry="4.5"/><ellipse cx="426" cy="21" rx="9" ry="4.5"/></g>
+          </g>
+        </svg>
+      </div>
+      <div class="layer-row"><p class="layer" id="sign">Layer: <span id="layer">Soil</span></p><span class="cnt" id="players" hidden></span></div>
+      <button id="dig" type="button" aria-label="Dig" disabled>
+        <svg class="rock" viewBox="0 0 120 120" aria-hidden="true" focusable="false">
+          <g class="l0">
+            <path d="M30 27C27 18 21 14 15 13c7 6 7 12 9 19zM45 21c0-9-4-16-10-19 4 8 3 14 4 22zM59 17c2-9 0-13-3-17 0 7-3 11-3 18zM72 18c4-9 9-11 14-12-6 6-6 10-6 15zM87 25c5-7 11-8 16-7-7 3-9 8-9 14z" fill="#7fb04e"/>
+            <path d="M12 82C4 58 16 30 40 22c20-12 48-6 62 14 12 18 10 46-4 60-18 16-60 18-78 2-4-4-6-10-8-16z" fill="var(--rock-lo)"/>
+            <path d="M18 78c-6-22 6-44 26-51 18-9 42-4 54 13 10 16 8 38-4 50-16 13-52 14-68 1-4-4-6-8-8-13z" fill="var(--rock)"/>
+            <path d="M26 62c-2-16 10-28 24-31 10-3 20-2 28 2-16 2-30 8-38 18-5 6-8 10-14 11z" fill="#fff" opacity=".2"/>
+            <path d="M84 60l9-3 5 6-6 6-9-2zM40 88l10-2 4 6-8 4-8-3z" fill="var(--rock-lo)"/>
+          </g>
+          <g class="l1">
+            <path d="M10 74C6 50 22 26 48 20c26-5 50 6 58 30 7 22-2 46-22 53-24 8-56 6-68-10-4-6-5-12-6-19z" fill="var(--rock-lo)"/>
+            <path d="M16 71C13 51 26 31 50 26c23-4 43 6 50 26 6 19-2 39-19 45-22 7-49 5-59-9-4-5-5-11-6-17z" fill="var(--rock)"/>
+            <path d="M24 46c20 8 48 8 71-2M17 64c26 9 56 8 84-2M20 82c24 8 52 7 74-2" fill="none" stroke="var(--rock-lo)" stroke-width="5" opacity=".55"/>
+            <path d="M28 52c2-10 12-18 26-20 8-1 14 0 20 2-18 2-32 8-46 18z" fill="#fff" opacity=".28"/>
+          </g>
+          <g class="l2">
+            <path d="M14 78 26 34 58 14 94 24 108 62 96 98 52 108 22 100z" fill="var(--rock-lo)"/>
+            <path d="M20 74 30 38 58 20 90 29 102 62 91 92 52 101 27 95z" fill="var(--rock)"/>
+            <path d="M30 38 58 20 65 42 44 54z" fill="#fff" opacity=".32"/><path d="M65 42 90 29 102 62 78 60z" fill="#fff" opacity=".13"/>
+            <path d="M20 74 44 54 47 80 27 95zM62 76 78 60 91 92 52 101z" opacity=".17"/>
+          </g>
+          <g class="l3">
+            <path d="M12 98 28 82h64l16 16-14 12H26z" fill="var(--rock-lo)"/>
+            <path d="M44 104 14 66l4-22 20 6 16 50zM70 104l12-54 22-10 4 24-28 40z" fill="var(--rock-lo)"/><path d="M18 44l20 6 16 50-8 2zM104 40l4 24-28 40-6-1z" fill="var(--rock)"/>
+            <path d="M40 104 38 38 60 8l22 30-2 66z" fill="var(--rock)"/><path d="M60 8 38 38l2 66h16z" fill="#fff" opacity=".38"/><path d="M60 8l22 30-2 66H70z" opacity=".14"/>
+          </g>
+          <g class="l4">
+            <path d="M10 84 20 48l16-4 4-22 22-12 10 16 20-2 8 28 10 18-12 32-38 8-36-6z" fill="var(--rock-lo)"/>
+            <path d="M18 80 26 54l16-4 4-22 15-7 9 13 17-1 7 24 8 14-10 24-33 7-31-6z" fill="var(--rock)"/>
+            <path class="glow" d="M46 28l4 20-13 13 9 18-10 17M70 34l-5 14 17 13-8 18 12 15M50 48l15 0M46 79l28 0" fill="none" stroke="var(--vein)" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+          </g>
+          <path d="M31 66l8-5 7 4-2 8-9 2zM80 42l7-4 6 5-3 7-8-1zM72 86l7-4 7 3-2 7-10 0z" fill="var(--vein)" stroke="#0003" stroke-width="1.5"/>
+          <g class="hid"><path d="M50 46h22l8 10-19 24-19-24z" fill="#8ff0dc"/><path d="M50 46l11 10 11-10M42 56h38M61 56v24" fill="none" stroke="#fff" stroke-width="1.5" opacity=".7"/></g>
+          <g class="cracks" fill="none" stroke="#1a0f08" stroke-width="2.8" stroke-linejoin="round">
+            <path pathLength="1" style="--at:0" d="M61 57 52 47 56 37 45 25"/><path pathLength="1" style="--at:.12" d="M61 57 70 68 84 70 96 84"/><path pathLength="1" style="--at:.24" d="M61 57 47 60 38 71 22 74"/>
+            <path pathLength="1" style="--at:.36" d="M61 57 74 50 79 38 92 32"/><path pathLength="1" style="--at:.46" d="M61 57 56 72 63 84 55 99"/><path pathLength="1" style="--at:.58" d="M56 37 66 29 67 20M84 70 92 60 102 60M38 71 34 84 25 91"/>
+          </g>
+          <path class="shine" d="M52 47 61 57 74 50M47 60 61 57 70 68M61 57 56 72" fill="none" stroke="#b6fff0" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+        </svg>
+        <svg class="pick" id="pick" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><use href="#i-pick"/></svg>
+        <span class="plus" id="plus" aria-hidden="true"></span>
+        <span id="rewards" aria-hidden="true"></span>
+      </button>
+      <div class="milestones">
+        <div><label for="layer-meter" id="next-layer">Clay in 40 m</label><progress id="layer-meter" max="40" value="0"></progress></div>
+        <div><label for="gem-meter" id="next-gem">Gem in 20 digs</label><progress id="gem-meter" max="20" value="0"></progress></div>
+      </div>
+      <p class="find" id="find" aria-live="polite">Every 20th dig hides a gem.</p>
+    </div>
+    <div class="side">
+      <div class="shop">
+        <button id="upgrade" type="button" disabled><svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><symbol id="i-pick" viewBox="0 0 64 64"><path d="M24 10 55 59" stroke="#7a4d28" stroke-width="7" stroke-linecap="round"/><path d="M24 10 55 59" stroke="#b07a48" stroke-width="3" stroke-linecap="round"/><path d="M3 41C3 24 11 11 23 6 35 1 48 1 59 6 49 7 40 10 32 15 21 21 11 29 3 41z" fill="var(--head, #dfe8ee)" stroke="#0007" stroke-width="1.5" stroke-linejoin="round"/><path d="M7 28c3-8 9-14 18-17 7-3 14-4 21-4" fill="none" stroke="#fff" stroke-width="2.5" opacity=".7" stroke-linecap="round"/></symbol><use href="#i-pick"/></svg><span>Pickaxe</span><small id="pick-price">10 coins · 2 per tap</small></button>
+        <button id="lens" type="button" disabled><svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><path d="M41 41 58 58" stroke="#b07a48" stroke-width="8" stroke-linecap="round"/><circle cx="26" cy="26" r="20" fill="#d9fff7" stroke="#c98a14" stroke-width="5"/><path d="M19 18h14l6 7-13 14-13-14z" fill="#4cc9b4"/><path d="M19 18l7 7 7-7M13 25h26" fill="none" stroke="#fff" stroke-width="2"/></svg><span>Gem lens</span><small id="lens-price">35 coins · 12× gems</small></button>
+      </div>
+      <ol class="shaft" id="shaft" aria-hidden="true"><li class="tone"><span>Soil</span>0 m</li><li class="tone" data-layer="1"><span>Clay</span>40 m</li><li class="tone" data-layer="2"><span>Stone</span>120 m</li><li class="tone" data-layer="3"><span>Crystal</span>300 m</li><li class="tone" data-layer="4"><span>Ember</span>600 m</li></ol>
+      <div class="resets">
+        <button id="reset" type="button" class="ghost" disabled>Start over</button>
+        <button id="retry" type="button" class="ghost" hidden>Retry save</button>
+      </div>
+    </div>
+    <div id="fx" aria-hidden="true"></div>
+  </div>
+  </fieldset>
+
+  <section id="owner-box" aria-labelledby="owner-h" hidden>
+    <p class="only-you">Only you</p>
+    <h2 id="owner-h">Players <small>Only you, the page's owner, see this.</small></h2>
+    <ul id="owner-list"></ul>
+    <button id="owner-more" type="button" hidden>Show more</button>
+    <p class="status" id="owner-status" role="status" aria-live="polite"></p>
+  </section>
+
+  <footer>
+    <p id="privacy">What you enter is saved on BrewPage and can be read by this page's author.</p>
+    <p>Made with a BrewPage template. Make your own: <a href="https://brewpage.app/templates" target="_blank" rel="noopener">brewpage.app/templates</a></p>
+  </footer>
+</main>
+
+<script type="application/json" id="bp-template-state">{"collections":{"saves":{"mode":"private"}}}</script>
+<script>
+const still = window.matchMedia("(prefers-reduced-motion: reduce)"), errLine = document.createElement("span");
+function bump(c, delta) {
+  if (still.matches || !delta) return;
+  const m = document.createElement("span");
+  m.className = "fly " + (delta > 0 ? "up" : "down");
+  m.dataset.t = (delta > 0 ? "+" : "−") + Math.abs(delta);
+  m.setAttribute("aria-hidden", "true");
+  ["animationend", "animationcancel"].forEach((e) => m.addEventListener(e, () => m.remove()));
+  c.append(m);
+}
+function oops(text, at) { errLine.textContent = text; at.after(errLine); document.getElementById("saved").textContent = text; }
+{
+  const t = document.getElementById("saved");
+  let h = 0;
+  errLine.className = "err";
+  new MutationObserver(() => {
+    clearTimeout(h); t.classList.toggle("show", !!t.textContent);
+    if (t.textContent !== errLine.textContent) errLine.remove();
+    if (!t.textContent.endsWith("...")) h = setTimeout(() => t.classList.remove("show"), 2600);
+  }).observe(t, { childList: true, characterData: true, subtree: true });
+  document.addEventListener("input", () => errLine.remove());
+}
+</script>
+<script>
+// The game itself: its numbers, its prices and one render of everything they change.
+const $ = (id) => document.getElementById(id);
+const LAYERS = [["Soil", 0], ["Clay", 40], ["Stone", 120], ["Crystal", 300], ["Ember", 600]];
+const FRESH = { depth: 0, coins: 0, power: 1, taps: 0, lens: 0 };
+const LENS_COST = [35, 100], GEM_EVERY = 20;
+// Scene steps: pickaxe heads by power, coin piles by coins.
+const HEADS = [2, 5, 9], PILES = [20, 150, 1000], step = (list, v) => list.filter((from) => v >= from).length;
+let game = { ...FRESH };
+
+const layerOf = (d) => LAYERS.reduce((at, l, i) => (d >= l[1] ? i : at), 0);
+const perTap = () => game.power * (layerOf(game.depth) + 1);
+const cost = () => 10 * game.power * game.power;
+const gemFactor = () => 10 + 2 * game.lens;
+const whole = (v, min) => (Number.isSafeInteger(v) && v >= min ? v : min);
+
+function render() {
+  const i = layerOf(game.depth), next = LAYERS[i + 1], dug = game.taps % GEM_EVERY, untilGem = GEM_EVERY - dug, lensCost = LENS_COST[game.lens];
+  $("depth").textContent = game.depth;
+  $("coins").textContent = game.coins;
+  $("per").textContent = perTap();
+  $("layer").textContent = LAYERS[i][0];
+  Object.assign($("cave").dataset, { layer: i, pick: step(HEADS, game.power), pile: step(PILES, game.coins), lens: game.lens });
+  $("cave").style.setProperty("--crack", dug / GEM_EVERY);
+  [...$("shaft").children].forEach((li, at) => { li.classList.toggle("dug", at <= i); li.classList.toggle("here", at === i); });
+  $("strata-lines").style.transform = "translateY(" + -(game.depth * 8 % 96) + "px)";
+  $("next-layer").textContent = next ? next[0] + " in " + (next[1] - game.depth) + " m" : "Deepest layer reached";
+  $("layer-meter").max = next ? next[1] - LAYERS[i][1] : 1;
+  $("layer-meter").value = next ? game.depth - LAYERS[i][1] : 1;
+  $("next-gem").textContent = "Gem in " + untilGem + (untilGem === 1 ? " dig" : " digs");
+  $("gem-meter").value = dug;
+  $("pick-price").textContent = cost() + " coins · " + (game.power + 1) * (i + 1) + " per tap";
+  $("lens-price").textContent = lensCost ? lensCost + " coins · " + (gemFactor() + 2) + "× gems" : "Max rank · 14× gems";
+  $("upgrade").disabled = game.coins < cost();
+  $("lens").disabled = !lensCost || game.coins < lensCost;
+  $("upgrade").style.setProperty("--have", Math.min(1, game.coins / cost()));
+  $("lens").style.setProperty("--have", lensCost ? Math.min(1, game.coins / lensCost) : 0);
+}
+</script>
+<script>
+// How a hit feels. Every moving part has one animation that restarts, so rapid taps never pile up.
+const rock = $("dig").querySelector(".rock"), running = new Map();
+function move(el, frames, duration, easing = "ease-out") {
+  if (running.has(el)) running.get(el).cancel();
+  if (still.matches) return null;
+  const a = el.animate(frames, { duration, easing });
+  running.set(el, a);
+  return a;
+}
+// Six reusable chips of rock: thrown up, then they fall.
+const chips = Array.from({ length: 6 }, (_, index) => {
+  const chip = document.createElement("span");
+  chip.className = "chip"; chip.hidden = true; chip.setAttribute("aria-hidden", "true");
+  $("dig").append(chip);
+  return { chip, side: (index - 2.5) / 2.5 };
+});
+function throwChips(x, y, width) {
+  for (const { chip, side } of chips) {
+    chip.hidden = still.matches;
+    if (still.matches) continue;
+    const dx = side * width * (.28 + Math.random() * .2), up = width * (.12 + Math.random() * .2), spin = side * 400;
+    chip.style.left = x + "px"; chip.style.top = y + "px";
+    move(chip, [{ transform: "translate(-50%, -50%)", easing: "ease-out" },
+      { transform: "translate(" + dx * .5 + "px," + -up + "px) rotate(" + spin / 2 + "deg)", offset: .35, easing: "ease-in" },
+      { transform: "translate(" + dx + "px," + width * .5 + "px) rotate(" + spin + "deg)", opacity: 0 }], 520).onfinish = () => { chip.hidden = true; };
+  }
+}
+const drifts = [-28, 24, -12, 36];
+let nextDrift = 0;
+function floatReward(x, y, width, total, bonus) {
+  const rewards = $("rewards"), pop = document.createElement("span");
+  if (rewards.childElementCount >= 8) rewards.firstElementChild.remove();
+  const startX = Math.max(24, Math.min(width - 24, x)), startY = Math.max(24, y);
+  const drift = Math.max(24 - startX, Math.min(width - 24 - startX, drifts[nextDrift]));
+  nextDrift = (nextDrift + 1) % drifts.length;
+  pop.className = "reward-pop";
+  pop.toggleAttribute("data-gem", bonus > 0);
+  pop.textContent = "+" + total;
+  pop.style.left = startX + "px"; pop.style.top = startY + "px";
+  pop.style.setProperty("--drift", drift + "px");
+  pop.style.setProperty("--rise", -Math.min(64, startY - 6) + "px");
+  pop.onanimationend = pop.onanimationcancel = () => pop.remove();
+  rewards.append(pop);
+}
+// At a gem the old rock splits: two halves of it fall away while the new one grows.
+function split() {
+  for (const side of [-1, 1]) {
+    const half = rock.cloneNode(true);
+    half.classList.add("half");
+    half.style.setProperty("--crack", 1);
+    half.style.clipPath = side < 0 ? "inset(-10% 50% -10% -10%)" : "inset(-10% -10% -10% 50%)";
+    rock.after(half);
+    const a = half.animate([{ transform: "none", easing: "ease-out" }, { transform: "translate(" + side * 34 + "%, -14%) rotate(" + side * 22 + "deg)", opacity: 1, offset: .4, easing: "ease-in" },
+      { transform: "translate(" + side * 62 + "%, 45%) rotate(" + side * 70 + "deg)", opacity: 0 }], 620);
+    a.onfinish = a.oncancel = () => half.remove();
+  }
+}
+// Coins (and the gem) leave the rock and land in the counter, which jumps as each one arrives.
+function flyToPurse(rect, x, y, count, gem) {
+  const area = $("game").getBoundingClientRect(), purse = $("purse").getBoundingClientRect();
+  const from = [rect.left - area.left + x, rect.top - area.top + y], to = [purse.left - area.left + 8, purse.top - area.top + 8];
+  for (let i = 0; i < count && $("fx").childElementCount < 16; i++) {
+    const thing = document.createElement("i"), first = gem && !i, side = (Math.random() - .5) * rect.width * (gem ? 1.1 : .6), up = rect.width * (.1 + Math.random() * .25);
+    const at = (dx, dy, more) => "translate(" + (from[0] + dx) + "px," + (from[1] + dy) + "px) " + more;
+    thing.className = first ? "gem" : "coin";
+    $("fx").append(thing);
+    const a = thing.animate([{ transform: at(0, 0, "scale(.5)"), easing: "ease-out" },
+      { transform: at(first ? -rect.width * .24 : side, first ? -rect.height * .3 : -up, first ? "scale(2.4)" : "scale(1.15) rotateY(180deg)"), offset: first ? .5 : .38, easing: "ease-in" },
+      { transform: "translate(" + to[0] + "px," + to[1] + "px) " + (first ? "scale(.7)" : "scale(.8) rotateY(540deg)") }], { duration: (first ? 1000 : 520) + i * 45 });
+    a.onfinish = a.oncancel = () => { thing.remove(); move($("coins"), [{ transform: "scale(1.22)" }, { transform: "none" }], 180); };
+  }
+}
+function hit(event, gain, bonus) {
+  $("plus").textContent = "+" + (gain + bonus) + (gain + bonus === 1 ? " coin" : " coins");
+  const rect = $("dig").getBoundingClientRect(), pick = $("pick");
+  const x = event.detail ? event.clientX - rect.left : rect.width / 2, y = event.detail ? event.clientY - rect.top : rect.height / 2;
+  throwChips(x, y, rect.width);
+  if (still.matches) return;
+  // The pickaxe bites the tapped point, then swings back to rest.
+  const dx = x - pick.clientWidth * .06 - rect.width * .68, dy = y - pick.clientHeight * .6 - parseFloat(getComputedStyle(pick).top);
+  move(pick, [{ transform: "translate(" + dx + "px," + dy + "px) rotate(-6deg)" }, { transform: "translate(" + dx * .5 + "px," + (dy * .5 - 8) + "px) rotate(24deg)", offset: .45 }, { transform: "none" }], 260);
+  move($("strata-lines"), [{ translate: "0 8px" }, { translate: "0 0" }], 200);
+  move(rock, bonus ? [{ transform: "scale(0)" }, { transform: "scale(1.12, .94)", offset: .6 }, { transform: "scale(.97, 1.04)", offset: .8 }, { transform: "none" }]
+    : [{ transform: "translateY(3px) scale(1.05, .9)" }, { transform: "scale(.98, 1.03)", offset: .55 }, { transform: "none" }], bonus ? 520 : 190);
+  if (bonus) { split(); shake(); }
+  floatReward(x, y, rect.width, gain + bonus, bonus);
+  flyToPurse(rect, x, y, bonus ? 12 : Math.min(4, Math.ceil(Math.sqrt(gain))), bonus > 0);
+}
+function shake() { move($("cave"), [0, -5, 5, -3, 2, 0].map((n) => ({ transform: "translate(" + n + "px," + Math.abs(n) / 2 + "px)" })), 320); }
+// A new layer: the old one leaves upwards, its sign drops in and swings.
+function descend() {
+  move($("scene"), [{ transform: "translateY(45%)", filter: "brightness(1.6)" }, { transform: "none", filter: "none" }], 650, "cubic-bezier(.2,.8,.25,1)");
+  move($("sign"), [-160, 14, -8, 4, 0].map((n, i) => ({ transform: i ? "rotate(" + n + "deg)" : "translateY(-160%) rotate(-12deg)" })), 1000);
+}
+function bought(id, spent) {
+  bump($("coins").parentElement, -spent);
+  move($(id).querySelector("svg"), [{ transform: "rotate(-25deg) scale(1.5)" }, { transform: "none" }], 380);
+  if (id === "upgrade") move($("pick"), [{ transform: "rotate(-180deg) scale(1.35)", filter: "brightness(1.8)" }, { transform: "none", filter: "none" }], 480);
+}
+</script>
+<script>
+const OFF = "Saving is not available on this page right now.";
+const plain = (e) => (e && e.message) || "Something went wrong and this wasn't saved. Please try again.";
+let saves = null, timer = 0, dirty = false, armed = 0, had = false, last = null, live = false, revision = 0;
+
+// Nothing is saved here: the game still plays, the saving line goes, the note says why.
+function showNote(text, link) {
+  $("privacy").hidden = true;
+  $("note").textContent = text;
+  if (link) { const a = document.createElement("a"); a.href = location.href; a.target = "_blank"; a.rel = "noopener"; a.textContent = "Open it"; $("note").append(" ", a); }
+  $("note").hidden = false;
+}
+
+// Players with a saved game, from every visitor (a count only); moves when anyone starts or starts over.
+function paint(st) {
+  const n = (st && st.count) || 0, c = $("players");
+  c.textContent = n ? n + (n === 1 ? " player" : " players") : "Be the first to dig"; c.hidden = false;
+  if (last !== null) bump(c, n - last);
+  last = n;
+}
+async function showCount() {
+  try { paint(await saves.stats()); } catch (e) { /* the count stays as it was */ }
+}
+const HINT = $("find").textContent;
+// The visitor's own game is saved: their pill joins the players.
+const mine = (on) => { had = on; $("players").classList.toggle("mine", on); };
+
+async function save() {
+  clearTimeout(timer); timer = 0;
+  if (!saves || !dirty) return;
+  const version = revision;
+  dirty = false;
+  try {
+    await saves.set("slot1", { ...game });
+    if (version !== revision) return;
+    $("retry").hidden = true;
+    $("saved").textContent = "Saved · " + game.depth + " m deep, " + game.coins + " coins";
+    if (!had && !live) await showCount();
+    mine(true);
+    if (!$("owner-box").hidden) await showOwner();
+  } catch (e) {
+    if (version !== revision) return;
+    dirty = true;
+    $("retry").hidden = false;
+    oops("Progress has not been saved. " + plain(e), $("retry"));
+  }
+}
+// One save after the tapping stops, never one per tap.
+const saveSoon = () => { dirty = true; clearTimeout(timer); timer = setTimeout(save, 1500); };
+function changed() {
+  render();
+  if (!saves) return;
+  revision++; saveSoon();
+}
+$("retry").addEventListener("click", save);
+
+$("dig").addEventListener("click", (event) => {
+  const gain = perTap(), oldLayer = layerOf(game.depth);
+  game.coins += gain; game.depth += 1; game.taps += 1;
+  const bonus = game.taps % GEM_EVERY === 0 ? gemFactor() * gain : 0;
+  game.coins += bonus;
+  const layer = layerOf(game.depth), news = [];
+  if (bonus) news.push("Gem found! +" + bonus + " coins.");
+  if (layer !== oldLayer) { news.push(LAYERS[layer][0] + " reached!"); descend(); }
+  if (news.length) $("find").textContent = news.join(" ");
+  hit(event, gain, bonus); changed();
+});
+
+function buy(id, price, upgrade) {
+  if (price === undefined || game.coins < price) return;
+  const before = perTap();
+  game.coins -= price; upgrade();
+  bought(id, price); bump($("per").parentElement, perTap() - before);
+  changed();
+}
+$("upgrade").addEventListener("click", () => buy("upgrade", cost(), () => { game.power++; }));
+$("lens").addEventListener("click", () => buy("lens", LENS_COST[game.lens], () => { game.lens++; }));
+
+// Two presses, so one stray tap never wipes a game.
+function arm(on) {
+  clearTimeout(armed);
+  armed = on ? setTimeout(() => arm(false), 4000) : 0;
+  $("reset").textContent = on ? "Press again to start over" : "Start over";
+  $("reset").classList.toggle("armed", on);
+}
+$("reset").addEventListener("click", async () => {
+  if (!armed) return arm(true);
+  arm(false);
+  clearTimeout(timer); timer = 0; revision++; dirty = false; $("controls").disabled = true;
+  try {
+    if (saves) await saves.remove("slot1");
+    game = { ...FRESH }; $("plus").textContent = ""; $("find").textContent = HINT;
+    $("retry").hidden = true; render();
+    $("saved").textContent = "New game started."; mine(false);
+    if (saves && !live) await showCount();
+    if (!$("owner-box").hidden) await showOwner();
+  } catch (e) {
+    dirty = true; $("retry").hidden = false;
+    oops("Could not start over. " + plain(e), $("reset"));
+  } finally { $("controls").disabled = false; }
+});
+
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden" && dirty) save(); });
+
+// Dig and Start over wait for the saved game, so early taps are never overwritten by the load.
+function play() { $("dig").disabled = false; $("reset").disabled = false; }
+async function start() {
+  render();
+  if (!window.bp) { showNote(OFF); return play(); }
+  const s = await bp.state();
+  if (!s) { showNote(bp.state.reason === "embedded" ? "Open this page in its own tab to save." : OFF, bp.state.reason === "embedded"); return play(); }
+  saves = s.col("saves");
+  if (saves.onStats) { saves.onStats({}, paint); live = true; } else await showCount();
+  try {
+    const v = await saves.get("slot1");
+    if (v && typeof v === "object") {
+      game = { depth: whole(v.depth, 0), coins: whole(v.coins, 0), power: whole(v.power, 1), taps: whole(v.taps, 0), lens: Math.min(2, whole(v.lens, 0)) };
+      render(); mine(true);
+      $("saved").textContent = "Welcome back! Your game is loaded.";
+    }
+  } catch (e) {
+    saves = null; showNote("Your saved game could not be loaded. You can dig here, but progress will not be saved."); return play();
+  }
+  play();
+  if (s.onRole) s.onRole((r) => { const own = r === "owner"; $("owner-strip").hidden = $("owner-box").hidden = !own; if (own) showOwner(); });
+}
+
+// Owner block: every player's save, only for the page's owner (the server decides); text only, never markup.
+let ownerNext = null;
+async function showOwner(more) {
+  $("owner-more").hidden = true;
+  try {
+    const docs = await saves.list({ all: true, limit: 50, order: "-updatedAt", cursor: more ? ownerNext : null });
+    if (!more) $("owner-list").replaceChildren();
+    for (const d of docs) $("owner-list").append(ownerRow(d));
+    ownerNext = docs.next; $("owner-more").hidden = !docs.next;
+    $("owner-status").textContent = $("owner-list").children.length ? "" : "No players yet.";
+  } catch (e) {
+    $("owner-status").textContent = plain(e); $("owner-more").hidden = !ownerNext;
+  }
+}
+function ownerRow(d) {
+  const v = d.value || {}, li = document.createElement("li"), main = document.createElement("span"), meta = document.createElement("small"), rm = document.createElement("button");
+  meta.textContent = "last saved " + new Date(d.updatedAt).toLocaleString([], { dateStyle: "medium", timeStyle: "short" });
+  main.append((d.visitor ? "visitor " + d.visitor : "author") + " · " + whole(v.depth, 0) + " m deep, " + whole(v.coins, 0) + " coins", meta);
+  rm.type = "button"; rm.textContent = "Remove";
+  rm.addEventListener("click", async () => {
+    rm.disabled = true;
+    try { await saves.removeById(d.id); li.remove(); $("owner-status").textContent = "Removed."; mine(!!(await saves.get("slot1"))); if (!live) await showCount(); }
+    catch (e) { rm.disabled = false; $("owner-status").textContent = plain(e); }
+  });
+  li.append(main, rm);
+  return li;
+}
+$("owner-more").addEventListener("click", () => showOwner(true));
+start().catch(() => { saves = null; showNote(OFF); play(); });
+</script>
+</body>
+</html>

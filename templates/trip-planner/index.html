@@ -1,0 +1,810 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trip planner</title>
+<script>if (self !== top) document.documentElement.classList.add("framed");</script>
+<script src="https://brewpage.app/js/state.js"></script>
+<style>
+:root {
+  color-scheme: light;
+  --bg: #f8f4ea; --card: #ffffff; --ink: #14303f; --muted: #4f6470; --line: #d8d2c2;
+  --accent: #0b6e99; --accent-ink: #ffffff; --soft: #e4f1f7; --note: #6b4a00; --note-bg: #fff3d6;
+  --ok: #e5f5ea; --ok-ink: #1d5c33; --owe: #b9431d;
+  --sky-1: #bfe3f2; --sky-2: #fdeccd; --sun: #f6a63c; --halo: #fbd48b; --far: #9cc7cf; --sea: #2f8fb3; --foam: #a9d9e8; --glint: #fbd48b;
+  --hill: #5d9a6b; --hill-2: #3f7d57; --wall: #2c6f9b; --roof: #c8502a; --lit: #fbc02d; --tower: #ffffff; --boat: #7a3b20; --night: 0;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --bg: #0c1822; --card: #13242f; --ink: #e6f0f5; --muted: #a3b8c4; --line: #2f4857;
+    --accent: #7cc7ea; --accent-ink: #06202e; --soft: #1b3442; --note: #ffd58a; --note-bg: #33270f;
+    --ok: #14301f; --ok-ink: #9be0b0; --owe: #ffa585;
+    --sky-1: #0b1d33; --sky-2: #274a66; --sun: #f3ecd2; --halo: #3b5a72; --far: #1d3b4f; --sea: #123549; --foam: #2f5b72; --glint: #cfc7a6;
+    --hill: #1c4038; --hill-2: #14302c; --wall: #35607c; --roof: #8d4128; --lit: #ffd36b; --tower: #c9d6dd; --boat: #5a3a2c; --night: 1;
+  }
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; overflow-wrap: anywhere; }
+main { max-width: 1080px; margin: 0 auto; padding: 2.5rem 1.25rem 3rem; }
+h1, h2, h3, p, ul, ol { margin: 0; }
+ul, ol { padding: 0; list-style: none; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; }
+.small { font-size: .85rem; color: var(--muted); }
+/* Postcard: the title on the sky, the bay below it, then the people. */
+.post { overflow: hidden; }
+.sky { position: relative; padding: 1.75rem 1.75rem 6rem; background: linear-gradient(var(--sky-1), var(--sky-2) 78%); }
+.scene { position: absolute; inset: auto 0 0; width: 100%; height: 190px; overflow: visible; }
+.words { position: relative; max-width: 36rem; }
+h1 { font-size: 2.3rem; line-height: 1.12; letter-spacing: -.015em; }
+.when { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .9rem; margin: .5rem 0 .6rem; font-weight: 600; }
+.lead { max-width: 31rem; }
+.star { fill: var(--tower); opacity: var(--night); } .beam { fill: url(#beam); opacity: var(--night); } .halo { fill: var(--halo); } .sun { fill: var(--sun); }
+.far { fill: var(--far); } .sea { fill: var(--sea); } .foam, .glint { fill: none; stroke: var(--foam); stroke-width: 3; stroke-linecap: round; } .glint { stroke: var(--glint); }
+.hill { fill: var(--hill); } .hill-2 { fill: var(--hill-2); } .wall { fill: var(--wall); } .roof { fill: var(--roof); } .lit { fill: var(--lit); } .tower { fill: var(--tower); } .boat { fill: var(--boat); }
+.crew { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 1rem 2rem; padding: 1.1rem 1.75rem 1.25rem; }
+.party { flex: 1 1 18rem; min-width: 0; }
+.chips { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .5rem; }
+.chip { display: inline-flex; align-items: center; gap: .4rem; padding: .2rem .7rem .2rem .25rem; border: 1px solid var(--line); border-radius: 999px; background: var(--card); font-size: .9rem; line-height: 1.4; }
+.chip.sample { border: 1px dashed var(--muted); }
+.chip.mine { border-color: var(--accent); background: var(--soft); }
+.av { flex: none; display: inline-grid; place-items: center; width: 1.6rem; height: 1.6rem; border-radius: 50%; background: #5d6b73; color: #fff; font-size: .75rem; font-style: normal; font-weight: 700; line-height: 1; }
+.av.c0 { background: #0b6e99; } .av.c1 { background: #a8431f; } .av.c2 { background: #35713f; } .av.c3 { background: #7a4a9e; } .av.c4 { background: #8a5a00; } .av.c5 { background: #a02f5f; }
+.tag { flex: none; padding: 0 .5rem; border: 1px dashed var(--muted); border-radius: 999px; color: var(--muted); font-size: .75rem; font-weight: 600; line-height: 1.5; }
+.chip .tag { padding: 0; border: 0; font-weight: 500; }
+.party button { margin-top: .7rem; }
+#join { flex: 1 1 20rem; max-width: 30rem; }
+#join .small { margin-top: .4rem; }
+/* Controls: one box for every button, at most 40 px. */
+label, legend, summary { padding: 0; font-weight: 600; font-size: .9rem; }
+input, select { width: 100%; min-height: 40px; font: inherit; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: .4rem .7rem; }
+:is(input, select, button, summary, a):focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+button { font: inherit; font-weight: 600; min-height: 40px; padding: .4rem 1rem; border: 1px solid transparent; border-radius: 10px; background: var(--accent); color: var(--accent-ink); cursor: pointer; }
+button.ghost { background: var(--card); color: var(--ink); border-color: var(--line); }
+button.tiny { min-height: 32px; padding: .15rem .75rem; font-size: .85rem; }
+button[disabled] { opacity: .6; cursor: progress; }
+.field { min-width: 0; }
+.field label { display: block; margin-bottom: .25rem; }
+.line { display: flex; gap: .6rem; align-items: flex-end; }
+.line .field { flex: 1; }
+.acts { display: flex; flex-wrap: wrap; gap: .5rem; }
+fieldset { margin: 0; padding: 0; border: 0; min-width: 0; }
+.sheet { display: grid; gap: .8rem; padding: 1rem; margin-bottom: .75rem; }
+.crew > .sheet { flex: 1 1 100%; margin: 0; padding: 1rem 0 0; border-top: 1px solid var(--line); }
+#trip-form { margin: 0; padding: 1.1rem 1.75rem; border-bottom: 1px solid var(--line); }
+.post .sheet > * { width: 100%; max-width: 36rem; }
+.pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; }
+.slots { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .5rem; margin: .4rem 0; }
+.ticks { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .4rem; }
+.check { display: inline-flex; align-items: center; justify-self: start; gap: .5rem; min-height: 36px; padding: .2rem .75rem; border: 1px solid var(--line); border-radius: 10px; font-weight: 500; cursor: pointer; }
+.check:has(:checked) { border-color: var(--accent); background: var(--soft); }
+.check input { width: 1.05rem; height: 1.05rem; min-height: 0; margin: 0; accent-color: var(--accent); }
+summary { width: max-content; min-height: 32px; padding: .3rem 0; color: var(--owe); cursor: pointer; }
+details p { margin-bottom: .5rem; font-size: .9rem; }
+/* Two tabs on a phone, two columns from 900 px. */
+.tabs { display: flex; gap: .25rem; margin: 1.25rem 0 1rem; padding: .25rem; border-radius: 12px; background: color-mix(in srgb, var(--accent) 12%, var(--bg)); }
+.tabs button { flex: 1; min-height: 36px; background: transparent; color: var(--ink); border-radius: 9px; }
+.tabs button[aria-selected="true"] { background: var(--card); color: var(--accent); box-shadow: 0 1px 3px rgba(0, 0, 0, .18); }
+.head { display: flex; align-items: center; gap: .75rem; min-height: 40px; margin-bottom: .75rem; }
+.head h2 { font-size: 1.35rem; line-height: 1.2; }
+.head p { flex: 1; min-width: 0; }
+.head button { flex: none; }
+.hint { margin: -.25rem 0 .75rem; }
+@media (max-width: 899.98px) {
+  .cols[data-tab="0"] #costs, .cols[data-tab="1"] #plan { display: none; }
+  .head h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+}
+@media (min-width: 900px) {
+  .tabs { display: none; }
+  .cols { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 2rem; align-items: start; margin-top: 2rem; }
+}
+/* Timeline: day number, time pills and the dotted line share one centre. */
+.days { --gap: .75rem; display: grid; grid-template-columns: minmax(0, 1fr); gap: .75rem; }
+.day { padding: .9rem 1rem .9rem .75rem; }
+.stops:not(:empty) { margin-bottom: -.4rem; }
+.day h3 { display: grid; grid-template-columns: 3.75rem 1fr; gap: var(--gap); align-items: center; font-size: 1.05rem; line-height: 1.3; }
+.num { justify-self: center; display: grid; place-items: center; width: 2rem; height: 2rem; border-radius: 50%; background: var(--accent); color: var(--accent-ink); font-variant-numeric: tabular-nums; }
+.day h3 small { font-size: .85rem; font-weight: 400; color: var(--muted); }
+.stop { position: relative; display: grid; grid-template: "at x in" auto "at who in" auto "at own own" auto / 3.75rem minmax(0, 1fr) auto; column-gap: var(--gap); padding: .65rem 0; border-radius: 10px; }
+.stop::before { content: ""; position: absolute; left: calc(1.875rem - 1px); top: 0; bottom: 0; border-left: 2px dotted var(--accent); opacity: .55; }
+.stop:last-child::before { bottom: auto; height: 1rem; }
+.at { grid-area: at; position: relative; align-self: start; justify-self: center; padding: .1rem .45rem; border: 1px solid var(--line); border-radius: 8px; background: var(--soft); font-size: .85rem; font-weight: 700; line-height: 1.4; text-align: center; font-variant-numeric: tabular-nums; }
+.stop .x { grid-area: x; line-height: 1.4; }
+.who { grid-area: who; display: flex; flex-wrap: wrap; align-items: center; gap: 0 .5rem; min-height: 1.5rem; font-size: .85rem; color: var(--muted); }
+.count { color: var(--ink); white-space: nowrap; }
+.names { flex: 1 1 11rem; }
+.n { position: relative; display: inline-block; }
+.avs { display: inline-flex; padding-left: .35rem; }
+.avs:empty { display: none; }
+.avs .av { width: 1.4rem; height: 1.4rem; margin-left: -.35rem; border: 2px solid var(--card); box-sizing: content-box; font-size: .65rem; }
+.in { grid-area: in; align-self: center; display: inline-flex; align-items: center; gap: .4rem; min-height: 36px; padding: .3rem .75rem; background: var(--card); color: var(--ink); border-color: var(--line); font-size: .9rem; white-space: nowrap; }
+.in i { display: inline-grid; place-items: center; width: 1.05rem; height: 1.05rem; border: 2px solid currentColor; border-radius: 50%; }
+.in[aria-pressed="true"] { background: var(--ok); border-color: var(--ok-ink); color: var(--ok-ink); }
+.in[aria-pressed="true"] i { background: var(--ok-ink); }
+.in[aria-pressed="true"] i::before { content: ""; width: .22rem; height: .45rem; margin-top: -.1rem; border: solid var(--ok); border-width: 0 2px 2px 0; transform: rotate(45deg); }
+.own { display: flex; gap: .4rem; margin-top: .4rem; }
+.stop .own { grid-area: own; }
+li > .sheet, .stop > .err, .cost > .err { grid-column: 1 / -1; position: relative; margin: .75rem 0 0; }
+/* Costs: payments first, then balances around a zero line, then the bills. */
+#costs .card:not(form) { margin-bottom: .75rem; padding: .9rem 1rem 1rem; }
+#costs h3 { display: flex; align-items: center; gap: .5rem; margin-bottom: .4rem; font-size: 1.05rem; line-height: 1.3; }
+.sum { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.pay { display: flex; align-items: center; gap: .75rem; margin: 0 -.5rem; padding: .45rem .5rem; border-radius: 10px; }
+.pay.mine { background: var(--soft); }
+.way { flex: 1; display: flex; flex-wrap: wrap; align-items: center; gap: .25rem .5rem; min-width: 0; }
+.end { display: inline-flex; align-items: center; gap: .5rem; }
+.pay .sum { font-size: 1.15rem; color: var(--owe); }
+.pay svg { flex: none; color: var(--muted); }
+#settled { color: var(--muted); }
+#settled.done { color: var(--ok-ink); font-weight: 600; }
+#payback { margin-top: .4rem; }
+.bar { display: grid; grid-template-columns: minmax(4.5rem, 1fr) minmax(0, 1.7fr) auto; align-items: center; gap: .6rem; padding: .25rem 0; font-size: .95rem; }
+.track { position: relative; height: .8rem; border-radius: 4px; background: var(--soft); }
+.track::after { content: ""; position: absolute; inset: -.2rem auto -.2rem 50%; width: 1px; background: var(--muted); }
+.track i { position: absolute; top: 0; bottom: 0; left: 50%; width: calc(var(--w) * 50%); border-radius: 0 4px 4px 0; background: var(--ok-ink); transition: width .3s ease; }
+.minus .track i { left: auto; right: 50%; border-radius: 4px 0 0 4px; background: var(--owe); }
+.bar .sum { min-width: 4.5rem; text-align: right; color: var(--ok-ink); }
+.bar.minus .sum { color: var(--owe); }
+.cost { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: .75rem; margin: 0 -.5rem; padding: .6rem .5rem; }
+.cost:last-child { margin-bottom: -.4rem; }
+.cost + .cost { border-top: 1px solid var(--line); }
+.cost .small, .cost .own { grid-column: 1 / -1; }
+.cost .tag { margin-left: .2rem; }
+/* +n / −n float over a number and vanish, taking no layout space. */
+.fly { position: absolute; left: 50%; bottom: 100%; font-size: .75rem; font-weight: 700; line-height: 1.2; white-space: nowrap; pointer-events: none; color: var(--ok-ink); animation: fly .8s ease-out both; }
+.fly.down { top: 100%; bottom: auto; color: var(--muted); animation-name: sink; }
+.fly::before { content: attr(data-t); padding: 0 .25rem; border-radius: 6px; background: var(--card); }
+@keyframes fly { from { opacity: 0; transform: translate(-50%, .15rem); } 25% { opacity: 1; } to { opacity: 0; transform: translate(-50%, -.6rem); } }
+@keyframes sink { from { opacity: 0; transform: translate(-50%, 0); } 25% { opacity: 1; } to { opacity: 0; transform: translate(-50%, .6rem); } }
+/* Notice at the top of the page: slides in, leaves on its own; never takes layout space. */
+.toast { position: fixed; z-index: 9; top: .75rem; left: 50%; width: max-content; max-width: calc(100% - 2rem); margin: 0; padding: .45rem 1rem; border-radius: 12px; background: var(--ink); color: var(--bg); font-size: .9rem; font-weight: 600; text-align: center; box-shadow: 0 4px 16px rgba(0, 0, 0, .2); pointer-events: none; opacity: 0; transform: translate(-50%, calc(-100% - 1rem)); transition: transform .3s ease, opacity .3s ease; }
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+/* An error also stays in flow right after the control that failed, until the next input or notice. */
+.err { display: block; margin: .25rem 0 0; padding: .4rem .75rem; border-radius: 10px; background: var(--note-bg); color: var(--note); font-size: .9rem; font-weight: 600; overflow-wrap: anywhere; }
+.head + .err { margin-bottom: .75rem; } .when + .err { margin-bottom: .5rem; }
+@media (prefers-reduced-motion: reduce) { .toast, .track i { transition: none; } .fly { display: none; } }
+.note { margin: 0 0 1rem; padding: .6rem .8rem; border-radius: 10px; background: var(--note-bg); color: var(--note); font-size: .9rem; }
+.note a { color: inherit; }
+/* Until the saved trip is in, the parts it may change keep their space unseen; a slow answer gets a word. */
+.wait :is(.words, .crew, .tabs, .cols) { visibility: hidden; }
+.loading { position: absolute; left: 1.75rem; top: 1.75rem; font-weight: 600; opacity: 0; animation: late .2s .7s forwards; }
+main:not(.wait) .loading { display: none; }
+@keyframes late { to { opacity: 1; } }
+.off #privacy, .off #shown { display: none; }
+#owner-box h2 { font-size: 1.1rem; margin: .5rem 0 .75rem; display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .5rem; }
+#owner-box h2 small { font-weight: 400; color: var(--muted); font-size: .85rem; }
+#owner-box button { background: transparent; color: var(--ink); border: 1px solid var(--line); }
+#owner-list { display: grid; gap: .5rem; }
+#owner-list li { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; padding: .5rem .5rem .5rem 1rem; background: var(--card); border: 1px solid var(--line); border-radius: 12px; }
+#owner-list li > span:first-child { flex: 1 1 8rem; min-width: 0; }
+#owner-list small { display: block; font-size: .8rem; color: var(--muted); }
+#owner-list .err { flex: 1 1 100%; margin: 0; }
+#owner-more { margin-top: .6rem; }
+.status { min-height: 1.5rem; margin: .75rem 0 0; font-size: .9rem; color: var(--muted); }
+footer { margin-top: 2.5rem; font-size: .85rem; color: var(--muted); text-align: center; }
+/* 44 px tap target from inline padding: it never changes the line height. */
+footer a { color: inherit; padding-block: calc((44px - 1em) / 2); }
+/* Below 960 px the sun would stand behind the words: the bay moves under them. */
+@media (max-width: 959.98px) { .sky { padding-bottom: 7.75rem; } .scene { height: 118px; } }
+/* Phones: tighter edges; the names of a stop take a row of their own. */
+@media (max-width: 559.98px) {
+  .sky { padding: 1.25rem 1.1rem 7.75rem; }
+  h1 { font-size: 1.75rem; }
+  .loading { left: 1.1rem; top: 1.25rem; }
+  .crew { padding: 1rem 1.1rem 1.1rem; }
+  #trip-form { padding: 1rem 1.1rem; }
+  .days { --gap: .6rem; }
+  .stop { grid-template: "at x x x" auto "at avs n in" auto "at names names names" auto "at own own own" auto / 3.75rem auto 1fr auto; column-gap: 0; }
+  .stop > .x, .avs, .names, .stop > .own { margin-left: var(--gap); }
+  .who { display: contents; }
+  .avs { grid-area: avs; align-self: center; }
+  .count { grid-area: n; align-self: center; margin-left: var(--gap); }
+  .names { grid-area: names; }
+  .avs .av:nth-child(n+4) { display: none; }
+}
+@media (max-width: 359.98px) { .avs { display: none; } }
+/* Inside a frame below 760 px (html.framed, set by the first script): the same parts, tighter. */
+@media (max-width: 759.98px) {
+  :where(.framed) main { padding: 1rem .875rem; }
+  :where(.framed) .sky { padding: 1rem 1rem 6rem; }
+  :where(.framed) .scene { height: 100px; }
+  :where(.framed) h1 { font-size: 1.4rem; }
+  :where(.framed) .when { margin: .25rem 0 .35rem; font-size: .9rem; }
+  :where(.framed) .lead { font-size: .9rem; line-height: 1.4; }
+  :where(.framed) .loading { left: 1rem; top: 1rem; }
+  :where(.framed) .crew { gap: .75rem 1.25rem; padding: .75rem 1rem .85rem; }
+  :where(.framed) .tabs { margin: .75rem 0; }
+  :where(.framed) .head { margin-bottom: .5rem; }
+  :where(.framed) .days { gap: .5rem; }
+  :where(.framed) .day { padding: .65rem .75rem .25rem .5rem; }
+  :where(.framed) .stop { padding: .45rem 0; }
+  :where(.framed) main > footer { margin-top: 1rem; font-size: .8rem; line-height: 1.45; }
+  :where(.framed) footer p { display: inline; }
+}
+/* Author view (role owner): the strip on top and the owner block are marked; visitors never get them. */
+#owner-strip { margin: 0 0 1.25rem; padding: .6rem .9rem; border-radius: 10px; background: var(--accent); color: var(--accent-ink); font-size: .9rem; text-align: left; }
+#owner-box { margin-top: 2rem; padding: 0 1rem 1rem; border: 2px solid var(--accent); border-radius: 14px; background: var(--card); background: color-mix(in srgb, var(--accent) 7%, var(--card)); text-align: left; }
+#owner-box .only-you { display: inline-block; margin: 1rem 0 0; padding: .15rem .6rem; border-radius: 999px; background: var(--accent); color: var(--accent-ink); font-size: .75rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
+</style>
+</head>
+<body>
+<main id="app">
+  <p id="owner-strip" hidden><b>Author view:</b> you see everything visitors saved. Visitors never see the highlighted part.</p>
+  <p class="note" id="note" hidden></p>
+  <noscript><p class="note">The trip planner needs JavaScript.</p></noscript>
+  <p class="toast" id="status" role="status" aria-live="polite"></p>
+
+  <header class="card post">
+    <div class="sky">
+      <svg class="scene" viewBox="0 0 1200 200" preserveAspectRatio="xMaxYMax slice" aria-hidden="true">
+        <linearGradient id="beam" x1="1" x2="0"><stop stop-color="#ffe9a8" stop-opacity=".5"/><stop offset="1" stop-color="#ffe9a8" stop-opacity="0"/></linearGradient>
+        <g class="star"><circle cx="655" cy="30" r="2"/><circle cx="715" cy="66" r="1.6"/><circle cx="752" cy="22" r="2.2"/><circle cx="930" cy="26" r="1.8"/><circle cx="985" cy="60" r="2.2"/><circle cx="1040" cy="18" r="1.6"/><circle cx="1090" cy="40" r="2"/><circle cx="1182" cy="24" r="1.8"/></g>
+        <circle class="halo" cx="845" cy="84" r="50"/><circle class="sun" cx="845" cy="84" r="33"/>
+        <path class="far" d="M0 150C70 132 150 126 235 137S400 128 500 139S700 118 790 132S960 110 1040 118S1150 100 1200 102V200H0Z"/>
+        <path class="sea" d="M0 146H1200V200H0Z"/>
+        <path class="foam" stroke-dasharray="44 92" d="M20 158H680M-30 173H800M50 189H900"/>
+        <path class="glint" d="M812 154H878M826 164H864M818 174H872"/>
+        <path class="beam" d="M1147 63L640 18V84Z"/>
+        <path class="hill" d="M905 200C940 166 985 140 1040 128S1130 104 1200 100V200Z"/>
+        <path class="hill-2" d="M1000 200C1040 176 1100 158 1200 152V200Z"/>
+        <path class="tower" d="M1138 72H1156L1161 118H1133Z"/><path class="roof" d="M1136 88H1158L1159 98H1135ZM1135 60L1147 48L1159 60Z"/><path class="lit" d="M1139 60H1155V72H1139Z"/>
+        <path class="wall" d="M1042 118H1086V146H1042Z"/><path class="roof" d="M1035 120L1064 99L1093 120Z"/><path class="lit" d="M1050 126H1060V136H1050ZM1068 126H1078V136H1068Z"/>
+        <path class="tower" d="M742 98V148H708C724 134 736 118 742 98ZM747 108C758 120 766 134 768 148H747Z"/><path class="boat" d="M700 152H776C772 162 764 167 754 167H720C710 167 703 162 700 152Z"/>
+      </svg>
+      <p class="loading">Loading the trip...</p>
+      <div class="words">
+        <h1 id="title">Long weekend in Marisol Bay</h1>
+        <div class="when"><span id="dates"></span><span id="length"></span><button class="ghost tiny" type="button" data-open="trip-form" disabled>Edit trip</button></div>
+        <p class="lead">Add stops to the plan, say what you're in for, and write down what you paid. The page works out who owes whom.</p>
+      </div>
+    </div>
+    <form class="sheet" id="trip-form" novalidate hidden>
+      <div class="field"><label for="trip-title">Trip name</label><input id="trip-title" type="text" maxlength="60" autocomplete="off"></div>
+      <div class="pair">
+        <div class="field"><label for="trip-start">First day</label><input id="trip-start" type="date"></div>
+        <div class="field"><label for="trip-days">Number of days</label><select id="trip-days"></select></div>
+      </div>
+      <div id="trip-clear-box"><label class="check"><input id="trip-clear" type="checkbox">Hide the example plan</label></div>
+      <div class="acts"><button type="submit">Save trip</button><button class="ghost cancel" type="button">Cancel</button></div>
+    </form>
+    <div class="crew">
+      <div class="party">
+        <p class="small" id="party-line">Who's coming</p>
+        <ul class="chips" id="people"></ul>
+        <button class="ghost tiny" id="me-edit" type="button" data-open="me-form" hidden>Change my name or add people</button>
+      </div>
+      <form id="join" novalidate>
+        <div class="line">
+          <div class="field"><label for="who">Your name</label><input id="who" type="text" maxlength="40" autocomplete="nickname"></div>
+          <button type="submit" disabled>Join</button>
+        </div>
+        <p class="small" id="shown">Your name, stops and costs are saved with this page and shown on it.</p>
+      </form>
+      <form class="sheet" id="me-form" novalidate hidden>
+        <div class="field"><label for="my-name">Your name</label><input id="my-name" type="text" maxlength="40" autocomplete="nickname"></div>
+        <fieldset>
+          <legend>Coming with you, without a phone</legend>
+          <div class="slots" id="slots"><input type="text" maxlength="40" aria-label="First person with you" autocomplete="off"><input type="text" maxlength="40" aria-label="Second person with you" autocomplete="off"><input type="text" maxlength="40" aria-label="Third person with you" autocomplete="off"></div>
+          <p class="small">A child or a grandparent, for example. They can share costs.</p>
+        </fieldset>
+        <div class="acts"><button type="submit">Save</button><button class="ghost cancel" type="button">Cancel</button></div>
+        <details id="leave-ask"><summary>Remove me from the trip</summary><p>Your stops and costs go too.<span id="leave-trip" hidden> So do the trip name and dates: nobody else has saved anything since they were set.</span></p><button class="ghost" id="leave" type="button">Yes, remove me</button></details>
+      </form>
+    </div>
+  </header>
+
+  <div class="tabs" role="tablist" aria-label="Trip">
+    <button type="button" role="tab" id="tab-plan" aria-controls="plan" aria-selected="true">Plan</button>
+    <button type="button" role="tab" id="tab-costs" aria-controls="costs" aria-selected="false" tabindex="-1">Costs</button>
+  </div>
+
+  <div class="cols" id="cols" data-tab="0">
+    <section id="plan" role="tabpanel" aria-labelledby="tab-plan">
+      <div class="head"><h2>Plan</h2><p class="small" id="stops-line"></p><button type="button" data-open="stop-form" disabled>Add a stop</button></div>
+      <form class="card sheet" id="stop-form" novalidate hidden>
+        <div class="field"><label for="stop-text">What</label><input id="stop-text" type="text" maxlength="80" autocomplete="off"></div>
+        <div class="pair">
+          <div class="field"><label for="stop-day">Day</label><select id="stop-day"></select></div>
+          <div class="field"><label for="stop-time">Time (optional)</label><input id="stop-time" type="time"></div>
+        </div>
+        <div class="acts"><button type="submit">Save stop</button><button class="ghost cancel" type="button">Cancel</button></div>
+      </form>
+      <p class="small hint" id="sample-plan" hidden>This is an example plan. You can hide it in <b>Edit trip</b>.</p>
+      <ol class="days" id="days"></ol>
+    </section>
+
+    <section id="costs" role="tabpanel" aria-labelledby="tab-costs">
+      <div class="head"><h2>Costs</h2><p class="small" id="total"></p><button type="button" data-open="cost-form" disabled>Add a cost</button></div>
+      <form class="card sheet" id="cost-form" novalidate hidden>
+        <div class="field"><label for="cost-text">What did you pay for?</label><input id="cost-text" type="text" maxlength="60" autocomplete="off"></div>
+        <div class="field"><label for="cost-sum">Amount in <span id="currency"></span></label><input id="cost-sum" type="text" inputmode="decimal" maxlength="14" autocomplete="off"></div>
+        <fieldset><legend>Split between</legend><div class="ticks" id="cost-with"></div></fieldset>
+        <div class="acts"><button type="submit">Save cost</button><button class="ghost cancel" type="button">Cancel</button></div>
+      </form>
+      <p class="small hint" id="sample-costs" hidden>Example costs. They go away when somebody adds a real one.</p>
+      <div class="card">
+        <h3>Who pays whom <span class="tag" id="pays-tag" hidden>Example</span></h3>
+        <ul id="pays"></ul>
+        <p id="settled"></p>
+        <p class="small" id="payback">Paid somebody back? Add it as a cost for just that person.</p>
+      </div>
+      <div class="card" id="bars-box"><h3>Balances</h3><ul id="bars"></ul></div>
+      <div class="card" id="bills-box"><h3>All costs</h3><ul id="bills"></ul></div>
+    </section>
+  </div>
+
+  <template id="chip-row"><li class="chip"><i class="av" aria-hidden="true"></i><span class="name"></span> <span class="tag" hidden>Example</span></li></template>
+  <template id="day-row"><li class="day card"><h3><span class="num" aria-hidden="true"></span><span><span class="label"></span> <small></small></span></h3><ol class="stops"></ol></li></template>
+  <template id="stop-row"><li class="stop"><span class="at"></span> <b class="x"></b> <p class="who"><span class="avs" aria-hidden="true"></span><span class="count"><b class="n">0</b> in</span> <span class="names"></span></p><button class="in" type="button"><i aria-hidden="true"></i>I'm in</button><p class="own"><button class="ghost tiny edit" type="button">Edit</button><button class="ghost tiny drop" type="button">Remove</button></p></li></template>
+  <template id="pay-row"><li class="pay"><span class="way"><span class="end"><i class="av" aria-hidden="true"></i><span class="from"></span></span><svg width="22" height="12" viewBox="0 0 22 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 6h19M15 1l5 5-5 5"/></svg><span class="sr"> pays </span><span class="end"><i class="av" aria-hidden="true"></i><span class="to"></span></span></span> <b class="sum"></b></li></template>
+  <template id="bar-row"><li class="bar"><span class="name"></span> <span class="track" aria-hidden="true"><i></i></span><b class="sum"></b></li></template>
+  <template id="cost-row"><li class="cost"><span><b class="x"></b> <span class="tag" hidden>Example</span></span> <b class="sum"></b> <p class="small for"></p><p class="own"><button class="ghost tiny edit" type="button">Edit</button><button class="ghost tiny drop" type="button">Remove</button></p></li></template>
+  <template id="owner-row"><li><span><b></b><small></small></span><button type="button">Remove</button></li></template>
+  <template id="tick-row"><label class="check"><input type="checkbox"><span class="name"></span></label></template>
+
+  <section id="owner-box" aria-labelledby="owner-h" hidden>
+    <p class="only-you">Only you</p>
+    <h2 id="owner-h">Everybody's entries <small>Only you, the page's owner, see this.</small></h2>
+    <p class="small" id="owner-none">Nobody has joined yet.</p>
+    <ul id="owner-list"></ul>
+    <button id="owner-more" type="button" hidden>Show more</button>
+    <p class="status" id="owner-status" role="status" aria-live="polite"></p>
+  </section>
+
+  <footer>
+    <p id="privacy">What you enter is saved on BrewPage and can be read by this page's author.</p>
+    <p>Made with a BrewPage template. Make your own: <a href="https://brewpage.app/templates" target="_blank" rel="noopener">brewpage.app/templates</a></p>
+  </footer>
+</main>
+
+<!-- The trip: the author edits this block. A stop: d = day number, t = 24 h time, x = text; keep each id, give a new stop a new id.
+     For a real plan set "example" to false: "people", "costs" and "in" are only the sample ("a" = amount in cents) and then stay unused. -->
+<script type="application/json" id="trip">{
+"title":"Long weekend in Marisol Bay","start":"2027-05-14","days":3,"currency":"EUR","example":true,
+"stops":[
+{"id":"s1","d":1,"t":"15:00","x":"Check in at the blue house","in":["p1","p2","p3"]},
+{"id":"s2","d":1,"t":"18:30","x":"Sunset on the pier","in":["p1","p3"]},
+{"id":"s3","d":2,"t":"09:30","x":"Boat to the lighthouse","in":["p1","p2","p3"]},
+{"id":"s4","d":2,"t":"13:00","x":"Picnic on the long beach","in":["p2","p3"]},
+{"id":"s5","d":2,"t":"20:00","x":"Grill night in the garden","in":["p1","p2","p3"]},
+{"id":"s6","d":3,"t":"10:00","x":"Sunday market","in":["p1"]},
+{"id":"s7","d":3,"t":"12:30","x":"Train home","in":["p1","p2","p3"]}
+],
+"people":[{"id":"p1","name":"Mia"},{"id":"p2","name":"Tomás"},{"id":"p3","name":"Priya"}],
+"costs":[
+{"id":"c1","x":"Groceries","a":9000,"by":"p1","w":["p1","p2","p3"]},
+{"id":"c2","x":"Boat tickets","a":3000,"by":"p2","w":["p1","p2","p3"]},
+{"id":"c3","x":"Ice cream","a":1000,"by":"p3","w":["p1","p3"]}
+]}</script>
+<script type="application/json" id="bp-template-state">{"collections":{"trip":{"mode":"shared","maxDocsPerVisitor":1,"choices":{"tick":["0","1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30","31"]}}}}</script>
+<script>
+// Notice, error line, marks: each status text slides in at the top and leaves ("Saving..." waits); oops() also keeps an error
+// in flow after the control that failed; bump() floats "+n" / "−n", fly() any mark; hold() keeps an own write's marks for its answer.
+const still = window.matchMedia("(prefers-reduced-motion: reduce)"), errLine = document.createElement("span");
+let held = null, holds = 0, edits = [];
+function fly(c, text, kind) {
+  if (still.matches || !text) return;
+  const m = document.createElement("span");
+  m.className = "fly " + kind; m.dataset.t = text; m.setAttribute("aria-hidden", "true");
+  ["animationend", "animationcancel"].forEach((e) => m.addEventListener(e, () => m.remove()));
+  c.append(m);
+}
+function bump(c, d, dp = 0) {
+  if (held) return void held.set(c, [(held.has(c) ? held.get(c)[0] : 0) + d, dp]);
+  d = +d.toFixed(dp);
+  if (d) fly(c, (d > 0 ? "+" : "−") + Math.abs(d), d > 0 ? "up" : "down");
+}
+// Repaints during an own write move numbers only; once it is saved the net moves fly, and `at` (an edit) says "changed".
+async function hold(p, at) {
+  held = held || new Map(); holds++;
+  try { const r = await p; if (at) edits.push(at); return r; }
+  finally {
+    if (!--holds) { const h = held, e = edits; held = null; edits = []; h.forEach((v, c) => e.includes(c) || bump(c, ...v)); e.forEach((c) => fly(c, "changed", "edit")); }
+  }
+}
+function oops(text, at) { errLine.textContent = text; at.after(errLine); document.getElementById("status").textContent = text; }
+{
+  const t = document.getElementById("status");
+  let h = 0;
+  errLine.className = "err";
+  new MutationObserver(() => {
+    clearTimeout(h); t.classList.toggle("show", !!t.textContent);
+    if (t.textContent !== errLine.textContent) errLine.remove();
+    if (!t.textContent.endsWith("...")) h = setTimeout(() => t.classList.remove("show"), 2600);
+  }).observe(t, { childList: true, characterData: true, subtree: true });
+  document.addEventListener("input", () => errLine.remove());
+}
+</script>
+<script>
+// The trip as plain data, no page here. Money is whole minor units (cents), never a float.
+const MAX = { days: 60, stops: 20, costs: 40 }, ID = /^[\w-]{1,64}$/, PERSON = /^[\w-]{1,64}(\+[0-2])?$/;
+const like = (re, x) => typeof x === "string" && re.test(x), obj = (x) => (x && typeof x === "object" ? x : {});
+const txt = (x, n) => (typeof x === "string" ? x.trim().slice(0, n) : "");
+const int = (x, hi) => (Number.isSafeInteger(x) && x > 0 && x <= hi ? x : 0);
+const list = (x, n, read) => (Array.isArray(x) ? x.slice(0, n).map(read).filter(Boolean) : []);
+function dateOf(x) {
+  const d = new Date(like(/^\d{4}-\d\d-\d\d$/, x) ? x + "T00:00:00Z" : NaN);
+  return !isNaN(d) && d.toISOString().startsWith(x) ? x : "";
+}
+// Saved entries and the author's block pass the same readers: a bad row is dropped, texts are cut to their limit.
+function stopOf(s) {
+  const { id, d, t, x } = obj(s);
+  return like(ID, id) && int(d, MAX.days) && txt(x, 80) && { id, d, t: like(/^([01]\d|2[0-3]):[0-5]\d$/, t) ? t : "", x: txt(x, 80) };
+}
+function costOf(c) {
+  const { id, x, a, w } = obj(c), who = [...new Set(list(w, 200, (p) => like(PERSON, p) && p))];
+  return like(ID, id) && txt(x, 60) && int(a, 1e12) && who.length > 0 && { id, x: txt(x, 60), a, w: who };
+}
+function aboutOf(b) {
+  const { title, start, days, clear, at } = obj(b);
+  return int(at, Infinity) ? { title: txt(title, 60), start: dateOf(start), days: int(days, MAX.days) || 1, clear: clear === true, at } : null;
+}
+function entryOf(v) {
+  const e = obj(v);
+  return { name: txt(e.name, 40), plus: Array.isArray(e.plus) ? e.plus.slice(0, 3).map((n) => txt(n, 40)) : [], stops: list(e.stops, MAX.stops, stopOf),
+    in: list(e.in, 300, (id) => like(ID, id) && id), paid: list(e.paid, MAX.costs, costOf), about: aboutOf(e.about) };
+}
+function planOf(text) {
+  let b = null;
+  try { b = JSON.parse(text); } catch (e) { /* unreadable: an empty plan, `ok` says so */ }
+  const p = obj(b);
+  return { ok: !!b, title: txt(p.title, 120) || "Our trip", start: dateOf(p.start), days: int(p.days, MAX.days) || 1, currency: txt(p.currency, 12) || "EUR", example: p.example === true,
+    stops: list(p.stops, 200, (s) => stopOf(s) && { ...stopOf(s), in: list(s.in, 50, String) }),
+    people: list(p.people, 50, (x) => like(ID, obj(x).id) && { id: x.id, name: txt(x.name, 40) || "Someone", sample: true }),
+    costs: list(p.costs, 50, (c) => costOf(c) && { ...costOf(c), by: String(c.by) }) };
+}
+// 10000 for 3 -> 3334, 3333, 3333: the first people take the odd cents.
+const split = (a, n) => Array.from({ length: n }, (_, i) => Math.floor(a / n) + (i < a % n ? 1 : 0));
+function balances(costs) {
+  const sum = new Map(), add = (id, n) => sum.set(id, (sum.get(id) || 0) + n);
+  for (const c of costs) { add(c.by, c.a); split(c.a, c.w.length).forEach((n, i) => add(c.w[i], -n)); }
+  return sum;
+}
+// The largest debtor pays the largest creditor until everyone is at zero; equal sums go by id.
+function settle(sum) {
+  const left = new Map(sum), out = [];
+  for (;;) {
+    const by = [...left].filter(([, n]) => n).sort((a, b) => a[1] - b[1] || (a[0] < b[0] ? -1 : 1));
+    if (!by.length) return out;
+    const [from, owes] = by[0], top = by[by.length - 1][1], [to] = by.find(([, n]) => n === top), a = Math.min(-owes, top);
+    out.push({ from, to, a }); left.set(from, owes + a); left.set(to, top - a);
+  }
+}
+// "24.50" or "24,50" -> 2450; 0 = not an amount. "1,500" is refused in cents, never read as 1.50.
+function amountOf(text, digits) {
+  const [ok, whole, part = ""] = /^(\d{0,9})(?:[.,](\d*))?$/.exec(text.trim()) || [];
+  return ok && part.length <= digits ? Number(whole + part.padEnd(digits, "0")) : 0;
+}
+// Decimals from ISO 4217, never from the browser: they disagree (HUF 0 or 2), and a saved amount counts in this unit.
+const digitsOf = (c) => (/^(BIF|CLP|DJF|GNF|ISK|JPY|KMF|KRW|PYG|RWF|UGX|UYI|VND|VUV|XAF|XOF|XPF)$/i.test(c) ? 0 : /^(BHD|IQD|JOD|KWD|LYD|OMR|TND)$/i.test(c) ? 3 : 2);
+// The newest change of the trip itself; equal times go to the higher id.
+const latest = (entries) => entries.filter((e) => e.about).sort((a, b) => b.about.at - a.about.at || (a.id < b.id ? 1 : -1)).map((e) => e.about)[0] || null;
+// Everybody's entries [{ id, mine, ...entryOf() }] over the author's plan. Sample people and costs leave with the first real cost: no sum mixes them.
+function tripOf(plan, entries) {
+  const about = latest(entries), { start, days } = about || plan;
+  const clear = plan.example && !!about && about.clear, sample = plan.example && !clear && !entries.some((e) => e.paid.length), cast = sample ? plan.people : [];
+  const people = entries.flatMap((e) => [{ id: e.id, name: e.name || "Someone", mine: e.mine }, ...e.plus.map((name, i) => ({ id: e.id + "+" + i, name, by: e.name })).filter((p) => p.name)]);
+  const all = (field) => entries.flatMap((e) => e[field].map((x) => ({ ...x, by: e.id, mine: e.mine, key: e.id + " " + x.id })));
+  const joined = (s) => cast.filter((p) => s.in && s.in.includes(p.id)).concat(entries.filter((e) => e.in.includes(s.id))).map((p) => p.id);
+  const when = (s) => String(s.d).padStart(2, "0") + (s.t || "any");
+  const stops = (clear ? [] : plan.stops.map((s, i) => ({ ...s, key: i + " " + s.id })).filter((s) => !plan.example || s.d <= days)).concat(all("stops"))
+    .map((s) => ({ ...s, in: joined(s) })).sort((a, b) => (when(a) < when(b) ? -1 : when(a) > when(b) ? 1 : 0));
+  const costs = sample ? plan.costs.map((c, i) => ({ ...c, key: i + " " + c.id })) : all("paid"), sum = balances(costs);
+  return { title: (about && about.title) || plan.title, start, days, shown: Math.max(days, ...stops.map((s) => s.d)), clear, sample, at: about ? about.at : 0,
+    cast, people, names: new Map(cast.concat(people).map((p) => [p.id, p])), stops, costs, sum, pays: settle(sum) };
+}
+</script>
+<script>
+// The view: everything on screen is painted from tripOf(); texts go in through textContent only.
+const $ = (id) => document.getElementById(id), status = $("status"), LANG = document.documentElement.lang || "en", KEY = "trip-planner:" + location.pathname;
+const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
+const PLAN = planOf($("trip").textContent), DIGITS = digitsOf(PLAN.currency);
+const figures = (more) => { const f = new Intl.NumberFormat(LANG, { numberingSystem: "latn", minimumFractionDigits: DIGITS, maximumFractionDigits: DIGITS, ...more }); return (n) => f.format(n / 10 ** DIGITS); };
+const money = figures(), signed = figures({ signDisplay: "exceptZero" }), typed = figures({ useGrouping: false }), plural = (n, w) => n + " " + w + (n === 1 ? "" : "s");
+// The visitor's own entry `me` sits at `myAt` among the others, so order and colours are the same for everybody.
+let me = entryOf(null), myId = "", myAt = 0, others = [], view = {}, calm = true, ready = false;
+// Somebody whose entry is gone keeps a place in the old bills.
+const nameOf = (id) => { const p = view.names.get(id); return p ? p.name + (p.mine ? " (you)" : "") : "Left the trip"; };
+const day = (n, more) => (view.start ? new Intl.DateTimeFormat(LANG, { weekday: "short", month: "short", day: "numeric", timeZone: "UTC", ...more }).format(Date.parse(view.start) + (n - 1) * 864e5) : "");
+function face(e, id) {
+  const p = view.names.get(id);
+  e.className = "av c" + [...view.names.keys()].indexOf(id) % 6; e.textContent = p ? [...p.name][0].toUpperCase() : "–";
+  return e;
+}
+// Keyed rows: a row keeps its element, so focus, an open form and a flying mark survive a repaint.
+function rows(ul, tpl, items, paint) {
+  const had = new Map([...ul.children].map((e) => [e.item.key, e])), focus = document.activeElement;
+  const next = items.map((x) => {
+    const old = had.get(x.key), e = old || $(tpl).content.firstElementChild.cloneNode(true);
+    e.item = x; e.dataset.id = x.id || ""; paint((s) => e.querySelector(s), x, e, !old);
+    return e;
+  });
+  if (next.length === ul.children.length && next.every((e, i) => e === ul.children[i])) return;
+  ul.replaceChildren(...next);
+  if (ul.contains(focus)) focus.focus({ preventScroll: true });
+}
+// Tints a changed row once.
+const hit = (e) => e && !still.matches && e.animate([{ background: "var(--ok)" }, {}], { duration: 1800, easing: "ease-out" });
+// Edit and Remove only on the visitor's own rows.
+function own(q, x) {
+  q(".x").textContent = x.x; q(".own").hidden = !x.mine;
+  q(".edit").setAttribute("aria-label", "Edit " + x.x); q(".drop").setAttribute("aria-label", "Remove " + x.x);
+}
+function paintStop(q, s, e, fresh) {
+  const n = q(".n"), b = q(".in");
+  if (!fresh && !calm && n.offsetParent) bump(n, s.in.length - n.firstChild.nodeValue);
+  n.firstChild.nodeValue = s.in.length; q(".at").textContent = s.t || "Any time";
+  q(".avs").replaceChildren(...s.in.slice(0, 5).map((id) => face(el("i"), id))); q(".names").textContent = s.in.map(nameOf).join(", ");
+  b.setAttribute("aria-pressed", s.in.includes(myId)); b.setAttribute("aria-label", "I'm in: " + s.x); b.disabled = !ready;
+  own(q, s);
+}
+function paintPlan() {
+  $("stops-line").textContent = view.stops.length ? plural(view.stops.length, "stop") : "No stops yet. Add the first one.";
+  $("sample-plan").hidden = !PLAN.example || view.clear;
+  rows($("days"), "day-row", Array.from({ length: view.shown }, (_, i) => ({ key: i + 1 })), (q, { key }) => {
+    const stops = view.stops.filter((s) => s.d === key);
+    q(".num").textContent = key; q(".label").textContent = "Day " + key; q("small").textContent = [day(key), stops.length ? "" : "nothing planned yet"].filter(Boolean).join(" · ");
+    rows(q(".stops"), "stop-row", stops, paintStop);
+  });
+}
+function paintCosts() {
+  const any = view.costs.length > 0, open = view.pays.length > 0, top = Math.max(...[...view.sum.values()].map(Math.abs));
+  $("total").textContent = any ? money(view.costs.reduce((a, c) => a + c.a, 0)) + " " + PLAN.currency + " in all" : "Amounts in " + PLAN.currency;
+  $("settled").textContent = any ? "All settled. Nobody owes anything." : "No costs yet. Add the first one and the split appears here.";
+  $("settled").hidden = open; $("settled").classList.toggle("done", any);
+  $("sample-costs").hidden = $("pays-tag").hidden = !view.sample || !any; $("payback").hidden = !open || view.sample; $("bars-box").hidden = $("bills-box").hidden = !any;
+  rows($("pays"), "pay-row", view.pays.map((p) => ({ ...p, key: p.from + " " + p.to })), (q, p, e, fresh) => {
+    const sum = q(".sum"), was = sum.textContent;
+    for (const end of ["from", "to"]) { const name = q("." + end); name.textContent = nameOf(p[end]); face(name.previousElementSibling, p[end]); }
+    sum.textContent = money(p.a);
+    e.classList.toggle("mine", p.from === myId || p.to === myId);
+    if (!fresh && was !== sum.textContent) hit(e);
+  });
+  rows($("bars"), "bar-row", [...view.sum].map(([key, n]) => ({ key, n })), (q, { key, n }, e) => {
+    q(".name").textContent = nameOf(key); q(".sum").textContent = signed(n);
+    e.classList.toggle("minus", n < 0); q(".track i").style.setProperty("--w", Math.abs(n) / (top || 1));
+  });
+  rows($("bills"), "cost-row", view.costs, (q, c) => {
+    own(q, c); q(".sum").textContent = money(c.a); q(".tag").hidden = !view.sample;
+    q(".for").textContent = "Paid by " + nameOf(c.by) + ", for " + c.w.map(nameOf).join(", ");
+  });
+}
+function render() {
+  const { sample } = view;
+  view = tripOf(PLAN, myId ? [...others.slice(0, myAt), { id: myId, mine: true, ...me }, ...others.slice(myAt)] : others);
+  calm = !ready || sample !== view.sample; // the first paint and the example people leaving move no marks
+  const here = view.people.concat(view.cast);
+  $("title").textContent = view.title; $("length").textContent = plural(view.days, "day");
+  $("dates").textContent = (view.start && view.days > 1 ? day(1) + " – " : "") + day(view.days, { year: "numeric" });
+  $("join").hidden = myId !== ""; $("me-edit").hidden = !myId; $("leave-trip").hidden = !me.about || others.some((e) => e.about && e.about.at >= me.about.at);
+  $("party-line").textContent = here.length ? "Who's coming" : "Nobody has joined yet. Be the first.";
+  rows($("people"), "chip-row", here.map((p) => ({ ...p, key: p.id })), (q, p, e) => {
+    face(q(".av"), p.id); q(".name").textContent = nameOf(p.id) + (p.by ? ", with " + p.by : ""); q(".tag").hidden = !p.sample;
+    e.classList.toggle("sample", !!p.sample); e.classList.toggle("mine", !!p.mine);
+  });
+  paintPlan(); paintCosts();
+  if (!$("cost-form").hidden) paintTicks();
+}
+</script>
+<script>
+// Forms: a new stop or cost opens under its button, an edit inside its row; act() in the last script saves.
+const FORMS = ["trip-form", "me-form", "stop-form", "cost-form"].map($), HOME = FORMS.map((f) => f.previousElementSibling), SLOTS = [...$("slots").children];
+const uid = () => "k" + Math.random().toString(36).slice(2, 9), swap = (all, x) => (all.some((y) => y.id === x.id) ? all.map((y) => (y.id === x.id ? x : y)) : all.concat(x)), including = (all, id) => [...new Set(all).add(id)];
+let editing = null, opener = null, fresh = "";
+function close() {
+  const to = opener && !opener.hidden ? opener : $(myId ? "me-edit" : "who");
+  FORMS.forEach((f, i) => { f.hidden = true; HOME[i].after(f); });
+  to.focus({ preventScroll: true }); editing = opener = null;
+}
+function options(select, n, label, value) { select.replaceChildren(...Array.from({ length: n }, (_, i) => new Option(label(i + 1), i + 1))); select.value = value; }
+// Everybody is ticked for a new cost; an edit keeps the people it had, also one who left.
+function paintTicks() {
+  const ids = view.people.map((p) => p.id);
+  rows($("cost-with"), "tick-row", ids.concat(editing ? editing.w.filter((id) => !ids.includes(id)) : []).map((key) => ({ key })), (q, { key }, e, fresh) => {
+    q(".name").textContent = nameOf(key); if (fresh) q("input").checked = !editing || editing.w.includes(key);
+  });
+}
+const FILL = {
+  "trip-form"() {
+    $("trip-title").value = view.title; $("trip-start").value = view.start; options($("trip-days"), Math.max(14, view.days), String, view.days);
+    $("trip-clear").checked = view.clear; $("trip-clear-box").hidden = !PLAN.example;
+  },
+  "me-form"() { $("my-name").value = me.name; SLOTS.forEach((s, i) => { s.value = me.plus[i] || ""; }); $("leave-ask").open = false; },
+  "stop-form"({ d = 1, t = "", x = "" }) { options($("stop-day"), view.shown, (n) => "Day " + n + (view.start && ", " + day(n)), d); $("stop-time").value = t; $("stop-text").value = x; },
+  "cost-form"({ x = "", a = 0 }) { $("cost-text").value = x; $("cost-sum").value = a ? typed(a) : ""; $("cost-with").replaceChildren(); paintTicks(); }
+};
+// Everything but reading needs a name; one that is typed already joins on the way.
+async function named(at) {
+  if (myId) return true;
+  if (txt($("who").value, 40)) return SAVE.join($("join"));
+  $("who").focus(); oops("Add your name first.", at);
+}
+async function open(form, from, row) {
+  if (!(await named(from.parentElement))) return;
+  close(); opener = from; fresh = uid(); // one id per opened form: a repeated save never adds a row twice
+  if (row) { editing = row.item; row.append(form); }
+  FILL[form.id](editing || {}); form.hidden = false; form.querySelector("input").focus();
+}
+function fault(id, text) { const at = $(id).closest(".field"); oops(text, at.closest(".line") || at); $(id).focus(); }
+// The form closes and the saved row tints only once the change is saved, so a failed save keeps what was typed;
+// a form opened meanwhile (another `fresh`) stays open.
+async function submit(form, change, text, id, b = form.querySelector("[type=submit]")) {
+  const opened = fresh;
+  b.disabled = true;
+  const ok = await act(change, text, b.parentElement);
+  b.disabled = false;
+  if (ok) { if (fresh === opened) close(); hit(id && document.querySelector('li[data-id="' + id + '"]')); }
+  return ok;
+}
+const SAVE = {
+  join(form) {
+    const name = txt($("who").value, 40);
+    return name ? submit(form, (e) => ({ ...e, name }), "Welcome, " + name + "!") : fault("who", "Add your name first.");
+  },
+  "trip-form"(form) {
+    const title = $("trip-title").value.trim(), about = { title: title === PLAN.title ? "" : title, start: $("trip-start").value, days: Number($("trip-days").value), clear: $("trip-clear").checked, at: Math.max(Date.now(), view.at + 1) };
+    submit(form, (e) => ({ ...e, about }), "Saved: the trip.");
+  },
+  // A bill names "<entry id>+<slot>", so slots never shift and one that a bill names stays taken.
+  "me-form"(form) {
+    const name = txt($("my-name").value, 40), plus = SLOTS.map((s) => txt(s.value, 40)), kept = plus.findIndex((p, i) => !p && me.plus[i] && view.costs.some((c) => c.w.includes(myId + "+" + i)));
+    if (!name) return fault("my-name", "Write your name.");
+    if (kept >= 0) { SLOTS[kept].focus(); return oops(me.plus[kept] + " is part of a cost, so this name can change but not go.", $("slots")); }
+    submit(form, (e) => ({ ...e, name, plus }), "Saved: " + [name, ...plus].filter(Boolean).join(", ") + ".");
+  },
+  "stop-form"(form) {
+    const isNew = !editing, s = stopOf({ id: isNew ? fresh : editing.id, d: Number($("stop-day").value), t: $("stop-time").value, x: $("stop-text").value });
+    if (!s) return fault("stop-text", "Write what you want to do.");
+    if (isNew && me.stops.length >= MAX.stops) return fault("stop-text", "One person can add up to " + MAX.stops + " stops.");
+    submit(form, (e) => ({ ...e, stops: swap(e.stops, s), in: isNew ? including(e.in, s.id) : e.in }), "Saved: " + s.x + ".", s.id);
+  },
+  "cost-form"(form) {
+    const x = txt($("cost-text").value, 60), a = amountOf($("cost-sum").value, DIGITS), w = [...$("cost-with").children].filter((t) => t.querySelector("input").checked).map((t) => t.item.key), id = editing ? editing.id : fresh;
+    if (!x) return fault("cost-text", "Write what it was for.");
+    if (!a) return fault("cost-sum", "Write an amount like " + typed(2450) + ".");
+    if (!w.length) return oops("Tick at least one person.", $("cost-with"));
+    if (!editing && me.paid.length >= MAX.costs) return fault("cost-text", "One person can add up to " + MAX.costs + " costs.");
+    submit(form, (e) => ({ ...e, paid: swap(e.paid, { id, x, a, w }) }), "Saved: " + x + ", " + money(a) + ".", id);
+  }
+};
+Object.keys(SAVE).forEach((id) => $(id).addEventListener("submit", (e) => { e.preventDefault(); SAVE[id](e.target); }));
+document.querySelectorAll("[data-open]").forEach((b) => b.addEventListener("click", () => open($(b.dataset.open), b)));
+document.querySelectorAll(".cancel").forEach((b) => b.addEventListener("click", close));
+$("leave").addEventListener("click", (e) => submit($("me-form"), () => entryOf(null), "You are off the trip.", "", e.currentTarget));
+// One listener for the stops and the bills: "I'm in" paints at once, Remove waits for its answer.
+$("cols").addEventListener("click", async (e) => {
+  const b = e.target.closest(".in, .edit, .drop"), row = b && b.closest("li");
+  if (!row) return;
+  const { id, x, a } = row.item, form = a ? "cost-form" : "stop-form", field = a ? "paid" : "stops";
+  if (b.matches(".edit")) return open($(form), b, row);
+  if (b.matches(".in")) {
+    if (!(await named(b))) return;
+    const on = me.in.includes(id);
+    return act((m) => ({ ...m, in: on ? m.in.filter((y) => y !== id) : including(m.in, id) }), (on ? "You're out: " : "You're in: ") + x + ".", b, true);
+  }
+  b.disabled = true;
+  if (await act((m) => ({ ...m, [field]: m[field].filter((y) => y.id !== id) }), "Removed: " + x + ".", b.parentElement)) document.querySelector('[data-open="' + form + '"]').focus();
+  b.disabled = false;
+});
+const TABS = [$("tab-plan"), $("tab-costs")];
+function tab(i) { TABS.forEach((b, j) => { b.setAttribute("aria-selected", i === j); b.tabIndex = i === j ? 0 : -1; }); $("cols").dataset.tab = i; TABS[i].focus(); }
+TABS.forEach((b, i) => { b.addEventListener("click", () => tab(i)); b.addEventListener("keydown", (e) => { if (/^Arrow(Left|Right)$/.test(e.key)) tab(1 - i); }); });
+$("currency").textContent = PLAN.currency;
+</script>
+<script>
+// Page data: shared list "trip", one entry per person (key "me"; its id is the person), a new tick per save. Everybody writes only their own.
+const note = $("note"), OFF = "Saving on BrewPage is not available here right now, so your trip is saved for this browser only.";
+const plain = (e) => (e && e.message) || "Something went wrong and this wasn't saved. Please try again.";
+// One past the tick of the own stored entry, so the counts move with every save; a first save starts anywhere.
+const nextTick = (was) => String(((was ? was.tick | 0 : Math.random() * 32) + 1) & 31);
+let trip = null, live = false, mem = false, sig = null, saves = [], saved = me, waiting = [], queued = null, chain = Promise.resolve();
+function go() { ready = true; $("app").classList.remove("wait"); document.querySelectorAll("[data-open], #join button").forEach((b) => (b.disabled = false)); render(); }
+// A change is a function of the entry: it runs on the shown one at once and again on the stored one, which another tab may have saved.
+const replay = (entry, changes) => changes.reduce((e, change) => change(e), entry);
+function put(change) {
+  waiting.push(change); me = change(me);
+  if (!queued) { queued = chain.then(write); chain = queued.catch(() => {}); }
+  return queued;
+}
+// Changes made before a save starts go out together; a failed save takes back only these.
+async function write() {
+  const changes = waiting;
+  waiting = []; queued = null;
+  try {
+    // No stored entry: the author or another device removed it, so only the name comes back, never the old stops and costs.
+    const was = trip && (await trip.get("me")), base = was ? entryOf(was) : trip ? { ...entryOf(null), name: saved.name } : saved, next = replay(base, changes);
+    if (!trip) keep(next);
+    else if (!next.name) { await trip.remove("me"); myId = ""; }
+    else {
+      next.about = latest([...others, { id: myId, ...next }]); // carried on, so the trip outlives the person who changed it
+      myId = (await trip.set("me", { ...next, tick: nextTick(was), v: 1 })).id; // the name first: the Data tab cuts long values
+    }
+    saved = next;
+    if (trip && !live) await counts();
+  } finally { me = replay(saved, waiting); render(); }
+}
+// Own change; `now` paints it before the answer. A failed save paints the saved state back and says why at `at`.
+async function act(change, text, at, now) {
+  const p = hold(put(change));
+  if (now) render();
+  status.textContent = "Saving...";
+  try { await p; status.textContent = mem ? "" : text; return true; }
+  catch (e) { oops(e && e.code === "too_large" ? "Your part of the trip is full. Remove a stop or a cost to add more." : plain(e), at); return false; }
+}
+// Everybody's entries; changes of the own one that still wait stay on top.
+async function sync() {
+  const docs = [];
+  let cursor;
+  do { const page = await trip.list({ order: "createdAt", limit: 100, cursor }); docs.push(...page); cursor = page.next; } while (cursor);
+  const mine = docs.find((d) => d.mine === true);
+  others = docs.filter((d) => d !== mine).map((d) => ({ id: d.id, ...entryOf(d.value) })); myAt = mine ? docs.indexOf(mine) : others.length;
+  saved = entryOf(mine && mine.value); me = replay(saved, waiting); myId = mine ? mine.id : "";
+  render();
+}
+// A failed read forgets the counts it came for, so the next poll asks again.
+function reread() { chain = chain.then(sync).then(() => { if (!$("owner-box").hidden) showOwner(); }).catch(() => { sig = ""; }); }
+// Every save sets a new tick, so the counts move on each one: then the entries are read again.
+function moved(st) {
+  const by = (st && st.by) || {}, s = Object.keys(by).sort().map((k) => k + ":" + by[k]).join();
+  if (sig !== null && s !== sig) reread();
+  sig = s;
+}
+async function counts() { try { moved(await trip.stats({ countBy: "tick" })); } catch (e) { /* the next change asks again */ } }
+function ago(iso) {
+  const m = Math.round((Date.now() - Date.parse(iso)) / 60000);
+  return m < 1 ? "just now" : m < 60 ? m + " min ago" : m < 1440 ? Math.round(m / 60) + " h ago" : new Date(iso).toLocaleDateString();
+}
+// Owner block: one row per person, counts only (never names or texts), each with Remove.
+async function showOwner(cursor) {
+  const st = $("owner-status"), more = $("owner-more");
+  if (cursor) st.textContent = "";
+  try {
+    const docs = await trip.list({ all: true, order: "createdAt", limit: 50, cursor });
+    saves = (cursor ? saves : []).concat(docs.map((d) => ({ ...d, key: d.id })));
+    more.hidden = !docs.next; more.onclick = () => showOwner(docs.next); $("owner-none").hidden = saves.length > 0;
+    rows($("owner-list"), "owner-row", saves, (q, d) => {
+      const { stops, paid } = entryOf(d.value), who = d.mine === true ? "You" : d.visitor ? "Visitor " + d.visitor.slice(0, 4).toUpperCase() : "Author", b = q("button");
+      q("b").textContent = who; q("small").textContent = plural(stops.length, "stop") + ", " + plural(paid.length, "cost") + ", " + ago(d.updatedAt); b.setAttribute("aria-label", "Remove the entry of " + who);
+      b.onclick = async () => {
+        b.disabled = true;
+        try { await trip.removeById(d.id); st.textContent = "Removed."; reread(); } catch (e) { oops(plain(e), b); b.disabled = false; }
+      };
+    });
+  } catch (e) { st.textContent = plain(e); }
+}
+// No Page data: the trip stays in this browser (in memory when its storage refuses) and the note says so.
+function keep(x) {
+  if (!mem) try { localStorage.setItem(KEY, JSON.stringify(x)); } catch (e) { throw new Error("This browser did not keep your change."); }
+  myId = x.name ? "me" : "";
+}
+function local(text, link) {
+  let raw = null;
+  $("app").classList.add("off");
+  try { raw = localStorage.getItem(KEY); } catch (e) { mem = true; }
+  try { me = saved = entryOf(JSON.parse(raw)); } catch (e) { /* unreadable: an empty entry */ }
+  myId = me.name ? "me" : "";
+  note.textContent = mem ? "Your trip is not saved here: it lasts until you reload." + (link ? " Open this page in its own tab to save it on BrewPage." : "") : text;
+  if (link) { const a = el("a", "", "Open it"); a.href = location.href; a.target = "_blank"; a.rel = "noopener"; note.append(" ", a); }
+  note.hidden = false; render(); go();
+}
+// The controls stay disabled until bp.state() answers and the entries are in, so nothing is saved over an unread one.
+async function start() {
+  if (!window.bp) return local(OFF);
+  const s = await bp.state();
+  if (!s) return bp.state.reason === "embedded" ? local("Your trip is saved for this browser only. Open this page in its own tab to save it on BrewPage.", true) : local(OFF);
+  trip = s.col("trip");
+  if (s.onRole) s.onRole((r) => { const own = r === "owner"; $("owner-strip").hidden = $("owner-box").hidden = !own; if (own) showOwner(); });
+  if (trip.onStats) { trip.onStats({ countBy: "tick" }, moved); live = true; } else await counts();
+  try { await sync(); go(); }
+  catch (e) { note.textContent = "The saved trip could not be read just now. Reload the page to try again."; note.hidden = false; $("app").classList.remove("wait"); }
+}
+$("app").classList.add("wait");
+if (!PLAN.ok) { note.textContent = "The plan on this page could not be read."; note.hidden = false; }
+render();
+start();
+</script>
+</body>
+</html>

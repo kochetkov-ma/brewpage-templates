@@ -1,0 +1,413 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Solar System Quiz</title>
+<script>if (self !== top) document.documentElement.classList.add("framed");</script>
+<script src="https://brewpage.app/js/state.js"></script>
+<style>
+:root {
+  color-scheme: light;
+  --bg: #f0f3fc; --card: #ffffff; --ink: #161c3d; --muted: #545d80; --line: #b9c2e2;
+  --accent: #3d4fc9; --accent-ink: #ffffff; --pick: #e6eafc; --ok: #1d6b3d; --ok-bg: #e3f4ea; --miss: #8a3b12; --miss-bg: #fdeee3; --note: #6b4a00; --note-bg: #fff3d6; --edit: #9a5800;
+  --space: #141a42; --space-far: #353a8c; --star: #f3f5ff; --star-soft: #c6ceef;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --bg: #0a0d1f; --card: #141932; --ink: #e8ecfb; --muted: #a5aecf; --line: #39426d;
+    --accent: #8ea2ff; --accent-ink: #0b1030; --pick: #20284f; --ok: #7fd6a2; --ok-bg: #12301f; --miss: #ffb48a; --miss-bg: #3a2116; --note: #ffd58a; --note-bg: #33270f; --edit: #ffc266;
+    --space: #161b45; --space-far: #30357f;
+  }
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+main { max-width: 640px; margin: 0 auto; padding: 2.5rem 1.25rem 3rem; }
+/* A window into space: the ringed planet keeps the top right corner, the words stay clear of it. */
+.hero { position: relative; overflow: hidden; margin-bottom: .75rem; padding: 1.5rem 1.25rem; border-radius: 18px; background: linear-gradient(115deg, var(--space) 45%, var(--space-far)); color: var(--star); }
+.sky { position: absolute; top: 0; right: 0; display: block; width: 100%; height: 8rem; overflow: visible; }
+h1 { position: relative; max-width: 11rem; margin: 0 0 .6rem; font: 800 clamp(1.7rem, 9vw, 2.1rem)/1.1 "Avenir Next", "Century Gothic", Futura, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; letter-spacing: -.015em; }
+.lead { position: relative; max-width: 26rem; margin: 0; color: var(--star-soft); text-wrap: pretty; }
+.star { fill: none; stroke: var(--star); stroke-width: 2.6; stroke-linecap: round; opacity: .85; }
+.star.far { stroke-width: 1.5; opacity: .6; }
+.ring { fill: none; stroke: #f6d59b; stroke-width: 7; stroke-linecap: round; }
+.warm { stop-color: #ffc27d; }
+.cool { stop-color: #e2607a; }
+.note { margin: 0 0 .75rem; padding: .6rem .8rem; border-radius: 10px; background: var(--note-bg); color: var(--note); font-size: .9rem; }
+.note a { color: inherit; padding-block: .6rem; }
+/* The name, every question and the send bar are cards of one grid; the wrapper of the questions draws no box. */
+form { display: grid; gap: .75rem; }
+#questions { display: contents; }
+.card, fieldset { min-width: 0; margin: 0; padding: .875rem 1rem 1rem; border: 1px solid var(--line); border-radius: 14px; background: var(--card); }
+label.name { display: block; margin-bottom: .6rem; font-weight: 600; }
+input[type=text] { width: 100%; min-height: 40px; font: inherit; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: .4rem .75rem; }
+fieldset { counter-increment: q; transition: border-color .3s; }
+legend { float: left; display: flex; gap: .6rem; width: 100%; padding: 0; margin: 0 0 .6rem; font-weight: 600; }
+/* The question's number; after sending a tick or a cross. */
+legend::before { content: counter(q); content: counter(q) / ""; flex: none; width: 1.5rem; height: 1.5rem; border-radius: 50%; background: var(--pick); color: var(--accent); font-size: .85rem; font-weight: 700; line-height: 1.5rem; text-align: center; }
+fieldset.ok { border-color: var(--ok); }
+fieldset.miss { border-color: var(--miss); }
+fieldset.ok legend::before { content: "\2713"; content: "\2713" / ""; background: var(--ok); color: var(--card); }
+fieldset.miss legend::before { content: "\00d7"; content: "\00d7" / ""; background: var(--miss); color: var(--card); font-size: 1.2rem; }
+/* Short answers share the row evenly; long ones wrap inside the card. */
+.opts { clear: both; display: flex; flex-wrap: wrap; gap: .5rem; }
+.opts label { position: relative; flex: 1 1 3.75rem; display: grid; place-items: center; min-height: 40px; padding: .25rem; border: 1px solid var(--line); border-radius: 10px; line-height: 1.25; text-align: center; transition: border-color .2s, transform .15s; }
+.opts label:hover { border-color: var(--accent); }
+.opts label:active { transform: scale(.97); }
+.opts input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
+.opts label:has(:checked) { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 600; forced-color-adjust: none; }
+.opts label:has(:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
+.miss .opts label:has(:checked) { background: var(--miss-bg); border-color: var(--miss); color: var(--miss); }
+.opts label.right { background: var(--ok-bg); border-color: var(--ok); color: var(--ok); font-weight: 600; }
+.res { margin: .5rem 0 0; color: var(--muted); font-size: .9rem; font-weight: 600; }
+.ok .res { color: var(--ok); }
+.miss .res { color: var(--miss); }
+input:focus-visible, button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.send { display: flex; align-items: center; gap: .75rem 1rem; flex-wrap: wrap; }
+/* Progress is a flight: --trip (0 to 1, the share of answers given) moves the rocket along its line to the planet. */
+.trip { flex: 1 1 100%; display: flex; align-items: center; gap: .75rem; }
+#progress { flex: none; margin: 0; color: var(--muted); font-size: .85rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+.route { --trip: 0; position: relative; flex: 1; height: 1.75rem; container-type: inline-size; }
+.route::before { content: ""; position: absolute; inset: calc(50% - 1px) 1.75rem auto 0; border-top: 2px dashed var(--line); }
+.route::after { content: ""; position: absolute; top: .25rem; right: 0; width: 1.25rem; height: 1.25rem; border-radius: 50%; background: linear-gradient(135deg, #ffc27d, #e2607a); }
+.rocket { position: absolute; top: .125rem; left: 0; width: 1.5rem; height: 1.5rem; fill: var(--accent); transform: translateX(calc((100cqw - 3rem) * var(--trip))); transition: transform .5s cubic-bezier(.3, .7, .3, 1); }
+.rocket .hull { fill: var(--card); }
+.rocket .flame { fill: #f08a3c; }
+button { font: inherit; font-weight: 600; border: 1px solid transparent; border-radius: 10px; padding: .4375rem 1.6rem; min-height: 40px; background: var(--accent); color: var(--accent-ink); cursor: pointer; transition: transform .15s; }
+button:not([disabled]):active { transform: scale(.97); }
+button[disabled] { opacity: .6; cursor: progress; }
+.small { flex: 1 1 16rem; margin: 0; font-size: .85rem; line-height: 1.4; color: var(--muted); }
+#result { display: flex; align-items: center; gap: .6rem; margin: .75rem 0 0; padding: .75rem 1rem; border-radius: 14px; background: var(--ok-bg); color: var(--ok); font-size: 1.1rem; font-weight: 700; animation: pop .4s cubic-bezier(.3, 1.5, .5, 1); }
+@keyframes pop { from { opacity: 0; transform: scale(.96); } }
+.tick { flex: none; display: grid; place-items: center; width: 1.5rem; height: 1.5rem; border-radius: 50%; background: var(--ok); color: var(--ok-bg); }
+.tick::before { content: ""; width: .35rem; height: .7rem; margin-top: -.15rem; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg); }
+/* People who took the quiz: a pill; +n / −n / "changed" float over it and vanish, taking no layout space. */
+.cnt { position: relative; padding: 0 .6rem; border: 1px solid var(--line); border-radius: 999px; background: var(--card); color: var(--muted); font-size: .85rem; font-weight: 700; line-height: 1.75; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.cnt.mine { background: var(--ok-bg); border-color: var(--ok); color: var(--ok); }
+.fly { position: absolute; left: 50%; bottom: 100%; font-size: .75rem; font-weight: 700; line-height: 1.2; white-space: nowrap; pointer-events: none; color: var(--ok); animation: fly .8s ease-out both; }
+.fly.down { top: 100%; bottom: auto; color: var(--muted); animation-name: sink; }
+.fly.edit { color: var(--edit); animation-duration: .9s; }
+.fly::before { content: attr(data-t); }
+@keyframes fly { from { opacity: 0; transform: translate(-50%, .15rem); } 25% { opacity: 1; } to { opacity: 0; transform: translate(-50%, -.6rem); } }
+@keyframes sink { from { opacity: 0; transform: translate(-50%, 0); } 25% { opacity: 1; } to { opacity: 0; transform: translate(-50%, .6rem); } }
+/* Notice at the top of the page: slides in, leaves on its own; never takes layout space. */
+.toast { position: fixed; z-index: 9; top: .75rem; left: 50%; width: max-content; max-width: calc(100% - 2rem); margin: 0; padding: .45rem 1rem; border-radius: 12px; background: var(--ink); color: var(--bg); font-size: .9rem; font-weight: 600; text-align: center; box-shadow: 0 4px 16px rgba(0, 0, 0, .2); pointer-events: none; opacity: 0; transform: translate(-50%, calc(-100% - 1rem)); transition: transform .3s ease, opacity .3s ease; }
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+/* An error also stays in flow right after the control that failed, until the next input or notice. */
+.err { display: block; padding: .4rem .75rem; border-radius: 10px; background: var(--note-bg); color: var(--note); font-size: .9rem; font-weight: 600; overflow-wrap: anywhere; }
+@media (prefers-reduced-motion: reduce) { .toast, .rocket, fieldset, .opts label, button { transition: none; } .fly { display: none; } #result { animation: none; } .opts label:active, button:not([disabled]):active { transform: none; } }
+#owner-box h2 { font-size: 1.1rem; margin: .5rem 0 .75rem; display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .5rem; }
+#owner-box h2 small { font-weight: 400; color: var(--muted); font-size: .85rem; }
+#owner-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 24rem), 1fr)); gap: .5rem; }
+#owner-list li { display: flex; align-items: center; gap: .75rem; padding: .5rem .5rem .5rem 1rem; background: var(--card); border: 1px solid var(--line); border-radius: 12px; overflow-wrap: anywhere; }
+#owner-list li > span { flex: 1; min-width: 0; }
+#owner-list small { display: block; font-size: .8rem; color: var(--muted); }
+#owner-box button { background: transparent; color: var(--ink); border: 1px solid var(--line); padding: .4375rem 1rem; }
+#owner-more { margin-top: .75rem; }
+.status { margin: .75rem 0 0; font-size: .9rem; color: var(--muted); }
+.status:empty { margin: 0; }
+footer { margin-top: 2.5rem; font-size: .85rem; color: var(--muted); text-align: center; }
+footer p { margin: 0; }
+/* 44 px tap target from inline padding: it never changes the line height. */
+footer a { color: inherit; padding-block: calc((44px - 1em) / 2); }
+/* From 560 px the title fits on one line, from 600 px the cards stand in pairs, from 860 px page and planet grow. */
+@media (min-width: 560px) { h1 { max-width: none; } }
+@media (min-width: 600px) {
+  form { grid-template-columns: 1fr 1fr; }
+  form > :is(.send, .err) { grid-column: 1 / -1; }
+}
+@media (min-width: 860px) {
+  main { max-width: 980px; }
+  .hero { padding: 2.75rem 2rem; }
+  .sky { height: 100%; }
+  h1 { font-size: 2.75rem; }
+  .trip { flex: 1 1 20rem; order: 1; }
+  .small { flex-basis: 100%; order: 2; }
+}
+/* Inside a frame below 760 px (html.framed, set by the first script): the same parts, tighter. */
+@media (max-width: 759.98px) {
+  :where(.framed) main { padding: 1rem .875rem; }
+  :where(.framed) .hero { padding: .875rem; margin-bottom: .5rem; }
+  :where(.framed) .sky { height: 4.5rem; }
+  :where(.framed) h1 { font-size: 1.4rem; margin-bottom: .4rem; }
+  :where(.framed) .lead { font-size: .9rem; line-height: 1.4; }
+  :where(.framed) form { gap: .4rem; }
+  :where(.framed) :is(.card, fieldset) { padding: .5rem .625rem .625rem; }
+  :where(.framed) :is(legend, label.name) { margin-bottom: .35rem; font-size: .9rem; }
+  :where(.framed) legend { gap: .4rem; }
+  :where(.framed) .opts { gap: .4rem; }
+  :where(.framed) .send { gap: .4rem .75rem; }
+  :where(.framed) #result { margin-top: .5rem; padding: .5rem .75rem; font-size: 1rem; }
+  :where(.framed) main > footer { margin-top: .75rem; font-size: .8rem; line-height: 1.45; }
+  :where(.framed) footer p { display: inline; }
+}
+/* Author view (role owner): the strip on top and the owner block are marked; visitors never get them. */
+#owner-strip { margin: 0 0 1.25rem; padding: .6rem .9rem; border-radius: 10px; background: var(--accent); color: var(--accent-ink); font-size: .9rem; text-align: left; }
+#owner-box { margin-top: 2rem; padding: 0 1rem 1rem; border: 2px solid var(--accent); border-radius: 14px; background: var(--card); background: color-mix(in srgb, var(--accent) 7%, var(--card)); text-align: left; }
+#owner-box .only-you { display: inline-block; margin: 1rem 0 0; padding: .15rem .6rem; border-radius: 999px; background: var(--accent); color: var(--accent-ink); font-size: .75rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
+</style>
+</head>
+<body>
+<main>
+  <p id="owner-strip" hidden><b>Author view:</b> you see everything visitors saved. Visitors never see the highlighted part.</p>
+  <header class="hero">
+    <svg class="sky" viewBox="0 0 300 160" preserveAspectRatio="xMaxYMid meet" aria-hidden="true">
+      <defs>
+        <linearGradient id="dawn" x2="1" y2="1"><stop class="warm" offset="0"/><stop class="cool" offset="1"/></linearGradient>
+        <clipPath id="disc"><circle cx="206" cy="82" r="46"/></clipPath>
+      </defs>
+      <path class="star" d="M132 24h0M276 26h0M282 140h0M104 122h0M-60 12h0M-130 20h0M-250 146h0M-340 16h0M-440 144h0"/>
+      <path class="star far" d="M70 16h0M124 148h0M170 14h0M240 150h0M4 10h0M-24 144h0M-92 8h0M-180 150h0M-210 12h0M-320 148h0M-400 10h0"/>
+      <g transform="rotate(-16 206 82)">
+        <ellipse class="ring" cx="206" cy="82" rx="86" ry="22"/>
+        <circle cx="206" cy="82" r="46" fill="url(#dawn)"/>
+        <path clip-path="url(#disc)" d="M150 56q56 18 112 0M150 104q56 18 112 0" fill="none" stroke="#fff" stroke-opacity=".28" stroke-width="9"/>
+        <path class="ring" d="M120 82A86 22 0 0 0 292 82"/>
+      </g>
+      <circle cx="112" cy="56" r="10" fill="#cfd6f4"/><path d="M109 53h0M115 59h0" stroke="#a5afd8" stroke-width="4" stroke-linecap="round"/>
+    </svg>
+    <h1>Solar System Quiz</h1>
+    <p class="lead">Five quick questions about the planets. Send your answers to see your score.</p>
+  </header>
+
+  <p class="note" id="note" hidden></p>
+  <p class="toast" id="status" role="status" aria-live="polite"></p>
+
+  <form id="quiz">
+    <div class="card">
+      <label class="name" for="name">Your first name or nickname</label>
+      <input type="text" id="name" maxlength="40" autocomplete="nickname" pattern=".*\S.*" title="A name, not only spaces" required>
+    </div>
+    <div id="questions"></div>
+    <div class="card send">
+      <div class="trip">
+        <p id="progress" aria-live="polite">0 of 5 answered</p>
+        <div class="route" id="route" aria-hidden="true"><svg class="rocket" viewBox="0 0 24 24"><path class="flame" d="M6 9.5 0 12l6 2.5z"/><path d="M5 8.5 2.5 4H7l4 3.5zM5 15.5 2.5 20H7l4-3.5zM5 7.5h9q6 .5 9 4.5q-3 4-9 4.5H5z"/><circle class="hull" cx="15" cy="12" r="2.3"/></svg></div>
+      </div>
+      <button id="send" type="submit" disabled>Send</button>
+      <span class="cnt" id="took" hidden></span>
+      <p class="small" id="keep">Your answers are saved, so you can come back and change them.</p>
+    </div>
+  </form>
+  <p id="result" role="status" hidden><span class="tick" aria-hidden="true"></span><span id="result-text"></span></p>
+
+  <section id="owner-box" aria-labelledby="owner-h" hidden>
+    <p class="only-you">Only you</p>
+    <h2 id="owner-h">Results <small>Only you, the page's owner, see this.</small></h2>
+    <ul id="owner-list"></ul>
+    <button id="owner-more" type="button" hidden>Show more</button>
+    <p class="status" id="owner-status" role="status" aria-live="polite"></p>
+  </section>
+
+  <footer>
+    <p id="privacy">What you enter is saved on BrewPage and can be read by this page's author.</p>
+    <p>Made with a BrewPage template. Make your own: <a href="https://brewpage.app/templates" target="_blank" rel="noopener">brewpage.app/templates</a></p>
+  </footer>
+</main>
+
+<script type="application/json" id="bp-template-state">{"collections":{"answers":{"mode":"private"}}}</script>
+<script>
+// Notice, error line, marks: each status text slides in at the top and leaves ("Saving..." waits); oops() also keeps an error
+// in flow after the control that failed; bump() floats "+n" / "−n", fly() any mark; hold() keeps an own write's marks for its answer.
+const still = window.matchMedia("(prefers-reduced-motion: reduce)"), errLine = document.createElement("span");
+let held = null, holds = 0, edits = [];
+function fly(c, text, kind) {
+  if (still.matches || !text) return;
+  const m = document.createElement("span");
+  m.className = "fly " + kind; m.dataset.t = text; m.setAttribute("aria-hidden", "true");
+  ["animationend", "animationcancel"].forEach((e) => m.addEventListener(e, () => m.remove()));
+  c.append(m);
+}
+function bump(c, d, dp = 0) {
+  if (held) return void held.set(c, [(held.has(c) ? held.get(c)[0] : 0) + d, dp]);
+  d = +d.toFixed(dp);
+  if (d) fly(c, (d > 0 ? "+" : "−") + Math.abs(d), d > 0 ? "up" : "down");
+}
+// Repaints during an own write move numbers only; once it is saved the net moves fly, and `at` (an edit) says "changed".
+async function hold(p, at) {
+  held = held || new Map(); holds++;
+  try { const r = await p; if (at) edits.push(at); return r; }
+  finally {
+    if (!--holds) { const h = held, e = edits; held = null; edits = []; h.forEach((v, c) => e.includes(c) || bump(c, ...v)); e.forEach((c) => fly(c, "changed", "edit")); }
+  }
+}
+function oops(text, at) { errLine.textContent = text; at.after(errLine); document.getElementById("status").textContent = text; }
+{
+  const t = document.getElementById("status");
+  let h = 0;
+  errLine.className = "err";
+  new MutationObserver(() => {
+    clearTimeout(h); t.classList.toggle("show", !!t.textContent);
+    if (t.textContent !== errLine.textContent) errLine.remove();
+    if (!t.textContent.endsWith("...")) h = setTimeout(() => t.classList.remove("show"), 2600);
+  }).observe(t, { childList: true, characterData: true, subtree: true });
+  document.addEventListener("input", () => errLine.remove());
+}
+</script>
+<script>
+// One row per question: id, text, options, the right one. Change them here; the page counts and scores whatever is listed.
+const QUESTIONS = [
+  ["q1", "Which planet is closest to the Sun?", ["Mercury", "Venus", "Mars"], "Mercury"],
+  ["q2", "Which planet is the largest?", ["Saturn", "Jupiter", "Neptune"], "Jupiter"],
+  ["q3", "How many planets are in the Solar System?", ["7", "8", "9"], "8"],
+  ["q4", "Which planet is called the Red Planet?", ["Mars", "Venus", "Mercury"], "Mars"],
+  ["q5", "What is at the center of the Solar System?", ["Earth", "The Sun", "The Moon"], "The Sun"]
+];
+const $ = (id) => document.getElementById(id);
+const form = $("quiz"), status = $("status"), result = $("result");
+const OFF = "Saving is not available on this page right now.";
+const plain = (e) => (e && e.message) || "Something went wrong and this wasn't saved. Please try again.";
+let answers = null, mine = null, last = null, live = false;
+
+for (const [id, text, options] of QUESTIONS) {
+  const card = document.createElement("fieldset"); card.id = "f-" + id;
+  const legend = document.createElement("legend"); legend.textContent = text;
+  const opts = document.createElement("div"); opts.className = "opts";
+  for (const o of options) {
+    const label = document.createElement("label"), radio = document.createElement("input");
+    radio.type = "radio"; radio.name = id; radio.value = o; radio.required = true;
+    label.append(radio, o); opts.append(label);
+  }
+  const res = document.createElement("p"); res.className = "res"; res.hidden = true;
+  card.append(legend, opts, res); $("questions").append(card);
+}
+
+const score = (v) => QUESTIONS.filter(([id, , , ok]) => v[id] === ok).length;
+function showProgress() {
+  const count = QUESTIONS.filter(([id]) => form.elements[id].value).length;
+  $("progress").textContent = count + " of " + QUESTIONS.length + " answered";
+  $("route").style.setProperty("--trip", count / QUESTIONS.length);
+}
+showProgress();
+
+// A card's colour, line and outlined right answer; kind "" = no verdict, by default with a line to send again.
+function mark(id, kind, text = "Send again to check it.") {
+  const card = $("f-" + id), res = card.querySelector(".res"), ok = QUESTIONS.find((q) => q[0] === id)[3];
+  card.className = kind; res.textContent = text; res.hidden = !text;
+  card.querySelectorAll("input").forEach((r) => r.parentNode.classList.toggle("right", !!kind && r.value === ok));
+}
+// Another pick on a checked card: the old verdict goes at once, the line stays in place.
+$("questions").addEventListener("change", (e) => {
+  showProgress();
+  if ($("f-" + e.target.name).className) mark(e.target.name, "");
+});
+
+// Marks each question and shows the score; an answer changed during the send gets no verdict. Text only, never markup.
+function showResult(v, lead) {
+  for (const [id, , , ok] of QUESTIONS) {
+    if (form.elements[id].value !== v[id]) mark(id, "");
+    else v[id] === ok ? mark(id, "ok", "Correct.") : mark(id, "miss", "Not quite: the answer is " + ok + ".");
+  }
+  $("result-text").textContent = lead + "You got " + score(v) + " of " + QUESTIONS.length + ".";
+  result.hidden = false;
+}
+
+// How many took the quiz, from every visitor (a count only, never names or scores); moves when anyone sends or is removed.
+function paint(st) {
+  const n = (st && st.count) || 0, c = $("took");
+  c.textContent = n ? n + (n === 1 ? " person took this quiz" : " people took this quiz") : "Be the first to take it"; c.hidden = false;
+  if (last !== null) bump(c, n - last);
+  last = n;
+}
+async function showCount() {
+  try { paint(await answers.stats()); } catch (e) { /* the count stays as it was */ }
+}
+// Saved answers back on the page: marked, scored, counted as yours.
+function showMine(v, lead) {
+  mine = v; $("took").classList.toggle("mine", !!v);
+  if (v) { showResult(v, lead); $("send").textContent = "Send again"; return; }
+  result.hidden = true; QUESTIONS.forEach(([id]) => mark(id, "", "")); $("send").textContent = "Send";
+}
+const changed = (v) => !!mine && ["name", ...QUESTIONS.map((q) => q[0])].some((k) => mine[k] !== v[k]);
+
+// Nothing is saved here: the quiz still scores, the saving lines go, the note says why.
+function showNote(text, link) {
+  $("keep").hidden = true; $("privacy").hidden = true;
+  $("note").textContent = text;
+  if (link) { const a = document.createElement("a"); a.href = location.href; a.target = "_blank"; a.rel = "noopener"; a.textContent = "Open it"; $("note").append(" ", a); }
+  $("note").hidden = false;
+}
+
+form.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const v = { name: $("name").value.trim() };
+  for (const [id] of QUESTIONS) v[id] = form.elements[id].value;
+  v.score = score(v);
+  if (!answers) { status.textContent = ""; return showResult(v, ""); }
+  $("send").disabled = true; status.textContent = "Saving...";
+  try {
+    await hold(answers.set("me", v), changed(v) && $("took"));
+    status.textContent = "";
+    showMine(v, "Saved! ");
+    if (!live) await showCount();
+    if (!$("owner-box").hidden) await showOwner();
+  } catch (err) {
+    oops(plain(err), $("send").parentNode);
+  } finally {
+    $("send").disabled = false;
+  }
+});
+
+// Owner block: every result, only for the page's owner (the server decides); text only, never markup.
+let ownerNext = null;
+async function showOwner(more) {
+  $("owner-more").hidden = true;
+  try {
+    const docs = await answers.list({ all: true, limit: 50, order: "-updatedAt", cursor: more ? ownerNext : null });
+    if (!more) $("owner-list").replaceChildren();
+    for (const d of docs) $("owner-list").append(ownerRow(d));
+    ownerNext = docs.next; $("owner-more").hidden = !docs.next;
+    $("owner-status").textContent = $("owner-list").children.length ? "" : "No results yet.";
+  } catch (e) {
+    $("owner-status").textContent = plain(e); $("owner-more").hidden = !ownerNext;
+  }
+}
+function ownerRow(d) {
+  const v = d.value && typeof d.value === "object" ? d.value : {}, li = document.createElement("li"), main = document.createElement("span"), who = document.createElement("b"), meta = document.createElement("small"), rm = document.createElement("button");
+  who.append(bp.text(v.name));
+  meta.textContent = new Date(d.updatedAt).toLocaleString([], { dateStyle: "medium", timeStyle: "short" });
+  main.append(who, " " + score(v) + " of " + QUESTIONS.length, meta);
+  rm.type = "button"; rm.textContent = "Remove";
+  rm.addEventListener("click", async () => {
+    rm.disabled = true;
+    try {
+      await answers.removeById(d.id); li.remove(); $("owner-status").textContent = "Removed.";
+      if (!(await answers.get("me"))) showMine(null);
+      if (!live) await showCount();
+    }
+    catch (e) { rm.disabled = false; $("owner-status").textContent = plain(e); }
+  });
+  li.append(main, rm);
+  return li;
+}
+$("owner-more").addEventListener("click", () => showOwner(true));
+
+// Send stays disabled until bp.state() answers and saved answers are back, so a send never races the restore.
+// answers.onStats repaints the count after this page's own send and as others send; without it the count is read once.
+async function start() {
+  if (!window.bp) { showNote(OFF); $("send").disabled = false; return; }
+  const s = await bp.state();
+  const framed = bp.state.reason === "embedded";
+  if (!s) { showNote(framed ? "Open this page in its own tab to save." : OFF, framed); $("send").disabled = false; return; }
+  answers = s.col("answers");
+  if (answers.onStats) { answers.onStats({}, paint); live = true; } else await showCount();
+  try {
+    const saved = await answers.get("me");
+    if (saved && typeof saved === "object") {
+      $("name").value = typeof saved.name === "string" ? saved.name : "";
+      for (const [id] of QUESTIONS) form.elements[id].value = typeof saved[id] === "string" ? saved[id] : "";
+      showProgress();
+      showMine(saved, "Your answers are saved. ");
+    }
+  } catch (err) {
+    oops(plain(err), $("send").parentNode);
+  }
+  $("send").disabled = false;
+  if (s.onRole) s.onRole((r) => { const own = r === "owner"; $("owner-strip").hidden = $("owner-box").hidden = !own; if (own) showOwner(); });
+}
+start();
+</script>
+</body>
+</html>

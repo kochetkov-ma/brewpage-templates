@@ -1,0 +1,505 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Movie club</title>
+<script>if (self !== top) document.documentElement.classList.add("framed");</script>
+<script src="https://brewpage.app/js/state.js"></script>
+<style>
+:root {
+  color-scheme: light;
+  --bg: #f4eef0; --card: #ffffff; --ink: #221519; --muted: #65555b; --line: #dccdd2; --rim: #9c868d;
+  --accent: #a3162c; --accent-ink: #ffffff; --soft: #f5e8ea; --note: #6b4a00; --note-bg: #fff3d6; --ok-ink: #1d5c33; --edit: #9a5800;
+  --velvet: #8f1528; --bulb: #ffe08a; --board: #fffdf6; --board-ink: #1c1214;
+  --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 9l6 6 6-6' fill='none' stroke='%239c868d' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --bg: #140d10; --card: #22181c; --ink: #f6ecee; --muted: #bfabb2; --line: #47343b; --rim: #8b737b;
+    --accent: #f2c04d; --accent-ink: #241a05; --soft: #33262b; --note: #ffd58a; --note-bg: #33270f; --ok-ink: #9be0b0; --edit: #ffc266;
+    --velvet: #7a1223; --board: #f3ead9;
+  }
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+main { max-width: 70rem; margin: 0 auto; padding: 2.5rem 1.25rem 3rem; }
+.intro { display: grid; gap: 1.25rem; margin-bottom: 1.5rem; }
+/* The marquee: a lit letter board in a velvet frame, one row of bulbs all the way round. */
+.sign { padding: .75rem; border-radius: 10px; background: radial-gradient(circle, var(--bulb) .16rem, transparent .2rem) 0 0 / .75rem .75rem round, var(--velvet); }
+h1 { margin: 0; padding: .3em .5em; border-radius: 3px; background: repeating-linear-gradient(transparent 0 calc(1.2em - 1px), rgba(28, 18, 20, .16) 0 1.2em) 0 .3em, var(--board); color: var(--board-ink); font: 800 clamp(1.9rem, 5vw, 3rem)/1.2 "Avenir Next Condensed", "Roboto Condensed", "Arial Narrow", system-ui, sans-serif; letter-spacing: .02em; text-transform: uppercase; text-align: center; text-wrap: balance; }
+.lead { margin: .75rem 0 0; color: var(--muted); }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 1rem; }
+label { font-weight: 600; font-size: .9rem; }
+#name-box label { display: block; margin-bottom: .25rem; }
+input, select { min-height: 40px; font: inherit; color: var(--ink); background: var(--card); border: 1px solid var(--rim); border-radius: 8px; padding: .4rem .75rem; }
+input { width: 100%; }
+input:focus-visible, select:focus-visible, button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+/* One box for every button: same border width, padding and font, so a pair in a row has one height. */
+button { font: inherit; font-weight: 600; border: 1px solid var(--rim); border-radius: 8px; padding: .4rem 1rem; min-height: 40px; background: transparent; color: var(--ink); cursor: pointer; }
+button[disabled], select[disabled] { opacity: .6; cursor: progress; }
+.small { margin: .4rem 0 0; font-size: .85rem; color: var(--muted); }
+#forget { margin-top: .6rem; font-size: .9rem; }
+/* Club bar: how many people marked films, then Show and Sort, each one box of two buttons. */
+.bar { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .75rem; margin-bottom: .875rem; }
+.people { flex: 1 0 auto; min-width: 100%; margin: 0; font-weight: 600; }
+.people .n { position: relative; display: inline-block; }
+.seg { display: inline-flex; border-radius: 8px; background: color-mix(in srgb, var(--ink) 9%, var(--bg)); }
+.seg button { border-color: transparent; padding: .4rem .8rem; font-size: .9rem; }
+.seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); }
+/* A film is a ticket: the author's fields and the visitor's marks, then a torn-off stub with the group rating. */
+.films { list-style: none; margin: 0; padding: 0; display: grid; gap: .75rem; }
+.film { --stub: 5.25rem; position: relative; display: grid; grid-template-columns: minmax(0, 1fr) var(--stub); overflow: hidden; border: 1px solid var(--line); border-radius: 8px; background: var(--card); overflow-wrap: anywhere; }
+.film::before, .film::after { content: ""; position: absolute; z-index: 1; right: calc(var(--stub) - .5rem); width: 1rem; height: 1rem; border: 1px solid var(--line); border-radius: 50%; background: var(--bg); }
+.film::before { top: -.55rem; }
+.film::after { bottom: -.55rem; }
+.body { container-type: inline-size; display: flex; flex-direction: column; min-width: 0; padding: .875rem 1rem; }
+.ttl { margin: 0; font-size: 1.15rem; line-height: 1.25; }
+.yr { font-weight: 400; color: var(--muted); font-variant-numeric: tabular-nums; }
+.avg { position: relative; display: grid; align-content: center; justify-items: center; border-left: 2px dashed var(--line); color: var(--accent); line-height: 1.2; text-align: center; transition: background-color .3s, color .3s; }
+.avg b { white-space: nowrap; font-size: 1.9rem; font-weight: 800; line-height: 1.1; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.avg small { font-size: .75rem; color: var(--muted); transition: color .3s; }
+.seen-by-me .avg { border-color: var(--card); background: var(--accent); color: var(--accent-ink); }
+.seen-by-me .avg small { color: inherit; }
+.meta { margin: .125rem 0 0; font-size: .85rem; color: var(--muted); }
+.line { margin: .4rem 0 0; font-size: .95rem; line-height: 1.4; }
+.meta:empty, .line:empty { display: none; }
+.acts { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .75rem; margin-top: auto; padding-top: .75rem; }
+.seen { display: inline-flex; align-items: center; gap: .45rem; padding-inline: .75rem; }
+.seen i { display: inline-grid; place-items: center; width: 1.1rem; height: 1.1rem; border: 2px solid var(--rim); border-radius: 50%; transition: background-color .2s, border-color .2s; }
+.seen i::before { content: ""; width: .24rem; height: .48rem; margin-top: -.1rem; border: solid var(--accent-ink); border-width: 0 2px 2px 0; transform: rotate(45deg) scale(0); transition: transform .2s ease-out; }
+.seen[aria-pressed="true"] { border-color: var(--accent); background: var(--soft); }
+.seen[aria-pressed="true"] i { border-color: var(--accent); background: var(--accent); }
+.seen[aria-pressed="true"] i::before { transform: rotate(45deg) scale(1); }
+.rate { display: inline-flex; align-items: center; gap: .5rem; color: var(--muted); }
+.rate select { width: 4.25rem; padding-right: 1.75rem; appearance: none; background: var(--chevron) calc(100% - .5rem) 50% / 1rem no-repeat, var(--card); }
+.who { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem; margin: .625rem 0 0; font-size: .85rem; color: var(--muted); }
+.chip { display: inline-flex; gap: .35rem; padding: 0 .5rem; border-radius: 4px; background: var(--soft); color: var(--ink); }
+.chip b { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.chip.me { background: var(--accent); color: var(--accent-ink); }
+.empty { margin: .75rem 0 0; padding: 1.5rem 1rem; border: 1px dashed var(--rim); border-radius: 8px; color: var(--muted); text-align: center; }
+/* From 760 px: the name card beside the marquee, two tickets in a row. */
+@media (min-width: 760px) {
+  .intro { grid-template-columns: minmax(0, 1fr) 21rem; align-items: start; gap: 2rem; }
+  .off .intro { grid-template-columns: minmax(0, 1fr); }
+  .people { min-width: 0; }
+  .films { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+}
+/* +n / −n / "changed" float over a number and vanish, taking no layout space. */
+.fly { position: absolute; left: 50%; bottom: 100%; font-size: .75rem; font-weight: 700; line-height: 1.2; white-space: nowrap; pointer-events: none; color: var(--ok-ink); animation: fly .8s ease-out both; }
+.fly.down { top: 100%; bottom: auto; color: var(--muted); animation-name: sink; }
+.fly.edit { color: var(--edit); animation-duration: .9s; }
+/* On a stub the marks stay inside the ticket: above the rating, or below its count. */
+.avg .fly { bottom: calc(50% + 1.5rem); color: inherit; }
+.avg .fly.down { top: calc(50% + 1.5rem); bottom: auto; }
+.fly::before { content: attr(data-t); }
+@keyframes fly { from { opacity: 0; transform: translate(-50%, .15rem); } 25% { opacity: 1; } to { opacity: 0; transform: translate(-50%, -.6rem); } }
+@keyframes sink { from { opacity: 0; transform: translate(-50%, 0); } 25% { opacity: 1; } to { opacity: 0; transform: translate(-50%, .6rem); } }
+/* Notice at the top of the page: slides in, leaves on its own; never takes layout space. */
+.toast { position: fixed; z-index: 9; top: .75rem; left: 50%; width: max-content; max-width: calc(100% - 2rem); margin: 0; padding: .45rem 1rem; border-radius: 12px; background: var(--ink); color: var(--bg); font-size: .9rem; font-weight: 600; text-align: center; box-shadow: 0 4px 16px rgba(0, 0, 0, .2); pointer-events: none; opacity: 0; transform: translate(-50%, calc(-100% - 1rem)); transition: transform .3s ease, opacity .3s ease; }
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+/* An error also stays in flow right after the control that failed, until the next input or notice. */
+.err { display: block; margin: .25rem 0 0; padding: .4rem .75rem; border-radius: 10px; background: var(--note-bg); color: var(--note); font-size: .9rem; font-weight: 600; overflow-wrap: anywhere; }
+@media (prefers-reduced-motion: reduce) { .toast, .avg, .avg small, .seen i, .seen i::before { transition: none; } .fly { display: none; } }
+.note { margin: 0 0 1rem; padding: .6rem .8rem; border-radius: 10px; background: var(--note-bg); color: var(--note); font-size: .9rem; }
+.note a { color: inherit; }
+.off #name-box, .off .people, .off #privacy { display: none; }
+#owner-box h2 { font-size: 1.1rem; margin: .5rem 0 .75rem; display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .5rem; }
+#owner-box h2 small { font-weight: 400; color: var(--muted); font-size: .85rem; }
+#owner-box button { border-color: var(--line); }
+#owner-list { list-style: none; margin: 0; padding: 0; display: grid; gap: .5rem; }
+#owner-list li { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .75rem; padding: .5rem .5rem .5rem 1rem; background: var(--card); border: 1px solid var(--line); border-radius: 8px; }
+#owner-list li > span { flex: 1 1 12rem; min-width: 0; }
+#owner-list small, #owner-list li.empty { display: block; font-size: .8rem; color: var(--muted); }
+#owner-list .err { flex: 1 1 100%; margin: 0; }
+#owner-more { margin-top: .6rem; }
+.status { min-height: 1.25rem; margin: .5rem 0 0; font-size: .9rem; color: var(--muted); }
+footer { margin-top: 2.5rem; font-size: .85rem; color: var(--muted); text-align: center; }
+footer p { margin: 0; }
+/* 44 px tap target from inline padding: it never changes the line height. */
+footer a { color: inherit; padding-block: calc((44px - 1em) / 2); }
+/* Inside a frame below 760 px (html.framed, set by the first script): the same parts, tighter. */
+@media (max-width: 759.98px) {
+  :where(.framed) main { padding: 1rem .875rem; }
+  :where(.framed) .intro { gap: .75rem; margin-bottom: 1rem; }
+  :where(.framed) .sign { padding: .625rem; background-size: .625rem .625rem, auto; }
+  :where(.framed) h1 { font-size: 1.5rem; }
+  :where(.framed) .lead { margin-top: .5rem; font-size: .9rem; line-height: 1.4; }
+  :where(.framed) .card { padding: .75rem .875rem .875rem; }
+  :where(.framed) .bar { margin-bottom: .625rem; }
+  :where(.framed) .films { gap: .5rem; }
+  :where(.framed) .film { --stub: 4.75rem; }
+  :where(.framed) .body { padding: .625rem .75rem .75rem; }
+  :where(.framed) .ttl { font-size: 1.05rem; }
+  :where(.framed) .line { margin-top: .25rem; font-size: .9rem; }
+  :where(.framed) .acts { padding-top: .5rem; }
+  :where(.framed) .who { margin-top: .5rem; }
+  :where(.framed) main > footer { margin-top: .75rem; font-size: .8rem; line-height: 1.45; }
+  :where(.framed) footer p { display: inline; }
+}
+/* Phones: a slimmer stub; the two switches fill their rows. */
+@media (max-width: 479.98px) {
+  .film { --stub: 4.75rem; }
+  .body { padding: .75rem; }
+  .seg, .seg button { flex: 1 1 auto; }
+}
+/* A narrow ticket: the label takes two short lines, so Seen it and the rating stay in one row. */
+@container (max-width: 18rem) {
+  .acts { column-gap: .5rem; }
+  .rate { gap: .4rem; font-size: .75rem; line-height: 1.15; overflow-wrap: normal; }
+  .rate span { width: min-content; }
+  .rate select { width: 4rem; }
+}
+/* The narrowest phones and frames: smaller gaps keep that one row. */
+@media (max-width: 344px) {
+  .film { --stub: 4.25rem; }
+  .body { padding-inline: .625rem; }
+  .avg b { font-size: 1.65rem; }
+}
+@container (max-width: 13.5rem) {
+  .acts { column-gap: .3rem; }
+  .seen { gap: .35rem; padding-inline: .5rem; }
+  .rate { gap: .25rem; }
+  .rate select { width: 3.25rem; padding-inline: .5rem 1.3rem; background-position-x: calc(100% - .3rem); }
+}
+/* Author view (role owner): the strip on top and the owner block are marked; visitors never get them. */
+#owner-strip { margin: 0 0 1.25rem; padding: .6rem .9rem; border-radius: 10px; background: var(--accent); color: var(--accent-ink); font-size: .9rem; text-align: left; }
+#owner-box { margin-top: 2rem; padding: 0 1rem 1rem; border: 2px solid var(--accent); border-radius: 14px; background: var(--card); background: color-mix(in srgb, var(--accent) 7%, var(--card)); text-align: left; }
+#owner-box .only-you { display: inline-block; margin: 1rem 0 0; padding: .15rem .6rem; border-radius: 999px; background: var(--accent); color: var(--accent-ink); font-size: .75rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
+</style>
+</head>
+<body>
+<main id="app">
+  <p id="owner-strip" hidden><b>Author view:</b> you see everything visitors saved. Visitors never see the highlighted part.</p>
+  <div class="intro">
+    <header>
+      <div class="sign"><h1>Movie club: our film list</h1></div>
+      <p class="lead">Mark the films you've seen and rate them from 1 to 10. Each card shows the group rating and who has seen it.</p>
+    </header>
+    <div class="card" id="name-box">
+      <label for="who">Your name</label>
+      <input id="who" maxlength="40" autocomplete="nickname">
+      <p class="small">Your name and marks are saved with this page and shown on its film cards.</p>
+      <button id="forget" type="button" hidden>Remove my name and marks</button>
+    </div>
+  </div>
+
+  <p class="note" id="note" hidden></p>
+  <noscript><p class="note">The film list needs JavaScript.</p></noscript>
+  <p class="toast" id="status" role="status" aria-live="polite"></p>
+
+  <div class="bar">
+    <p class="people" id="people"><span class="n">Loading the club...</span></p>
+    <div class="seg" role="group" aria-label="Show">
+      <button type="button" data-view="all" aria-pressed="true">All films</button>
+      <button type="button" data-view="new" aria-pressed="false">Not seen by me</button>
+    </div>
+    <div class="seg" role="group" aria-label="Sort">
+      <button type="button" data-sort="rating" aria-pressed="true">By rating</button>
+      <button type="button" data-sort="year" aria-pressed="false">By year</button>
+    </div>
+  </div>
+
+  <ul class="films" id="films-list" aria-label="Films"></ul>
+  <p class="empty" id="none" hidden>You've seen every film on the list.</p>
+
+  <template id="film-card"><li class="film"><div class="body"><h3 class="ttl"><span class="t"></span> <span class="yr"></span></h3><p class="meta"></p><p class="line"></p><div class="acts"><button class="seen" type="button" aria-pressed="false" disabled><i aria-hidden="true"></i>Seen it</button><label class="rate"><span>Your rating</span> <select disabled><option value="">–</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option></select></label></div><p class="who" hidden><span>Seen by</span></p></div><span class="avg"><b>–</b><small>not rated</small></span></li></template>
+
+  <section id="owner-box" aria-labelledby="owner-h" hidden>
+    <p class="only-you">Only you</p>
+    <h2 id="owner-h">Members' marks <small>Only you, the page's owner, see this.</small></h2>
+    <ul id="owner-list"></ul>
+    <button id="owner-more" type="button" hidden>Show more</button>
+    <p class="status" id="owner-status" role="status" aria-live="polite"></p>
+  </section>
+
+  <footer>
+    <p id="privacy">What you enter is saved on BrewPage and can be read by this page's author.</p>
+    <p>Made with a BrewPage template. Make your own: <a href="https://brewpage.app/templates" target="_blank" rel="noopener">brewpage.app/templates</a></p>
+  </footer>
+</main>
+
+<!-- The films: the author edits this list. Keep each film's id, so saved marks stay with it; give a new film a new id. -->
+<script type="application/json" id="films">[
+{"id":"f1","title":"Spirited Away","year":2001,"genre":"Animation","note":"A girl takes a job in a bathhouse for spirits to free her parents.","recommendedBy":"Mia"},
+{"id":"f2","title":"Arrival","year":2016,"genre":"Sci-fi","note":"A linguist tries to understand visitors who arrive in twelve ships.","recommendedBy":"Ben"},
+{"id":"f3","title":"The Grand Budapest Hotel","year":2014,"genre":"Comedy","note":"A hotel concierge and his lobby boy chase a priceless painting.","recommendedBy":"Ana"},
+{"id":"f4","title":"Paddington 2","year":2017,"genre":"Family","note":"A polite bear takes odd jobs to buy his aunt a pop-up book.","recommendedBy":"Leo"},
+{"id":"f5","title":"Parasite","year":2019,"genre":"Thriller","note":"A poor family slowly works its way into a rich household.","recommendedBy":"Ana"},
+{"id":"f6","title":"Amélie","year":2001,"genre":"Romance","note":"A shy waitress in Paris quietly improves the lives around her.","recommendedBy":"Mia"},
+{"id":"f7","title":"Mad Max: Fury Road","year":2015,"genre":"Action","note":"One long, loud chase across the desert.","recommendedBy":"Leo"},
+{"id":"f8","title":"Coco","year":2017,"genre":"Animation","note":"A boy who loves music finds his family's story on a holiday night.","recommendedBy":"Ben"}
+]</script>
+<script type="application/json" id="bp-template-state">{"collections":{"marks":{"mode":"shared","maxDocsPerVisitor":1,"choices":{"tick":["0","1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30","31"]}}}}</script>
+<script>
+// Notice, error line, marks: each status text slides in at the top and leaves ("Saving..." waits); oops() also keeps an error
+// in flow after the control that failed; bump() floats "+n" / "−n", fly() any mark; hold() keeps an own write's marks for its answer.
+const still = window.matchMedia("(prefers-reduced-motion: reduce)"), errLine = document.createElement("span");
+let held = null, holds = 0, edits = [];
+function fly(c, text, kind) {
+  if (still.matches || !text) return;
+  const m = document.createElement("span");
+  m.className = "fly " + kind; m.dataset.t = text; m.setAttribute("aria-hidden", "true");
+  ["animationend", "animationcancel"].forEach((e) => m.addEventListener(e, () => m.remove()));
+  c.append(m);
+}
+function bump(c, d, dp = 0) {
+  if (held) return void held.set(c, [(held.has(c) ? held.get(c)[0] : 0) + d, dp]);
+  d = +d.toFixed(dp);
+  if (d) fly(c, (d > 0 ? "+" : "−") + Math.abs(d), d > 0 ? "up" : "down");
+}
+// Repaints during an own write move numbers only; once it is saved the net moves fly, and `at` (an edit) says "changed".
+async function hold(p, at) {
+  held = held || new Map(); holds++;
+  try { const r = await p; if (at) edits.push(at); return r; }
+  finally {
+    if (!--holds) { const h = held, e = edits; held = null; edits = []; h.forEach((v, c) => e.includes(c) || bump(c, ...v)); e.forEach((c) => fly(c, "changed", "edit")); }
+  }
+}
+function oops(text, at) { errLine.textContent = text; at.after(errLine); document.getElementById("status").textContent = text; }
+{
+  const t = document.getElementById("status");
+  let h = 0;
+  errLine.className = "err";
+  new MutationObserver(() => {
+    clearTimeout(h); t.classList.toggle("show", !!t.textContent);
+    if (t.textContent !== errLine.textContent) errLine.remove();
+    if (!t.textContent.endsWith("...")) h = setTimeout(() => t.classList.remove("show"), 2600);
+  }).observe(t, { childList: true, characterData: true, subtree: true });
+  document.addEventListener("input", () => errLine.remove());
+}
+</script>
+<script>
+// Film cards from the films block, the group view and the own marks; saving is the last script.
+const $ = (id) => document.getElementById(id);
+const status = $("status"), list = $("films-list"), ID = /^[A-Za-z0-9][\w-]{0,39}$/, KEY = "movie-club-marks:" + location.pathname;
+const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
+const txt = (x, n) => (typeof x === "string" ? x.trim().slice(0, n) : "");
+const FILMS = [], F = new Map();
+try {
+  const all = JSON.parse($("films").textContent);
+  for (const f of Array.isArray(all) ? all.slice(0, 500) : []) {
+    if (!f || typeof f.id !== "string" || !ID.test(f.id) || F.has(f.id) || !txt(f.title, 120)) continue;
+    const x = { id: f.id, title: txt(f.title, 120), year: Number.isInteger(f.year) ? f.year : null, genre: txt(f.genre, 40), note: txt(f.note, 200), by: txt(f.recommendedBy, 40), at: FILMS.length, avg: null };
+    FILMS.push(x); F.set(x.id, x);
+  }
+} catch (e) { $("note").textContent = "The film list on this page could not be read."; $("note").hidden = false; }
+for (const f of FILMS) {
+  const c = $("film-card").content.firstElementChild.cloneNode(true), q = (s) => c.querySelector(s);
+  c.dataset.film = f.id;
+  q(".t").textContent = f.title; q(".yr").textContent = f.year === null ? "" : "(" + f.year + ")";
+  q(".meta").textContent = [f.genre, f.by && "recommended by " + f.by].filter(Boolean).join(" · ");
+  q(".line").textContent = f.note;
+  q(".seen").setAttribute("aria-label", "Seen it: " + f.title);
+  q("select").setAttribute("aria-label", "Your rating for " + f.title);
+  f.card = c; list.append(c);
+}
+// {filmId: 0..10}, 0 = seen without a rating: known films only for other people, any well-formed id for the own entry.
+function marksOf(o, known) {
+  const out = Object.create(null);
+  if (o && typeof o === "object" && !Array.isArray(o)) for (const k of Object.keys(o).slice(0, 2000)) {
+    const n = o[k];
+    if ((known ? F.has(k) : ID.test(k)) && Number.isInteger(n) && n >= 0 && n <= 10) out[k] = n;
+  }
+  return out;
+}
+const member = (d, known) => { const v = d && d.value && typeof d.value === "object" ? d.value : {}; return { name: txt(v.name, 40), seen: marksOf(v.seen, known) }; };
+const copy = (m) => ({ name: m.name, seen: Object.assign(Object.create(null), m.seen) });
+let me = { name: "", seen: Object.create(null) }, saved = copy(me), has = false, others = [], view = "all", sort = "rating", painted = false;
+// The stored entry, which another tab may have saved, with what changed here since the last save on top.
+function adopt(v) {
+  const own = member({ value: v }, false), now = copy(own), who = $("who");
+  if (me.name !== saved.name || !own.name) now.name = me.name; else if (who.value === saved.name) who.value = own.name;
+  for (const id in { ...saved.seen, ...me.seen }) if (me.seen[id] !== saved.seen[id]) { if (id in me.seen) now.seen[id] = me.seen[id]; else delete now.seen[id]; }
+  saved = own; me = now; has = !!v; $("forget").hidden = !has;
+}
+// Group rating = average of the ratings 1-10; a change from a repaint floats over it (never on the first paint).
+function render() {
+  const group = [{ name: me.name, seen: me.seen, mine: true }].concat(others);
+  for (const f of FILMS) {
+    const c = f.card, has = f.id in me.seen, a = c.querySelector(".avg"), rs = group.map((m) => m.seen[f.id]).filter((n) => n > 0);
+    const avg = rs.length ? rs.reduce((s, n) => s + n, 0) / rs.length : null, who = c.querySelector(".who");
+    a.firstChild.textContent = avg === null ? "–" : avg.toFixed(1);
+    a.querySelector("small").textContent = rs.length ? rs.length + (rs.length === 1 ? " rating" : " ratings") : "not rated";
+    if (painted && f.avg !== null && avg !== null) bump(a, avg - f.avg, 1);
+    f.avg = avg;
+    c.classList.toggle("seen-by-me", has);
+    c.querySelector(".seen").setAttribute("aria-pressed", has);
+    c.querySelector("select").value = has && me.seen[f.id] ? String(me.seen[f.id]) : "";
+    const chips = group.filter((m) => f.id in m.seen).map((m) => {
+      const x = el("span", m.mine ? "chip me" : "chip");
+      x.append(el("span", "", m.mine ? (m.name ? m.name + " (you)" : "You") : m.name || "Someone"), el("b", "", m.seen[f.id] ? m.seen[f.id] + "/10" : "seen"));
+      return x;
+    });
+    who.replaceChildren(who.firstChild, ...chips); who.hidden = !chips.length;
+  }
+  painted = true;
+}
+// Order and filter change only when asked (and once the marks are in), so a card never jumps away while it is used.
+function arrange() {
+  const key = sort === "year" ? (f) => (f.year === null ? -1e9 : f.year) : (f) => (f.avg === null ? -1 : f.avg);
+  let n = 0;
+  for (const f of FILMS.slice().sort((a, b) => key(b) - key(a) || a.at - b.at)) {
+    f.card.hidden = view === "new" && f.id in me.seen; n += !f.card.hidden; list.append(f.card);
+  }
+  $("none").hidden = n > 0 || !FILMS.length;
+}
+document.querySelectorAll("[data-view], [data-sort]").forEach((b) => b.addEventListener("click", () => {
+  if (b.dataset.view) view = b.dataset.view; else sort = b.dataset.sort;
+  b.parentElement.querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", x === b));
+  arrange();
+}));
+// Without Page data the own marks stay in this browser (localStorage); `mem`: storage refused, they last until a reload.
+let mem = false;
+function keep() { if (mem) return false; try { localStorage.setItem(KEY, JSON.stringify({ seen: me.seen })); return true; } catch (e) { oops("This browser did not keep your marks.", list); return false; } }
+function kept() { let raw = null; try { raw = localStorage.getItem(KEY); } catch (e) { mem = true; } try { const v = JSON.parse(raw); return marksOf(v && v.seen, false); } catch (e) { return Object.create(null); } }
+function ago(iso) {
+  const m = Math.round((Date.now() - Date.parse(iso)) / 60000);
+  return m < 1 ? "just now" : m < 60 ? m + " min ago" : m < 1440 ? Math.round(m / 60) + " h ago" : new Date(iso).toLocaleDateString();
+}
+render(); arrange();
+</script>
+<script>
+// Page data: shared list "marks", one entry per person (key "me"): name, {filmId: rating}, a new tick per save.
+const note = $("note"), OFF = "Saving on BrewPage is not available here right now, so your marks are saved for this browser only.";
+const plain = (e) => (e && e.message) || "Something went wrong and this wasn't saved. Please try again.";
+// One past the tick of the own stored entry, so the counts move with every save; a first save starts anywhere.
+const nextTick = (was) => String(((was ? was.tick | 0 : Math.random() * 32) + 1) & 31);
+let marks = null, ready = false, live = false, pending = 0, sig = null, people = -1, chain = Promise.resolve();
+function go() { ready = true; document.querySelectorAll(".seen, .rate select").forEach((x) => (x.disabled = false)); }
+// Everybody's marks: read again whenever the counts move, also after an own save, which may have hidden another person's.
+async function sync(first) {
+  try {
+    const docs = await marks.list({ order: "createdAt", limit: 100 });
+    const own = docs.find((d) => d.mine === true);
+    if (own) adopt(own.value);
+    others = docs.filter((d) => d.mine !== true).map((d) => member(d, true));
+    render(); if (first) arrange();
+    if (!first && !$("owner-box").hidden) showOwner();
+  } catch (e) { if (first) oops(plain(e), list); }
+}
+// Each save sets a new tick, so the counts move on every save, also when a person changes an existing entry.
+function stats(st) {
+  const by = (st && st.by) || {}, s = Object.keys(by).sort().map((k) => k + ":" + by[k]).join(), n = st && Number.isInteger(st.count) ? st.count : 0;
+  const p = $("people").firstChild;
+  p.firstChild.nodeValue = n ? n + (n === 1 ? " person has" : " people have") + " marked films" : "No marks yet";
+  if (people >= 0) bump(p, n - people);
+  people = n;
+  if (sig !== null && s !== sig) chain = chain.then(() => sync());
+  sig = s;
+}
+async function counts() { try { stats(await marks.stats({ countBy: "tick" })); } catch (e) { /* the count stays as it is */ } }
+// Own change: painted at once, saved in order (the newest marks win). A failed save paints the saved marks back,
+// unless a newer change waits: its save sends both.
+function change(msg, at, edit) {
+  if (!marks) { render(); if (keep()) status.textContent = msg; return; }
+  pending++; status.textContent = "Saving...";
+  hold(new Promise((ok, no) => { chain = chain.then(() => save(msg, at).then(ok, no)); }), edit).catch(() => {});
+  render();
+}
+async function save(msg, at) {
+  if (--pending) return;
+  try {
+    const was = await marks.get("me");
+    adopt(was); render();
+    const now = copy(me);
+    await marks.set("me", { ...now, tick: nextTick(was) });
+    has = true; saved = now; $("forget").hidden = false; status.textContent = msg;
+    if (!live) await counts();
+    if (!$("owner-box").hidden) showOwner();
+  } catch (e) {
+    if (!pending) me = copy(saved);
+    render();
+    oops(e && e.code === "too_large" ? "Your list of marks is full. Unmark a film to mark another one." : plain(e), at);
+    throw e;
+  }
+}
+function named(at) {
+  if (!marks) return true;
+  me.name = txt($("who").value, 40);
+  if (me.name) return true;
+  $("who").focus(); render(); oops("Add your name first.", at); return false;
+}
+list.addEventListener("click", (e) => {
+  const b = e.target.closest(".seen"), c = b && b.closest(".film");
+  if (!c || !ready || !named(c.querySelector(".acts"))) return;
+  const f = F.get(c.dataset.film), had = f.id in me.seen;
+  if (had) delete me.seen[f.id]; else me.seen[f.id] = 0;
+  change(had ? "“" + f.title + "” is off your list." : "Saved: you've seen “" + f.title + "”.", c.querySelector(".acts"));
+});
+list.addEventListener("change", (e) => {
+  const s = e.target.closest("select"), c = s && s.closest(".film"), f = c && F.get(c.dataset.film), n = s ? Number(s.value) : 0;
+  if (!f || !ready || (!n && !(f.id in me.seen)) || !named(c.querySelector(".acts"))) return;
+  const was = me.seen[f.id];
+  me.seen[f.id] = n;
+  change(n ? "Saved: “" + f.title + "”, " + n + "/10." : "Saved: “" + f.title + "”, seen without a rating.", c.querySelector(".acts"), was > 0 ? c.querySelector(".avg") : null);
+});
+$("who").addEventListener("change", () => {
+  const n = txt($("who").value, 40);
+  if (!marks || !ready || n === me.name) return;
+  if (!n) { $("who").value = me.name; return; }
+  me.name = n;
+  if (has || Object.keys(me.seen).length) change("Saved: your name is " + n + ".", $("who"));
+});
+function forgotten() { me = { name: "", seen: Object.create(null) }; saved = copy(me); has = false; $("who").value = ""; $("forget").hidden = true; render(); }
+$("forget").addEventListener("click", (e) => {
+  const b = e.currentTarget;
+  if (!marks || !ready) return;
+  b.disabled = true; status.textContent = "Removing...";
+  chain = chain.then(async () => {
+    try {
+      await hold(marks.remove("me")); forgotten(); status.textContent = "Your name and marks are removed from this page.";
+      if (!live) await counts();
+      if (!$("owner-box").hidden) showOwner();
+    } catch (err) { oops(plain(err), b); } finally { b.disabled = false; }
+  });
+});
+// Owner block: one row per person, counts only (never names), each with Remove.
+async function showOwner(cursor) {
+  const ul = $("owner-list"), more = $("owner-more"), st = $("owner-status");
+  if (cursor) st.textContent = "";
+  more.disabled = true;
+  try {
+    const docs = await marks.list({ all: true, order: "createdAt", limit: 50, cursor });
+    if (!cursor) ul.replaceChildren(...(docs.length ? [] : [el("li", "empty", "No marks yet.")]));
+    for (const d of docs) {
+      const m = member(d, true), n = Object.keys(m.seen).length, r = Object.values(m.seen).filter((x) => x > 0).length;
+      const who = d.mine === true ? "You" : d.visitor ? "Visitor " + d.visitor : "Author", li = el("li"), sp = el("span"), b = el("button", "", "Remove");
+      sp.append(el("b", "", who), el("small", "", n + (n === 1 ? " film" : " films") + " marked, " + r + " rated · " + ago(d.updatedAt)));
+      b.type = "button"; b.setAttribute("aria-label", "Remove the marks of " + who);
+      b.addEventListener("click", async () => {
+        b.disabled = true;
+        try { await marks.removeById(d.id); li.remove(); st.textContent = "Removed."; if (d.mine === true) forgotten(); chain = chain.then(() => sync()); }
+        catch (e) { oops(plain(e), b); b.disabled = false; }
+      });
+      li.append(sp, b); ul.append(li);
+    }
+    more.hidden = !docs.next; more.onclick = () => showOwner(docs.next);
+  } catch (e) { st.textContent = plain(e); } finally { more.disabled = false; }
+}
+// No Page data: the marks stay in this browser (in memory when its storage refuses) and the note says so.
+function local(text, link) {
+  $("app").classList.add("off");
+  me.seen = kept();
+  note.textContent = mem ? "Your marks are not saved here: they last until you reload." + (link ? " Open this page in its own tab to save them on BrewPage." : "") : text;
+  if (link) { const a = el("a", "", "Open it"); a.href = location.href; a.target = "_blank"; a.rel = "noopener"; note.append(" ", a); }
+  note.hidden = false; render(); arrange(); go();
+}
+// The controls stay disabled until bp.state() answers, so an early click is never lost.
+async function start() {
+  if (!window.bp) return local(OFF);
+  const s = await bp.state();
+  if (!s) return bp.state.reason === "embedded" ? local("Your marks are saved for this browser only. Open this page in its own tab to save them on BrewPage.", true) : local(OFF);
+  marks = s.col("marks");
+  if (s.onRole) s.onRole((r) => { const own = r === "owner"; $("owner-strip").hidden = $("owner-box").hidden = !own; if (own) showOwner(); });
+  if (marks.onStats) { marks.onStats({ countBy: "tick" }, stats); live = true; } else await counts();
+  try { adopt(await marks.get("me")); } catch (e) { return oops(plain(e), list); }
+  await sync(true);
+  go();
+}
+start();
+</script>
+</body>
+</html>

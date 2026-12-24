@@ -1,0 +1,314 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Book a time</title>
+<script>if (self !== top) document.documentElement.classList.add("framed");</script>
+<script src="https://brewpage.app/js/state.js"></script>
+<style>
+:root {
+  color-scheme: light;
+  --bg: #f1f6f6; --card: #ffffff; --ink: #12292d; --muted: #4c6468; --edge: #6f8b8f; --line: #d3e0e1;
+  --accent: #0e6a73; --accent-ink: #ffffff; --soft: #e0f0f0; --ok: #e6f4ea; --ok-ink: #1d5c33;
+  --note: #6b4a00; --note-bg: #fff3d6;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --bg: #0d1719; --card: #152326; --ink: #e4f0f1; --muted: #a3babd; --edge: #64858a; --line: #263a3e;
+    --accent: #74d0d8; --accent-ink: #06262a; --soft: #1b373b; --ok: #16301f; --ok-ink: #9be0b0;
+    --note: #ffd58a; --note-bg: #33270f;
+  }
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+main { max-width: 36rem; margin: 0 auto; padding: 2.5rem 1.25rem 3rem; }
+header { margin-bottom: 1.25rem; }
+.tags { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin: 0 0 .75rem; }
+.lam-chip { display: inline-flex; align-items: center; gap: .35rem; height: 28px; padding: 0 .625rem; border: 1px solid var(--edge); border-radius: 999px; background: var(--soft); color: var(--accent); font-size: .75rem; font-weight: 600; line-height: 1; text-decoration: none; }
+.lam-chip:hover { border-color: var(--accent); }
+.kicker { font-size: .8rem; font-weight: 600; color: var(--muted); }
+h1 { margin: 0; font-size: clamp(1.75rem, 1.2rem + 2.5vw, 2.25rem); line-height: 1.15; letter-spacing: -.02em; }
+.lead { margin: .5rem 0 0; color: var(--muted); }
+.card { padding: 1.25rem; border: 1px solid var(--line); border-radius: 14px; background: var(--card); }
+fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
+.top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem; margin: 0 0 .75rem; }
+.top h2 { margin: 0; font-size: 1.1rem; }
+/* One column per day; a time is a radio button drawn as a chip. */
+.days { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .75rem; }
+.day { display: grid; align-content: start; gap: .5rem; }
+.day h3 { margin: 0; padding-bottom: .25rem; border-bottom: 1px solid var(--line); font-size: .8rem; font-weight: 600; color: var(--muted); }
+.slot { position: relative; display: block; }
+.slot input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.chip { display: grid; align-content: center; justify-items: center; height: 40px; border: 1px solid var(--edge); border-radius: 10px; background: var(--card); font-weight: 600; font-variant-numeric: tabular-nums; line-height: 1.15; transition: background-color .15s, border-color .15s; }
+.chip small { font-size: .7rem; font-weight: 500; }
+.slot input:hover:enabled:not(:checked) + .chip { border-color: var(--accent); background: var(--soft); }
+.slot input:checked + .chip { border-color: var(--accent); background: var(--accent); color: var(--accent-ink); }
+.slot input:focus-visible + .chip { outline: 2px solid var(--accent); outline-offset: 2px; }
+.slot input:disabled { cursor: not-allowed; }
+.slot.taken .chip { border-style: dashed; border-color: var(--line); background: var(--bg); color: var(--muted); }
+.slot.taken .chip > span { text-decoration: line-through; }
+#who { margin-top: 1.25rem; }
+#who label { display: block; margin-bottom: .35rem; font-size: .9rem; font-weight: 600; }
+.row { display: grid; grid-template-columns: 1fr auto; gap: .5rem; }
+#name { min-width: 0; height: 40px; padding: 0 .75rem; border: 1px solid var(--edge); border-radius: 10px; background: var(--bg); color: var(--ink); font: inherit; }
+.help { margin: .5rem 0 0; font-size: .85rem; color: var(--muted); }
+button { min-height: 40px; padding: 0 1.25rem; border: 1px solid var(--accent); border-radius: 10px; background: var(--accent); color: var(--accent-ink); font: inherit; font-weight: 600; cursor: pointer; }
+button.ghost { border-color: var(--edge); background: transparent; color: var(--ink); }
+button[disabled] { opacity: .6; cursor: default; }
+input:focus-visible, button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+/* The answer: the time you got, in place of the form. */
+#done { border-color: color-mix(in srgb, var(--ok-ink) 45%, var(--ok)); background: var(--ok); }
+#done h2 { margin: 0; font-size: 1.1rem; color: var(--ok-ink); }
+#done h2:focus { outline: none; }
+#done p { margin: .25rem 0 0; }
+#done-time { font-size: 1.5rem; font-weight: 700; line-height: 1.25; }
+#done .proof { font-size: .9rem; color: var(--muted); }
+#again { margin-top: 1rem; }
+/* Free times: a pill; +n / −n float over it and vanish, taking no layout space. */
+.cnt { position: relative; padding: .1rem .6rem; border: 1px solid var(--edge); border-radius: 999px; color: var(--muted); font-size: .8rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+.fly { position: absolute; left: 50%; bottom: 100%; font-size: .75rem; font-weight: 700; line-height: 1.2; white-space: nowrap; pointer-events: none; color: var(--ok-ink); animation: fly .8s ease-out both; }
+.fly.down { top: 100%; bottom: auto; color: var(--muted); animation-name: sink; }
+.fly::before { content: attr(data-t); }
+@keyframes fly { from { opacity: 0; transform: translate(-50%, .15rem); } 25% { opacity: 1; } to { opacity: 0; transform: translate(-50%, -.6rem); } }
+@keyframes sink { from { opacity: 0; transform: translate(-50%, 0); } 25% { opacity: 1; } to { opacity: 0; transform: translate(-50%, .6rem); } }
+/* Notice at the top of the page: slides in, leaves on its own; never takes layout space. */
+.toast { position: fixed; z-index: 9; top: .75rem; left: 50%; width: max-content; max-width: calc(100% - 2rem); margin: 0; padding: .45rem 1rem; border-radius: 12px; background: var(--ink); color: var(--bg); font-size: .9rem; font-weight: 600; text-align: center; box-shadow: 0 4px 16px rgba(0, 0, 0, .2); pointer-events: none; opacity: 0; transform: translate(-50%, calc(-100% - 1rem)); transition: transform .3s ease, opacity .3s ease; }
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+/* An error also stays in flow right after the control that failed, until the next input or notice. */
+.err { display: block; margin: .5rem 0 0; padding: .4rem .75rem; border-radius: 10px; background: var(--note-bg); color: var(--note); font-size: .9rem; font-weight: 600; overflow-wrap: anywhere; }
+.status { min-height: 1.5rem; margin: .75rem 0 0; font-size: .9rem; color: var(--muted); }
+.note { margin: 0 0 1rem; padding: .6rem .8rem; border-radius: 10px; background: var(--note-bg); color: var(--note); font-size: .9rem; }
+.note a { color: inherit; }
+/* Inside a frame below 760 px (html.framed, set by the first script): the same parts, tighter. */
+@media (max-width: 759.98px) {
+  :where(.framed) main { padding: 1rem .875rem; }
+  :where(.framed) header { margin-bottom: .75rem; }
+  :where(.framed) .tags { margin-bottom: .5rem; }
+  :where(.framed) h1 { font-size: 1.25rem; }
+  :where(.framed) .lead { margin-top: .25rem; font-size: .9rem; }
+  :where(.framed) .card { padding: .875rem; }
+  :where(.framed) .days { gap: .5rem; }
+  :where(.framed) #who { margin-top: .875rem; }
+  :where(.framed) main > footer { margin-top: .75rem; }
+  :where(.framed) footer p { display: inline; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .chip, .toast { transition: none; }
+  .fly { display: none; }
+}
+#owner-box h2 { font-size: 1.1rem; margin: 2rem 0 .75rem; display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .5rem; }
+#owner-box h2 small { font-weight: 400; color: var(--muted); font-size: .85rem; }
+#owner-list { list-style: none; margin: 0; padding: 0; display: grid; gap: .5rem; }
+#owner-list li { display: flex; align-items: center; gap: .75rem; padding: .375rem .375rem .375rem 1rem; background: var(--card); border: 1px solid var(--line); border-radius: 12px; overflow-wrap: anywhere; }
+#owner-list li > span { flex: 1; min-width: 0; }
+#owner-list small { display: block; font-size: .8rem; color: var(--muted); }
+#owner-list button { min-height: 36px; padding: 0 1rem; }
+footer { margin-top: 1.75rem; font-size: .8rem; line-height: 1.45; color: var(--muted); text-align: center; }
+footer p { margin: 0; }
+/* 44 px tap target from inline padding: it never changes the line height. */
+footer a { color: inherit; padding-block: calc((44px - 1em) / 2); }
+/* Author view (role owner): the strip on top and the owner block are marked; visitors never get them. */
+#owner-strip { margin: 0 0 1.25rem; padding: .6rem .9rem; border-radius: 10px; background: var(--accent); color: var(--accent-ink); font-size: .9rem; text-align: left; }
+#owner-box { margin-top: 2rem; padding: 0 1rem 1rem; border: 2px solid var(--accent); border-radius: 14px; background: var(--card); background: color-mix(in srgb, var(--accent) 7%, var(--card)); text-align: left; }
+#owner-box .only-you { display: inline-block; margin: 1rem 0 0; padding: .15rem .6rem; border-radius: 999px; background: var(--accent); color: var(--accent-ink); font-size: .75rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
+#owner-box h2 { margin-top: .5rem; }
+</style>
+</head>
+<body>
+<main>
+  <p id="owner-strip" hidden><b>Author view:</b> you see everything visitors saved. Visitors never see the highlighted part.</p>
+  <header>
+    <p class="tags"><a class="lam-chip" href="https://brewpage.app/lambda" target="_blank" rel="noopener"><svg viewBox="0 0 32 32" width="14" height="14" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M5 0H27A5 5 0 0 1 32 5V27A5 5 0 0 1 27 32H5A5 5 0 0 1 0 27V5A5 5 0 0 1 5 0ZM7.5 6H14.5L24.5 26H20L16.06 18.11L12.5 26H8L13.69 13.37L11.75 9.5H7.5Z"/></svg>Brew Lambda</a><span class="kicker">Office hours</span></p>
+    <h1>Book a time</h1>
+    <p class="lead">Half an hour, one person at a time. Pick a free time and leave your name.</p>
+  </header>
+
+  <p class="note" id="note" hidden></p>
+  <p class="toast" id="status" role="status" aria-live="polite"></p>
+
+  <form class="card" id="book-form" novalidate>
+    <fieldset id="times" aria-labelledby="times-h">
+      <div class="top"><h2 id="times-h">Pick a time</h2><span class="cnt" id="count" hidden><span id="count-t"></span></span></div>
+      <div class="days">
+        <div class="day" role="group" aria-labelledby="mon">
+          <h3 id="mon">Monday</h3>
+          <label class="slot"><input type="radio" name="slot" value="mon-10" data-time="Monday, 10:00"><span class="chip"><span>10:00</span><small hidden>Taken</small></span></label>
+          <label class="slot"><input type="radio" name="slot" value="mon-13" data-time="Monday, 13:00"><span class="chip"><span>13:00</span><small hidden>Taken</small></span></label>
+          <label class="slot"><input type="radio" name="slot" value="mon-16" data-time="Monday, 16:00"><span class="chip"><span>16:00</span><small hidden>Taken</small></span></label>
+        </div>
+        <div class="day" role="group" aria-labelledby="wed">
+          <h3 id="wed">Wednesday</h3>
+          <label class="slot"><input type="radio" name="slot" value="wed-10" data-time="Wednesday, 10:00"><span class="chip"><span>10:00</span><small hidden>Taken</small></span></label>
+          <label class="slot"><input type="radio" name="slot" value="wed-13" data-time="Wednesday, 13:00"><span class="chip"><span>13:00</span><small hidden>Taken</small></span></label>
+          <label class="slot"><input type="radio" name="slot" value="wed-16" data-time="Wednesday, 16:00"><span class="chip"><span>16:00</span><small hidden>Taken</small></span></label>
+        </div>
+        <div class="day" role="group" aria-labelledby="fri">
+          <h3 id="fri">Friday</h3>
+          <label class="slot"><input type="radio" name="slot" value="fri-10" data-time="Friday, 10:00"><span class="chip"><span>10:00</span><small hidden>Taken</small></span></label>
+          <label class="slot"><input type="radio" name="slot" value="fri-13" data-time="Friday, 13:00"><span class="chip"><span>13:00</span><small hidden>Taken</small></span></label>
+          <label class="slot"><input type="radio" name="slot" value="fri-16" data-time="Friday, 16:00"><span class="chip"><span>16:00</span><small hidden>Taken</small></span></label>
+        </div>
+      </div>
+    </fieldset>
+    <div id="who">
+      <label for="name">Your name</label>
+      <div class="row" id="row"><input id="name" type="text" maxlength="120" autocomplete="name"><button id="book" type="submit" disabled>Book</button></div>
+      <p class="help">Your name goes only to this page's author. Everyone else just sees that the time is taken.</p>
+    </div>
+  </form>
+
+  <section class="card" id="done" aria-labelledby="done-h" hidden>
+    <h2 id="done-h" tabindex="-1">Booked for you</h2>
+    <p id="done-time"></p>
+    <p class="proof">Brew Lambda checks each booking on the server, so one time never goes to two people.</p>
+    <button class="ghost" id="again" type="button">Book another time</button>
+  </section>
+
+  <section id="owner-box" aria-labelledby="owner-h" hidden>
+    <p class="only-you">Only you</p>
+    <h2 id="owner-h">Booked times <small>Remove one to make it free again.</small></h2>
+    <ul id="owner-list"></ul>
+    <p class="status" id="owner-status" role="status" aria-live="polite"></p>
+    <p class="help">Names are not saved here: each one comes in the message about its booking.</p>
+  </section>
+
+  <footer>
+    <p id="privacy">What you enter is saved on BrewPage and can be read by this page's author.</p>
+    <p>Made with a BrewPage template. Make your own: <a href="https://brewpage.app/templates" target="_blank" rel="noopener">brewpage.app/templates</a></p>
+  </footer>
+</main>
+
+<script type="application/json" id="bp-template-state">{"collections":{"slots":{"mode":"shared","write":"author"}}}</script>
+<script>
+// Notice, error line, marks: each status text slides in at the top and leaves ("Booking..." waits); oops() also keeps an
+// error in flow after the control that failed; bump() floats "+n" / "−n" over the count and takes no layout space.
+const still = window.matchMedia("(prefers-reduced-motion: reduce)"), errLine = document.createElement("span");
+function fly(c, text, kind) {
+  if (still.matches || !text) return;
+  const m = document.createElement("span");
+  m.className = "fly " + kind; m.dataset.t = text; m.setAttribute("aria-hidden", "true");
+  ["animationend", "animationcancel"].forEach((e) => m.addEventListener(e, () => m.remove()));
+  c.append(m);
+}
+function bump(c, d) { if (d) fly(c, (d > 0 ? "+" : "−") + Math.abs(d), d > 0 ? "up" : "down"); }
+function oops(text, at) { errLine.textContent = text; at.after(errLine); document.getElementById("status").textContent = text; }
+{
+  const t = document.getElementById("status");
+  let h = 0;
+  errLine.className = "err";
+  new MutationObserver(() => {
+    clearTimeout(h); t.classList.toggle("show", !!t.textContent);
+    if (t.textContent !== errLine.textContent) errLine.remove();
+    if (!t.textContent.endsWith("...")) h = setTimeout(() => t.classList.remove("show"), 2600);
+  }).observe(t, { childList: true, characterData: true, subtree: true });
+  document.addEventListener("input", () => errLine.remove());
+}
+</script>
+<script>
+const $ = (id) => document.getElementById(id);
+const status = $("status"), form = $("book-form"), btn = $("book"), radios = [...document.querySelectorAll('input[name="slot"]')];
+const OFF = "Saving is not available on this page right now.";
+const NO_CODE = "Times can't be booked on this page yet: its server code is missing or turned off.";
+const plain = (e) => (e && e.message) || "Something went wrong. Please try again.";
+// Only a 404 means no server code here, or its owner turned it off; 503 (paused, busy) and 403 (cookies) say why in place.
+const noServerCode = (err) => !!err && err.status === 404;
+let slots = null, docs = [], free = null, busy = false;
+
+// Nothing can be booked here: the times stay readable, the name row and the saving line go, the note says why.
+function showNote(text, link) {
+  $("times").disabled = true; $("who").hidden = true; $("privacy").hidden = true;
+  $("note").textContent = text;
+  if (link) { const a = document.createElement("a"); a.href = location.href; a.target = "_blank"; a.rel = "noopener"; a.textContent = "Open it"; $("note").append(" ", a); }
+  $("note").hidden = false;
+}
+
+// Taken times: an entry's key is the id of its time. The same read fills the author's block.
+async function load() {
+  const next = await slots.list({ all: true, limit: 50 }), ids = (l) => l.map((d) => d.id).join(), moved = ids(next) !== ids(docs);
+  docs = next;
+  const taken = new Set(docs.map((d) => d.key));
+  let lost = false;
+  for (const r of radios) {
+    const t = taken.has(r.value), chip = r.nextElementSibling;
+    if (t && r.checked) { r.checked = false; lost = !busy; }
+    r.disabled = t; r.parentElement.classList.toggle("taken", t); chip.lastElementChild.hidden = !t;
+  }
+  const n = radios.filter((r) => !r.disabled).length;
+  $("count-t").textContent = n ? n + " of " + radios.length + " free" : "All times are taken";
+  $("count").hidden = false;
+  if (free !== null) bump($("count"), n - free);
+  free = n;
+  if (lost) oops("Just taken. Pick another time.", $("times"));
+  if (moved && !$("owner-box").hidden) showOwner();
+}
+
+form.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const pick = radios.find((r) => r.checked), name = $("name").value.replace(/\s+/g, " ").trim();
+  if (!slots || busy) return;
+  if (!pick) return oops("Pick a free time first.", $("times"));
+  if (!name || [...name].length > 60) { $("name").focus(); return oops("Enter your name, up to 60 characters.", $("row")); }
+  busy = btn.disabled = true;
+  status.textContent = "Booking...";
+  try {
+    const r = (await bp.lambda("book", { slot: pick.value, name })) || {};
+    if (r.ok) {
+      pick.checked = false; status.textContent = "Booked.";
+      $("done-time").textContent = pick.dataset.time;
+      form.hidden = true; $("done").hidden = false; $("done-h").focus();
+    }
+    // A failed re-read changes nothing about the answer: the server refuses a taken time anyway.
+    if (r.ok || r.taken) await load().catch(() => {});
+    if (!r.ok) oops(String(r.say || plain()), r.taken ? $("times") : $("row"));
+  } catch (err) {
+    if (noServerCode(err)) { status.textContent = NO_CODE; showNote(NO_CODE); }
+    else oops(plain(err), $("row"));
+  } finally {
+    busy = btn.disabled = false;
+  }
+});
+$("again").addEventListener("click", () => {
+  $("done").hidden = true; form.hidden = false;
+  (radios.find((r) => !r.disabled) || $("name")).focus();
+});
+
+// Owner block: every taken time, only for the page's owner (the server decides who may remove).
+function showOwner() {
+  $("owner-list").replaceChildren(...docs.map(ownerRow));
+  $("owner-status").textContent = docs.length ? "" : "No bookings yet.";
+}
+function ownerRow(d) {
+  const li = document.createElement("li"), main = document.createElement("span"), what = document.createElement("b"), meta = document.createElement("small"), rm = document.createElement("button");
+  const own = radios.find((r) => r.value === d.key);
+  what.textContent = own ? own.dataset.time : d.key;
+  meta.textContent = "Booked " + new Date(d.createdAt).toLocaleString([], { dateStyle: "medium", timeStyle: "short" });
+  main.append(what, meta);
+  rm.type = "button"; rm.className = "ghost"; rm.textContent = "Remove"; rm.setAttribute("aria-label", "Remove " + what.textContent);
+  rm.addEventListener("click", async () => {
+    rm.disabled = true;
+    try { await slots.removeById(d.id); await load(); $("owner-status").textContent = docs.some((x) => x.key === d.key) ? "Someone booked this time again, so it is still taken." : "Removed. The time is free again."; }
+    catch (e) { rm.disabled = false; $("owner-status").textContent = plain(e); }
+  });
+  li.append(main, rm);
+  return li;
+}
+
+// Book stays disabled until bp.state() answers; the server code runs only on a press, never on load.
+async function start() {
+  if (!window.bp) return showNote(OFF);
+  const s = await bp.state();
+  if (!s) return bp.state.reason === "embedded" ? showNote("Open this page in its own tab to save.", true) : showNote(OFF);
+  slots = s.col("slots");
+  try { await load(); } catch (e) { oops(plain(e), $("times")); }
+  // Read the list again on every tick: one time freed and another booked leave the total the same.
+  if (slots.onStats) { slots.onStats({}, (st) => { if (st.count || docs.length) load().catch(() => {}); }); }
+  btn.disabled = false;
+  if (s.onRole) s.onRole((r) => { const own = r === "owner"; $("owner-strip").hidden = $("owner-box").hidden = !own; if (own) showOwner(); });
+}
+start();
+</script>
+</body>
+</html>

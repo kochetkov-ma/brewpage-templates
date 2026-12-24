@@ -1,0 +1,411 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bring list</title>
+<script>if (self !== top) document.documentElement.classList.add("framed");</script>
+<script src="https://brewpage.app/js/state.js"></script>
+<style>
+:root {
+  color-scheme: light;
+  --bg: #f5f8ee; --card: #ffffff; --ink: #21301a; --muted: #55664a; --line: #c0cfae;
+  --accent: #38741d; --accent-ink: #ffffff; --soft: #e5f1d9; --note: #6b4a00; --note-bg: #fff3d6;
+  --ok: #e8f6ec; --ok-ink: #1d5c33;
+  --cloth: #fff7f2; --check: rgba(207, 58, 52, .36); --stitch: #dba79f;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --bg: #10160c; --card: #1a2414; --ink: #e8f1de; --muted: #abbd9b; --line: #46593a;
+    --accent: #93d46e; --accent-ink: #0e1a07; --soft: #25361b; --note: #ffd58a; --note-bg: #33270f;
+    --ok: #16301f; --ok-ink: #9be0b0;
+    --cloth: #2a1413; --check: rgba(226, 92, 82, .3); --stitch: #7c4a43;
+  }
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+main { max-width: 600px; margin: 0 auto; padding: 2.5rem 1.25rem 3rem; }
+/* A checked picnic cloth with a stitched label on it; the basket stands on the label's edge. */
+.cloth { margin-bottom: 1rem; padding: 4.75rem 1rem 1.25rem; border-radius: 18px; background: linear-gradient(90deg, var(--check) 50%, transparent 50%) 0 0 / 2rem 2rem, linear-gradient(var(--check) 50%, transparent 50%) 0 0 / 2rem 2rem, var(--cloth); }
+.label { position: relative; max-width: 34rem; margin: 0 auto; padding: 1.25rem 1.25rem 1.1rem; border-radius: 14px; outline: 2px dashed var(--stitch); outline-offset: -7px; background: var(--card); text-align: center; }
+.basket { position: absolute; bottom: calc(100% - .75rem); left: 50%; width: 7.5rem; height: 5rem; margin-left: -3.75rem; }
+h1 { margin: 0 0 .4rem; font: 800 1.75rem/1.15 ui-rounded, "SF Pro Rounded", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; letter-spacing: -.01em; text-wrap: balance; }
+.lead { margin: 0; color: var(--muted); text-wrap: balance; }
+.card { padding: 1rem 1.25rem 1.1rem; border: 1px solid var(--line); border-radius: 14px; background: var(--card); }
+.card label { display: block; margin-bottom: .35rem; font-size: .9rem; font-weight: 600; }
+input { width: 100%; min-height: 40px; font: inherit; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: .4rem .75rem; }
+input::placeholder { color: var(--muted); opacity: 1; }
+.small { margin: .4rem 0 0; font-size: .85rem; color: var(--muted); }
+input:focus-visible, button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+/* One box for every button: same border width, padding and font, so a pair in a row has one height. */
+button { flex: none; font: inherit; font-size: .9375rem; font-weight: 600; border: 1px solid transparent; border-radius: 10px; padding: .4375rem .8rem; min-height: 40px; background: var(--accent); color: var(--accent-ink); cursor: pointer; transition: transform .15s, background-color .2s; }
+button:not([disabled]):active { transform: scale(.96); }
+button[disabled] { opacity: .6; cursor: progress; }
+h2 { font-size: 1.1rem; margin: 1.5rem 0 .6rem; }
+.items { list-style: none; margin: 0; padding: 0; display: grid; gap: .5rem; }
+.items li { display: flex; align-items: center; gap: .65rem; min-height: 4.25rem; padding: .5rem .6rem .5rem .75rem; background: var(--card); border: 1px solid var(--line); border-radius: 14px; overflow-wrap: anywhere; transition: background-color .4s, border-color .4s; }
+/* Three looks: still needed (dashed, solid button), brought by somebody (outlined button), yours (tinted, checked picture). */
+.items .claim { background: transparent; border-color: var(--accent); color: var(--accent); }
+.items .free { border: 1px dashed var(--accent); }
+.items .free .claim { background: var(--accent); color: var(--accent-ink); }
+.items .mine { background: var(--soft); border: 1px solid var(--accent); }
+.items .mine button { background: transparent; border-color: var(--line); color: var(--ink); }
+.pic { position: relative; flex: none; display: grid; place-items: center; width: 2.5rem; height: 2.5rem; border-radius: 50%; background: var(--soft); font-size: 1.35rem; line-height: 1; }
+.mine .pic, .mine .who span:not(.me) { background: var(--card); }
+/* In a very narrow list the words need the picture's place. */
+.items { container-type: inline-size; }
+@container (max-width: 264.98px) { .pic { display: none; } }
+.mine .pic::before { content: ""; position: absolute; right: -.2rem; bottom: -.15rem; width: 1rem; height: 1rem; border-radius: 50%; background: var(--ok-ink); box-shadow: 0 0 0 2px var(--soft); animation: pop .3s cubic-bezier(.3, 1.6, .5, 1); }
+.mine .pic::after { content: ""; position: absolute; right: .1rem; bottom: .12rem; width: .22rem; height: .45rem; border: solid var(--ok); border-width: 0 2px 2px 0; transform: rotate(45deg); }
+@keyframes pop { from { transform: scale(0); } }
+.items .body { flex: 1; min-width: 0; }
+.items .what { display: block; font-weight: 700; line-height: 1.35; }
+/* People per item for everyone (counts only); +n / −n float over it and vanish, taking no layout space. */
+.cnt { position: relative; display: inline-block; min-width: 1.4rem; margin-left: .35rem; padding: 0 .35rem; border: 1px solid var(--line); border-radius: 999px; background: var(--bg); color: var(--muted); font-size: .75rem; font-weight: 700; line-height: 1.5; text-align: center; vertical-align: .1em; font-variant-numeric: tabular-nums; }
+/* A zero gives way to "Still needed"; only its "−1" still shows, in the pill's place. */
+.free .cnt { position: absolute; visibility: hidden; }
+.free .fly.down { top: 0; visibility: visible; }
+.mine .cnt { background: var(--ok); border-color: var(--ok-ink); color: var(--ok-ink); }
+.fly { position: absolute; left: 50%; bottom: 100%; font-size: .75rem; font-weight: 700; line-height: 1.2; white-space: nowrap; pointer-events: none; color: var(--ok-ink); animation: fly .8s ease-out both; }
+.fly.down { top: 100%; bottom: auto; color: var(--muted); animation-name: sink; }
+.fly::before { content: attr(data-t); }
+@keyframes fly { from { opacity: 0; transform: translate(-50%, .15rem); } 25% { opacity: 1; } to { opacity: 0; transform: translate(-50%, -.6rem); } }
+@keyframes sink { from { opacity: 0; transform: translate(-50%, 0); } 25% { opacity: 1; } to { opacity: 0; transform: translate(-50%, .6rem); } }
+.who { display: flex; flex-wrap: wrap; gap: .3rem; margin-top: .15rem; font-size: .85rem; }
+.who span { padding: 0 .55rem; border-radius: .7rem; background: var(--soft); }
+.who .me { background: var(--accent); color: var(--accent-ink); }
+.who:empty { display: none; }
+.free .who:empty { display: block; color: var(--accent); font-weight: 600; }
+.free .who:empty::before { content: "Still needed"; }
+.add { display: flex; gap: .5rem; margin: 0 0 .6rem; }
+.add input { flex: 1; min-width: 0; background: var(--card); }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+/* Notice at the top of the page: slides in, leaves on its own; never takes layout space. */
+.toast { position: fixed; z-index: 9; top: .75rem; left: 50%; width: max-content; max-width: calc(100% - 2rem); margin: 0; padding: .45rem 1rem; border-radius: 12px; background: var(--ink); color: var(--bg); font-size: .9rem; font-weight: 600; text-align: center; box-shadow: 0 4px 16px rgba(0, 0, 0, .2); pointer-events: none; opacity: 0; transform: translate(-50%, calc(-100% - 1rem)); transition: transform .3s ease, opacity .3s ease; }
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+/* An error also stays in flow right after the control that failed, until the next input or notice. */
+.err { display: block; margin: .25rem 0 0; padding: .4rem .75rem; border-radius: 10px; background: var(--note-bg); color: var(--note); font-size: .9rem; font-weight: 600; overflow-wrap: anywhere; }
+.note { margin: 0 0 1rem; padding: .6rem .8rem; border-radius: 10px; background: var(--note-bg); color: var(--note); font-size: .9rem; }
+.note a { color: inherit; padding-block: .6rem; }
+@media (prefers-reduced-motion: reduce) { .items li, .toast, button { transition: none; } .fly { display: none; } .mine .pic::before { animation: none; } button:not([disabled]):active { transform: none; } }
+.off :is(.claim, #name-box, #else-box, #privacy) { display: none; }
+#owner-box h2 { margin-top: .5rem; display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .5rem; }
+#owner-box h2 small { font-weight: 400; color: var(--muted); font-size: .85rem; }
+#owner-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 24rem), 1fr)); gap: .5rem; }
+#owner-list li { display: flex; align-items: center; gap: .75rem; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: .5rem .5rem .5rem 1rem; overflow-wrap: anywhere; }
+#owner-list li > span { flex: 1; min-width: 0; }
+#owner-list small { display: block; font-size: .8rem; color: var(--muted); }
+#owner-box button { background: transparent; color: var(--ink); border: 1px solid var(--line); }
+#owner-more { margin-top: .6rem; }
+.status { margin: .75rem 0 0; font-size: .9rem; color: var(--muted); }
+.status:empty { margin: 0; }
+footer { margin-top: 2.5rem; font-size: .85rem; color: var(--muted); text-align: center; }
+footer p { margin: 0; }
+/* 44 px tap target from inline padding: it never changes the line height. */
+footer a { color: inherit; padding-block: calc((44px - 1em) / 2); }
+/* From 860 px the name card is one line and the list stands in pairs. */
+@media (min-width: 860px) {
+  main { max-width: 980px; }
+  .cloth { padding: 5rem 1.5rem 1.5rem; }
+  .label { max-width: 43rem; }
+  h1 { font-size: 2.1rem; }
+  #name-box { display: grid; grid-template-columns: auto 20rem 1fr; align-items: center; gap: 1rem; padding-block: .875rem; }
+  #name-box > * { margin: 0; }
+  .items { grid-template-columns: 1fr 1fr; }
+  .add { max-width: 34rem; }
+}
+/* Inside a frame below 760 px (html.framed, set by the first script): the same parts, tighter. */
+@media (max-width: 759.98px) {
+  :where(.framed) main { padding: 1rem .875rem; }
+  :where(.framed) .cloth { margin-bottom: .6rem; padding: 3.1rem .6rem .6rem; }
+  :where(.framed) .label { padding: .75rem .75rem .7rem; outline-offset: -5px; }
+  :where(.framed) .basket { width: 5.25rem; height: 3.5rem; margin-left: -2.625rem; bottom: calc(100% - .6rem); }
+  :where(.framed) h1 { font-size: 1.25rem; margin: 0 0 .2rem; }
+  :where(.framed) .lead { font-size: .9rem; line-height: 1.4; }
+  :where(.framed) .card { padding: .7rem .875rem .75rem; }
+  :where(.framed) h2 { margin: .9rem 0 .4rem; }
+  :where(.framed) .items { gap: .35rem; }
+  :where(.framed) .items li { min-height: 3.4rem; padding: .3rem .5rem .3rem .6rem; }
+  :where(.framed) .add { margin-bottom: .4rem; }
+  :where(.framed) main > footer { margin-top: .75rem; font-size: .8rem; line-height: 1.45; }
+  :where(.framed) footer p { display: inline; }
+}
+/* Author view (role owner): the strip on top and the owner block are marked; visitors never get them. */
+#owner-strip { margin: 0 0 1.25rem; padding: .6rem .9rem; border-radius: 10px; background: var(--accent); color: var(--accent-ink); font-size: .9rem; text-align: left; }
+#owner-box { margin-top: 2rem; padding: 0 1rem 1rem; border: 2px solid var(--accent); border-radius: 14px; background: var(--card); background: color-mix(in srgb, var(--accent) 7%, var(--card)); text-align: left; }
+#owner-box .only-you { display: inline-block; margin: 1rem 0 0; padding: .15rem .6rem; border-radius: 999px; background: var(--accent); color: var(--accent-ink); font-size: .75rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
+</style>
+</head>
+<body>
+<main id="app">
+  <p id="owner-strip" hidden><b>Author view:</b> you see everything visitors saved. Visitors never see the highlighted part.</p>
+  <header class="cloth">
+    <div class="label">
+      <svg class="basket" viewBox="0 0 120 80" aria-hidden="true">
+        <g transform="rotate(24 80 24)"><rect x="73" y="0" width="14" height="46" rx="7" fill="#dd9f52"/><path d="M76 10l8-4M76 19l8-4M76 28l8-4" stroke="#f6d49b" stroke-width="3" stroke-linecap="round"/></g>
+        <path d="M54 6h7v9q4 3 4 9v18H50V24q0-6 4-9z" fill="#4f8a3a"/><path d="M50 27h15v9H50z" fill="#f4ecd2"/>
+        <circle cx="37" cy="30" r="11" fill="#d23f37"/><path d="M37 20q1-6 7-7q0 6-7 7z" fill="#5d9a3f"/>
+        <path d="M20 40C20-4 100-4 100 40" fill="none" stroke="#8a5528" stroke-width="5"/>
+        <path d="M16 40h88l-7 33q-1 5-6 5H29q-5 0-6-5z" fill="#c08345"/>
+        <path d="M20 51h80M22 61h76M24 71h72" stroke="#9a6230" stroke-width="3" stroke-dasharray="9 6"/>
+        <path d="M44 40h32L60 60z" fill="#fff"/><path d="M52 40h8v10zM60 50l8-10h-8zM56 55h8l-4 5z" fill="#d23f37" fill-opacity=".55"/>
+        <rect x="12" y="36" width="96" height="8" rx="4" fill="#9a6230"/>
+      </svg>
+      <h1>Saturday picnic: who brings what?</h1>
+      <p class="lead" id="lead">Pick something from the list or add your own. You can take it back any time.</p>
+    </div>
+  </header>
+
+  <p class="note" id="note" hidden></p>
+  <p class="toast" id="status" role="status" aria-live="polite"></p>
+
+  <div class="card" id="name-box">
+    <label for="who">Your name</label>
+    <input id="who" maxlength="40" autocomplete="given-name">
+    <p class="small">Your name is saved with this page and shown on its list.</p>
+  </div>
+
+  <section aria-labelledby="need-h">
+    <h2 id="need-h">What we need</h2>
+    <ul class="items" id="wanted">
+      <li data-item="Salad"><span class="pic" aria-hidden="true">🥗</span><span class="body"><span class="what">Salad<span class="cnt" hidden><b>0</b><span class="sr"> bringing</span></span></span><span class="who"></span></span><button class="claim" type="button" disabled>I'll bring it</button></li>
+      <li data-item="Bread"><span class="pic" aria-hidden="true">🥖</span><span class="body"><span class="what">Bread<span class="cnt" hidden><b>0</b><span class="sr"> bringing</span></span></span><span class="who"></span></span><button class="claim" type="button" disabled>I'll bring it</button></li>
+      <li data-item="Drinks"><span class="pic" aria-hidden="true">🧃</span><span class="body"><span class="what">Drinks<span class="cnt" hidden><b>0</b><span class="sr"> bringing</span></span></span><span class="who"></span></span><button class="claim" type="button" disabled>I'll bring it</button></li>
+      <li data-item="Fruit"><span class="pic" aria-hidden="true">🍓</span><span class="body"><span class="what">Fruit<span class="cnt" hidden><b>0</b><span class="sr"> bringing</span></span></span><span class="who"></span></span><button class="claim" type="button" disabled>I'll bring it</button></li>
+      <li data-item="Dessert"><span class="pic" aria-hidden="true">🍰</span><span class="body"><span class="what">Dessert<span class="cnt" hidden><b>0</b><span class="sr"> bringing</span></span></span><span class="who"></span></span><button class="claim" type="button" disabled>I'll bring it</button></li>
+      <li data-item="Plates and cups"><span class="pic" aria-hidden="true">🍽️</span><span class="body"><span class="what">Plates and cups<span class="cnt" hidden><b>0</b><span class="sr"> bringing</span></span></span><span class="who"></span></span><button class="claim" type="button" disabled>I'll bring it</button></li>
+    </ul>
+  </section>
+
+  <section id="else-box" aria-labelledby="else-h">
+    <h2 id="else-h">Something else</h2>
+    <form class="add" id="other-form">
+      <label for="other" class="sr">Something else you'll bring</label>
+      <input id="other" maxlength="60" placeholder="Ice, a blanket, a guitar...">
+      <button id="other-add" type="submit" disabled>Add</button>
+    </form>
+    <ul class="items" id="extra" hidden></ul>
+  </section>
+
+  <section id="owner-box" aria-labelledby="owner-h" hidden>
+    <p class="only-you">Only you</p>
+    <h2 id="owner-h">Everything on the list <small>Only you, the page's owner, see this.</small></h2>
+    <ul id="owner-list"></ul>
+    <button id="owner-more" type="button" hidden>Show more</button>
+    <p class="status" id="owner-status" role="status" aria-live="polite"></p>
+  </section>
+
+  <footer>
+    <p id="privacy">What you enter is saved on BrewPage and can be read by this page's author.</p>
+    <p>Made with a BrewPage template. Make your own: <a href="https://brewpage.app/templates" target="_blank" rel="noopener">brewpage.app/templates</a></p>
+  </footer>
+</main>
+
+<script type="application/json" id="bp-template-state">{"collections":{"items":{"mode":"shared","maxDocsPerVisitor":5,"choices":{"item":["Salad","Bread","Drinks","Fruit","Dessert","Plates and cups"]}}}}</script>
+<script>
+// Notice, error line, marks: each status text slides in at the top and leaves ("Saving..." waits); oops() also keeps an error
+// in flow after the control that failed; bump() floats "+n" / "−n" over a count and takes no layout space.
+const still = window.matchMedia("(prefers-reduced-motion: reduce)"), errLine = document.createElement("span");
+function fly(c, text, kind) {
+  if (still.matches || !text) return;
+  const m = document.createElement("span");
+  m.className = "fly " + kind; m.dataset.t = text; m.setAttribute("aria-hidden", "true");
+  ["animationend", "animationcancel"].forEach((e) => m.addEventListener(e, () => m.remove()));
+  c.append(m);
+}
+function bump(c, d) { if (d) fly(c, (d > 0 ? "+" : "−") + Math.abs(d), d > 0 ? "up" : "down"); }
+function oops(text, at) { errLine.textContent = text; at.after(errLine); document.getElementById("status").textContent = text; }
+{
+  const t = document.getElementById("status");
+  let h = 0;
+  errLine.className = "err";
+  new MutationObserver(() => {
+    clearTimeout(h); t.classList.toggle("show", !!t.textContent);
+    if (t.textContent !== errLine.textContent) errLine.remove();
+    if (!t.textContent.endsWith("...")) h = setTimeout(() => t.classList.remove("show"), 2600);
+  }).observe(t, { childList: true, characterData: true, subtree: true });
+  document.addEventListener("input", () => errLine.remove());
+}
+</script>
+<script>
+const $ = (id) => document.getElementById(id);
+const note = $("note"), status = $("status"), rows = [...document.querySelectorAll("#wanted li")];
+const OFF = "Saving is not available on this page right now.";
+const plain = (e) => (e && e.message) || "Something went wrong and this wasn't saved. Please try again.";
+const str = (x) => String(x == null ? "" : x);
+let items = null, entries = [], drawn = null, busy = false, live = false;
+
+// Nothing is saved here: the list stays readable, the controls and the saving line go, the note says why.
+function showNote(text, link) {
+  $("app").classList.add("off");
+  $("lead").textContent = "Here is what we need for the picnic.";
+  note.textContent = text;
+  if (link) { const a = document.createElement("a"); a.href = location.href; a.target = "_blank"; a.rel = "noopener"; a.textContent = "Open it"; note.append(" ", a); }
+  note.hidden = false;
+}
+
+function ago(iso) {
+  const m = Math.round((Date.now() - Date.parse(iso)) / 60000);
+  return m < 1 ? "just now" : m < 60 ? m + " min ago" : new Date(iso).toLocaleString([], { dateStyle: "medium", timeStyle: "short" });
+}
+
+function chip(d) {
+  const c = document.createElement("span");
+  if (d.mine) c.className = "me";
+  c.append(bp.text((d.value && d.value.name) || "Someone"));
+  if (d.mine) c.append(" (you)");
+  return c;
+}
+function extraRow(d) {
+  const item = d.value && d.value.item, li = document.createElement("li"), body = document.createElement("span"), what = document.createElement("span"), who = document.createElement("span");
+  body.className = "body"; what.className = "what"; who.className = "who";
+  what.append(bp.text(item)); who.append(chip(d)); body.append(what, who); li.append(body);
+  if (!d.mine) return li;
+  const b = document.createElement("button");
+  li.className = "mine"; b.type = "button"; b.textContent = "Remove"; b.setAttribute("aria-label", "Remove my entry: " + str(item));
+  b.addEventListener("click", () => drop(d, str(item), b));
+  li.append(b);
+  return li;
+}
+
+// Wanted rows keep their place; names gather beside them, other things go to "Something else".
+function render() {
+  const by = new Map(rows.map((li) => [li.dataset.item, []])), extra = [];
+  for (const d of entries) (by.get(d.value && d.value.item) || extra).push(d);
+  for (const li of rows) {
+    const list = by.get(li.dataset.item), mine = list.some((d) => d.mine), btn = li.querySelector(".claim");
+    li.querySelector(".who").replaceChildren(...list.map(chip));
+    li.classList.toggle("mine", mine);
+    btn.textContent = mine ? "Remove" : "I'll bring it";
+    btn.setAttribute("aria-label", (mine ? "Remove my entry: " : "I'll bring it: ") + li.dataset.item);
+  }
+  $("extra").replaceChildren(...extra.map(extraRow)); $("extra").hidden = !extra.length;
+}
+
+// How many bring each item, from every visitor (counts only); nobody yet = "Still needed". Numbers that move without an own change
+// come from other visitors: the list is read again, so their names show too where the list is shared.
+function paint(st) {
+  const by = (st && st.by) || {};
+  let moved = !!drawn && (by.other || 0) !== (drawn.other || 0);
+  for (const li of rows) {
+    const n = by[li.dataset.item] || 0, c = li.querySelector(".cnt"), d = drawn ? n - (drawn[li.dataset.item] || 0) : 0;
+    c.firstChild.textContent = n; c.hidden = false; li.classList.toggle("free", !n); bump(c, d); moved = moved || !!d;
+  }
+  drawn = by;
+  if (moved && !busy) show();
+}
+async function counts() {
+  try { paint(await items.stats({ countBy: "item" })); } catch (e) { /* counts stay as they are */ }
+}
+
+async function show() {
+  try {
+    entries = await items.list({ order: "createdAt", limit: 100 });
+    const own = entries.find((d) => d.mine && d.value && d.value.name);
+    if (own && !$("who").value) $("who").value = String(own.value.name);
+    render();
+  } catch (e) {
+    oops(plain(e), $("wanted"));
+  }
+}
+
+// The error line of a row button goes under the row's name; of the Add button, under its form.
+const spot = (b) => (b.closest("li") ? b.closest("li").querySelector(".what") : b.form);
+
+async function bring(item, btn) {
+  const name = $("who").value.trim();
+  if (!name) { $("who").focus(); return oops("Add your name first.", spot(btn)); }
+  btn.disabled = true; status.textContent = "Saving..."; busy = true;
+  try {
+    await items.add({ item, name });
+    status.textContent = "Thanks, " + name + "! " + item + " is on your list.";
+    await show();
+    if (!live) await counts();
+    if (!$("owner-box").hidden) await showOwner();
+    return true;
+  } catch (err) {
+    oops(err && err.code === "quota" ? "You can add up to 5 things. Remove one to add something else." : plain(err), spot(btn));
+  } finally {
+    btn.disabled = false; busy = false;
+  }
+}
+
+async function drop(d, what, btn) {
+  btn.disabled = true; status.textContent = "Removing..."; busy = true;
+  try {
+    await items.remove(d.key);
+    status.textContent = what + " is off your list.";
+    await show();
+    if (!live) await counts();
+    if (!$("owner-box").hidden) await showOwner();
+  } catch (err) {
+    oops(plain(err), spot(btn));
+  } finally {
+    btn.disabled = false; busy = false;
+  }
+}
+
+for (const li of rows) {
+  li.querySelector(".claim").addEventListener("click", (e) => {
+    if (!items) return;
+    const mine = entries.find((d) => d.mine && d.value && d.value.item === li.dataset.item);
+    if (mine) drop(mine, li.dataset.item, e.currentTarget); else bring(li.dataset.item, e.currentTarget);
+  });
+}
+
+$("other-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  if (!items) return;
+  const what = $("other").value.trim();
+  if (!what) { $("other").focus(); return oops("Type what you'll bring first.", $("other-form")); }
+  if (await bring(what, $("other-add"))) $("other").value = "";
+});
+
+// Owner block: every entry, only for the page's owner (the server decides); text only, never markup.
+let ownerNext = null;
+async function showOwner(more) {
+  $("owner-more").hidden = true;
+  try {
+    const docs = await items.list({ all: true, order: "createdAt", limit: 50, cursor: more ? ownerNext : null });
+    if (!more) $("owner-list").replaceChildren();
+    for (const d of docs) $("owner-list").append(ownerRow(d));
+    ownerNext = docs.next; $("owner-more").hidden = !docs.next;
+    $("owner-status").textContent = $("owner-list").children.length ? "" : "Nothing on the list yet.";
+  } catch (e) {
+    $("owner-status").textContent = plain(e); $("owner-more").hidden = !ownerNext;
+  }
+}
+function ownerRow(d) {
+  const v = d.value || {}, li = document.createElement("li"), main = document.createElement("span"), top = document.createElement("b"), meta = document.createElement("small"), rm = document.createElement("button");
+  top.append(bp.text(v.item), " · ", bp.text(v.name));
+  meta.textContent = (d.visitor ? "visitor " + d.visitor : "author") + " · " + ago(d.createdAt);
+  main.append(top, meta);
+  rm.type = "button"; rm.textContent = "Remove"; rm.setAttribute("aria-label", "Remove: " + str(v.item));
+  rm.addEventListener("click", async () => {
+    rm.disabled = busy = true;
+    try { await items.removeById(d.id); li.remove(); $("owner-status").textContent = "Removed."; await show(); if (!live) await counts(); }
+    catch (e) { rm.disabled = false; $("owner-status").textContent = plain(e); }
+    finally { busy = false; }
+  });
+  li.append(main, rm);
+  return li;
+}
+$("owner-more").addEventListener("click", () => showOwner(true));
+
+// The buttons stay disabled until bp.state() answers, so an early click is never lost.
+async function start() {
+  if (!window.bp) return showNote(OFF);
+  const s = await bp.state();
+  if (!s) return bp.state.reason === "embedded" ? showNote("Open this page in its own tab to save.", true) : showNote(OFF);
+  items = s.col("items");
+  if (s.onRole) s.onRole((r) => { const own = r === "owner"; $("owner-strip").hidden = $("owner-box").hidden = !own; if (own) showOwner(); });
+  if (items.onStats) { items.onStats({ countBy: "item" }, paint); live = true; } else await counts();
+  await show();
+  document.querySelectorAll(".claim, #other-add").forEach((b) => { b.disabled = false; });
+}
+start();
+</script>
+</body>
+</html>

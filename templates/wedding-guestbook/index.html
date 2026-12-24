@@ -1,0 +1,424 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wedding guest book</title>
+<script>if (self !== top) document.documentElement.classList.add("framed");</script>
+<script src="https://brewpage.app/js/state.js"></script>
+<style>
+:root {
+  color-scheme: light;
+  --bg: #fbf7f2; --card: #ffffff; --ink: #3a2a2e; --muted: #6f5d62; --edge: #977d79; --line: #ecdfd8;
+  --accent: #9c4a5f; --accent-ink: #ffffff; --gold: #b8925a; --gold-text: #8a6430; --sage: #8fae92; --blush: #f4c6cf;
+  --soft: #f8ebee; --ok-ink: #2f6b45; --note: #7a4a00; --note-bg: #fff3d6;
+  --glow: #ffffff; --shade: rgba(58, 42, 46, .35); --petal: .7;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --bg: #1a1416; --card: #241c1f; --ink: #f6ece8; --muted: #c9b6b4; --edge: #7d6569; --line: #3a2d31;
+    --accent: #e7a3b4; --accent-ink: #2a1218; --gold: #d9b67c; --gold-text: #d9b67c; --sage: #a9c4aa; --blush: #6b3d4a;
+    --soft: #33242a; --ok-ink: #a6dcab; --note: #ffd58a; --note-bg: #33270f;
+    --glow: #2b2024; --shade: rgba(0, 0, 0, .55); --petal: .85;
+  }
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { background: var(--bg); }
+body { margin: 0; color: var(--ink); background: radial-gradient(circle at 50% -10%, var(--glow) 0, var(--bg) 60%) no-repeat; font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+main { position: relative; max-width: 720px; margin: 0 auto; padding: 2.5rem 1.25rem 3rem; }
+/* Petals drift down behind the header; decoration only, never in the way. */
+.petals { position: absolute; inset: 0 0 auto; height: 26rem; overflow: hidden; pointer-events: none; }
+.petal { position: absolute; top: -1.5rem; left: var(--x); animation: fall var(--d) linear var(--w) infinite; }
+.petal::before { content: ""; display: block; width: 10px; height: 14px; border-radius: 80% 0 80% 0; background: var(--c, var(--blush)); opacity: var(--petal); animation: sway 3.4s ease-in-out infinite alternate; }
+.petal:nth-child(1) { --x: 7%; --d: 22s; --w: -4s; }
+.petal:nth-child(2) { --x: 24%; --d: 26s; --w: -15s; --c: var(--gold); }
+.petal:nth-child(3) { --x: 84%; --d: 19s; --w: -9s; }
+.petal:nth-child(4) { --x: 63%; --d: 24s; --w: -20s; }
+.petal:nth-child(5) { --x: 93%; --d: 18s; --w: -1s; --c: var(--gold); }
+@keyframes fall { from { transform: translateY(0); opacity: 0; } 8% { opacity: 1; } 85% { opacity: 1; } to { transform: translateY(27rem); opacity: 0; } }
+@keyframes sway { from { transform: translateX(-14px) rotate(-25deg); } to { transform: translateX(14px) rotate(35deg); } }
+#owner-strip, header, form { position: relative; }
+header { text-align: center; margin-bottom: 1.75rem; }
+.ornament { display: block; width: 132px; height: 40px; margin: 0 auto .5rem; }
+.ornament .ring { fill: none; stroke: var(--gold); stroke-width: 2.2; }
+.ornament .stem { fill: none; stroke: var(--gold); stroke-width: 1.3; stroke-linecap: round; }
+.ornament .leaf { fill: var(--sage); }
+.ornament .gem { fill: var(--accent); }
+.kicker { margin: 0; color: var(--gold-text); font-size: .75rem; font-weight: 600; letter-spacing: .22em; text-transform: uppercase; }
+h1 { margin: .35rem 0 .25rem; font: italic 400 clamp(2.1rem, 8vw, 3rem)/1.15 "Didot", "Bodoni 72", "Bodoni MT", "Playfair Display", Georgia, "Times New Roman", serif; letter-spacing: .01em; }
+.amp { position: relative; top: .04em; margin: 0 .16em 0 -.04em; color: var(--accent); font: italic 400 1.15em/1 "Snell Roundhand", "Segoe Script", "Apple Chancery", "URW Chancery L", Georgia, serif; }
+.date { margin: 0; color: var(--muted); font-size: .95rem; font-variant: small-caps; letter-spacing: .08em; }
+.flourish { display: block; width: 220px; max-width: 70%; height: 14px; margin: .75rem auto; }
+.flourish .rule { stroke: var(--gold); stroke-linecap: round; }
+.flourish .dot { fill: var(--gold); }
+.flourish .heart { fill: var(--accent); }
+.lead { max-width: 26rem; margin: 0 auto; color: var(--muted); text-wrap: balance; }
+form { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 1.25rem; display: grid; gap: .75rem; box-shadow: 0 14px 34px -24px var(--shade); }
+label { display: block; font-weight: 600; font-size: .9rem; margin-bottom: .25rem; }
+input, textarea { width: 100%; min-height: 40px; font: inherit; color: var(--ink); background: var(--bg); border: 1px solid var(--edge); border-radius: 10px; padding: .45rem .75rem; }
+textarea { min-height: 5.5rem; resize: vertical; }
+input:focus-visible, textarea:focus-visible, button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.row { display: flex; align-items: center; gap: .75rem; flex-wrap: wrap; }
+button { font: inherit; font-weight: 600; border: 1px solid transparent; border-radius: 999px; padding: .4rem 1.4rem; min-height: 40px; background: var(--accent); color: var(--accent-ink); cursor: pointer; transition: transform .15s; }
+button:not([disabled]):active { transform: scale(.97); }
+button[disabled] { opacity: .6; cursor: progress; }
+.small { flex: 1 1 14rem; margin: 0; font-size: .85rem; color: var(--muted); }
+.status { margin: .75rem 0 0; font-size: .9rem; color: var(--muted); }
+.status:empty { margin: 0; }
+/* Notice at the top of the page: slides in, leaves on its own; never takes layout space. */
+.toast { position: fixed; z-index: 9; top: .75rem; left: 50%; width: max-content; max-width: calc(100% - 2rem); margin: 0; padding: .45rem 1rem; border-radius: 12px; background: var(--ink); color: var(--bg); font-size: .9rem; font-weight: 600; text-align: center; box-shadow: 0 4px 16px rgba(0, 0, 0, .2); pointer-events: none; opacity: 0; transform: translate(-50%, calc(-100% - 1rem)); transition: transform .3s ease, opacity .3s ease; }
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+/* An error also stays in flow right after the control that failed, until the next input or notice. */
+.err { display: block; margin: .25rem 0 0; padding: .4rem .75rem; border-radius: 10px; background: var(--note-bg); color: var(--note); font-size: .9rem; font-weight: 600; overflow-wrap: anywhere; }
+/* Wish count: a pill; +n / −n float over it and vanish, taking no layout space; a new wish makes it beat once. */
+.cnt { position: relative; flex: none; padding: 0 .6rem; border: 1px solid var(--line); border-radius: 999px; background: var(--card); color: var(--muted); font: 700 .8rem/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.cnt.beat { animation: beat .3s ease-out; }
+@keyframes beat { 50% { transform: scale(1.12); } }
+.fly { position: absolute; left: 50%; bottom: 100%; font-size: .75rem; font-weight: 700; line-height: 1.2; white-space: nowrap; pointer-events: none; color: var(--ok-ink); animation: fly .8s ease-out both; }
+.fly.down { top: 100%; bottom: auto; color: var(--muted); animation-name: sink; }
+.fly::before { content: attr(data-t); }
+@keyframes fly { from { opacity: 0; transform: translate(-50%, .15rem); } 25% { opacity: 1; } to { opacity: 0; transform: translate(-50%, -.6rem); } }
+@keyframes sink { from { opacity: 0; transform: translate(-50%, 0); } 25% { opacity: 1; } to { opacity: 0; transform: translate(-50%, .6rem); } }
+.note { margin: 0 0 1rem; padding: .6rem .8rem; border-radius: 10px; background: var(--note-bg); color: var(--note); font-size: .9rem; }
+.note a { color: inherit; padding-block: .6rem; }
+h2 { margin: 2rem 0 .85rem; display: flex; align-items: baseline; justify-content: space-between; gap: .5rem; font: italic 400 1.5rem/1.2 "Didot", "Bodoni 72", "Bodoni MT", "Playfair Display", Georgia, "Times New Roman", serif; }
+h2 small { font: 400 .85rem/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--muted); }
+/* The wall: wish cards, slightly tilted like cards on a table, straight on hover; a row is one height, the signature at its foot. */
+#wall { list-style: none; margin: 0; padding: .25rem 0 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: .75rem; }
+#wall li { display: flex; flex-direction: column; background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: .9rem 1rem; overflow-wrap: anywhere; box-shadow: 0 8px 20px -14px var(--shade); transition: transform .2s ease; }
+#wall li:nth-child(4n+1) { transform: rotate(-.6deg); }
+#wall li:nth-child(4n+2) { transform: rotate(.45deg); }
+#wall li:nth-child(4n) { transform: rotate(.25deg); }
+#wall li:hover { transform: rotate(0) translateY(-2px); }
+#wall li.mine { background: var(--soft); }
+#wall .wish { margin: 0 0 .55rem; font: italic 1.02rem/1.5 Georgia, "Times New Roman", serif; text-wrap: pretty; }
+/* A long signature keeps its line; the time then moves under it. */
+#wall .by { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 .5rem; margin: auto 0 0; }
+#wall .who { color: var(--gold-text); font-size: .8rem; font-weight: 600; font-variant: small-caps; letter-spacing: .06em; }
+#wall .who::after { content: "\2665"; margin-left: .35rem; color: var(--accent); font-size: 10px; }
+#wall .meta { font-size: .75rem; color: var(--muted); }
+#wall li.empty { grid-column: 1 / -1; transform: none; box-shadow: none; color: var(--muted); text-align: center; border-style: dashed; }
+/* A wish just signed lands on the wall. */
+#wall li[data-new] { animation: land .45s cubic-bezier(.2, .8, .3, 1.2) both; }
+@keyframes land { from { opacity: 0; transform: translateY(-10px) scale(.96); } }
+#fx { position: fixed; z-index: 8; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+@media (prefers-reduced-motion: reduce) { .toast, #wall li, button { transition: none; } .fly, .petals, #fx { display: none; } .cnt.beat, #wall li[data-new] { animation: none; } #wall li:hover, button:not([disabled]):active { transform: none; } }
+#owner-box h2 { flex-wrap: wrap; margin-top: .5rem; }
+#owner-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 24rem), 1fr)); gap: .5rem; }
+#owner-list li { display: flex; align-items: center; gap: .75rem; padding: .5rem .5rem .5rem 1rem; background: var(--card); border: 1px solid var(--line); border-radius: 12px; overflow-wrap: anywhere; }
+#owner-list li > span { flex: 1; min-width: 0; }
+#owner-list small { display: block; font-size: .8rem; color: var(--muted); }
+#owner-box button { background: transparent; color: var(--ink); border: 1px solid var(--edge); padding: .4rem 1rem; }
+#owner-more { margin-top: .75rem; }
+footer { margin-top: 2.5rem; font-size: .85rem; color: var(--muted); text-align: center; }
+footer p { margin: 0; }
+/* 44 px tap target from inline padding: it never changes the line height. */
+footer a { color: inherit; padding-block: calc((44px - 1em) / 2); }
+/* From 860 px the wall widens to three cards a row; the form keeps its reading width. */
+@media (min-width: 860px) {
+  main { max-width: 1000px; }
+  form, .note { max-width: 680px; margin-inline: auto; }
+  #wall { grid-template-columns: repeat(3, 1fr); }
+}
+/* Inside a frame below 760 px (html.framed, set by the first script): the same parts, tighter; three petals. */
+@media (max-width: 759.98px) {
+  :where(.framed) main { padding: 1rem .875rem; }
+  :where(.framed) .petals { height: 16rem; }
+  :where(.framed) .petal:nth-child(n+4) { display: none; }
+  :where(.framed) header { margin-bottom: .75rem; }
+  :where(.framed) .ornament { width: 99px; height: 30px; margin-bottom: .25rem; }
+  :where(.framed) h1 { font-size: 1.6rem; margin: .2rem 0 .1rem; }
+  :where(.framed) .date { font-size: .85rem; }
+  :where(.framed) .flourish { margin: .4rem auto; }
+  :where(.framed) .lead { font-size: .9rem; }
+  :where(.framed) form { padding: .875rem; gap: .625rem; }
+  :where(.framed) textarea { min-height: 4.5rem; }
+  :where(.framed) h2 { margin: 1rem 0 .5rem; font-size: 1.25rem; }
+  :where(.framed) #wall li { padding: .6rem .8rem; }
+  :where(.framed) main > footer { margin-top: .75rem; font-size: .8rem; line-height: 1.45; }
+  :where(.framed) footer p { display: inline; }
+}
+/* Author view (role owner): the strip on top and the owner block are marked; visitors never get them. */
+#owner-strip { margin: 0 0 1.25rem; padding: .6rem .9rem; border-radius: 10px; background: var(--accent); color: var(--accent-ink); font-size: .9rem; text-align: left; }
+#owner-box { margin-top: 2rem; padding: 0 1rem 1rem; border: 2px solid var(--accent); border-radius: 14px; background: var(--card); background: color-mix(in srgb, var(--accent) 7%, var(--card)); text-align: left; }
+#owner-box .only-you { display: inline-block; margin: 1rem 0 0; padding: .15rem .6rem; border-radius: 999px; background: var(--accent); color: var(--accent-ink); font-size: .75rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
+</style>
+</head>
+<body>
+<main>
+  <p id="owner-strip" hidden><b>Author view:</b> you see everything visitors saved. Visitors never see the highlighted part.</p>
+  <div class="petals" aria-hidden="true"><span class="petal"></span><span class="petal"></span><span class="petal"></span><span class="petal"></span><span class="petal"></span></div>
+  <header>
+    <svg class="ornament" viewBox="0 0 132 40" aria-hidden="true">
+      <path class="stem" d="M6 31 C 18 31, 30 27, 42 21"/>
+      <ellipse class="leaf" cx="15" cy="27.5" rx="4.6" ry="2" transform="rotate(-28 15 27.5)"/>
+      <ellipse class="leaf" cx="18" cy="34" rx="4.6" ry="2" transform="rotate(18 18 34)"/>
+      <ellipse class="leaf" cx="28" cy="23" rx="4.6" ry="2" transform="rotate(-38 28 23)"/>
+      <ellipse class="leaf" cx="31" cy="30" rx="4.6" ry="2" transform="rotate(8 31 30)"/>
+      <path class="stem" d="M126 31 C 114 31, 102 27, 90 21"/>
+      <ellipse class="leaf" cx="117" cy="27.5" rx="4.6" ry="2" transform="rotate(28 117 27.5)"/>
+      <ellipse class="leaf" cx="114" cy="34" rx="4.6" ry="2" transform="rotate(-18 114 34)"/>
+      <ellipse class="leaf" cx="104" cy="23" rx="4.6" ry="2" transform="rotate(38 104 23)"/>
+      <ellipse class="leaf" cx="101" cy="30" rx="4.6" ry="2" transform="rotate(-8 101 30)"/>
+      <circle class="ring" cx="58" cy="24" r="11"/>
+      <circle class="ring" cx="74" cy="24" r="11"/>
+      <path class="ring" d="M66.6 15.9 A 11 11 0 0 1 69 21"/>
+      <path class="gem" d="M74 8.5 l3 3.2 -3 3.3 -3 -3.3 z"/>
+    </svg>
+    <p class="kicker">Our wedding guest book</p>
+    <h1>Ana <span class="amp">&amp;</span> Tomás</h1>
+    <p class="date">Saturday, 12 June 2027</p>
+    <svg class="flourish" viewBox="0 0 220 14" aria-hidden="true">
+      <path class="rule" d="M6 7 H 96 M124 7 H 214"/>
+      <circle class="dot" cx="3" cy="7" r="1.6"/>
+      <circle class="dot" cx="217" cy="7" r="1.6"/>
+      <path class="heart" d="M110 12.5 C 103.5 8.2, 102.6 3.2, 106.4 2.4 C 108.4 2, 109.6 3.4, 110 4.6 C 110.4 3.4, 111.6 2, 113.6 2.4 C 117.4 3.2, 116.5 8.2, 110 12.5 Z"/>
+    </svg>
+    <p class="lead">Leave us a wish. We'll read every one, on the day and long after.</p>
+  </header>
+
+  <p class="note" id="note" hidden></p>
+  <p class="toast" id="status" role="status" aria-live="polite"></p>
+
+  <form id="sign-form">
+    <div>
+      <label for="who">Your name</label>
+      <input id="who" maxlength="40" autocomplete="given-name" required>
+    </div>
+    <div>
+      <label for="msg">Your wish for us</label>
+      <textarea id="msg" maxlength="280" required></textarea>
+    </div>
+    <div class="row">
+      <button id="sign" type="submit" disabled>Sign the book</button>
+      <p class="small">Your wish is saved and shown below. Others may read it.</p>
+    </div>
+  </form>
+
+  <section id="wall-box" aria-labelledby="wall-title">
+    <h2><span id="wall-title">Wishes</span> <span class="cnt" id="count" hidden></span></h2>
+    <ul id="wall"></ul>
+  </section>
+
+  <section id="owner-box" aria-labelledby="owner-h" hidden>
+    <p class="only-you">Only you</p>
+    <h2 id="owner-h">All wishes <small>Only you, the page's owner, see this.</small></h2>
+    <ul id="owner-list"></ul>
+    <button id="owner-more" type="button" hidden>Show more</button>
+    <p class="status" id="owner-status" role="status" aria-live="polite"></p>
+  </section>
+
+  <footer>
+    <p id="privacy">What you enter is saved on BrewPage and can be read by this page's author.</p>
+    <p>Made with a BrewPage template. Make your own: <a href="https://brewpage.app/templates" target="_blank" rel="noopener">brewpage.app/templates</a></p>
+  </footer>
+</main>
+
+<script type="application/json" id="bp-template-state">{"collections":{"wishes":{"mode":"shared","maxDocsPerVisitor":5}}}</script>
+<script>
+// Notice, error line, marks: each status text slides in at the top and leaves ("Saving..." waits); oops() also keeps an error
+// in flow after the control that failed; bump() floats "+n" / "−n" over the count and takes no layout space.
+const still = window.matchMedia("(prefers-reduced-motion: reduce)"), errLine = document.createElement("span");
+function fly(c, text, kind) {
+  if (still.matches || !text) return;
+  const m = document.createElement("span");
+  m.className = "fly " + kind; m.dataset.t = text; m.setAttribute("aria-hidden", "true");
+  ["animationend", "animationcancel"].forEach((e) => m.addEventListener(e, () => m.remove()));
+  c.append(m);
+}
+function bump(c, d) { if (d) fly(c, (d > 0 ? "+" : "−") + Math.abs(d), d > 0 ? "up" : "down"); }
+function oops(text, at) { errLine.textContent = text; at.after(errLine); document.getElementById("status").textContent = text; }
+{
+  const t = document.getElementById("status");
+  let h = 0;
+  errLine.className = "err";
+  new MutationObserver(() => {
+    clearTimeout(h); t.classList.toggle("show", !!t.textContent);
+    if (t.textContent !== errLine.textContent) errLine.remove();
+    if (!t.textContent.endsWith("...")) h = setTimeout(() => t.classList.remove("show"), 2600);
+  }).observe(t, { childList: true, characterData: true, subtree: true });
+  document.addEventListener("input", () => errLine.remove());
+}
+</script>
+<script>
+// Celebration only (no Page data here): beat() pulses the count once; fireworks() fires three bursts and confetti from the
+// Sign button on one see-through canvas that takes no clicks, stops itself after 1.4 s and never runs under reduced motion.
+function beat(c) {
+  if (still.matches) return;
+  c.classList.remove("beat"); void c.offsetWidth; c.classList.add("beat");
+}
+document.addEventListener("animationend", (e) => { if (e.animationName === "beat") e.target.classList.remove("beat"); });
+let fxRun = 0;
+function fireworks(from) {
+  if (still.matches) return;
+  let cv = document.getElementById("fx");
+  if (!cv) { cv = document.createElement("canvas"); cv.id = "fx"; cv.setAttribute("aria-hidden", "true"); document.body.append(cv); }
+  const g = cv.getContext("2d");
+  if (!g) return;
+  const W = innerWidth, H = innerHeight, r = Math.min(window.devicePixelRatio || 1, 2), css = getComputedStyle(document.documentElement);
+  cv.width = Math.round(W * r); cv.height = Math.round(H * r); cv.hidden = false; g.setTransform(r, 0, 0, r, 0, 0); g.lineWidth = 2.2; g.lineCap = "round";
+  const col = ["--accent", "--gold", "--sage", "--blush", "--gold-text"].map((n) => css.getPropertyValue(n).trim());
+  const ps = [], b = from.getBoundingClientRect();
+  // Fixed spread: each spark's angle steps by the golden angle, speeds cycle 2.4-4 px per frame; no randomness.
+  [[.3, .22, 0], [.7, .26, 11], [.5, .14, 22]].forEach(([x, y, wait], k) => {
+    for (let i = 0; i < 36; i++) {
+      const a = i * 2.39996 + k, v = 2.4 + (i * 7 % 17) / 10;
+      ps.push({ x: x * W, y: y * H, vx: Math.cos(a) * v, vy: Math.sin(a) * v, t: -wait, life: 62 + i % 9, c: col[(i + k) % 5], f: 0, s: i });
+    }
+  });
+  for (let i = 0; i < 16; i++) ps.push({ x: b.left + b.width / 2, y: b.top, vx: ((i % 8) - 3.5) * .8, vy: -5.5 - (i % 5) * .7, t: 0, life: 84, c: col[i % 5], f: 1, s: i });
+  const id = ++fxRun, t0 = performance.now();
+  let n = 0;
+  const step = (now) => {
+    if (id !== fxRun) return;
+    for (const want = Math.min(84, Math.round((now - t0) / 16.7)); n < want; n++) {
+      for (const p of ps) {
+        if (++p.t <= 0) continue;
+        const drag = p.f ? .965 : .985;
+        p.vx *= drag; p.vy = p.vy * drag + (p.f ? .13 : .06);
+        p.x += p.vx + (p.f ? Math.sin((p.t + p.s * 9) / 6) * .7 : 0); p.y += p.vy;
+      }
+    }
+    g.clearRect(0, 0, W, H);
+    for (const p of ps) {
+      if (p.t <= 0 || p.t > p.life) continue;
+      g.globalAlpha = Math.min(1, (p.life - p.t) / 24); g.fillStyle = p.c;
+      if (p.f) { g.save(); g.translate(p.x, p.y); g.rotate(p.t / 8 + p.s); g.scale(Math.cos(p.t / 5 + p.s), 1); g.fillRect(-3, -5, 6, 10); g.restore(); }
+      else { g.strokeStyle = p.c; g.beginPath(); g.moveTo(p.x - p.vx * 3, p.y - p.vy * 3); g.lineTo(p.x, p.y); g.stroke(); }
+    }
+    g.globalAlpha = 1;
+    if (now - t0 < 1400) requestAnimationFrame(step);
+    else { g.clearRect(0, 0, W, H); cv.hidden = true; }
+  };
+  requestAnimationFrame(step);
+}
+</script>
+<script>
+const $ = (id) => document.getElementById(id);
+const note = $("note"), status = $("status"), wall = $("wall"), acts = $("sign").parentNode;
+const OFF = "Saving is not available on this page right now.";
+const plain = (e) => (e && e.message) || "Something went wrong and this wasn't saved. Please try again.";
+
+// Nothing is saved here: hide the form, the wall and the saving line, show why.
+function showNote(text, link) {
+  $("sign-form").hidden = true; $("wall-box").hidden = true; $("privacy").hidden = true;
+  note.textContent = text;
+  if (link) { const a = document.createElement("a"); a.href = location.href; a.target = "_blank"; a.rel = "noopener"; a.textContent = "Open it"; note.append(" ", a); }
+  note.hidden = false;
+}
+
+function ago(iso) {
+  const m = Math.round((Date.now() - Date.parse(iso)) / 60000);
+  return m < 1 ? "just now" : m < 60 ? m + " min ago" : new Date(iso).toLocaleString([], { dateStyle: "medium", timeStyle: "short" });
+}
+
+let book = null, last = null, busy = false, live = false;
+
+// Wishes from every guest (the total, also where the wall shows only your own); a change by others re-reads the wall.
+function paint(st) {
+  const n = (st && st.count) || 0, c = $("count"), d = last === null ? 0 : n - last;
+  c.textContent = n ? n + (n === 1 ? " wish" : " wishes") : "Be the first to sign"; c.hidden = false;
+  bump(c, d);
+  if (d > 0) beat(c);
+  if (d && !busy) show();
+  last = n;
+}
+async function showCount() {
+  try { paint(await book.stats()); } catch (e) { /* the count stays as it was */ }
+}
+
+async function show(fresh) {
+  try {
+    const docs = await book.list({ order: "-createdAt", limit: 20 });
+    wall.replaceChildren();
+    if (!docs.length) {
+      const li = document.createElement("li"); li.className = "empty"; li.textContent = "Your wish will show here.";
+      wall.append(li); return;
+    }
+    for (const d of docs) {
+      const li = document.createElement("li");
+      if (d.mine) li.className = "mine";
+      const v = d.value || {};
+      const wish = document.createElement("p"); wish.className = "wish"; wish.append(bp.text(v.text));
+      const by = document.createElement("p"); by.className = "by";
+      const who = document.createElement("span"); who.className = "who"; who.append("— ", bp.text(v.name));
+      const meta = document.createElement("span"); meta.className = "meta"; meta.textContent = ago(d.createdAt) + (d.mine ? " · you" : "");
+      by.append(who, meta); li.append(wish, by);
+      wall.append(li);
+      if (fresh && d.mine && !wall.querySelector("[data-new]")) li.dataset.new = "";
+    }
+  } catch (e) {
+    oops(plain(e), wall);
+  }
+}
+
+$("sign-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  if (!book) return;
+  const name = $("who").value.trim(), text = $("msg").value.trim();
+  if (!name || !text) return oops("Add your name and a wish first.", acts);
+  $("sign").disabled = true; status.textContent = "Saving..."; busy = true;
+  try {
+    await book.add({ name, text });
+    $("msg").value = ""; status.textContent = "Thank you, " + name + "! Your wish is on the wall.";
+    fireworks($("sign"));
+    await show(true);
+    if (!live) await showCount();
+    if (!$("owner-box").hidden) await showOwner();
+  } catch (err) {
+    oops(plain(err), acts);
+  } finally {
+    $("sign").disabled = false; busy = false;
+  }
+});
+
+// Owner block: every wish, only for the page's owner (the server decides); text only, never markup.
+let ownerNext = null;
+async function showOwner(more) {
+  $("owner-more").hidden = true;
+  try {
+    const docs = await book.list({ all: true, limit: 50, cursor: more ? ownerNext : null });
+    if (!more) $("owner-list").replaceChildren();
+    for (const d of docs) $("owner-list").append(ownerRow(d));
+    ownerNext = docs.next; $("owner-more").hidden = !docs.next;
+    $("owner-status").textContent = $("owner-list").children.length ? "" : "Nothing saved yet.";
+  } catch (e) {
+    $("owner-status").textContent = plain(e); $("owner-more").hidden = !ownerNext;
+  }
+}
+function ownerRow(d) {
+  const v = d.value || {}, li = document.createElement("li"), main = document.createElement("span"), who = document.createElement("b"), meta = document.createElement("small"), rm = document.createElement("button");
+  who.append(bp.text(v.name));
+  meta.textContent = (d.visitor ? "visitor " + d.visitor : "author") + " · " + ago(d.createdAt);
+  main.append(who, " ", bp.text(v.text), meta);
+  rm.type = "button"; rm.textContent = "Remove";
+  rm.addEventListener("click", async () => {
+    rm.disabled = true;
+    busy = true;
+    try { await book.removeById(d.id); li.remove(); $("owner-status").textContent = "Removed."; await show(); if (!live) await showCount(); }
+    catch (e) { rm.disabled = false; $("owner-status").textContent = plain(e); }
+    finally { busy = false; }
+  });
+  li.append(main, rm);
+  return li;
+}
+$("owner-more").addEventListener("click", () => showOwner(true));
+
+// Sign stays disabled until bp.state() answers, so an early click is never lost. book.onStats moves the count
+// right after this page's own wish and again as other guests sign; an SDK copy without it reads it once.
+async function start() {
+  if (!window.bp) return showNote(OFF);
+  const s = await bp.state();
+  if (!s) return bp.state.reason === "embedded" ? showNote("Open this page in its own tab to save.", true) : showNote(OFF);
+  book = s.col("wishes");
+  if (book.onStats) { book.onStats({}, paint); live = true; } else await showCount();
+  $("sign").disabled = false;
+  await show();
+  if (s.onRole) s.onRole((r) => { const own = r === "owner"; $("owner-strip").hidden = $("owner-box").hidden = !own; if (own) showOwner(); });
+}
+start();
+</script>
+</body>
+</html>

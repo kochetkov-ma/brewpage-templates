@@ -1,0 +1,617 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spin the wheel</title>
+<script>if (self !== top) document.documentElement.classList.add("framed");</script>
+<script src="https://brewpage.app/js/state.js"></script>
+<style>
+:root {
+  color-scheme: light;
+  --bg: #fdf3f6; --card: #ffffff; --ink: #2a1420; --muted: #6b4f5d; --line: #e8d0da; --field: #92707f;
+  --accent: #c2255c; --accent-ink: #ffffff; --soft: #fae1ea; --ok-ink: #1d5c33;
+  --edit: #9a5800; --note: #6b4a00; --note-bg: #fff3d6;
+  --rim: #ffffff; --peg: #c2255c; --shade: rgba(88, 22, 50, .22); --ray: rgba(194, 37, 92, .07);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --bg: #190e14; --card: #261721; --ink: #fbeaf1; --muted: #ccadbc; --line: #4b3140; --field: #94707f;
+    --accent: #ff8fb3; --accent-ink: #3a0b1e; --soft: #3a2030; --ok-ink: #9be0b0;
+    --edit: #ffc266; --note: #ffd58a; --note-bg: #33270f;
+    --rim: #3b2431; --peg: #ff8fb3; --shade: rgba(0, 0, 0, .55); --ray: rgba(255, 143, 179, .06);
+  }
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+main { max-width: 1140px; margin: 0 auto; padding: 2.5rem 1.25rem 3rem; }
+/* Phones: one centred column. From 760 px the wheel keeps the left half and its pointer aims at the right one. */
+.play { display: grid; gap: 1.25rem; }
+header { text-align: center; }
+.kicker { margin: 0; color: var(--accent); font-weight: 700; font-size: .9rem; }
+h1 { margin: .15rem 0 .4rem; font-size: clamp(1.7rem, 1.3rem + 1.8vw, 2.5rem); font-weight: 800; line-height: 1.12; letter-spacing: -.02em; overflow-wrap: anywhere; text-wrap: balance; }
+.lead { margin: 0 auto; max-width: 34rem; color: var(--muted); text-wrap: balance; }
+/* Above the wheel's rays. */
+.note, header, .pick, .box { position: relative; z-index: 1; }
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+input, textarea, button { font: inherit; color: inherit; }
+:is(input, textarea, button, a):focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+/* One box for every button: same border width, padding and font, so a pair in a row has one height. */
+button { font-weight: 600; border: 1px solid transparent; border-radius: 10px; padding: .4rem 1rem; min-height: 40px; background: var(--accent); color: var(--accent-ink); cursor: pointer; touch-action: manipulation; }
+button.ghost { background: transparent; color: var(--ink); border-color: var(--field); }
+button[disabled] { opacity: .55; cursor: default; }
+.row { display: flex; flex-wrap: wrap; align-items: stretch; gap: .5rem; }
+
+/* The wheel: a turning disc under a still hub and pointer, with faint rays behind it. */
+.stage { position: relative; }
+.wheel { position: relative; width: min(100% - 1.75rem, 32rem); aspect-ratio: 1; margin: 0 auto; border-radius: 50%; box-shadow: 0 1.1rem 2.2rem -.6rem var(--shade), 0 0 0 1px var(--line); }
+.wheel::before { content: ""; position: absolute; z-index: -1; inset: -22%; border-radius: 50%; background: repeating-conic-gradient(var(--ray) 0 9deg, transparent 9deg 18deg); -webkit-mask: radial-gradient(closest-side, #000 62%, transparent); mask: radial-gradient(closest-side, #000 62%, transparent); }
+.wheel svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.disc { border-radius: 50%; cursor: pointer; touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; will-change: transform; }
+.rim { fill: var(--rim); }
+.bare { fill: var(--soft); }
+.peg { fill: var(--peg); }
+.slice { transition: opacity .35s ease; }
+.slice path, .slice circle { fill: var(--s); stroke: var(--rim); stroke-width: .8; stroke-linejoin: round; }
+.slice text { fill: var(--t); font-weight: 700; text-anchor: end; dominant-baseline: central; }
+.disc.landed .slice:not(.hit) { opacity: .3; }
+.front { overflow: visible; pointer-events: none; }
+.hub { fill: #ffffff; stroke: var(--accent); stroke-width: 2.6; filter: drop-shadow(0 1px 2px rgba(42, 20, 32, .35)); }
+.hub-dot { fill: var(--accent); }
+.pointer path { fill: var(--ink); stroke: var(--bg); stroke-width: 2; stroke-linejoin: round; }
+.pointer circle { fill: var(--bg); }
+/* Six strong colours, light and dark ink in turn; the pick's card and the option dots use the same ones. */
+.c0 { --s: #c2255c; --t: #ffffff; } .c1 { --s: #ffc53d; --t: #2a1420; } .c2 { --s: #0b7285; --t: #ffffff; }
+.c3 { --s: #ff8a3d; --t: #2a1420; } .c4 { --s: #4c3fb1; --t: #ffffff; } .c5 { --s: #8fce4a; --t: #2a1420; }
+#spin { display: block; width: min(100%, 20rem); min-height: 56px; margin: 1.5rem auto 0; border-radius: 999px; font-size: 1.25rem; font-weight: 800; box-shadow: 0 .5rem 1.1rem -.5rem var(--shade); transition: transform .12s ease; }
+#spin:active { transform: translateY(2px) scale(.985); }
+/* Small burst at the pointer when the wheel lands; the bits leave no box behind. */
+.burst { position: absolute; left: 93%; top: 50%; }
+.bit { position: absolute; left: -4px; top: -3px; width: 9px; height: 6px; border-radius: 2px; background: var(--s); pointer-events: none; animation: bit .85s cubic-bezier(.15, .7, .3, 1) both; }
+.bit:nth-child(3n) { width: 7px; height: 7px; border-radius: 50%; }
+@keyframes bit { from { opacity: 1; transform: rotate(var(--a)) translateX(4px) rotate(0); } 60% { opacity: 1; } to { opacity: 0; transform: rotate(var(--a)) translateX(var(--d)) rotate(220deg); } }
+
+/* The pick: one box for every state, tall enough for the longest option, filled with the slice's own colour. */
+.pick { display: flex; flex-direction: column; justify-content: center; align-items: center; min-height: 11.5rem; padding: 1rem 1.25rem; border: 1px solid var(--line); border-radius: 18px; background: var(--card); text-align: center; }
+.pick p { width: 100%; margin: 0; }
+.pick-k { font-size: .9rem; font-weight: 600; color: var(--muted); overflow-wrap: anywhere; }
+.pick-k:empty { display: none; }
+.pick-t { font-size: 2rem; font-weight: 800; line-height: 1.15; letter-spacing: -.02em; overflow-wrap: anywhere; text-wrap: balance; }
+.pick-t.long { font-size: 1.35rem; }
+.pick .row { justify-content: center; margin-top: .75rem; }
+/* The button's place is kept during the turn, so the passing names stand where the pick lands. */
+.pick.turn .row { min-height: 40px; }
+.pick.calm .pick-t { color: var(--muted); }
+.pick.on { border-color: transparent; background: var(--s); color: var(--t); animation: land .5s cubic-bezier(.2, 1.5, .4, 1); }
+.pick.on .pick-k { color: inherit; }
+.pick.on button { background: transparent; color: inherit; border-color: currentColor; }
+.pick.on button:focus-visible { outline-color: currentColor; }
+@keyframes land { from { transform: scale(.94); } to { transform: none; } }
+
+.head { display: flex; align-items: center; justify-content: space-between; gap: .75rem; min-height: 40px; margin: 0 0 .5rem; }
+h2 { margin: 0; font-size: 1.05rem; line-height: 1.3; }
+.cnt { position: relative; display: inline-block; min-width: 1.75rem; margin-left: .35rem; padding: 0 .5rem; border: 1px solid var(--line); border-radius: 999px; background: var(--card); color: var(--muted); font-size: .8rem; font-weight: 700; line-height: 1.5; text-align: center; font-variant-numeric: tabular-nums; }
+.opts { display: flex; flex-wrap: wrap; gap: .4rem; list-style: none; margin: 0; padding: 0; }
+.opts li { display: flex; align-items: center; gap: .45rem; max-width: 100%; padding: .2rem .7rem .2rem .5rem; border: 1px solid var(--line); border-radius: 999px; background: var(--card); font-size: .9rem; overflow-wrap: anywhere; }
+.opts li::before { content: ""; flex: none; width: .7rem; height: .7rem; border-radius: 50%; background: var(--s); }
+.opts .off { border-style: dashed; background: transparent; color: var(--muted); }
+.opts .off span { text-decoration: line-through; }
+.opts .off::before { border: 2px solid var(--field); background: transparent; }
+#back { margin-top: .75rem; }
+/* As tall as one row, so the first pick moves nothing. */
+#last-none { margin: 0; padding: .35rem 0; border-top: 1px solid var(--line); color: var(--muted); }
+#editor { display: grid; gap: .75rem; padding: 1rem; border: 1px solid var(--line); border-radius: 18px; background: var(--card); }
+#editor label { display: block; margin: 0 0 .25rem; font-size: .9rem; font-weight: 600; }
+#editor :is(input, textarea) { display: block; width: 100%; min-height: 40px; padding: .4rem .75rem; border: 1px solid var(--field); border-radius: 10px; background: var(--bg); }
+#editor textarea { min-height: 13.5rem; line-height: 1.6; resize: vertical; }
+.hint { display: flex; justify-content: space-between; gap: .75rem; margin: .3rem 0 0; font-size: .85rem; color: var(--muted); }
+.hint b { flex: none; font-variant-numeric: tabular-nums; }
+.sets { display: flex; flex-wrap: wrap; gap: .4rem; }
+.sets span { flex: 1 1 100%; font-size: .9rem; font-weight: 600; }
+.sets button { padding: .2rem .8rem; min-height: 36px; border-radius: 999px; font-size: .9rem; }
+.last { list-style: none; margin: 0; padding: 0; }
+.last li { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; padding: .35rem 0; border-top: 1px solid var(--line); overflow-wrap: anywhere; }
+.last small { flex: none; font-size: .85rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+/* +n and "changed" float over a count and vanish, taking no layout space. */
+.fly { position: absolute; left: 50%; bottom: 100%; font-size: .75rem; font-weight: 700; line-height: 1.2; white-space: nowrap; pointer-events: none; color: var(--ok-ink); animation: fly .8s ease-out both; }
+.fly.edit { color: var(--edit); animation-duration: .9s; }
+.fly::before { content: attr(data-t); }
+@keyframes fly { from { opacity: 0; transform: translate(-50%, .15rem); } 25% { opacity: 1; } to { opacity: 0; transform: translate(-50%, -.6rem); } }
+/* Notice at the top of the page: slides in, leaves on its own; never takes layout space. */
+.toast { position: fixed; z-index: 9; top: .75rem; left: 50%; width: max-content; max-width: calc(100% - 2rem); margin: 0; padding: .45rem 1rem; border-radius: 12px; background: var(--ink); color: var(--bg); font-size: .9rem; font-weight: 600; text-align: center; box-shadow: 0 4px 16px rgba(0, 0, 0, .2); pointer-events: none; opacity: 0; transform: translate(-50%, calc(-100% - 1rem)); transition: transform .3s ease, opacity .3s ease; }
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+/* An error also stays in flow right after the control that failed, until the next input or notice. */
+.err { display: block; margin: .25rem 0 0; padding: .4rem .75rem; border-radius: 10px; background: var(--note-bg); color: var(--note); font-size: .9rem; font-weight: 600; overflow-wrap: anywhere; }
+.head + .err { margin: 0 0 .6rem; }
+.note { margin: 0 0 1rem; padding: .6rem .8rem; border-radius: 10px; background: var(--note-bg); color: var(--note); font-size: .9rem; }
+.note a { color: inherit; }
+.offline #privacy { display: none; }
+#owner-box h2 { margin: .5rem 0 .25rem; }
+#owner-box .small { margin: 0 0 .75rem; font-size: .85rem; color: var(--muted); }
+#owner-box button { background: transparent; color: var(--ink); border-color: var(--field); }
+#owner-list { list-style: none; margin: 0; padding: 0; display: grid; gap: .5rem; }
+#owner-list li { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .75rem; padding: .5rem .5rem .5rem 1rem; background: var(--card); border: 1px solid var(--line); border-radius: 12px; }
+#owner-list li > span { flex: 1 1 12rem; min-width: 0; }
+#owner-list small, #owner-list li.empty { display: block; font-size: .85rem; color: var(--muted); }
+#owner-more { margin-top: .6rem; }
+.status { min-height: 1.5rem; margin: .75rem 0 0; font-size: .9rem; color: var(--muted); }
+footer { margin-top: 2.5rem; font-size: .85rem; color: var(--muted); text-align: center; }
+footer p { margin: 0; }
+/* 44 px tap target from inline padding: it never changes the line height. */
+footer a { color: inherit; padding-block: calc((44px - 1em) / 2); }
+/* Author view (role owner): the strip on top and the owner block are marked; visitors never get them. */
+#owner-strip { margin: 0 0 1.25rem; padding: .6rem .9rem; border-radius: 10px; background: var(--accent); color: var(--accent-ink); font-size: .9rem; text-align: left; }
+#owner-box { margin-top: 2rem; padding: 0 1rem 1rem; border: 2px solid var(--accent); border-radius: 14px; background: var(--card); background: color-mix(in srgb, var(--accent) 7%, var(--card)); text-align: left; }
+#owner-box .only-you { display: inline-block; margin: 1rem 0 0; padding: .15rem .6rem; border-radius: 999px; background: var(--accent); color: var(--accent-ink); font-size: .75rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
+/* Phones: rays and flying bits end at the screen's edge. */
+@media (max-width: 759.98px) { main { overflow-x: clip; } }
+@media (min-width: 760px) {
+  .play { grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); grid-template-rows: auto auto auto 1fr; gap: 1.25rem 4rem; }
+  .stage { grid-column: 1; grid-row: 1 / span 4; position: sticky; top: 2rem; align-self: start; }
+  header { text-align: left; }
+  .lead { margin: 0; }
+}
+/* Inside a frame below 760 px (html.framed, set by the first script): the same parts, tighter. */
+@media (max-width: 759.98px) {
+  :where(.framed) main { padding: 1rem .875rem; }
+  :where(.framed) .play { gap: .9rem; }
+  :where(.framed) h1 { font-size: 1.5rem; margin: 0 0 .2rem; }
+  :where(.framed) .lead { font-size: .9rem; line-height: 1.4; }
+  :where(.framed) .wheel { width: min(100% - 1.75rem, 24rem); }
+  :where(.framed) #spin { margin-top: 1rem; min-height: 50px; }
+  :where(.framed) .pick { min-height: 10rem; padding: .75rem 1rem; }
+  :where(.framed) .pick-t { font-size: 1.6rem; }
+  :where(.framed) .pick-t.long { font-size: 1.15rem; }
+  :where(.framed) main > footer { margin-top: 1rem; font-size: .8rem; line-height: 1.45; }
+  :where(.framed) footer p { display: inline; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fly, .bit { display: none; }
+  .pick.on { animation: none; }
+  .toast, .slice, #spin { transition: none; }
+}
+</style>
+</head>
+<body>
+<main id="app">
+  <p id="owner-strip" hidden><b>Author view:</b> you see everything visitors saved. Visitors never see the highlighted part.</p>
+  <p class="note" id="note" hidden></p>
+  <p class="toast" id="status" role="status" aria-live="polite"></p>
+  <p class="vh" id="said" role="status" aria-live="polite"></p>
+  <noscript><p class="note">Turn on JavaScript to spin the wheel.</p></noscript>
+
+  <div class="play">
+    <header>
+      <p class="kicker">Spin the wheel</p>
+      <h1 id="title">Spin the wheel</h1>
+      <p class="lead">Type your options, spin, and let the wheel decide. <span id="keep">Your wheel is saved for this browser.</span></p>
+    </header>
+
+    <div class="stage">
+      <div class="wheel">
+        <svg class="disc" id="disc" viewBox="-100 -100 200 200" aria-hidden="true"></svg>
+        <svg class="front" viewBox="-100 -100 200 200" aria-hidden="true">
+          <circle class="hub" r="13"/><circle class="hub-dot" r="3.4"/>
+          <g class="pointer" id="pointer"><path d="M84.5 0 101-6.6a7.4 7.4 0 1 1 0 13.2Z"/><circle cx="104" r="2.4"/></g>
+        </svg>
+        <div class="burst" id="burst" aria-hidden="true"></div>
+      </div>
+      <button type="button" id="spin" disabled>Spin</button>
+    </div>
+
+    <section class="pick calm" id="pick" aria-label="The pick">
+      <p class="pick-k" id="pick-k"></p>
+      <p class="pick-t" id="pick-t"></p>
+      <div class="row"><button type="button" id="take" hidden>Take it off the wheel</button><button type="button" id="refill" hidden>Put everything back</button></div>
+    </section>
+
+    <section class="box" aria-labelledby="opts-h">
+      <div class="head" id="opts-head"><h2 id="opts-h">On the wheel <span class="cnt" id="cnt"><span id="cnt-n">0</span></span></h2><button type="button" class="ghost" id="edit" disabled>Edit options</button></div>
+      <ul class="opts" id="opts"></ul>
+      <button type="button" class="ghost" id="back" hidden>Put everything back</button>
+      <form id="editor" hidden>
+        <div><label for="ed-t">Title</label><input id="ed-t" maxlength="60" autocomplete="off"></div>
+        <div><label for="ed-o">Options, one per line</label><textarea id="ed-o" rows="8" maxlength="4000" spellcheck="false" aria-describedby="ed-h"></textarea>
+          <p class="hint" id="ed-h"><span>The same option twice doubles its chance.</span><b id="ed-n"></b></p></div>
+        <div class="sets" role="group" aria-labelledby="sets-h"><span id="sets-h">Quick sets</span><button type="button" class="ghost" data-set="yes">Yes or no</button><button type="button" class="ghost" data-set="ten">1 to 10</button><button type="button" class="ghost" data-set="tonight">Tonight</button></div>
+        <div class="row" id="ed-acts"><button type="submit" id="save">Save options</button><button type="button" class="ghost" id="cancel">Cancel</button></div>
+      </form>
+    </section>
+
+    <section class="box" aria-labelledby="last-h">
+      <div class="head"><h2 id="last-h">Last picks</h2><span class="cnt" id="spins"><b id="spins-n">0</b> <span id="spins-w">spins</span></span></div>
+      <ol class="last" id="last"></ol>
+      <p id="last-none">Your last ten picks show up here.</p>
+    </section>
+  </div>
+
+  <section id="owner-box" aria-labelledby="owner-h" hidden>
+    <p class="only-you">Only you</p>
+    <h2 id="owner-h">Wheels in use</h2>
+    <p class="small">How much each visitor spins. What they typed is not shown here.</p>
+    <ul id="owner-list"></ul>
+    <button id="owner-more" type="button" hidden>Show more</button>
+    <p class="status" id="owner-status" role="status" aria-live="polite"></p>
+  </section>
+
+  <footer>
+    <p id="privacy">What you enter is saved on BrewPage and can be read by this page's author.</p>
+    <p>Made with a BrewPage template. Make your own: <a href="https://brewpage.app/templates" target="_blank" rel="noopener">brewpage.app/templates</a></p>
+  </footer>
+</main>
+
+<script type="application/json" id="bp-template-state">{"collections":{"wheels":{"mode":"private","maxDocsPerVisitor":1}}}</script>
+<script type="application/json" id="wheel">{"title":"What do we do tonight?","options":["Board game","Film night","Long walk","Cook together","Call a friend","Bake bread","Puzzle","Early night"]}</script>
+<script>
+// Notice, error line, marks: each status text slides in at the top and leaves ("Saving..." waits); oops() also keeps an error
+// in flow after the control that failed; bump() floats "+n" / "−n", fly() any mark; hold() keeps an own write's marks for its answer.
+const still = window.matchMedia("(prefers-reduced-motion: reduce)"), errLine = document.createElement("span");
+let held = null, holds = 0, edits = [];
+function fly(c, text, kind) {
+  if (still.matches || !text) return;
+  const m = document.createElement("span");
+  m.className = "fly " + kind; m.dataset.t = text; m.setAttribute("aria-hidden", "true");
+  ["animationend", "animationcancel"].forEach((e) => m.addEventListener(e, () => m.remove()));
+  c.append(m);
+}
+function bump(c, d, dp = 0) {
+  if (held) return void held.set(c, [(held.has(c) ? held.get(c)[0] : 0) + d, dp]);
+  d = +d.toFixed(dp);
+  if (d) fly(c, (d > 0 ? "+" : "−") + Math.abs(d), d > 0 ? "up" : "down");
+}
+// Repaints during an own write move numbers only; once it is saved the net moves fly, and `at` (an edit) says "changed".
+async function hold(p, at) {
+  held = held || new Map(); holds++;
+  try { const r = await p; if (at) edits.push(at); return r; }
+  finally {
+    if (!--holds) { const h = held, e = edits; held = null; edits = []; h.forEach((v, c) => e.includes(c) || bump(c, ...v)); e.forEach((c) => fly(c, "changed", "edit")); }
+  }
+}
+function oops(text, at) { errLine.textContent = text; at.after(errLine); document.getElementById("status").textContent = text; }
+{
+  const t = document.getElementById("status");
+  let h = 0;
+  errLine.className = "err";
+  new MutationObserver(() => {
+    clearTimeout(h); t.classList.toggle("show", !!t.textContent);
+    if (t.textContent !== errLine.textContent) errLine.remove();
+    if (!t.textContent.endsWith("...")) h = setTimeout(() => t.classList.remove("show"), 2600);
+  }).observe(t, { childList: true, characterData: true, subtree: true });
+  document.addEventListener("input", () => errLine.remove());
+}
+</script>
+<script>
+// The wheel without the page: options, the fair draw, the turn. A wheel is {t: title, o: options, off: indices taken off, last, n}.
+const MIN = 2, MAX = 40, LONG = 40, TITLE = 60, KEPT = 10, COLOURS = 6;
+const cut = (t, n) => (typeof t === "string" || typeof t === "number" ? String(t) : "").replace(/\s+/g, " ").trim().slice(0, n).replace(/[\ud800-\udbff]$/, "").trim();
+const names = (a) => (Array.isArray(a) ? a : []).map((x) => cut(x, LONG)).filter(Boolean).slice(0, MAX);
+// The author's block; a broken one is an empty wheel.
+function readBlock(json) {
+  let w = null;
+  try { w = JSON.parse(json); } catch (e) { /* the page says so */ }
+  return { t: cut(w && w.title, TITLE) || "Spin the wheel", o: names(w && w.options) };
+}
+// After an edit, a taken-off option stays off while its text is still there (each copy counts once).
+function carry(was, off, now) {
+  const gone = off.map((i) => was[i]);
+  return now.flatMap((t, i) => { const k = gone.indexOf(t); if (k < 0) return []; gone.splice(k, 1); return [i]; });
+}
+// Every saved value passes here. A wheel this visitor never edited (no `own`) follows the author's block.
+function clean(v, block) {
+  const s = v && typeof v === "object" ? v : {}, was = names(s.o), own = s.own === 1 && was.length >= MIN, o = own ? was : block.o;
+  const off = [...new Set(Array.isArray(s.off) ? s.off : [])].filter((i) => Number.isInteger(i) && i >= 0 && i < was.length);
+  const last = (Array.isArray(s.last) ? s.last : []).map((p) => ({ x: cut(p && p.x, LONG), at: p && p.at })).filter((p) => p.x && Number.isInteger(p.at) && p.at > 0 && p.at < 8e15);
+  return { v: 1, own: own ? 1 : 0, t: (own && cut(s.t, TITLE)) || block.t, o, off: was.join("\n") === o.join("\n") ? off : carry(was, off, o),
+    last: last.slice(0, KEPT), n: Number.isInteger(s.n) && s.n > 0 ? Math.min(s.n, 1e9) : 0 };
+}
+// Another tab may have saved `now` since `base`, the last wheel this tab opened or saved: only what this tab changed goes over it.
+function merge(base, mine, now) {
+  const words = (w) => JSON.stringify([w.own, w.t, w.o]), typed = words(mine) !== words(base);
+  const moved = words(mine) === words(now) && String(mine.off) !== String(base.off), spins = mine.n - base.n;
+  return { ...(typed || moved ? mine : now), last: [...mine.last.slice(0, spins), ...now.last].slice(0, KEPT), n: now.n + spins };
+}
+// The editor's lines -> options, or the one thing to fix.
+function readLines(text) {
+  const rows = text.split("\n").map((r) => r.replace(/\s+/g, " ").trim()).filter(Boolean), long = rows.find((r) => r.length > LONG);
+  if (rows.length < MIN) return { fix: "Add at least two options, one per line." };
+  if (rows.length > MAX) return { fix: "A wheel holds 40 options at most. You have " + rows.length + "." };
+  return long ? { fix: "“" + long.slice(0, 24).trim() + "…” is over 40 characters. Make it shorter." } : { o: rows };
+}
+const onWheel = (w) => w.o.map((t, i) => i).filter((i) => !w.off.includes(i));
+
+// Fair draw of 0..n-1 from random bytes: bytes past the last whole group of n are thrown away, so no option gets one byte more.
+const randomByte = () => crypto.getRandomValues(new Uint8Array(1))[0];
+function draw(n, byte = randomByte) {
+  const limit = 256 - (256 % n);
+  let b = byte();
+  while (b >= limit) b = byte();
+  return b % n;
+}
+
+// Angles in degrees, clockwise. Slice k of n starts at k * 360 / n on the disc; the pointer stands at 0 (three o'clock).
+const ahead = (deg) => ((deg % 360) + 360) % 360;
+const under = (turn, n) => Math.floor(ahead(-turn) / (360 / n)) % n;
+// The turn that rests the pointer at `part` (0-1) of slice k: `rounds` whole rounds from here, then less than one more.
+const restAt = (turn, k, part, n, rounds) => turn + rounds * 360 + ahead((-(k + part) * 360) / n - turn);
+// A heavy wheel, 0-1 -> 0-1: gets going in the first tenth, then loses speed until it creeps to a stop.
+function glide(p) {
+  const A = .1, K = 1.6, top = 1 / (A / 2 + (1 - A) / (K + 1));
+  return p < A ? (top * p * p) / (2 * A) : 1 - ((top * (1 - A)) / (K + 1)) * ((1 - p) / (1 - A)) ** (K + 1);
+}
+// Pegs: one at every slice edge and, on a wheel of few slices, an even number more inside each, so none stands mid-slice.
+const pegs = (n) => n * (Math.ceil(12 / n) | 1);
+// How far the pointer leans (1 = pushed aside): a coming peg lifts it over the last degrees, then it snaps back and quivers.
+function lean(turn, n, since) {
+  const gap = 360 / pegs(n), left = gap - (ahead(turn) % gap), zone = Math.min(4, gap * .08), push = 1 - left / zone, back = Math.exp(-since / 70) * Math.cos(since / 24);
+  return push > Math.max(0, back) ? push : back;
+}
+// Each option keeps its colour; one that would match a neighbour (the last meets the first) moves to the next free one.
+function tints(ids) {
+  const out = [];
+  ids.forEach((id, k) => {
+    let c = id % COLOURS;
+    while (k && (c === out[k - 1] || (k === ids.length - 1 && c === out[0]))) c = (c + 1) % COLOURS;
+    out.push(c);
+  });
+  return out;
+}
+// Text width in em (a wide script counts more); a label holds about 16 Latin letters.
+const em = (t) => [...t].reduce((w, c) => w + (c > "\u2e7f" ? 1 : .58), 0);
+function label(t) {
+  const c = [...t];
+  while (em(c.join("")) > 9.4) c.pop();
+  return c.length < [...t].length ? c.join("").trim() + "…" : t;
+}
+</script>
+<script>
+// The page: disc, pick card, option list, last picks. Saving is the last script.
+const $ = (id) => document.getElementById(id);
+const BLOCK = readBlock($("wheel").textContent), disc = $("disc"), R = 91, TIME = 4300;
+// hit: the option the wheel just picked (-1 = none); gone: the one just taken off; turn: the disc in degrees; step, tick: the last peg passed and when.
+let me = clean(null, BLOCK), ready = false, busy = false, editing = false, hit = -1, gone = "", turn = 0, step = 0, tick = 0, timer = 0;
+const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
+function shape(tag, attrs, text) {
+  const e = document.createElementNS(disc.namespaceURI, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (text != null) e.textContent = text;
+  return e;
+}
+const at = (deg, r) => (Math.cos((deg * Math.PI) / 180) * r).toFixed(3) + " " + (Math.sin((deg * Math.PI) / 180) * r).toFixed(3);
+// Slices, labels along the radius (each as large as it fits, all of nearly one size) and pegs.
+function drawDisc() {
+  const ids = onWheel(me), n = ids.length, a = 360 / n, c = tints(ids), m = pegs(n || 12), arc = n < 4 ? 9 : (2 * Math.PI) / n;
+  const fit = (w) => Math.min(14, 61 / w, (80 * arc) / (1.05 + w * arc));
+  const texts = ids.map((i, k) => shape("text", { x: 80, transform: "rotate(" + (k + .5) * a + ")", "font-size": 10 }, label(me.o[i])));
+  disc.replaceChildren(shape("circle", { class: "rim", r: 100 }), shape("circle", { class: "bare", r: R }), ...ids.map((id, k) => {
+    const g = shape("g", { class: "slice c" + c[k], "data-i": id });
+    g.append(n === 1 ? shape("circle", { r: R }) : shape("path", { d: "M0 0L" + at(k * a, R) + "A" + R + " " + R + " 0 0 1 " + at((k + 1) * a, R) + "Z" }), texts[k]);
+    return g;
+  }), ...Array.from({ length: m }, (_, i) => shape("circle", { class: "peg", r: 1.5, cx: 95.5, transform: "rotate(" + (i * 360) / m + ")" })));
+  // Measured once drawn: capitals and Cyrillic run wider than em() guesses.
+  const wide = texts.map((t) => Math.max(em(t.textContent), t.getComputedTextLength() / 10)), least = fit(Math.max(...wide));
+  texts.forEach((t, k) => t.setAttribute("font-size", Math.min(fit(wide[k]), least * 1.2).toFixed(2)));
+}
+// Turns the disc and leans the pointer; a peg passed since the last frame starts a new tick.
+function show(deg, now) {
+  const n = onWheel(me).length || 12, s = Math.floor(deg / (360 / pegs(n)));
+  if (s !== step) { step = s; tick = now; }
+  turn = deg;
+  disc.style.transform = "rotate(" + deg + "deg)";
+  $("pointer").setAttribute("transform", "rotate(" + (-26 * lean(deg, n, now - tick)).toFixed(2) + " 104 0)");
+}
+// Stops the disc at `deg` with the pointer at ease.
+function rest(deg) { step = Math.floor(deg / (360 / pegs(onWheel(me).length || 12))); show(deg, tick + 1e4); }
+// A new or changed wheel: drawn again with slice k at the pointer; `swing` lets it swing into place.
+function lay(k, swing) {
+  const n = onWheel(me).length || 1, deg = (-(Math.min(k, n - 1) + .5) * 360) / n, to = (d) => ({ transform: "rotate(" + d + "deg)" });
+  drawDisc(); render(); rest(deg);
+  if (swing && !still.matches) disc.animate([to(deg - 22), to(deg)], { duration: 420, easing: "cubic-bezier(.2, 1.3, .4, 1)" });
+}
+function card(small, big, look) {
+  $("pick").className = "pick " + look;
+  $("pick-k").textContent = small; $("pick-t").textContent = big;
+  $("pick-t").classList.toggle("long", em(big) > 12);
+}
+function render() {
+  const ids = onWheel(me), c = tints(ids), few = me.o.length < MIN, out = !few && !ids.length;
+  $("title").textContent = me.t;
+  $("cnt-n").textContent = me.off.length ? ids.length + " of " + me.o.length : me.o.length;
+  $("opts").replaceChildren(...me.o.map((t, i) => {
+    const k = ids.indexOf(i), li = el("li", k < 0 ? "off" : "c" + c[k]);
+    li.append(el("span", "", t)); if (k < 0) li.append(el("span", "vh", ", off the wheel"));
+    return li;
+  }));
+  if (hit >= 0) card("The wheel picked", me.o[hit], "on c" + c[ids.indexOf(hit)]);
+  else if (busy) card("Turning", me.o[ids[under(turn, ids.length)]], "calm turn");
+  else if (few) card("", "Add at least two options.", "calm");
+  else if (out) card("", "Everything had its turn.", "calm");
+  else card(gone ? "Off the wheel: " + gone : "Press Spin", gone ? "What's next?" : "What will it be?", "calm");
+  disc.classList.toggle("landed", hit >= 0);
+  for (const g of disc.querySelectorAll(".slice")) g.classList.toggle("hit", Number(g.dataset.i) === hit);
+  $("editor").hidden = !editing; $("opts").hidden = $("edit").hidden = editing;
+  $("take").hidden = hit < 0; $("refill").hidden = !out; $("back").hidden = editing || out || !me.off.length;
+  $("spin").textContent = hit < 0 ? "Spin" : "Spin again";
+  $("last").replaceChildren(...me.last.map((p) => { const li = el("li", "", p.x); li.append(el("small", "", clock(p.at))); return li; }));
+  $("last-none").hidden = me.last.length > 0;
+  $("spins-n").textContent = me.n; $("spins-w").textContent = me.n === 1 ? "spin" : "spins";
+  for (const id of ["edit", "save", "take", "back", "refill"]) $(id).disabled = busy || !ready;
+  $("spin").disabled = busy || !ready || few || out;
+}
+// Today's picks show the time, older ones the day.
+function clock(ms) {
+  const d = new Date(ms);
+  return d.toDateString() === new Date().toDateString() ? d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) : d.toLocaleDateString([], { day: "numeric", month: "short" });
+}
+function burst() {
+  for (let i = 0; i < 20; i++) {
+    const b = el("i", "bit c" + (i % COLOURS));
+    b.style.setProperty("--a", i * 18 + Math.random() * 14 + "deg"); b.style.setProperty("--d", 40 + Math.random() * 64 + "px");
+    b.addEventListener("animationend", () => b.remove()); $("burst").append(b);
+  }
+}
+</script>
+<script>
+// Controls: spin, take off, put back, edit. Each change shows at once; keep() saves it.
+const SETS = {
+  yes: ["Yes or no?", "Yes", "No"],
+  ten: ["Pick a number", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10"],
+  tonight: ["What do we do tonight?", "Board game", "Film night", "Long walk", "Cook together", "Call a friend", "Bake bread", "Puzzle", "Early night"],
+};
+const say = (text) => { $("said").textContent = text; }, focus = (id) => $(id).focus({ preventScroll: true });
+// draw() decides before anything moves; the turn only shows it, and Math.random only varies the rounds and the spot inside that slice.
+// A timer ends the turn, so a tab in the background lands too.
+function spin() {
+  if ($("spin").disabled) return;
+  const ids = onWheel(me), n = ids.length, slot = draw(n), from = turn, t0 = performance.now(), focused = document.activeElement === $("spin");
+  const end = restAt(from, slot, .08 + Math.random() * .84, n, 5 + Math.floor(Math.random() * 2)), done = () => land(ids[slot], end, focused);
+  busy = true; hit = -1; gone = ""; say(""); render();
+  if (still.matches) return done();
+  disc.getAnimations().forEach((a) => a.cancel());
+  timer = setTimeout(done, TIME);
+  requestAnimationFrame(function frame(now) {
+    if (!busy) return;
+    show(from + (end - from) * glide(Math.min(1, Math.max(0, now - t0) / TIME)), now);
+    const passing = me.o[ids[under(turn, n)]];
+    if ($("pick-t").textContent !== passing) card("Turning", passing, "calm turn");
+    requestAnimationFrame(frame);
+  });
+}
+function land(id, end, focused) {
+  busy = false; hit = id;
+  me = { ...me, n: me.n + 1, last: [{ x: me.o[id], at: Date.now() }, ...me.last].slice(0, KEPT) };
+  rest(end % 360); render(); say("The wheel picked: " + me.o[id] + ".");
+  if (!still.matches) burst();
+  // A disabled button loses the focus, so the keyboard gets it back.
+  if (focused && [document.body, $("spin")].includes(document.activeElement)) focus("spin");
+  keep(); bump($("spins"), 1);
+}
+// Every other change of the wheel: shown at once, slice k at the pointer.
+function change(part, k) { me = { ...me, ...part }; hit = -1; lay(k, true); }
+$("spin").addEventListener("click", spin);
+disc.addEventListener("click", spin);
+$("take").addEventListener("click", () => {
+  gone = me.o[hit];
+  change({ off: [...me.off, hit] }, onWheel(me).indexOf(hit));
+  say(gone + " is off the wheel."); keep(); focus(onWheel(me).length ? "spin" : "refill");
+});
+for (const id of ["refill", "back"]) $(id).addEventListener("click", () => {
+  gone = ""; change({ off: [] }, 0);
+  say("Everything is back on the wheel."); keep(); focus("spin");
+});
+
+function count() { $("ed-n").textContent = $("ed-o").value.split("\n").filter((r) => r.trim()).length + " of " + MAX; }
+function fill(t, o) { errLine.remove(); $("ed-t").value = t; $("ed-o").value = o.join("\n"); count(); }
+$("ed-o").addEventListener("input", count);
+$("edit").addEventListener("click", () => { fill(me.t, me.o); editing = true; render(); $("ed-o").focus(); });
+$("cancel").addEventListener("click", () => { errLine.remove(); editing = false; render(); focus("edit"); });
+$("editor").addEventListener("click", (e) => { const set = SETS[e.target.dataset.set]; if (set) fill(set[0], set.slice(1)); });
+$("editor").addEventListener("submit", (e) => {
+  e.preventDefault();
+  if ($("save").disabled) return;
+  const r = readLines($("ed-o").value);
+  if (r.fix) { $("ed-o").focus(); return oops(r.fix, $("ed-acts")); }
+  gone = ""; editing = false;
+  change({ own: 1, t: cut($("ed-t").value, TITLE) || "Spin the wheel", o: r.o, off: carry(me.o, me.off, r.o) }, 0);
+  keep(r.o.length + " options"); focus("edit");
+});
+lay(0);
+</script>
+<script>
+// Page data: private list "wheels", one entry "me" per visitor; without it, this browser's localStorage under KEY.
+const KEY = "bp-spin-the-wheel:" + location.pathname, note = $("note");
+const OFF = "Saving on BrewPage is not available here right now, so your wheel is saved for this browser only.";
+const plain = (e) => (e && e.message) || "Something went wrong and this wasn't saved. Please try again.";
+const parse = (text) => { try { return JSON.parse(text); } catch (e) { return null; } };
+let wheels = null, store = null, lost = false, saving = null, dirty = false, base = me;
+// True once the wheel is stored; false where nothing is kept (a refused storage, or a saved wheel that could not be read).
+async function write(v) {
+  if (lost) return false;
+  const over = (now) => (now ? merge(base, v, clean(now, BLOCK)) : v);
+  if (wheels) await wheels.set("me", over(await wheels.get("me")));
+  else try { if (store) store.setItem(KEY, JSON.stringify(over(parse(store.getItem(KEY))))); } catch (e) { store = null; tell(); }
+  base = v;
+  return !!(wheels || store);
+}
+// Saves the wheel on screen; changes made meanwhile go in the next round.
+function persist() {
+  dirty = true;
+  return saving || (saving = (async () => {
+    let kept = false;
+    try { while (dirty) { dirty = false; kept = await write(me); } if (!$("owner-box").hidden) showOwner(); return kept; }
+    catch (e) { if (held) held.clear(); throw e; } finally { saving = null; }
+  })());
+}
+// `what` = an edit to confirm. After a failed save the wheel stays as it is on screen and the next save sends all of it.
+async function keep(what) {
+  if (what) $("status").textContent = "Saving...";
+  try {
+    const kept = await hold(persist(), what && $("cnt"));
+    if (what) $("status").textContent = (kept ? "Saved: " : "On the wheel: ") + what + ".";
+  } catch (e) { oops("Not saved: " + plain(e) + " The wheel still works.", $(editing ? "ed-acts" : "opts-head")); }
+}
+function ago(iso) {
+  const m = Math.round((Date.now() - Date.parse(iso)) / 60000);
+  return m < 1 ? "just now" : m < 60 ? m + " min ago" : m < 1440 ? Math.round(m / 60) + " h ago" : new Date(iso).toLocaleDateString();
+}
+const plural = (n, w) => n + " " + w + (n === 1 ? "" : "s");
+// Owner block: one row per visitor, counts only (never what they typed), each with Remove.
+async function showOwner(cursor) {
+  const ul = $("owner-list"), more = $("owner-more"), st = $("owner-status");
+  if (cursor) st.textContent = "";
+  more.disabled = true;
+  try {
+    const docs = await wheels.list({ all: true, order: "-updatedAt", limit: 50, cursor });
+    if (!cursor) ul.replaceChildren(...(docs.length ? [] : [el("li", "empty", "No wheels saved yet.")]));
+    for (const d of docs) {
+      const v = clean(d.value, BLOCK), mine = d.mine === true, who = mine ? "You" : d.visitor ? "Visitor " + d.visitor : "Author";
+      const li = el("li"), sp = el("span"), b = el("button", "", "Remove");
+      sp.append(el("b", "", who), el("small", "", plural(v.o.length, "option") + " · " + plural(v.n, "spin") + " · " + ago(d.updatedAt)));
+      b.type = "button"; b.setAttribute("aria-label", "Remove the wheel of " + who);
+      b.addEventListener("click", async () => {
+        b.disabled = true;
+        try { await wheels.removeById(d.id); if (mine) go(null); await showOwner(); st.textContent = "Removed."; }
+        catch (e) { st.textContent = plain(e); b.disabled = false; }
+      });
+      li.append(sp, b); ul.append(li);
+    }
+    more.hidden = !docs.next; more.onclick = () => showOwner(docs.next);
+  } catch (e) { st.textContent = plain(e); } finally { more.disabled = false; }
+}
+// Opens a saved wheel (null = the author's) and frees the controls; a turn still running is dropped.
+function go(v) {
+  clearTimeout(timer); busy = editing = false; hit = -1; gone = ""; ready = true;
+  me = base = clean(v, BLOCK); lay(0);
+}
+// No Page data here: the wheel stays in this browser (or only until a reload), and the note says which.
+function tell() {
+  const framed = !!window.bp && bp.state.reason === "embedded", tab = " Open this page in its own tab to save it on BrewPage.";
+  note.textContent = store ? (framed ? "Your wheel is saved for this browser only." + tab : OFF) : "Your wheel is not saved here: it lasts until you reload." + (framed ? tab : "");
+  if (framed) { const a = el("a", "", "Open it"); a.href = location.href; a.target = "_blank"; a.rel = "noopener"; note.append(" ", a); }
+  note.hidden = false; $("keep").hidden = !store;
+}
+function offline() {
+  let v = null;
+  $("app").classList.add("offline");
+  try { store = window.localStorage; v = store.getItem(KEY); } catch (e) { store = null; }
+  tell(); go(parse(v));
+}
+async function start() {
+  let s = null;
+  try { if (window.bp) s = await bp.state(); } catch (e) { /* the same as no Page data */ }
+  if (!s) return offline();
+  wheels = s.col("wheels");
+  if (s.onRole) s.onRole((r) => { const own = r === "owner"; $("owner-strip").hidden = $("owner-box").hidden = !own; if (own) showOwner(); });
+  try { go(await wheels.get("me")); }
+  catch (e) {
+    lost = true; note.hidden = false; $("keep").hidden = true;
+    note.textContent = "Your saved wheel couldn't be loaded: " + plain(e) + " You can spin this one, but nothing is saved until you reload the page.";
+    go(null);
+  }
+}
+start();
+</script>
+</body>
+</html>

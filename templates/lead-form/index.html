@@ -1,0 +1,371 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sign-up form</title>
+<script>if (self !== top) document.documentElement.classList.add("framed");</script>
+<script src="https://brewpage.app/js/state.js"></script>
+<style>
+:root {
+  color-scheme: light;
+  --bg: #f5f4fb; --card: #ffffff; --ink: #221d3a; --muted: #5c5677; --line: #b9b3d6; --dot: #e4e0f5;
+  --accent: #5b46d6; --accent-ink: #ffffff; --ok: #e8f6ec; --ok-ink: #1d5c33; --note: #6b4a00; --note-bg: #fff3d6; --edit: #9a5800;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --bg: #13111f; --card: #1c192d; --ink: #ebe8f8; --muted: #aaa4c6; --line: #4a4370; --dot: #25213a;
+    --accent: #a89bff; --accent-ink: #15102e; --ok: #16301f; --ok-ink: #9be0b0; --note: #ffd58a; --note-bg: #33270f; --edit: #ffc266;
+  }
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+/* Dotted paper: one dot every 18 px over the page colour. */
+body { margin: 0; background: var(--bg); background: radial-gradient(var(--dot) 1px, transparent 1.5px) 0 0 / 18px 18px, var(--bg); color: var(--ink); font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+main { max-width: 560px; margin: 0 auto; padding: 2.5rem 1.25rem 1.5rem; }
+header { display: grid; grid-template-columns: auto 1fr; align-items: end; column-gap: .875rem; margin-bottom: 1.5rem; animation: rise .5s ease-out both; }
+/* A page being built: its blocks drop in on load; the date gets its tick once the place is saved. */
+.art { width: 104px; height: 73px; overflow: visible; fill: none; stroke: var(--ink); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.art :is(rect, path, circle) { vector-effect: non-scaling-stroke; }
+.art .paper { fill: var(--card); }
+.art .block { stroke: none; fill: var(--accent); animation: drop .45s calc(.12s * var(--n) + .2s) ease-out both; }
+.art .soft { fill-opacity: .22; }
+.art .dots { stroke-width: 5; vector-effect: none; }
+.art .ok { stroke: var(--accent); stroke-width: 6; vector-effect: none; stroke-dasharray: 1; }
+main:not(:has(form.in)) .art .ok, main:has(form.in) .art .days { display: none; }
+main:has(form.in) .art .ok { animation: tick .4s .15s ease-out both; }
+@keyframes tick { from { stroke-dashoffset: 1; opacity: 0; } 10% { opacity: 1; } }
+@keyframes drop { from { opacity: 0; transform: translateY(-14px); } }
+.kicker { justify-self: start; margin: 0; padding: .125rem .625rem; border-radius: 999px; background: color-mix(in srgb, var(--accent) 10%, var(--card)); color: var(--accent); font-weight: 700; font-size: .75rem; letter-spacing: .08em; text-transform: uppercase; }
+h1, .lead { grid-column: 1 / -1; text-wrap: balance; }
+h1 { font-size: 1.6rem; font-weight: 800; letter-spacing: -.01em; line-height: 1.2; margin: .5rem 0; }
+.lead { margin: 0; color: var(--muted); }
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+form { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 1.25rem; display: grid; gap: .8rem; box-shadow: 0 14px 36px -22px color-mix(in srgb, var(--accent) 55%, transparent); transition: background-color .4s, border-color .4s; animation: rise .5s .08s ease-out both; }
+form.in { background: var(--ok); border-color: var(--ok-ink); border-color: color-mix(in srgb, var(--ok-ink) 45%, var(--line)); }
+@keyframes rise { from { opacity: 0; transform: translateY(8px); } }
+label, legend { font-weight: 600; font-size: .9rem; }
+.field label { display: block; margin-bottom: .25rem; }
+input[type=text], input[type=email] { width: 100%; min-height: 40px; font: inherit; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: .4375rem .75rem; transition: border-color .2s, box-shadow .2s; }
+input[type=text]:hover, input[type=email]:hover, input[type=text]:focus, input[type=email]:focus { border-color: var(--accent); }
+input[type=text]:focus, input[type=email]:focus { box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 20%, transparent); }
+form.in input[type=text], form.in input[type=email] { background: var(--card); }
+fieldset { border: 0; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 0 .75rem; }
+legend { width: 100%; display: flex; align-items: baseline; justify-content: space-between; gap: .5rem; margin-bottom: .375rem; padding: 0; }
+.total { font-size: .85rem; font-weight: 400; color: var(--muted); }
+/* A session is a time tile: big time, plain caption; the radio and the count sit on the right. */
+.radio { display: grid; grid-template-columns: 1fr auto; grid-template-areas: "hr in" "cap cnt"; align-items: center; column-gap: .375rem; min-height: 64px; padding: .5rem .625rem .5rem .75rem; border: 1px solid var(--line); border-radius: 12px; background: var(--bg); font-weight: 400; white-space: nowrap; cursor: pointer; transition: border-color .2s, background-color .2s, box-shadow .2s, transform .15s; }
+.radio input { grid-area: in; justify-self: end; width: 1rem; height: 1rem; margin: 0; accent-color: var(--accent); }
+.radio .hr { grid-area: hr; font-size: 1.25rem; font-weight: 800; line-height: 1.2; letter-spacing: -.01em; font-variant-numeric: tabular-nums; transition: color .2s; }
+.radio .cap { grid-area: cap; font-size: .8rem; line-height: 1.3; color: var(--muted); }
+.radio .cnt { grid-area: cnt; justify-self: end; }
+.radio:hover { border-color: var(--accent); }
+.radio:active { transform: scale(.98); }
+form.in .radio { background: var(--card); }
+.radio:has(input:checked) { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); background: color-mix(in srgb, var(--accent) 8%, var(--card)); }
+.radio:has(input:checked) .hr { color: var(--accent); }
+.radio:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
+/* Count per session: a pill; +n / −n / "changed" float over it and vanish, taking no layout space. */
+.cnt { position: relative; min-width: 1.75rem; padding: 0 .4rem; border: 1px solid var(--line); border-radius: 999px; background: var(--bg); color: var(--muted); font-size: .8rem; font-weight: 700; text-align: center; font-variant-numeric: tabular-nums; }
+.radio.mine .cnt { background: var(--ok); border-color: var(--ok-ink); color: var(--ok-ink); }
+.fly { position: absolute; left: 50%; bottom: 100%; font-size: .75rem; font-weight: 700; line-height: 1.2; white-space: nowrap; pointer-events: none; color: var(--ok-ink); animation: fly .8s ease-out both; }
+.fly.down { top: 100%; bottom: auto; color: var(--muted); animation-name: sink; }
+.fly.edit { color: var(--edit); animation-duration: .9s; }
+.fly::before { content: attr(data-t); }
+@keyframes fly { from { opacity: 0; transform: translate(-50%, .15rem); } 25% { opacity: 1; } to { opacity: 0; transform: translate(-50%, -.6rem); } }
+@keyframes sink { from { opacity: 0; transform: translate(-50%, 0); } 25% { opacity: 1; } to { opacity: 0; transform: translate(-50%, .6rem); } }
+input:focus-visible, button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.radio input:focus-visible { outline: none; }
+/* One box for every button: same border width, padding and font, so a pair in a row has one height. */
+button { font: inherit; font-weight: 600; border: 1px solid transparent; border-radius: 10px; padding: .4375rem 1.4rem; min-height: 40px; background: var(--accent); color: var(--accent-ink); cursor: pointer; justify-self: start; transition: transform .15s, box-shadow .15s, background-color .15s; }
+button:not([disabled]):hover { transform: translateY(-1px); box-shadow: 0 6px 16px -8px var(--accent); }
+button:not([disabled]):active { transform: translateY(0); box-shadow: none; }
+button[disabled] { opacity: .6; cursor: progress; }
+.acts { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+button.ghost { background: transparent; color: var(--ink); border-color: var(--line); padding: .4375rem 1rem; }
+button.ghost:not([disabled]):hover { background: color-mix(in srgb, var(--accent) 8%, transparent); box-shadow: none; }
+/* Saved: the line pops once and its tick draws in. */
+.done { display: flex; align-items: flex-start; gap: .5rem; margin: 0; font-size: .9rem; color: var(--ok-ink); overflow-wrap: anywhere; transform-origin: left center; animation: pop .35s ease-out; }
+.tick { flex: none; display: grid; place-items: center; width: 1.25rem; height: 1.25rem; margin-top: .1rem; border-radius: 50%; background: var(--ok-ink); color: var(--ok); }
+.tick svg { width: .875rem; height: .875rem; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 14; animation: draw .3s .1s ease-out both; }
+@keyframes pop { 50% { transform: scale(1.03); } }
+@keyframes draw { from { stroke-dashoffset: 14; } }
+/* Notice at the top of the page: slides in, leaves on its own; never takes layout space. */
+.toast { position: fixed; z-index: 9; top: .75rem; left: 50%; width: max-content; max-width: calc(100% - 2rem); margin: 0; padding: .45rem 1rem; border-radius: 12px; background: var(--ink); color: var(--bg); font-size: .9rem; font-weight: 600; text-align: center; box-shadow: 0 4px 16px rgba(0, 0, 0, .2); pointer-events: none; opacity: 0; transform: translate(-50%, calc(-100% - 1rem)); transition: transform .3s ease, opacity .3s ease; }
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+/* An error also stays in flow right after the control that failed, until the next input or notice. */
+.err { display: block; margin: .25rem 0 0; padding: .4rem .75rem; border-radius: 10px; background: var(--note-bg); color: var(--note); font-size: .9rem; font-weight: 600; overflow-wrap: anywhere; }
+.status { margin: .75rem 0 0; font-size: .9rem; color: var(--muted); }
+.status:empty { margin: 0; }
+.note { margin: 0 0 1rem; padding: .6rem .8rem; border-radius: 10px; background: var(--note-bg); color: var(--note); font-size: .9rem; }
+.note a { color: inherit; }
+/* Inside a frame below 760 px (html.framed, set by the first script): the same parts, tighter; 40 px controls kept. */
+@media (max-width: 759.98px) {
+  :where(.framed) main { padding: 1rem .875rem; }
+  :where(.framed) header { margin-bottom: .75rem; }
+  :where(.framed) .art { width: 40px; height: 28px; stroke-width: 1.5; }
+  :where(.framed) .kicker { align-self: center; }
+  :where(.framed) h1 { font-size: 1.25rem; margin: .375rem 0 .25rem; }
+  :where(.framed) .lead { font-size: .9rem; }
+  :where(.framed) form { padding: .875rem; gap: .625rem; }
+  :where(.framed) .radio { min-height: 56px; padding-block: .375rem; }
+  :where(.framed) .radio .hr { font-size: 1.125rem; }
+  :where(.framed) main > footer { margin-top: .75rem; }
+}
+@media (max-width: 340px) { fieldset { column-gap: .5rem; } }
+/* Wide screens: the invitation on the left, the form on the right; the owner's rows in two columns. */
+@media (min-width: 960px) {
+  main { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 480px); align-items: start; column-gap: 4.5rem; max-width: 1040px; }
+  main > * { grid-column: 1 / -1; }
+  header { grid-column: 1; margin: 1.5rem 0; }
+  form, .note { grid-column: 2; margin-top: 2rem; }
+  .art, .kicker { grid-column: 1 / -1; }
+  .art { width: 340px; height: 238px; margin-bottom: 1.75rem; }
+  h1 { font-size: 2.6rem; line-height: 1.1; margin: .875rem 0; }
+  .lead { max-width: 24rem; font-size: 1.1rem; }
+  #owner-list { grid-template-columns: 1fr 1fr; }
+}
+@media (prefers-reduced-motion: reduce) { form, .toast, input, button, .radio, .radio .hr { transition: none; } .fly { display: none; } header, form, .done, .tick svg, .art .block, main:has(form.in) .art .ok { animation: none; } button:not([disabled]):hover, .radio:active { transform: none; } }
+#owner-box h2 { font-size: 1.1rem; margin: .5rem 0 .75rem; display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .5rem; }
+#owner-box h2 small { font-weight: 400; color: var(--muted); font-size: .85rem; }
+#owner-list { list-style: none; margin: 0; padding: 0; display: grid; gap: .5rem; }
+#owner-list li { display: flex; align-items: center; gap: .75rem; padding: .5rem .5rem .5rem 1rem; background: var(--card); border: 1px solid var(--line); border-radius: 12px; overflow-wrap: anywhere; }
+#owner-list li > span { flex: 1; min-width: 0; }
+#owner-list small { display: block; font-size: .8rem; color: var(--muted); }
+@media (max-width: 480px) { #owner-list li { gap: .5rem; padding-left: .75rem; font-size: .9rem; } }
+#owner-box button { padding-inline: .875rem; background: transparent; color: var(--ink); border: 1px solid var(--line); font-size: .9rem; }
+#owner-more { margin-top: .75rem; }
+footer { margin-top: 1.25rem; font-size: .8rem; line-height: 1.45; color: var(--muted); text-align: center; }
+footer p { margin: 0; }
+/* 44 px tap target from inline padding: it never changes the line height. */
+footer a { color: inherit; padding-block: calc((44px - 1em) / 2); }
+/* Author view (role owner): the strip on top and the owner block are marked; visitors never get them. */
+#owner-strip { margin: 0 0 1.25rem; padding: .6rem .9rem; border-radius: 10px; background: var(--accent); color: var(--accent-ink); font-size: .9rem; text-align: left; }
+#owner-box { margin-top: 2rem; padding: 0 1rem 1rem; border: 2px solid var(--accent); border-radius: 14px; background: var(--card); background: color-mix(in srgb, var(--accent) 7%, var(--card)); text-align: left; }
+#owner-box .only-you { display: inline-block; margin: 1rem 0 0; padding: .15rem .6rem; border-radius: 999px; background: var(--accent); color: var(--accent-ink); font-size: .75rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
+</style>
+</head>
+<body>
+<main>
+  <p id="owner-strip" hidden><b>Author view:</b> you see everything visitors saved. Visitors never see the highlighted part.</p>
+  <header>
+    <svg class="art" viewBox="0 0 200 140" aria-hidden="true">
+      <rect class="paper" x="4" y="6" width="172" height="118" rx="10"/><path d="M4 28h172"/>
+      <path class="dots" d="M17 17h.1M28 17h.1M39 17h.1"/>
+      <rect class="block" style="--n:1" x="18" y="42" width="72" height="11" rx="5.5"/>
+      <path class="block soft" style="--n:2" d="M18 60h58v5H18zM18 71h66v5H18z"/>
+      <path class="block soft" style="--n:3" d="M108 42h48a6 6 0 0 1 6 6v36h-60V48a6 6 0 0 1 6-6z"/>
+      <path class="block" style="--n:4" d="M102 84l18-20 13 13 9-8 20 15zM146 50a5 5 0 1 1 0 10 5 5 0 0 1 0-10z"/>
+      <rect class="block" style="--n:5" x="18" y="88" width="40" height="16" rx="8"/>
+      <rect class="paper" x="140" y="84" width="56" height="52" rx="9"/><path d="M140 100h56M155 79v10M181 79v10"/>
+      <path class="dots days" d="M154 112h.1M168 112h.1M182 112h.1M154 124h.1M168 124h.1"/>
+      <path class="ok" pathLength="1" d="M155 117l9 9 17-17"/>
+    </svg>
+    <p class="kicker">Free workshop</p>
+    <h1>Build your first web page</h1>
+    <p class="lead">Two sessions to choose from. Leave your name and email to save your place.</p>
+  </header>
+
+  <p class="note" id="note" hidden></p>
+  <p class="toast" id="status" role="status" aria-live="polite"></p>
+
+  <form id="signup">
+    <div class="field"><label for="name">Name</label><input id="name" type="text" maxlength="60" autocomplete="name" required></div>
+    <div class="field"><label for="email">Email</label><input id="email" type="email" maxlength="120" autocomplete="email" required></div>
+    <fieldset id="sessions">
+      <legend>Session <span class="total" id="total" aria-hidden="true"></span></legend>
+      <label class="radio" data-s="morning"><input type="radio" name="session" value="morning" checked><span class="hr">10:00</span> <span class="cap">Morning<span class="vh"> session</span></span> <span class="cnt" hidden><b></b><span class="vh"> signed up</span></span></label>
+      <label class="radio" data-s="afternoon"><input type="radio" name="session" value="afternoon"><span class="hr">15:00</span> <span class="cap">Afternoon<span class="vh"> session</span></span> <span class="cnt" hidden><b></b><span class="vh"> signed up</span></span></label>
+    </fieldset>
+    <div class="acts"><button id="send" type="submit" disabled>Sign up</button><button id="drop" class="ghost" type="button" aria-label="Remove my reply" hidden>Remove</button></div>
+    <p class="done" id="done" hidden><span class="tick" aria-hidden="true"><svg viewBox="0 0 20 20"><path d="M5.5 10.5l3 3 6-6.5"/></svg></span><span id="done-text"></span></p>
+  </form>
+
+  <section id="owner-box" aria-labelledby="owner-h" hidden>
+    <p class="only-you">Only you</p>
+    <h2 id="owner-h">Sign-ups <small>Only you, the page's owner, see this.</small></h2>
+    <ul id="owner-list"></ul>
+    <button id="owner-more" type="button" hidden>Show more</button>
+    <p class="status" id="owner-status" role="status" aria-live="polite"></p>
+  </section>
+
+  <footer>
+    <p><span id="privacy">What you enter is saved on BrewPage and can be read by this page's author.</span> Made with a BrewPage template: <a href="https://brewpage.app/templates" target="_blank" rel="noopener">make your own</a></p>
+  </footer>
+</main>
+
+<script type="application/json" id="bp-template-state">{"collections":{"signups":{"mode":"private","choices":{"session":["morning","afternoon"]}}}}</script>
+<script>
+// Notice, error line, marks: each status text slides in at the top and leaves ("Saving..." waits); oops() also keeps an error
+// in flow after the control that failed; bump() floats "+n" / "−n", fly() any mark; hold() keeps an own write's marks for its answer.
+const still = window.matchMedia("(prefers-reduced-motion: reduce)"), errLine = document.createElement("span");
+let held = null, holds = 0, edits = [];
+function fly(c, text, kind) {
+  if (still.matches || !text) return;
+  const m = document.createElement("span");
+  m.className = "fly " + kind; m.dataset.t = text; m.setAttribute("aria-hidden", "true");
+  ["animationend", "animationcancel"].forEach((e) => m.addEventListener(e, () => m.remove()));
+  c.append(m);
+}
+function bump(c, d, dp = 0) {
+  if (held) return void held.set(c, [(held.has(c) ? held.get(c)[0] : 0) + d, dp]);
+  d = +d.toFixed(dp);
+  if (d) fly(c, (d > 0 ? "+" : "−") + Math.abs(d), d > 0 ? "up" : "down");
+}
+// Repaints during an own write move numbers only; once it is saved the net moves fly, and `at` (an edit) says "changed".
+async function hold(p, at) {
+  held = held || new Map(); holds++;
+  try { const r = await p; if (at) edits.push(at); return r; }
+  finally {
+    if (!--holds) { const h = held, e = edits; held = null; edits = []; h.forEach((v, c) => e.includes(c) || bump(c, ...v)); e.forEach((c) => fly(c, "changed", "edit")); }
+  }
+}
+function oops(text, at) { errLine.textContent = text; at.after(errLine); document.getElementById("status").textContent = text; }
+{
+  const t = document.getElementById("status");
+  let h = 0;
+  errLine.className = "err";
+  new MutationObserver(() => {
+    clearTimeout(h); t.classList.toggle("show", !!t.textContent);
+    if (t.textContent !== errLine.textContent) errLine.remove();
+    if (!t.textContent.endsWith("...")) h = setTimeout(() => t.classList.remove("show"), 2600);
+  }).observe(t, { childList: true, characterData: true, subtree: true });
+  document.addEventListener("input", () => errLine.remove());
+}
+</script>
+<script>
+const $ = (id) => document.getElementById(id);
+const note = $("note"), status = $("status"), acts = $("send").parentNode;
+const OFF = "Saving is not available on this page right now.";
+const plain = (e) => (e && e.message) || "Something went wrong and this wasn't saved. Please try again.";
+const TIME = { morning: "10:00", afternoon: "15:00" };
+let signups = null, mine = null, last = null, live = false;
+
+// Nothing is saved here: hide the form and the saving line, show why.
+function showNote(text, link) {
+  $("signup").hidden = true; $("privacy").hidden = true;
+  note.textContent = text;
+  if (link) { const a = document.createElement("a"); a.href = location.href; a.target = "_blank"; a.rel = "noopener"; a.textContent = "Open it"; note.append(" ", a); }
+  note.hidden = false;
+}
+
+const sessionOf = (v) => (v && v.session === "afternoon" ? "afternoon" : "morning");
+
+// Sign-ups per session from every visitor (counts only, never names); moves when anyone signs up, edits or leaves.
+function paint(st) {
+  const by = (st && st.by) || {};
+  let sum = 0;
+  document.querySelectorAll(".radio").forEach((el) => {
+    const s = el.dataset.s, n = by[s] || 0, c = el.querySelector(".cnt");
+    sum += n; c.querySelector("b").textContent = n; c.hidden = false;
+    if (last) bump(c, n - (last[s] || 0));
+  });
+  last = by;
+  $("total").textContent = sum ? sum + " signed up" : "Be the first";
+}
+
+async function showCounts() {
+  try { paint(await signups.stats({ countBy: "session" })); } catch (e) { $("total").textContent = ""; }
+}
+
+// One reply per visitor under the fixed key "me"; a second save replaces it. Saved: the form turns green and says so.
+function showMine(v) {
+  mine = v;
+  const s = v ? sessionOf(v) : "";
+  $("signup").classList.toggle("in", !!v);
+  document.querySelectorAll(".radio").forEach((el) => el.classList.toggle("mine", el.dataset.s === s));
+  $("done").hidden = $("drop").hidden = !v;
+  $("send").textContent = v ? "Update" : "Sign up";
+  if (!v) return;
+  $("done-text").replaceChildren(bp.text("You're in, " + v.name + ": " + TIME[s] + " session. Change it above and press Update, or remove it."));
+  // The field gets back only an address it accepts; anything else leaves it empty for a fresh one.
+  const em = $("email"); $("name").value = v.name || ""; em.value = v.email || ""; if (!em.checkValidity()) em.value = "";
+  document.querySelector('input[name="session"][value="' + s + '"]').checked = true;
+}
+
+$("signup").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  if (!signups) return;
+  const v = { name: $("name").value.trim(), email: $("email").value.trim(), session: document.querySelector('input[name="session"]:checked').value };
+  if (!v.name || !v.email) return oops("Add your name and email first.", acts);
+  $("send").disabled = true; status.textContent = "Saving...";
+  try {
+    await hold(signups.set("me", v), mine && document.querySelector('[data-s="' + v.session + '"] .cnt'));
+    status.textContent = "Thanks! Your reply is saved.";
+    showMine(v);
+    if (!live) await showCounts();
+    if (!$("owner-box").hidden) await showOwner();
+  } catch (err) {
+    oops(plain(err), acts);
+  } finally {
+    $("send").disabled = false;
+  }
+});
+
+$("drop").addEventListener("click", async () => {
+  if (!signups) return;
+  $("drop").disabled = $("send").disabled = true; status.textContent = "Removing...";
+  try {
+    await signups.remove("me");
+    status.textContent = "Your reply is removed.";
+    showMine(null);
+    if (!live) await showCounts();
+    if (!$("owner-box").hidden) await showOwner();
+  } catch (err) {
+    oops(plain(err), acts);
+  } finally {
+    $("drop").disabled = $("send").disabled = false;
+  }
+});
+
+// Owner block: every sign-up, only for the page's owner (the server decides); text only, never markup.
+let ownerNext = null;
+async function showOwner(more) {
+  $("owner-more").hidden = true;
+  try {
+    const docs = await signups.list({ all: true, limit: 50, order: "-updatedAt", cursor: more ? ownerNext : null });
+    if (!more) $("owner-list").replaceChildren();
+    for (const d of docs) $("owner-list").append(ownerRow(d));
+    ownerNext = docs.next; $("owner-more").hidden = !docs.next;
+    $("owner-status").textContent = $("owner-list").children.length ? "" : "No sign-ups yet.";
+  } catch (e) {
+    $("owner-status").textContent = plain(e); $("owner-more").hidden = !ownerNext;
+  }
+}
+function ownerRow(d) {
+  const v = d.value || {}, li = document.createElement("li"), main = document.createElement("span"), who = document.createElement("b"), meta = document.createElement("small"), rm = document.createElement("button");
+  who.append(bp.text(v.name));
+  meta.textContent = sessionOf(v) + " session · " + new Date(d.updatedAt).toLocaleString([], { dateStyle: "medium", timeStyle: "short" });
+  main.append(who, " ", bp.text(v.email), meta);
+  rm.type = "button"; rm.textContent = "Remove";
+  rm.addEventListener("click", async () => {
+    rm.disabled = true;
+    try { await signups.removeById(d.id); li.remove(); $("owner-status").textContent = "Removed."; showMine(await signups.get("me")); if (!live) await showCounts(); }
+    catch (e) { rm.disabled = false; $("owner-status").textContent = plain(e); }
+  });
+  li.append(main, rm);
+  return li;
+}
+$("owner-more").addEventListener("click", () => showOwner(true));
+
+// Sign up stays disabled until bp.state() answers, so an early click is never lost. col.onStats repaints the counts
+// right after this page's own change and again as other visitors change them; an SDK copy without it reads them once.
+async function start() {
+  if (!window.bp) return showNote(OFF);
+  const s = await bp.state();
+  if (!s) return bp.state.reason === "embedded" ? showNote("Open this page in its own tab to save.", true) : showNote(OFF);
+  signups = s.col("signups");
+  if (signups.onStats) { signups.onStats({ countBy: "session" }, paint); live = true; } else await showCounts();
+  try {
+    showMine(await signups.get("me"));
+  } catch (err) {
+    oops(plain(err), acts);
+  }
+  $("send").disabled = false;
+  if (s.onRole) s.onRole((r) => { const own = r === "owner"; $("owner-strip").hidden = $("owner-box").hidden = !own; if (own) showOwner(); });
+}
+start();
+</script>
+</body>
+</html>

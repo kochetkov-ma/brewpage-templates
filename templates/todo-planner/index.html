@@ -1,0 +1,518 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>To-do planner</title>
+<script>if (self !== top) document.documentElement.classList.add("framed");</script>
+<script src="https://brewpage.app/js/state.js"></script>
+<style>
+:root {
+  color-scheme: light;
+  --bg: #e6ecf4; --card: #ffffff; --ink: #172033; --muted: #4f5b70; --line: #c5d0e0; --box: #76839a;
+  --accent: #2456a6; --accent-ink: #ffffff; --ok-ink: #1d5c33; --edit: #9a5800; --note: #6b4a00; --note-bg: #fff3d6;
+  /* Paper: blue rules, a red margin line, a yellow highlighter for today. */
+  --rule: #d9e4f2; --margin: #efb2b2; --hl: #ffe45c; --hl-ink: #172033; --today: #fffbe6;
+  --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 9l6 6 6-6' fill='none' stroke='%2376839a' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --bg: #0d121d; --card: #172033; --ink: #e8eefa; --muted: #a7b3c9; --line: #37445c; --box: #8592ab;
+    --accent: #8fb4ff; --accent-ink: #0b1630; --ok-ink: #9be0b0; --edit: #ffc266; --note: #ffd58a; --note-bg: #33270f;
+    --rule: #26324a; --margin: #7d4757; --hl: #f2d64b; --today: #1e2a42;
+  }
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+main { max-width: 70rem; margin: 0 auto; padding: 2.5rem 1.25rem 3rem; }
+header { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 1.25rem; }
+header svg { flex: none; width: clamp(4.25rem, 12vw, 6rem); }
+.kicker { margin: 0; color: var(--accent); font-weight: 600; font-size: .9rem; }
+h1 { font-size: 2rem; line-height: 1.15; letter-spacing: -.02em; margin: .125rem 0 .4rem; }
+.lead { margin: 0; color: var(--muted); }
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+input, select, button { font: inherit; color: inherit; }
+:is(input, select, button, a):focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+/* One box for every button: same border width, padding and font, so a pair in a row has one height. */
+button { font-weight: 600; border: 1px solid transparent; border-radius: 8px; padding: .4rem 1rem; min-height: 40px; background: var(--accent); color: var(--accent-ink); cursor: pointer; }
+button.ghost { background: transparent; color: var(--ink); border-color: var(--box); }
+button[disabled], input[disabled], select[disabled] { opacity: .6; cursor: progress; }
+.controls { display: flex; flex-wrap: wrap; gap: .75rem 1rem; margin-bottom: 1rem; }
+/* View switch: Today, Week, All; the pressed one is filled. */
+.views { flex: 1 1 16rem; display: flex; border-radius: 8px; background: color-mix(in srgb, var(--ink) 9%, var(--bg)); }
+.views button { flex: 1; background: transparent; color: var(--ink); }
+.views button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); }
+.add { flex: 3 1 29.5rem; display: flex; gap: .5rem; }
+.add input, .add select { min-height: 40px; padding: .4rem .75rem; border: 1px solid var(--box); border-radius: 8px; background: var(--card); }
+.add input { flex: 3 1 12rem; min-width: 0; }
+.add input::placeholder { color: var(--muted); opacity: 1; }
+/* Below 520 px the day and Add share the second line. */
+@media (max-width: 519.98px) { .add { flex-wrap: wrap; } .add input { flex-basis: 100%; } }
+.add select { flex: 1 1 10rem; appearance: none; padding-right: 2.25rem; background: var(--chevron) calc(100% - .75rem) 50% / 1rem no-repeat, var(--card); }
+@media (max-width: 304px) { .add select { padding-inline: .5rem 1.85rem; } }
+.controls > .err { flex: 1 1 100%; margin: 0; }
+/* The page of a pad: punched holes on top, then the progress line and the groups. */
+.sheet { border: 1px solid var(--line); border-radius: 6px; background: var(--card); box-shadow: 0 12px 24px -20px rgba(10, 20, 40, .6); }
+.sheet::before { content: ""; display: block; height: 1.25rem; background: radial-gradient(circle, var(--bg) .22rem, var(--line) .23rem .28rem, transparent .29rem) 0 0 / 1.75rem 100% round; }
+.sheet > .err { margin: 0 .75rem .75rem; }
+.prog { display: flex; align-items: center; gap: .75rem; margin: 0; padding: .25rem .75rem .75rem; font-size: .9rem; color: var(--muted); }
+.prog > span:first-child { flex: none; }
+.prog b { color: var(--ink); font-variant-numeric: tabular-nums; }
+.cnt { position: relative; }
+.cnt b { font-size: 1.25rem; }
+.bar { flex: 1; height: .375rem; border-radius: 999px; background: var(--rule); }
+.bar i { display: block; width: 0; height: 100%; border-radius: inherit; background: var(--accent); transition: width .3s ease; }
+.prog.full .bar i { background: var(--ok-ink); }
+.prog.full .cnt b { color: var(--ok-ink); }
+/* Groups: a weekday, Anytime, or To do / Done; the 1 px gaps are the lines between them. */
+.list { display: grid; gap: 1px; padding-top: 1px; border-radius: 0 0 5px 5px; background: var(--line); overflow: hidden; }
+.group { position: relative; display: flex; flex-direction: column; min-width: 0; background: var(--card); }
+.group h2 { position: relative; display: flex; align-items: baseline; justify-content: space-between; gap: .5rem; margin: 0; padding: .5rem .75rem .375rem; background: inherit; font-size: 1.05rem; line-height: 1.4; }
+.group h2 small { flex: none; font-size: .75rem; font-weight: 400; color: var(--muted); font-variant-numeric: tabular-nums; }
+.now { margin-left: .4rem; padding: .05rem .4rem; border-radius: 3px 8px 4px 9px; background: var(--hl); color: var(--hl-ink); font-size: .75rem; font-style: normal; }
+.list[data-view="week"] .today { background: var(--today); }
+/* Ruled rows; the red margin line keeps the ticks apart, empty lines fill a short column. */
+.group::before { content: ""; position: absolute; inset: 0 auto 0 2.75rem; border-left: 1px solid var(--margin); }
+.group::after { content: ""; flex: 1; background: repeating-linear-gradient(var(--rule) 0 1px, transparent 0 2.5rem); }
+.tasks { list-style: none; margin: 0; padding: 0; }
+.task { display: flex; flex-wrap: wrap; align-items: center; border-top: 1px solid var(--rule); overflow-wrap: anywhere; }
+.task label { flex: 1; min-width: 0; display: flex; align-items: center; gap: 1.375rem; min-height: 39px; padding: .375rem .75rem; line-height: 1.35; cursor: pointer; }
+.task input { appearance: none; flex: none; display: grid; place-content: center; width: 1.25rem; height: 1.25rem; margin: 0; border: 1.5px solid var(--box); border-radius: 4px; background: var(--card); cursor: pointer; }
+/* A pen tick that runs over the box. */
+.task input:checked::before { content: ""; width: .5rem; height: 1.05rem; margin: -.45rem 0 0 .3rem; border: solid var(--accent); border-width: 0 3px 3px 0; border-radius: 2px; transform: rotate(42deg); }
+.task:not(.done) label:hover input:enabled { border-color: var(--accent); }
+.task.done .txt { color: var(--muted); text-decoration: line-through 1px var(--accent); }
+.txt { flex: 1; min-width: 0; }
+.chip { flex: none; font-size: .75rem; font-weight: 600; color: var(--muted); }
+.task .del { flex: none; align-self: stretch; display: grid; place-items: center; width: 40px; min-height: 0; padding: 0; border: 0; background: transparent; color: var(--muted); }
+.task .del:hover:enabled { color: var(--ink); }
+.task .del:focus-visible { outline-offset: -3px; }
+.task .del svg { width: 18px; height: 18px; }
+.task > .err { flex: 1 1 100%; margin: 0 .75rem .5rem 3.25rem; }
+/* The row just changed: the tick lands, the line is drawn; an open row is marked for a moment. */
+.hit.done input::before { animation: land .25s ease-out; }
+.hit.done .txt { animation: strike .4s ease-out; }
+.hit:not(.done) { animation: mark 1.2s ease-out; }
+@keyframes land { from { opacity: 0; transform: rotate(42deg) scale(1.6); } }
+@keyframes strike { from { color: var(--ink); text-decoration-color: transparent; } }
+@keyframes mark { from { background-color: color-mix(in srgb, var(--hl) 45%, transparent); } }
+.empty { margin: 0; padding: .55rem .75rem .55rem 3.25rem; border-top: 1px solid var(--rule); color: var(--muted); font-size: .9rem; }
+.tools { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 1rem; margin: 1rem 0 0; }
+.saved { margin: 0; font-size: .85rem; color: var(--muted); }
+/* Clear done asks once, in place: the question and its two buttons (one box) under the control. */
+.confirm { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: .5rem .75rem; margin: .75rem 0 0; font-weight: 600; }
+.confirm .pair { display: flex; align-items: stretch; gap: .5rem; }
+/* From 640 px an open pad: two columns; the week takes four from 960 px. */
+@media (min-width: 640px) { .list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 960px) { .list[data-view="week"] { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+/* +n / −n float over the count and vanish, taking no layout space. */
+.fly { position: absolute; left: 50%; bottom: 100%; font-size: .75rem; font-weight: 700; line-height: 1.2; white-space: nowrap; pointer-events: none; color: var(--ok-ink); animation: fly .8s ease-out both; }
+.fly.down { top: 100%; bottom: auto; color: var(--muted); animation-name: sink; }
+.fly.edit { color: var(--edit); animation-duration: .9s; }
+.fly::before { content: attr(data-t); }
+@keyframes fly { from { opacity: 0; transform: translate(-50%, .15rem); } 25% { opacity: 1; } to { opacity: 0; transform: translate(-50%, -.6rem); } }
+@keyframes sink { from { opacity: 0; transform: translate(-50%, 0); } 25% { opacity: 1; } to { opacity: 0; transform: translate(-50%, .6rem); } }
+/* Notice at the top of the page: slides in, leaves on its own; never takes layout space. */
+.toast { position: fixed; z-index: 9; top: .75rem; left: 50%; width: max-content; max-width: calc(100% - 2rem); margin: 0; padding: .45rem 1rem; border-radius: 12px; background: var(--ink); color: var(--bg); font-size: .9rem; font-weight: 600; text-align: center; box-shadow: 0 4px 16px rgba(0, 0, 0, .2); pointer-events: none; opacity: 0; transform: translate(-50%, calc(-100% - 1rem)); transition: transform .3s ease, opacity .3s ease; }
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+/* An error also stays in flow right after the control that failed, until the next input or notice. */
+.err { display: block; margin: .25rem 0 0; padding: .4rem .75rem; border-radius: 10px; background: var(--note-bg); color: var(--note); font-size: .9rem; font-weight: 600; overflow-wrap: anywhere; }
+.note { margin: 0 0 1rem; padding: .6rem .8rem; border-radius: 10px; background: var(--note-bg); color: var(--note); font-size: .9rem; }
+.note a { color: inherit; }
+.off #privacy { display: none; }
+#owner-box h2 { font-size: 1.1rem; margin: .5rem 0 .25rem; }
+#owner-box .small { margin: 0 0 .75rem; font-size: .85rem; color: var(--muted); }
+#owner-box button { background: transparent; color: var(--ink); border-color: var(--line); }
+#owner-list { list-style: none; margin: 0; padding: 0; display: grid; gap: .5rem; }
+#owner-list li { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .75rem; padding: .5rem .5rem .5rem 1rem; background: var(--card); border: 1px solid var(--line); border-radius: 12px; }
+#owner-list li > span { flex: 1 1 12rem; min-width: 0; }
+#owner-list small, #owner-list li.empty { display: block; font-size: .8rem; color: var(--muted); }
+#owner-more { margin-top: .6rem; }
+.status { min-height: 1.25rem; margin: .5rem 0 0; font-size: .9rem; color: var(--muted); }
+footer { margin-top: 2.5rem; font-size: .85rem; color: var(--muted); text-align: center; }
+footer p { margin: 0; }
+/* 44 px tap target from inline padding: it never changes the line height. */
+footer a { color: inherit; padding-block: calc((44px - 1em) / 2); }
+/* Author view (role owner): the strip on top and the owner block are marked; visitors never get them. */
+#owner-strip { margin: 0 0 1.25rem; padding: .6rem .9rem; border-radius: 10px; background: var(--accent); color: var(--accent-ink); font-size: .9rem; text-align: left; }
+#owner-box { margin-top: 2rem; padding: 0 1rem 1rem; border: 2px solid var(--accent); border-radius: 14px; background: var(--card); background: color-mix(in srgb, var(--accent) 7%, var(--card)); text-align: left; }
+#owner-box .only-you { display: inline-block; margin: 1rem 0 0; padding: .15rem .6rem; border-radius: 999px; background: var(--accent); color: var(--accent-ink); font-size: .75rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
+/* Inside a frame below 760 px (html.framed, set by the first script): the same parts, tighter. */
+@media (max-width: 759.98px) {
+  :where(.framed) main { padding: 1rem .875rem; }
+  :where(.framed) header { margin-bottom: .75rem; }
+  :where(.framed) header svg { width: 4.5rem; }
+  :where(.framed) .kicker { font-size: .8rem; }
+  :where(.framed) h1 { font-size: 1.35rem; margin: 0 0 .25rem; }
+  :where(.framed) .lead { font-size: .9rem; line-height: 1.4; }
+  :where(.framed) .controls { gap: .5rem; margin-bottom: .625rem; }
+  :where(.framed) .sheet::before { height: 1rem; }
+  :where(.framed) .prog { padding-bottom: .5rem; }
+  :where(.framed) .tools { margin-top: .625rem; }
+  :where(.framed) main > footer { margin-top: .75rem; font-size: .8rem; line-height: 1.45; }
+  :where(.framed) footer p { display: inline; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fly { display: none; }
+  .toast, .bar i { transition: none; }
+  .hit, .hit input::before, .hit .txt { animation: none !important; }
+}
+</style>
+</head>
+<body>
+<main id="app">
+  <p id="owner-strip" hidden><b>Author view:</b> you see everything visitors saved. Visitors never see the highlighted part.</p>
+  <header>
+    <div>
+      <p class="kicker">To-do list and week planner</p>
+      <h1>This week</h1>
+      <p class="lead">Tick tasks off as you finish them and add your own. <span id="keep">Your tasks and ticks are saved for this browser.</span></p>
+    </div>
+    <svg viewBox="0 0 96 70" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M8 44c5 4 9 9 14 16C30 50 39 42 51 36" stroke="var(--accent)" stroke-width="6"/>
+      <g transform="translate(51 36) rotate(48)" stroke="var(--ink)" stroke-width="2.5"><path d="M0 0l-6-13h12z" fill="var(--card)"/><path d="M-6-13v-24h12v24z" fill="var(--hl)"/><path d="M-6-37v-6h12v6z" fill="var(--margin)"/><path d="M0-3v0" stroke-width="4"/></g>
+    </svg>
+  </header>
+
+  <p class="note" id="note" hidden></p>
+  <p class="toast" id="status" role="status" aria-live="polite"></p>
+  <noscript><p class="note">Turn on JavaScript to see the plan and tick tasks.</p></noscript>
+
+  <div class="controls">
+    <div class="views" id="views" role="group" aria-label="Show tasks">
+      <button type="button" data-view="today" aria-pressed="true">Today</button>
+      <button type="button" data-view="week" aria-pressed="false">Week</button>
+      <button type="button" data-view="all" aria-pressed="false">All</button>
+    </div>
+    <form class="add" id="add-form">
+      <label class="vh" for="new-text">New task</label>
+      <input id="new-text" maxlength="80" placeholder="Add a task" autocomplete="off" disabled>
+      <label class="vh" for="new-day">Day</label>
+      <select id="new-day" disabled></select>
+      <button id="add" type="submit" disabled>Add</button>
+    </form>
+  </div>
+
+  <div class="sheet">
+    <p class="prog" id="prog"><span><span id="scope">Today</span>: <span class="cnt" id="done-c"><b id="done-n">0</b></span> of <b id="total-n">0</b> done</span><span class="bar" aria-hidden="true"><i id="bar"></i></span></p>
+    <div class="list" id="list" data-view="today"></div>
+  </div>
+
+  <div class="tools">
+    <p class="saved" id="saved">Loading your list...</p>
+    <button type="button" class="ghost" id="clear" disabled>Clear done</button>
+  </div>
+  <p class="confirm" id="clear-ask" hidden>Remove your finished tasks and untick the plan? <span class="pair"><button type="button" id="clear-yes">Yes, clear</button><button type="button" class="ghost" id="clear-keep">Keep them</button></span></p>
+  <template id="bin"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="m19 6-1 14H6L5 6"/><path d="M10 11v6m4-6v6"/></svg></template>
+
+  <section id="owner-box" aria-labelledby="owner-h" hidden>
+    <p class="only-you">Only you</p>
+    <h2 id="owner-h">Lists in use</h2>
+    <p class="small">How far each visitor got. What they typed is not shown here.</p>
+    <ul id="owner-list"></ul>
+    <button id="owner-more" type="button" hidden>Show more</button>
+    <p class="status" id="owner-status" role="status" aria-live="polite"></p>
+  </section>
+
+  <footer>
+    <p id="privacy">What you enter is saved on BrewPage and can be read by this page's author.</p>
+    <p>Made with a BrewPage template. Make your own: <a href="https://brewpage.app/templates" target="_blank" rel="noopener">brewpage.app/templates</a></p>
+  </footer>
+</main>
+
+<script type="application/json" id="bp-template-state">{"collections":{"tasks":{"mode":"private","maxDocsPerVisitor":1}}}</script>
+<script type="application/json" id="plan">[
+{"id": "p1", "text": "Set three goals for the week", "day": "mon"},
+{"id": "p2", "text": "Gym: 45 minutes", "day": "mon"},
+{"id": "p3", "text": "Call the dentist to book a check-up", "day": "tue"},
+{"id": "p4", "text": "Water the plants", "day": "tue"},
+{"id": "p5", "text": "Pay the bills", "day": "wed"},
+{"id": "p6", "text": "Laundry", "day": "wed"},
+{"id": "p7", "text": "Grocery run: fruit, eggs, bread", "day": "thu"},
+{"id": "p8", "text": "Reply to open emails", "day": "thu"},
+{"id": "p9", "text": "Plan a dinner with friends", "day": "fri"},
+{"id": "p10", "text": "Tidy the desk", "day": "fri"},
+{"id": "p11", "text": "Long walk or bike ride", "day": "sat"},
+{"id": "p12", "text": "Cook lunches for the week", "day": "sat"},
+{"id": "p13", "text": "Look back at the week", "day": "sun"},
+{"id": "p14", "text": "Lay out clothes for Monday", "day": "sun"},
+{"id": "p15", "text": "Read 20 pages", "day": null},
+{"id": "p16", "text": "Back up phone photos", "day": null},
+{"id": "p17", "text": "Book a haircut", "day": null}
+]</script>
+<script>
+// Notice, error line, marks: each status text slides in at the top and leaves ("Saving..." waits); oops() also keeps an error
+// in flow after the control that failed; bump() floats "+n" / "−n", fly() any mark; hold() keeps an own write's marks for its answer.
+const still = window.matchMedia("(prefers-reduced-motion: reduce)"), errLine = document.createElement("span");
+let held = null, holds = 0, edits = [];
+function fly(c, text, kind) {
+  if (still.matches || !text) return;
+  const m = document.createElement("span");
+  m.className = "fly " + kind; m.dataset.t = text; m.setAttribute("aria-hidden", "true");
+  ["animationend", "animationcancel"].forEach((e) => m.addEventListener(e, () => m.remove()));
+  c.append(m);
+}
+function bump(c, d, dp = 0) {
+  if (held) return void held.set(c, [(held.has(c) ? held.get(c)[0] : 0) + d, dp]);
+  d = +d.toFixed(dp);
+  if (d) fly(c, (d > 0 ? "+" : "−") + Math.abs(d), d > 0 ? "up" : "down");
+}
+// Repaints during an own write move numbers only; once it is saved the net moves fly, and `at` (an edit) says "changed".
+async function hold(p, at) {
+  held = held || new Map(); holds++;
+  try { const r = await p; if (at) edits.push(at); return r; }
+  finally {
+    if (!--holds) { const h = held, e = edits; held = null; edits = []; h.forEach((v, c) => e.includes(c) || bump(c, ...v)); e.forEach((c) => fly(c, "changed", "edit")); }
+  }
+}
+function oops(text, at) { errLine.textContent = text; at.after(errLine); document.getElementById("status").textContent = text; }
+{
+  const t = document.getElementById("status");
+  let h = 0;
+  errLine.className = "err";
+  new MutationObserver(() => {
+    clearTimeout(h); t.classList.toggle("show", !!t.textContent);
+    if (t.textContent !== errLine.textContent) errLine.remove();
+    if (!t.textContent.endsWith("...")) h = setTimeout(() => t.classList.remove("show"), 2600);
+  }).observe(t, { childList: true, characterData: true, subtree: true });
+  document.addEventListener("input", () => errLine.remove());
+}
+</script>
+<script>
+// Plan (the author's JSON block "plan"), views and rows; saving is the last script.
+const $ = (id) => document.getElementById(id);
+const DAYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"];
+const NAMES = { mon: "Monday", tue: "Tuesday", wed: "Wednesday", thu: "Thursday", fri: "Friday", sat: "Saturday", sun: "Sunday" };
+const MAX_TEXT = 80, CAP = 16384, enc = new TextEncoder();
+const weekday = () => DAYS[(new Date().getDay() + 6) % 7];
+let TODAY = weekday();
+const FULL = "Your list is full. Delete some tasks or clear done ones to add more.";
+const dayOf = (d) => (typeof d === "string" && DAYS.includes(d.trim().slice(0, 3).toLowerCase()) ? d.trim().slice(0, 3).toLowerCase() : null);
+const cut = (t, n = MAX_TEXT) => (typeof t === "string" ? t.trim().slice(0, n).replace(/[\ud800-\udbff]$/, "").trim() : "");
+const size = (v) => enc.encode(JSON.stringify(v)).length;
+const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
+// Plan items need an id, a text and a weekday or none (anytime); broken items are skipped; unreadable JSON -> null.
+function readPlan(json) {
+  let a = null;
+  try { a = JSON.parse(json); } catch (e) { return null; }
+  if (!Array.isArray(a)) return null;
+  const out = [];
+  for (const p of a.slice(0, 200)) {
+    if (!p || typeof p.id !== "string" || !/^[A-Za-z0-9_-]{1,32}$/.test(p.id) || out.some((q) => q.id === p.id) || !cut(p.text, 200)) continue;
+    out.push({ id: p.id, text: cut(p.text, 200), day: dayOf(p.day) });
+  }
+  return out;
+}
+const RAW = readPlan($("plan").textContent), PLAN = RAW || [], PIDS = PLAN.map((p) => p.id);
+// Every saved value passes here: own tasks [id, text, day, done] and ticked plan ids; anything else is dropped.
+// 2,000 rows: more than one 16 KiB entry can hold, so a real list is never cut.
+function clean(v) {
+  const o = v && typeof v === "object" ? v : {}, t = [], x = [];
+  for (const r of Array.isArray(o.t) ? o.t.slice(0, 2000) : []) {
+    const text = Array.isArray(r) ? cut(r[1]) : "";
+    if (!text || !Number.isInteger(r[0]) || r[0] < 1 || r[0] > 1e9 || t.some((q) => q[0] === r[0])) continue;
+    t.push([r[0], text, dayOf(r[2]), r[3] === 1 ? 1 : 0]);
+  }
+  for (const id of Array.isArray(o.x) ? o.x.slice(0, 500) : []) if (PIDS.includes(id) && !x.includes(id)) x.push(id);
+  return { v: 1, t, x };
+}
+let view = "today", ready = false, hit = "", me = clean(null);
+const items = () => PLAN.map((p) => ({ k: "p-" + p.id, text: p.text, day: p.day, done: me.x.includes(p.id), own: false }))
+  .concat(me.t.map((r) => ({ k: "o-" + r[0], text: r[1], day: r[2], done: r[3] === 1, own: true })));
+const rank = (i) => (i.day ? DAYS.indexOf(i.day) : 7), byDay = (a) => a.sort((p, q) => rank(p) - rank(q));
+function groups(all) {
+  const on = (d) => all.filter((i) => i.day === d);
+  if (view === "today") return [[NAMES[TODAY], true, on(TODAY)], ["Anytime", false, on(null)]];
+  if (view === "week") return DAYS.map((d) => [NAMES[d], d === TODAY, on(d)]).concat([["Anytime", false, on(null)]]);
+  return [["To do", false, byDay(all.filter((i) => !i.done))], ["Done", false, byDay(all.filter((i) => i.done))]];
+}
+function row(i) {
+  const li = el("li", "task" + (i.done ? " done" : "") + (i.k === hit ? " hit" : "")), lab = el("label"), box = el("input");
+  li.dataset.k = i.k; box.type = "checkbox"; box.id = "c-" + i.k; box.checked = i.done; box.disabled = !ready;
+  lab.append(box, el("span", "txt", i.text));
+  if (view === "all") lab.append(el("span", "chip", i.day ? NAMES[i.day].slice(0, 3) : "Any"));
+  li.append(lab);
+  if (i.own) {
+    const b = el("button", "del"); b.type = "button"; b.id = "d-" + i.k; b.disabled = !ready;
+    b.setAttribute("aria-label", "Delete: " + i.text); b.append($("bin").content.cloneNode(true)); li.append(b);
+  }
+  return li;
+}
+function render() {
+  const f = document.activeElement && document.activeElement.id, gs = groups(items()), shown = gs.flatMap((g) => g[2]), done = shown.filter((i) => i.done).length;
+  $("list").replaceChildren(...gs.map(([name, now, rows], g) => {
+    const sec = el("section", now ? "group today" : "group"), h = el("h2"), list = el(rows.length ? "ul" : "p", rows.length ? "tasks" : "empty");
+    h.id = "g" + g; sec.setAttribute("aria-labelledby", h.id); h.append(el("span", "", name));
+    if (now) h.firstChild.append(el("em", "now", "Today"));
+    if (rows.length && view !== "all") h.append(el("small", "", rows.filter((i) => i.done).length + " of " + rows.length + " done"));
+    if (rows.length) list.append(...rows.map(row)); else list.textContent = view !== "all" ? "Nothing planned." : g ? "Nothing done yet." : "Nothing left to do.";
+    sec.append(h, list); return sec;
+  }));
+  $("list").dataset.view = view;
+  $("scope").textContent = view === "today" ? "Today" : view === "week" ? "This week" : "All tasks";
+  $("done-n").textContent = done; $("total-n").textContent = shown.length;
+  $("bar").style.width = shown.length ? Math.round((done / shown.length) * 100) + "%" : "0";
+  $("prog").classList.toggle("full", shown.length > 0 && done === shown.length);
+  if (f && $(f) && document.activeElement !== $(f)) $(f).focus({ preventScroll: true });
+}
+</script>
+<script>
+// Controls: view switch, tick, delete, add, clear done; a change shows at once, the last script saves it.
+const textOf = (k) => (items().find((i) => i.k === k) || { text: "" }).text;
+function ago(iso) {
+  const m = Math.round((Date.now() - Date.parse(iso)) / 60000);
+  return !(m >= 0) ? "" : m < 1 ? "just now" : m < 60 ? m + " min ago" : m < 1440 ? Math.round(m / 60) + " h ago" : new Date(iso).toLocaleDateString();
+}
+// The error line of a row goes under that row (found again after a repaint); otherwise under the add form.
+const spot = (k) => { const li = k && $("list").querySelector('li[data-k="' + k + '"]'); return li ? li.lastElementChild : $("add-form"); };
+// One change: tried on a copy and refused when the entry would pass the size cap; else shown at once, then saved.
+function change(fn, msg, k) {
+  if (!ready) return false;
+  const next = clean(me);
+  fn(next);
+  if (size(next) > CAP) { render(); oops(FULL, spot(k)); return false; }
+  const was = Number($("done-n").textContent);
+  me = next; hold(persist(msg, k)); hit = k; render(); hit = "";
+  bump($("done-c"), Number($("done-n").textContent) - was);
+  return true;
+}
+function tick(m, k, on) {
+  const id = k.slice(2), r = m.t.find((q) => "o-" + q[0] === k);
+  if (k.startsWith("p-")) { m.x = m.x.filter((x) => x !== id); if (on) m.x.push(id); } else if (r) r[3] = on ? 1 : 0;
+}
+$("views").addEventListener("click", (e) => {
+  const b = e.target.closest("button[data-view]");
+  if (!b) return;
+  view = b.dataset.view;
+  for (const x of $("views").children) x.setAttribute("aria-pressed", x === b);
+  render();
+});
+$("list").addEventListener("change", (e) => {
+  const li = e.target.closest("li.task"), on = e.target.checked;
+  if (li) change((m) => tick(m, li.dataset.k, on), (on ? "Done: " : "Back on the list: ") + textOf(li.dataset.k), li.dataset.k);
+});
+$("list").addEventListener("click", (e) => {
+  const b = e.target.closest(".del"), li = b && b.closest("li");
+  if (!li) return;
+  const k = li.dataset.k, near = li.nextElementSibling || li.previousElementSibling;
+  if (change((m) => { m.t = m.t.filter((r) => "o-" + r[0] !== k); }, "Deleted: " + textOf(k), k)) ((near && $("c-" + near.dataset.k)) || $("new-text")).focus();
+});
+$("add-form").addEventListener("submit", (e) => {
+  e.preventDefault();
+  if (!ready) return;
+  const text = cut($("new-text").value), day = dayOf($("new-day").value), id = me.t.reduce((a, r) => Math.max(a, r[0]), 0) + 1;
+  if (!text) { $("new-text").focus(); return oops("Type a task first.", $("add-form")); }
+  if (change((m) => m.t.push([id, text, day, 0]), "Added to " + (day === TODAY ? "today" : day ? NAMES[day] : "Anytime") + ".", "o-" + id)) $("new-text").value = "";
+});
+const ask = $("clear-ask");
+$("clear").addEventListener("click", () => { ask.hidden = false; $("clear-yes").focus(); });
+$("clear-keep").addEventListener("click", () => { ask.hidden = true; $("clear").focus(); });
+$("clear-yes").addEventListener("click", () => {
+  const n = items().filter((i) => i.done).length;
+  ask.hidden = true; $("clear").focus();
+  if (!n) return void ($("status").textContent = "Nothing is done yet.");
+  change((m) => { m.t = m.t.filter((r) => r[3] !== 1); m.x = []; }, "Cleared " + n + (n === 1 ? " done task." : " done tasks."), "");
+});
+// Day picker with "(today)"; past midnight (checked once a minute and when the tab shows again) Today moves on, a default pick with it.
+function picker(pick) {
+  $("new-day").replaceChildren(...[["", "Anytime"]].concat(DAYS.map((d) => [d, NAMES[d] + (d === TODAY ? " (today)" : "")])).map(([v, t]) => {
+    const o = el("option", "", t); o.value = v; o.selected = v === pick; return o;
+  }));
+}
+function roll() {
+  const d = weekday(), v = $("new-day").value, was = TODAY;
+  if (d === was) return;
+  TODAY = d; picker(v === was ? d : v); render();
+}
+picker(TODAY);
+setInterval(roll, 60000);
+document.addEventListener("visibilitychange", roll);
+render();
+</script>
+<script>
+// Page data: private list "tasks", one entry "me" per visitor; without it, this browser's localStorage under KEY.
+const KEY = "bp-todo-planner:" + location.pathname, note = $("note");
+const plain = (e) => (e && e.message) || "Something went wrong and this wasn't saved. Please try again.";
+let s = null, tasks = null, store = null, saved = me, saving = null, dirty = false, said = "", savedText = "Saved for this browser.";
+async function write(v) {
+  if (tasks) return tasks.set("me", v);
+  // A refused write (storage full) goes to this tab only, as a refused read does: the change stays, the note says so.
+  if (store) try { store.setItem(KEY, JSON.stringify(v)); } catch (e) { store = null; savedText = ""; say(); }
+}
+// Writes the whole entry; changes made meanwhile go in the next round. A failed write puts the last saved list back.
+function persist(msg, k) {
+  dirty = true; said = [msg, k];
+  return saving || (saving = (async () => {
+    $("status").textContent = "Saving...";
+    try {
+      while (dirty) { dirty = false; const v = clean(me); await write(v); saved = v; }
+      $("status").textContent = said[0]; $("saved").textContent = savedText;
+      if (!$("owner-box").hidden) showOwner();
+    } catch (e) {
+      if (held) held.clear();
+      me = clean(saved); render();
+      oops(e && e.code === "too_large" ? FULL : plain(e), spot(said[1]));
+    } finally { saving = null; }
+  })());
+}
+// Owner block: one row per visitor's list, counts only (never what they typed), each with Remove.
+async function showOwner(cursor) {
+  const ul = $("owner-list"), more = $("owner-more"), st = $("owner-status");
+  if (cursor) st.textContent = "";
+  more.disabled = true;
+  try {
+    const docs = await tasks.list({ all: true, order: "-updatedAt", limit: 50, cursor });
+    if (!cursor) ul.replaceChildren(...(docs.length ? [] : [el("li", "empty", "No lists saved yet.")]));
+    for (const d of docs) {
+      const v = clean(d.value), mine = d.mine === true, who = mine ? "You" : d.visitor ? "Visitor " + d.visitor : "Author";
+      const n = PLAN.length + v.t.length, done = v.x.length + v.t.filter((r) => r[3] === 1).length;
+      const li = el("li"), sp = el("span"), b = el("button", "", "Remove");
+      sp.append(el("b", "", who), el("small", "", done + " of " + n + " done · " + v.t.length + (v.t.length === 1 ? " own task" : " own tasks") + (ago(d.updatedAt) ? " · " + ago(d.updatedAt) : "")));
+      b.type = "button"; b.setAttribute("aria-label", "Remove the list of " + who);
+      b.addEventListener("click", async () => {
+        b.disabled = true;
+        try { await tasks.removeById(d.id); if (mine) { me = saved = clean(null); render(); } await showOwner(); st.textContent = "Removed."; }
+        catch (e) { st.textContent = plain(e); b.disabled = false; }
+      });
+      li.append(sp, b); ul.append(li);
+    }
+    more.hidden = !docs.next; more.onclick = () => showOwner(docs.next);
+  } catch (e) { st.textContent = plain(e); } finally { more.disabled = false; }
+}
+function go(text) {
+  ready = true; savedText = text; $("saved").textContent = text;
+  document.querySelectorAll("#add-form input, #add-form select, #add-form button, #clear").forEach((c) => (c.disabled = false));
+  render();
+}
+// No Page data here: the list lives in this browser's localStorage (or only in this tab), and the note says why.
+function say() {
+  note.textContent = (RAW ? "" : "This page's plan couldn't be read. ")
+    + (window.bp && bp.state.reason === "embedded" ? "Saving on BrewPage works when this page is open in its own tab." : "Saving on BrewPage is not available on this page right now.")
+    + (store ? " Your tasks are kept in this browser instead." : " Your changes last until you close this page.");
+  if (window.bp && bp.state.reason === "embedded") { const a = el("a", "", "Open it"); a.href = location.href; a.target = "_blank"; a.rel = "noopener"; note.append(" ", a); }
+  note.hidden = false; $("keep").hidden = !store;
+}
+function offline() {
+  $("app").classList.add("off");
+  let raw = null;
+  try { store = window.localStorage; raw = store.getItem(KEY); } catch (e) { store = null; }
+  try { me = saved = clean(JSON.parse(raw)); } catch (e) { /* unreadable: an empty list */ }
+  say();
+  go(store ? "Kept in this browser." : "");
+}
+async function start() {
+  if (!RAW) { note.textContent = "This page's plan couldn't be read, so only your own tasks show."; note.hidden = false; }
+  try { if (window.bp) s = await bp.state(); } catch (e) { s = null; }
+  if (!s) return offline();
+  tasks = s.col("tasks");
+  if (s.onRole) s.onRole((r) => { const own = r === "owner"; $("owner-strip").hidden = $("owner-box").hidden = !own; if (own) showOwner(); });
+  try { me = saved = clean(await tasks.get("me")); }
+  catch (e) { $("saved").textContent = ""; return oops("Your list couldn't be loaded: " + plain(e) + " Reload the page to try again.", $("prog")); }
+  go("Saved for this browser.");
+}
+start();
+</script>
+</body>
+</html>

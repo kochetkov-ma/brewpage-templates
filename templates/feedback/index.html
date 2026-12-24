@@ -1,0 +1,413 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Feedback</title>
+<script>if (self !== top) document.documentElement.classList.add("framed");</script>
+<script src="https://brewpage.app/js/state.js"></script>
+<style>
+:root {
+  color-scheme: light;
+  --bg: #fbf6ee; --card: #ffffff; --ink: #2e2414; --muted: #685a43; --line: #d6c3a0;
+  --accent: #965700; --accent-ink: #ffffff; --soft: #f6ead4; --star: #c98a00; --sun: #f2b632; --on-star: #3a2500; --star-off: #857760; --bar: #ecd9b4;
+  --note: #6b4a00; --note-bg: #fff3d6; --ok: #e8f6ec; --ok-ink: #1d5c33; --edit: #9a5800;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --bg: #17130c; --card: #221c12; --ink: #f4ead8; --muted: #c2b192; --line: #5c4c30;
+    --accent: #f2b53c; --accent-ink: #241703; --soft: #2d2416; --star: #f5c04a; --sun: #f5c04a; --on-star: #3a2500; --star-off: #a8977a; --bar: #5a4520;
+    --note: #ffd58a; --note-bg: #33270f; --ok: #16301f; --ok-ink: #9be0b0; --edit: #ffc266;
+  }
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+/* A warm glow behind the title. */
+body { margin: 0; background: var(--bg); background: radial-gradient(46rem 22rem at var(--glow, 50% -6rem), var(--soft), transparent) no-repeat, var(--bg); color: var(--ink); font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+main { max-width: 560px; margin: 0 auto; padding: 2.5rem 1.25rem 3rem; }
+header { text-align: center; margin-bottom: 1.5rem; }
+/* The star shows the picked rating on its face and jumps once the feedback is saved. */
+.art { display: block; width: 132px; height: 86px; margin: 0 auto .5rem; overflow: visible; }
+.face { fill: var(--sun); }
+.face circle { fill: var(--on-star); }
+.mouth { fill: none; stroke: var(--on-star); stroke-width: .9; stroke-linecap: round; stroke-linejoin: round; }
+.mouth[d$="z"] { fill: var(--on-star); }
+.spark { fill: var(--accent); opacity: .55; }
+main:has(form.in) .face { transform-box: fill-box; transform-origin: 50% 100%; animation: jump .6s ease-out; }
+@keyframes jump { 25% { transform: translateY(-14%) rotate(-5deg); } 55% { transform: scale(1.06, .92); } }
+h1 { font-size: 1.7rem; font-weight: 800; letter-spacing: -.01em; line-height: 1.2; margin: .25rem 0 .5rem; }
+.lead { margin: 0; color: var(--muted); }
+h1, .lead { text-wrap: balance; }
+form, .result { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 1.25rem; box-shadow: 0 14px 36px -22px color-mix(in srgb, var(--accent) 50%, transparent); }
+form { display: grid; gap: 1rem; transition: background-color .4s, border-color .4s; }
+form.in { background: var(--ok); border-color: var(--ok-ink); border-color: color-mix(in srgb, var(--ok-ink) 45%, var(--line)); }
+form.in textarea { background: var(--card); }
+label, legend { display: block; font-weight: 600; font-size: .9rem; margin-bottom: .35rem; padding: 0; }
+fieldset { border: 0; margin: 0; padding: 0; }
+.stars { display: flex; flex-wrap: wrap; align-items: center; margin-left: -5px; }
+.stars label { position: relative; margin: 0; cursor: pointer; }
+.stars input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+.stars .s { display: block; width: 40px; height: 40px; padding: 5px; border-radius: 10px; fill: none; stroke: var(--star-off); stroke-width: 2; stroke-linejoin: round; transition: transform .15s, fill .15s; }
+.stars label.on .s { fill: var(--star); stroke: var(--star); }
+.stars input:checked + .s { animation: pop .3s ease-out; }
+.stars input:focus-visible + .s { outline: 2px solid var(--accent); outline-offset: 1px; }
+.stars label:hover .s { transform: scale(1.12); }
+@keyframes pop { 40% { transform: scale(1.35) rotate(12deg); } }
+/* The rating in words has its place beside the stars from the start, so a pick moves nothing. */
+.word { flex: 1 0 4.75rem; min-height: 1.5rem; margin: 0 0 0 .5rem; font-size: .95rem; font-weight: 600; white-space: nowrap; }
+.word:empty::before { content: "Pick a star"; font-weight: 400; color: var(--muted); }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+textarea { display: block; width: 100%; min-height: 5.5rem; font: inherit; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: .6rem .75rem; resize: vertical; transition: border-color .2s; }
+textarea:hover, textarea:focus { border-color: var(--accent); }
+textarea:focus-visible, button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+button { font: inherit; font-weight: 600; border: 1px solid transparent; border-radius: 10px; padding: .4375rem 1.4rem; min-height: 40px; background: var(--accent); color: var(--accent-ink); cursor: pointer; transition: transform .15s; }
+button:not([disabled]):active { transform: scale(.97); }
+button[disabled] { opacity: .6; cursor: progress; }
+.row { display: flex; align-items: center; gap: .75rem; flex-wrap: wrap; }
+.hint, .done { flex: 1 1 14rem; margin: 0; font-size: .85rem; }
+.hint { color: var(--muted); }
+.result { display: grid; grid-template-columns: auto 1fr; gap: 1.25rem; align-items: center; margin-top: 1.25rem; }
+.avg { text-align: center; min-width: 6.5rem; }
+.avg b { position: relative; display: block; font-size: 2.75rem; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
+/* Five stars filled up to the exact average (--fill). */
+.avg-stars { letter-spacing: .1em; background: linear-gradient(90deg, var(--star) var(--fill, 0%), var(--bar) 0); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.avg small { display: block; color: var(--muted); font-size: .85rem; }
+.bars { list-style: none; margin: 0; padding: 0; display: grid; gap: .3rem; }
+.bars li { display: grid; grid-template-columns: 1.6rem 1fr 2rem; align-items: center; gap: .5rem; font-size: .85rem; font-variant-numeric: tabular-nums; }
+.bars .track { height: .6rem; border-radius: 999px; background: var(--soft); overflow: hidden; }
+.bars .fill { display: block; height: 100%; width: 0; border-radius: inherit; background: var(--star); transition: width .4s ease-out; }
+.bars .n { position: relative; justify-self: end; min-width: 1.75rem; border-radius: 999px; color: var(--muted); text-align: center; }
+.bars li.mine { font-weight: 700; }
+.bars li.mine .n { background: var(--ok); color: var(--ok-ink); }
+.done { display: flex; align-items: flex-start; gap: .5rem; color: var(--ok-ink); overflow-wrap: anywhere; }
+.tick { flex: none; display: grid; place-items: center; width: 1.25rem; height: 1.25rem; border-radius: 50%; background: var(--ok-ink); color: var(--ok); }
+.tick svg { width: .875rem; height: .875rem; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 14; animation: draw .3s .1s ease-out both; }
+@keyframes draw { from { stroke-dashoffset: 14; } }
+/* +n / −n / "changed" float over a number and vanish, taking no layout space. */
+.fly { position: absolute; left: 50%; bottom: 100%; font-size: .75rem; font-weight: 700; line-height: 1.2; white-space: nowrap; pointer-events: none; color: var(--ok-ink); animation: fly .8s ease-out both; }
+.fly.down { top: 100%; bottom: auto; color: var(--muted); animation-name: sink; }
+.fly.edit { color: var(--edit); animation-duration: .9s; }
+.fly::before { content: attr(data-t); }
+@keyframes fly { from { opacity: 0; transform: translate(-50%, .15rem); } 25% { opacity: 1; } to { opacity: 0; transform: translate(-50%, -.6rem); } }
+@keyframes sink { from { opacity: 0; transform: translate(-50%, 0); } 25% { opacity: 1; } to { opacity: 0; transform: translate(-50%, .6rem); } }
+/* Notice at the top of the page: slides in, leaves on its own; never takes layout space. */
+.toast { position: fixed; z-index: 9; top: .75rem; left: 50%; width: max-content; max-width: calc(100% - 2rem); margin: 0; padding: .45rem 1rem; border-radius: 12px; background: var(--ink); color: var(--bg); font-size: .9rem; font-weight: 600; text-align: center; box-shadow: 0 4px 16px rgba(0, 0, 0, .2); pointer-events: none; opacity: 0; transform: translate(-50%, calc(-100% - 1rem)); transition: transform .3s ease, opacity .3s ease; }
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+/* An error also stays in flow right after the control that failed, until the next input or notice. */
+.err { display: block; margin: .25rem 0 0; padding: .4rem .75rem; border-radius: 10px; background: var(--note-bg); color: var(--note); font-size: .9rem; font-weight: 600; overflow-wrap: anywhere; }
+.status { margin: .75rem 0 0; font-size: .9rem; color: var(--muted); }
+.status:empty { margin: 0; }
+.note { margin: 0 0 1rem; padding: .6rem .8rem; border-radius: 10px; background: var(--note-bg); color: var(--note); font-size: .9rem; }
+.note a { color: inherit; }
+#owner-box h2 { font-size: 1.1rem; margin: .5rem 0 .75rem; display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .5rem; }
+#owner-box h2 small { font-weight: 400; color: var(--muted); font-size: .85rem; }
+#owner-box button { padding-inline: .875rem; background: transparent; color: var(--ink); border: 1px solid var(--line); font-size: .9rem; }
+#owner-list { list-style: none; margin: 0; padding: 0; display: grid; gap: .5rem; }
+#owner-list li { display: flex; align-items: center; gap: .75rem; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: .5rem .5rem .5rem 1rem; overflow-wrap: anywhere; }
+#owner-list .body { flex: 1; min-width: 0; }
+#owner-list .row-stars { color: var(--accent); }
+#owner-list .text { display: block; }
+#owner-list .meta, #owner-list li.empty { display: block; font-size: .8rem; color: var(--muted); }
+#owner-more { margin-top: .75rem; }
+footer { margin-top: 2.5rem; font-size: .85rem; color: var(--muted); text-align: center; }
+footer p { margin: 0; }
+/* 44 px tap target from inline padding: it never changes the line height. */
+footer a { color: inherit; padding-block: calc((44px - 1em) / 2); }
+@media (max-width: 480px) { #owner-list li { gap: .5rem; padding-left: .75rem; font-size: .9rem; } }
+@media (max-width: 420px) { .result { grid-template-columns: 1fr; } }
+/* Wide screens: title and results on the left, the form on the right; the owner's rows in two columns. */
+@media (min-width: 960px) {
+  main { display: grid; grid-template: "strip strip" auto "head form" auto "sum form" 1fr "own own" auto "foot foot" auto / minmax(0, 1fr) minmax(0, 480px); align-items: start; column-gap: 4rem; max-width: 1040px; }
+  #owner-strip { grid-area: strip; }
+  header { grid-area: head; margin: 1rem 0 2rem; text-align: left; }
+  form, .note { grid-area: form; margin-top: 1rem; }
+  .result { grid-area: sum; margin: 0; }
+  #owner-box { grid-area: own; }
+  main > footer { grid-area: foot; }
+  body { --glow: calc(50% - 18rem) -8rem; }
+  .art { width: 184px; height: 120px; margin: 0 0 1rem -.5rem; }
+  h1 { font-size: 2.6rem; line-height: 1.1; margin-bottom: .75rem; }
+  .lead { max-width: 24rem; font-size: 1.1rem; }
+  textarea { min-height: 9rem; }
+  #owner-list { grid-template-columns: 1fr 1fr; }
+}
+/* Inside a frame below 760 px (html.framed, set by the first script): the same parts, tighter; 40 px controls kept. */
+@media (max-width: 759.98px) {
+  :where(.framed) main { padding: 1rem .875rem; }
+  :where(.framed) header { margin-bottom: .75rem; }
+  :where(.framed) .art { width: 58px; height: 38px; margin-bottom: 0; }
+  :where(.framed) h1 { font-size: 1.25rem; margin: .125rem 0 .25rem; }
+  :where(.framed) .lead { font-size: .9rem; }
+  :where(.framed) form { padding: .875rem; gap: .625rem; }
+  :where(.framed) textarea { min-height: 4.5rem; }
+  :where(.framed) .result { gap: .75rem; margin-top: .75rem; padding: .875rem; }
+  :where(.framed) .avg b { font-size: 2.1rem; }
+  :where(.framed) main > footer { margin-top: .75rem; font-size: .8rem; line-height: 1.45; }
+  :where(.framed) footer p { display: inline; }
+}
+@media (prefers-reduced-motion: reduce) { .stars .s, .bars .fill, form, .toast, textarea, button { transition: none; } .stars input:checked + .s, .tick svg, main:has(form.in) .face { animation: none; } .stars label:hover .s, button:not([disabled]):active { transform: none; } .fly { display: none; } }
+/* Author view (role owner): the strip on top and the owner block are marked; visitors never get them. */
+#owner-strip { margin: 0 0 1.25rem; padding: .6rem .9rem; border-radius: 10px; background: var(--accent); color: var(--accent-ink); font-size: .9rem; text-align: left; }
+#owner-box { margin-top: 2rem; padding: 0 1rem 1rem; border: 2px solid var(--accent); border-radius: 14px; background: var(--card); background: color-mix(in srgb, var(--accent) 7%, var(--card)); text-align: left; }
+#owner-box .only-you { display: inline-block; margin: 1rem 0 0; padding: .15rem .6rem; border-radius: 999px; background: var(--accent); color: var(--accent-ink); font-size: .75rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
+</style>
+</head>
+<body>
+<main>
+  <p id="owner-strip" hidden><b>Author view:</b> you see everything visitors saved. Visitors never see the highlighted part.</p>
+  <header>
+    <svg class="art" viewBox="0 0 40 26" aria-hidden="true">
+      <symbol id="star" viewBox="0 0 24 24"><path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z"/></symbol>
+      <path class="spark" d="M4 13q.4 2 2.4 2.4Q4.4 15.8 4 17.8 3.6 15.8 1.6 15.4 3.6 15 4 13zM35 3q.5 2.5 3 3-2.5.5-3 3-.5-2.5-3-3 2.5-.5 3-3zM36 18q.3 1.5 1.8 1.8-1.5.3-1.8 1.8-.3-1.5-1.8-1.8 1.5-.3 1.8-1.8z"/>
+      <g class="face"><use href="#star" x="8" y="1" width="24" height="24"/><circle cx="17.5" cy="12" r=".9"/><circle cx="22.5" cy="12" r=".9"/><path class="mouth" id="mouth" d="M17.8 15q2.2 1.9 4.4 0"/></g>
+    </svg>
+    <h1>How was the workshop?</h1>
+    <p class="lead">Rate it and tell us what to keep or change. You can update yours later.</p>
+  </header>
+
+  <p class="note" id="note" hidden></p>
+  <p class="toast" id="status" role="status" aria-live="polite"></p>
+
+  <form id="fb">
+    <fieldset>
+      <legend>Your rating</legend>
+      <div class="stars" id="stars">
+        <label><input type="radio" name="rating" value="1"><svg class="s" aria-hidden="true"><use href="#star"/></svg><span class="sr">1 star, poor</span></label>
+        <label><input type="radio" name="rating" value="2"><svg class="s" aria-hidden="true"><use href="#star"/></svg><span class="sr">2 stars, fair</span></label>
+        <label><input type="radio" name="rating" value="3"><svg class="s" aria-hidden="true"><use href="#star"/></svg><span class="sr">3 stars, good</span></label>
+        <label><input type="radio" name="rating" value="4"><svg class="s" aria-hidden="true"><use href="#star"/></svg><span class="sr">4 stars, very good</span></label>
+        <label><input type="radio" name="rating" value="5"><svg class="s" aria-hidden="true"><use href="#star"/></svg><span class="sr">5 stars, excellent</span></label>
+        <p class="word" id="word" aria-hidden="true"></p>
+      </div>
+    </fieldset>
+    <div>
+      <label for="text">Comment (optional)</label>
+      <textarea id="text" maxlength="500"></textarea>
+    </div>
+    <div class="row">
+      <button id="send" type="submit" disabled>Send feedback</button>
+      <p class="hint" id="hint">The page's author sees your comment; other visitors see the average.</p>
+      <p class="done" id="done" hidden><span class="tick" aria-hidden="true"><svg viewBox="0 0 20 20"><path d="M5.5 10.5l3 3 6-6.5"/></svg></span><span id="done-text"></span></p>
+    </div>
+  </form>
+
+  <section class="result" id="result" aria-label="Ratings so far">
+    <div class="avg"><b id="avg">–</b><span class="avg-stars" id="avg-stars" aria-hidden="true">★★★★★</span><small id="count">No ratings yet.</small></div>
+    <ul class="bars" id="bars">
+      <li data-r="5"><span>5★</span><span class="track"><span class="fill"></span></span><span class="n">0</span></li>
+      <li data-r="4"><span>4★</span><span class="track"><span class="fill"></span></span><span class="n">0</span></li>
+      <li data-r="3"><span>3★</span><span class="track"><span class="fill"></span></span><span class="n">0</span></li>
+      <li data-r="2"><span>2★</span><span class="track"><span class="fill"></span></span><span class="n">0</span></li>
+      <li data-r="1"><span>1★</span><span class="track"><span class="fill"></span></span><span class="n">0</span></li>
+    </ul>
+  </section>
+
+  <section id="owner-box" aria-labelledby="owner-h" hidden>
+    <p class="only-you">Only you</p>
+    <h2 id="owner-h">Comments <small>Only you, the page's owner, see this.</small></h2>
+    <ul id="owner-list"></ul>
+    <button id="owner-more" type="button" hidden>Show more</button>
+    <p class="status" id="owner-status" role="status" aria-live="polite"></p>
+  </section>
+
+  <footer>
+    <p id="privacy">What you enter is saved on BrewPage and can be read by this page's author.</p>
+    <p>Made with a BrewPage template. Make your own: <a href="https://brewpage.app/templates" target="_blank" rel="noopener">brewpage.app/templates</a></p>
+  </footer>
+</main>
+
+<script type="application/json" id="bp-template-state">{"collections":{"feedback":{"mode":"private","choices":{"rating":["1","2","3","4","5"]}}}}</script>
+<script>
+// Notice, error line, marks: each status text slides in at the top and leaves ("Saving..." waits); oops() also keeps an error
+// in flow after the control that failed; bump() floats "+n" / "−n", fly() any mark; hold() keeps an own write's marks for its answer.
+const still = window.matchMedia("(prefers-reduced-motion: reduce)"), errLine = document.createElement("span");
+let held = null, holds = 0, edits = [];
+function fly(c, text, kind) {
+  if (still.matches || !text) return;
+  const m = document.createElement("span");
+  m.className = "fly " + kind; m.dataset.t = text; m.setAttribute("aria-hidden", "true");
+  ["animationend", "animationcancel"].forEach((e) => m.addEventListener(e, () => m.remove()));
+  c.append(m);
+}
+function bump(c, d, dp = 0) {
+  if (held) return void held.set(c, [(held.has(c) ? held.get(c)[0] : 0) + d, dp]);
+  d = +d.toFixed(dp);
+  if (d) fly(c, (d > 0 ? "+" : "−") + Math.abs(d), d > 0 ? "up" : "down");
+}
+// Repaints during an own write move numbers only; once it is saved the net moves fly, and `at` (an edit) says "changed".
+async function hold(p, at) {
+  held = held || new Map(); holds++;
+  try { const r = await p; if (at) edits.push(at); return r; }
+  finally {
+    if (!--holds) { const h = held, e = edits; held = null; edits = []; h.forEach((v, c) => e.includes(c) || bump(c, ...v)); e.forEach((c) => fly(c, "changed", "edit")); }
+  }
+}
+function oops(text, at) { errLine.textContent = text; at.after(errLine); document.getElementById("status").textContent = text; }
+{
+  const t = document.getElementById("status");
+  let h = 0;
+  errLine.className = "err";
+  new MutationObserver(() => {
+    clearTimeout(h); t.classList.toggle("show", !!t.textContent);
+    if (t.textContent !== errLine.textContent) errLine.remove();
+    if (!t.textContent.endsWith("...")) h = setTimeout(() => t.classList.remove("show"), 2600);
+  }).observe(t, { childList: true, characterData: true, subtree: true });
+  document.addEventListener("input", () => errLine.remove());
+}
+
+const WORDS = ["", "Poor", "Fair", "Good", "Very good", "Excellent"];
+// The star's mouth per rating; 0 = nothing picked yet.
+const MOUTHS = ["M17.8 15q2.2 1.9 4.4 0", "M17.4 16.4q2.6-2.4 5.2 0", "M17.8 15.4h4.4", "M17.8 15q2.2 1.4 4.4 0", "M17.3 14.6q2.7 3 5.4 0", "M17 14.7q3 4.6 6 0z"];
+const starsOf = (n) => "★".repeat(n) + "☆".repeat(5 - n);
+const labels = [...document.querySelectorAll("#stars label")];
+function ago(iso) {
+  const m = Math.round((Date.now() - Date.parse(iso)) / 60000);
+  return m < 1 ? "just now" : m < 60 ? m + " min ago" : new Date(iso).toLocaleString([], { dateStyle: "medium", timeStyle: "short" });
+}
+
+// Stars fill up to the picked one, or to the one under the pointer; the star in the header reacts.
+const picked = () => { const r = document.querySelector('input[name="rating"]:checked'); return r ? Number(r.value) : 0; };
+function paint(n) {
+  labels.forEach((l, i) => l.classList.toggle("on", i < n));
+  document.getElementById("word").textContent = WORDS[n];
+  document.getElementById("mouth").setAttribute("d", MOUTHS[n]);
+}
+labels.forEach((l, i) => {
+  l.addEventListener("pointerenter", () => paint(i + 1));
+  l.querySelector("input").addEventListener("change", () => paint(picked()));
+});
+document.getElementById("stars").addEventListener("pointerleave", () => paint(picked()));
+</script>
+<script>
+const $ = (id) => document.getElementById(id);
+const note = $("note"), status = $("status"), acts = $("send").parentNode;
+const OFF = "Saving is not available on this page right now.";
+const plain = (e) => (e && e.message) || "Something went wrong and this wasn't saved. Please try again.";
+const ratingOf = (v) => { const n = parseInt(v && v.rating, 10); return n >= 1 && n <= 5 ? n : 0; };
+let feedback = null, mine = 0, later = 0, live = false, lastBy = null, drawn = null;
+
+// Nothing is saved here: hide the form, the results and the saving line, show why.
+function showNote(text, link) {
+  $("fb").hidden = true; $("result").hidden = true; $("privacy").hidden = true;
+  note.textContent = text;
+  if (link) { const a = document.createElement("a"); a.href = location.href; a.target = "_blank"; a.rel = "noopener"; a.textContent = "Open it"; note.append(" ", a); }
+  note.hidden = false;
+}
+
+// lastBy stays null until real numbers arrive, so a failed read is never repainted as "No ratings yet.". next omitted: the last ones
+// again; new numbers mark what moved since the last drawn (bar counts, the average; an own re-rate: "changed").
+const avgOf = (by) => { let s = 0, t = 0; for (let i = 1; i <= 5; i++) { s += i * (by[i] || 0); t += by[i] || 0; } return [t ? s / t : 0, t]; };
+function showResult(next) {
+  const by = next || lastBy || {}, was = next && drawn, [avg, total] = avgOf(by);
+  if (next) lastBy = next;
+  $("avg").firstChild.data = total ? avg.toFixed(1) : "–";
+  $("avg-stars").style.setProperty("--fill", avg * 20 + "%");
+  $("count").textContent = total ? "from " + total + (total === 1 ? " rating" : " ratings") : "No ratings yet.";
+  document.querySelectorAll("#bars li").forEach((li) => {
+    const i = Number(li.dataset.r), n = by[i] || 0, c = li.querySelector(".n");
+    li.classList.toggle("mine", i === mine);
+    li.setAttribute("aria-label", i + (i === 1 ? " star: " : " stars: ") + n);
+    li.querySelector(".fill").style.width = (total ? Math.round(n * 100 / total) : 0) + "%";
+    c.firstChild.data = n;
+    if (was) bump(c, n - (was[i] || 0));
+  });
+  if (was) { const [a0, t0] = avgOf(was); if (t0 && total) bump($("avg"), avg - a0, 1); }
+  if (next) drawn = next;
+}
+
+async function showTotals() {
+  try {
+    const st = await feedback.stats({ countBy: "rating" });
+    showResult(st.by || {});
+  } catch (e) {
+    $("count").textContent = "The average can't be shown right now. " + plain(e);
+  }
+}
+
+// One answer per visitor under the fixed key "me"; a second save replaces it.
+function showMine(v) {
+  mine = ratingOf(v);
+  const r = mine && document.querySelector('input[name="rating"][value="' + mine + '"]');
+  if (r) r.checked = true;
+  if (v) $("text").value = typeof v.text === "string" ? v.text : "";
+  paint(picked());
+  $("send").textContent = mine ? "Update my feedback" : "Send feedback";
+  $("fb").classList.toggle("in", !!mine); $("done").hidden = !mine; $("hint").hidden = !!mine;
+  if (mine) $("done-text").textContent = "Saved: " + mine + (mine === 1 ? " star" : " stars") + ". Change it above and press Update my feedback.";
+}
+
+$("fb").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  if (!feedback) return;
+  const n = picked();
+  if (!n) { labels[0].querySelector("input").focus(); return oops("Pick from 1 to 5 stars first.", acts); }
+  const v = { rating: String(n), text: $("text").value.trim() };
+  $("send").disabled = true; status.textContent = "Saving...";
+  try {
+    await hold(feedback.set("me", v), mine && document.querySelector('#bars [data-r="' + n + '"] .n'));
+    status.textContent = "Thanks for your " + n + (n === 1 ? " star" : " stars") + "!" + (live ? "" : " The average updates within half a minute.");
+    showMine(v);
+    if (live && lastBy) showResult(); else await showTotals();
+    if (!$("owner-box").hidden) await showOwner();
+    if (!live) { clearTimeout(later); later = setTimeout(showTotals, 31000); }
+  } catch (err) {
+    oops(plain(err), acts);
+  } finally {
+    $("send").disabled = false;
+  }
+});
+
+// Owner block: every rating with its comment, each with Remove.
+async function showOwner(cursor) {
+  const ul = $("owner-list"), more = $("owner-more"), st = $("owner-status");
+  st.textContent = "";
+  more.disabled = true;
+  try {
+    const docs = await feedback.list({ all: true, order: "-updatedAt", limit: 50, cursor });
+    if (!cursor) ul.replaceChildren();
+    if (!cursor && !docs.length) { const li = document.createElement("li"); li.className = "empty"; li.textContent = "No feedback yet."; ul.append(li); }
+    for (const d of docs) {
+      const v = d.value || {}, n = ratingOf(v), li = document.createElement("li");
+      const body = document.createElement("span"); body.className = "body";
+      const top = document.createElement("span"); top.className = "row-stars"; top.textContent = starsOf(n);
+      top.setAttribute("aria-label", n + (n === 1 ? " star" : " stars"));
+      const text = document.createElement("span"); text.className = "text";
+      text.append(typeof v.text === "string" && v.text ? bp.text(v.text) : "(no comment)");
+      const meta = document.createElement("span"); meta.className = "meta";
+      meta.textContent = (d.visitor ? "visitor " + d.visitor : "author") + " · " + ago(d.updatedAt || d.createdAt);
+      const b = document.createElement("button"); b.type = "button"; b.textContent = "Remove";
+      b.setAttribute("aria-label", "Remove this feedback");
+      b.addEventListener("click", async () => {
+        b.disabled = true;
+        try { await feedback.removeById(d.id); li.remove(); st.textContent = "Removed." + (live ? "" : " The average updates within half a minute."); showMine(await feedback.get("me")); if (live && lastBy) showResult(); }
+        catch (e) { st.textContent = plain(e); b.disabled = false; }
+      });
+      body.append(top, text, meta); li.append(body, b); ul.append(li);
+    }
+    more.hidden = !docs.next; more.onclick = () => showOwner(docs.next);
+  } catch (e) { st.textContent = plain(e); } finally { more.disabled = false; }
+}
+
+// Send stays disabled until bp.state() answers, so an early click is never lost. col.onStats repaints the results right after this
+// page's own save or removal and again with the server's numbers; an SDK copy without it reads them, and again half a minute after a save.
+async function start() {
+  showResult();
+  if (!window.bp) return showNote(OFF);
+  const s = await bp.state();
+  if (!s) return bp.state.reason === "embedded" ? showNote("Open this page in its own tab to save.", true) : showNote(OFF);
+  feedback = s.col("feedback");
+  if (s.onRole) s.onRole((r) => { const own = r === "owner"; $("owner-strip").hidden = $("owner-box").hidden = !own; if (own) showOwner(); });
+  if (feedback.onStats) { feedback.onStats({ countBy: "rating" }, (st) => showResult(st && st.by)); live = true; } else await showTotals();
+  try {
+    showMine(await feedback.get("me"));
+    if (lastBy) showResult();
+  } catch (err) {
+    oops(plain(err), acts);
+  }
+  $("send").disabled = false;
+}
+start();
+</script>
+</body>
+</html>

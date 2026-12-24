@@ -1,0 +1,563 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Habit tracker</title>
+<script>if (self !== top) document.documentElement.classList.add("framed");</script>
+<script src="https://brewpage.app/js/state.js"></script>
+<style>
+:root {
+  color-scheme: light;
+  --bg: #eef3ec; --card: #ffffff; --ink: #1c241e; --muted: #535e51; --line: #d2dacd; --rim: #8a9687;
+  --accent: #1d6a55; --accent-ink: #ffffff; --note: #6b4a00; --note-bg: #fff3d6; --ok-ink: #17533e; --band: #f0f4ee;
+  /* Habit colours, given out in turn; --tick is drawn on them. */
+  --c1: #1d6a55; --c2: #8a5a00; --c3: #2b5f9e; --c4: #8a3f78; --c5: #a8452a; --tick: #ffffff;
+  --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 9l6 6 6-6' fill='none' stroke='%237f8b7c' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --bg: #111611; --card: #1a201a; --ink: #e8ece2; --muted: #a8b09e; --line: #384036; --rim: #6f7b6c;
+    --accent: #7dd0b2; --accent-ink: #0b211a; --note: #ffd58a; --note-bg: #33270f; --ok-ink: #9be0c1; --band: #232a22;
+    --c1: #7dd0b2; --c2: #ecc06a; --c3: #93bdf2; --c4: #e0a5d3; --c5: #f3a68d; --tick: #10211b;
+  }
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+main { max-width: 56rem; margin: 0 auto; padding: 2.5rem 1.25rem 3rem; }
+/* One box for every button: same border width, padding and font, so a pair in a row has one height. */
+button { font: inherit; font-weight: 600; border: 1px solid transparent; border-radius: 10px; padding: .4rem 1rem; min-height: 40px; background: var(--accent); color: var(--accent-ink); cursor: pointer; }
+button.ghost { background: transparent; color: var(--ink); border-color: var(--line); }
+button[disabled] { cursor: default; }
+button:focus-visible, select:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+header { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 1.25rem; margin-bottom: 1.25rem; }
+h1 { align-self: end; font-size: clamp(1.6rem, 4.5vw, 2rem); line-height: 1.15; letter-spacing: -.02em; margin: 0 0 .4rem; }
+.lead { margin: 0; color: var(--muted); }
+/* Today as a bracelet: one bead per habit on a string, filled once that habit is done. */
+.today { --d: 7.5rem; --bead: min(1.25rem, 15rem / var(--n, 1)); position: relative; grid-column: 2; grid-row: 1 / span 2; align-self: center; display: grid; place-items: center; width: var(--d); height: var(--d); }
+.beads { position: absolute; inset: 0; }
+.beads::before { content: ""; position: absolute; inset: .625rem; border: 2px solid var(--line); border-radius: 50%; transition: border-color .4s; }
+.beads i { position: absolute; left: 50%; top: 50%; width: var(--bead); height: var(--bead); margin: calc(var(--bead) / -2); border: 2px solid var(--c); border-radius: 50%; background: var(--card); transform: rotate(calc(1turn * var(--i) / var(--n))) translateY(calc(.6875rem - var(--d) / 2)); transition: background-color .3s; }
+.beads i.on { background: var(--c); }
+.all .beads::before { border-color: var(--accent); }
+.spin .beads { animation: spin .9s cubic-bezier(.3, 0, .2, 1); }
+@keyframes spin { from { transform: rotate(-1turn); } }
+.sum { margin: 0; font-size: .75rem; font-weight: 600; line-height: 1.25; text-align: center; color: var(--muted); }
+.sum b, .st b { position: relative; display: inline-block; min-width: 1ch; font-variant-numeric: tabular-nums; }
+.sum b { display: block; font-size: 2rem; line-height: 1; color: var(--ink); }
+.seg { grid-column: 1 / -1; display: flex; margin-top: 1.25rem; border-radius: 10px; background: color-mix(in srgb, var(--ink) 8%, var(--bg)); }
+.seg button { flex: 1; background: transparent; color: var(--ink); }
+.seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); }
+.sheet, .cal-card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; }
+.whead, .days, .cal { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
+.whead { padding: .5rem; font-size: .75rem; line-height: 1.25; color: var(--muted); text-align: center; }
+.whead b { display: grid; place-items: center; width: 1.75rem; height: 1.75rem; margin: .125rem auto 0; border-radius: 50%; font-size: .95rem; color: var(--ink); }
+.whead .now { color: var(--ink); font-weight: 700; }
+.whead .now b { background: var(--ink); color: var(--bg); }
+.habits { list-style: none; margin: 0; padding: 0; }
+.habits .none { padding: 1rem; }
+.habit { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: .25rem .75rem; padding: .625rem .5rem .5rem; border-top: 1px solid var(--line); }
+.hname { padding-left: .5rem; font-weight: 700; line-height: 1.3; overflow-wrap: anywhere; }
+/* The streak is the prize: the biggest thing in the row, in the habit's colour. */
+.st { display: grid; grid-template-columns: auto auto; align-items: center; column-gap: .5rem; padding-right: .5rem; font-size: .75rem; line-height: 1.3; color: var(--muted); }
+.st .cur { grid-row: span 2; font-size: 1.75rem; font-weight: 800; line-height: 1; text-align: right; color: var(--c); }
+.st .cur.zero { color: var(--muted); font-weight: 600; }
+.days { grid-column: 1 / -1; }
+.habit, .cal-card { --thread: color-mix(in srgb, var(--c) 34%, var(--card)); }
+/* A day: the whole cell is the target, the bead sits in its middle; a thread joins done neighbours (cells overlap 1 px: no seam). */
+.day { position: relative; z-index: 0; min-width: 0; min-height: 40px; margin: 0 -.5px; padding: 0; border: 0; color: var(--ink); font-variant-numeric: tabular-nums; background: linear-gradient(var(--thread), var(--thread)) 0 50% / 0 .5rem no-repeat; }
+.day.from { background-size: 50% .5rem; }
+.day.to { background-size: 50% .5rem; background-position: 100% 50%; }
+.day.from.to { background-size: 100% .5rem; }
+.day::before { content: ""; position: absolute; z-index: -1; left: 50%; top: 50%; translate: -50% -50%; width: min(2rem, 78%); aspect-ratio: 1; border: 1.5px solid var(--rim); border-radius: 50%; background: var(--card); transition: background-color .2s, border-color .2s; }
+.day[aria-pressed="true"] { color: var(--tick); }
+.day[aria-pressed="true"]::before { background: var(--c); border-color: var(--c); }
+.days .day[aria-pressed="true"]::after { content: ""; position: absolute; left: 50%; top: 50%; width: .375rem; height: .6875rem; border: solid currentColor; border-width: 0 2.5px 2.5px 0; transform: translate(-50%, -62%) rotate(45deg); }
+.day.now::before { border-color: var(--c); outline: 2px solid var(--c); outline-offset: 2px; }
+.day:disabled::before { opacity: .55; }
+.day.later { color: var(--muted); font-weight: 400; }
+.day.later::before { display: none; }
+.day:focus-visible { outline-offset: -2px; }
+.day.hit::before { animation: pop .3s ease-out; }
+@keyframes pop { from { scale: .7; } 60% { scale: 1.15; } }
+@media (hover: hover) { .day[aria-pressed="false"]:enabled:hover::before { border-color: var(--c); background: var(--thread); } }
+.month { display: grid; gap: 1rem; }
+.mtop label { display: block; margin-bottom: .25rem; font-size: .85rem; font-weight: 600; }
+select { width: 100%; min-height: 40px; font: inherit; color: var(--ink); border: 1px solid var(--rim); border-radius: 10px; padding: .4rem 2.25rem .4rem .75rem; appearance: none; background: var(--chevron) calc(100% - .75rem) 50% / 1rem no-repeat, var(--card); }
+.cal-card { padding: .5rem; }
+.cal-card .whead { padding: .25rem 0; }
+.mnav { display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
+.mnav h2 { margin: 0; font-size: 1.05rem; }
+.mnav button { display: inline-flex; align-items: center; justify-content: center; min-width: 40px; padding: .4rem; }
+.mnav button[disabled] { opacity: .4; }
+.facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .5rem; margin: 0; }
+.facts div { padding: .625rem .75rem; border: 1px solid var(--line); border-radius: 12px; background: var(--card); }
+.facts dt { font-size: .75rem; color: var(--muted); }
+.facts dd { margin: 0; font-size: .85rem; color: var(--muted); }
+.facts b { position: relative; display: inline-block; font-size: 1.5rem; line-height: 1.2; font-variant-numeric: tabular-nums; color: var(--c); }
+.small { margin: 0; font-size: .85rem; color: var(--muted); }
+#saved-line { margin-top: .875rem; }
+.note { margin: 0 0 1rem; padding: .6rem .8rem; border-radius: 10px; background: var(--note-bg); color: var(--note); font-size: .9rem; }
+.note a { color: inherit; padding-block: calc((44px - 1em) / 2); }
+#retry { margin: .5rem 0; }
+/* From 760 px one line per habit: name, seven beads under their dates, streak; today's column is tinted. */
+@media (min-width: 760px) {
+  .today { grid-row: 1 / span 3; }
+  .seg { grid-column: 1; justify-self: start; min-width: 13rem; }
+  .sheet { position: relative; --week: 26.25rem; --st: 7.5rem; --today: linear-gradient(to left, var(--band) calc(100% / 7), transparent 0); }
+  #week-h { position: absolute; top: 1.3rem; left: 1.25rem; width: auto; height: auto; margin: 0; clip-path: none; font-size: .85rem; font-weight: 600; color: var(--muted); }
+  #whead { width: var(--week); margin: 0 calc(var(--st) + 2rem) 0 auto; padding: .625rem 0 .5rem; background: var(--today); }
+  .habit { grid-template-columns: minmax(0, 1fr) var(--week) var(--st); gap: 0 1rem; padding: 0 1rem; }
+  .hname { padding: .5rem 0 .5rem .25rem; }
+  .st { grid-column: 3; justify-content: end; padding: 0; }
+  .days { grid-area: 1 / 2; align-self: stretch; min-height: 3.75rem; background: var(--today); }
+  .month { grid-template-columns: 15rem minmax(0, 1fr); grid-template-rows: auto 1fr; gap: 1rem 1.5rem; }
+  .cal-card { grid-area: 1 / 2 / span 2; padding: .75rem 1rem 1rem; }
+  .cal .day { min-height: 3rem; }
+  .facts { grid-template-columns: 1fr; align-content: start; }
+}
+/* +n / −n float over a number and vanish, taking no layout space. */
+.fly { position: absolute; left: 50%; bottom: 100%; font-size: .75rem; font-weight: 700; line-height: 1.2; white-space: nowrap; pointer-events: none; color: var(--ok-ink); animation: fly .8s ease-out both; }
+.fly.down { top: 100%; bottom: auto; color: var(--muted); animation-name: sink; }
+.fly::before { content: attr(data-t); }
+@keyframes fly { from { opacity: 0; transform: translate(-50%, .15rem); } 25% { opacity: 1; } to { opacity: 0; transform: translate(-50%, -.6rem); } }
+@keyframes sink { from { opacity: 0; transform: translate(-50%, 0); } 25% { opacity: 1; } to { opacity: 0; transform: translate(-50%, .6rem); } }
+/* Notice at the top of the page: slides in, leaves on its own; never takes layout space. */
+.toast { position: fixed; z-index: 9; top: .75rem; left: 50%; width: max-content; max-width: calc(100% - 2rem); margin: 0; padding: .45rem 1rem; border-radius: 12px; background: var(--ink); color: var(--bg); font-size: .9rem; font-weight: 600; text-align: center; box-shadow: 0 4px 16px rgba(0, 0, 0, .2); pointer-events: none; opacity: 0; transform: translate(-50%, calc(-100% - 1rem)); transition: transform .3s ease, opacity .3s ease; }
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+/* An error also stays in flow right after the days that failed, until the next input or notice. */
+.err { display: block; grid-column: 1 / -1; margin: .25rem .5rem .375rem; padding: .4rem .75rem; border-radius: 10px; background: var(--note-bg); color: var(--note); font-size: .9rem; font-weight: 600; overflow-wrap: anywhere; }
+@media (prefers-reduced-motion: reduce) { .toast, .day::before, .beads i { transition: none; } .day.hit::before, .spin .beads { animation: none; } .fly { display: none; } }
+#owner-box h2 { font-size: 1.1rem; margin: .5rem 0 .75rem; display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .5rem; }
+#owner-box h2 small { font-weight: 400; color: var(--muted); font-size: .85rem; }
+#owner-list { list-style: none; margin: 0; padding: 0; display: grid; gap: .5rem; }
+#owner-list li { display: flex; align-items: center; gap: .75rem; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: .5rem .5rem .5rem 1rem; overflow-wrap: anywhere; }
+#owner-list .body { flex: 1; min-width: 0; font-size: .9rem; }
+#owner-more { margin-top: .6rem; }
+.status { min-height: 1.25rem; margin: .5rem 0 0; font-size: .9rem; color: var(--muted); }
+footer { margin-top: 2.5rem; font-size: .85rem; color: var(--muted); text-align: center; }
+footer p { margin: 0; }
+/* 44 px tap target from inline padding: it never changes the line height. */
+footer a { color: inherit; padding-block: calc((44px - 1em) / 2); }
+/* Inside a frame below 760 px (html.framed, set by the first script): the same parts, tighter. */
+@media (max-width: 759.98px) {
+  :where(.framed) main { padding: 1rem .875rem; }
+  :where(.framed) header { column-gap: .875rem; margin-bottom: .75rem; }
+  :where(.framed) h1 { font-size: 1.35rem; margin-bottom: .25rem; }
+  :where(.framed) .lead { font-size: .9rem; line-height: 1.4; }
+  :where(.framed) .today { --d: 6rem; --bead: min(1.0625rem, 11rem / var(--n, 1)); }
+  :where(.framed) .sum { font-size: .7rem; line-height: 1.15; }
+  :where(.framed) .sum b { font-size: 1.5rem; }
+  :where(.framed) .seg { margin-top: .75rem; }
+  :where(.framed) .month { gap: .75rem; }
+  :where(.framed) main > footer { margin-top: .75rem; font-size: .8rem; line-height: 1.45; }
+  :where(.framed) footer p { display: inline; }
+}
+/* Author view (role owner): the strip on top and the owner block are marked; visitors never get them. */
+#owner-strip { margin: 0 0 1.25rem; padding: .6rem .9rem; border-radius: 10px; background: var(--accent); color: var(--accent-ink); font-size: .9rem; text-align: left; }
+#owner-box { margin-top: 2rem; padding: 0 1rem 1rem; border: 2px solid var(--accent); border-radius: 14px; background: var(--card); background: color-mix(in srgb, var(--accent) 7%, var(--card)); text-align: left; }
+#owner-box .only-you { display: inline-block; margin: 1rem 0 0; padding: .15rem .6rem; border-radius: 999px; background: var(--accent); color: var(--accent-ink); font-size: .75rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
+</style>
+</head>
+<body>
+<main id="app">
+  <p id="owner-strip" hidden><b>Author view:</b> you see everything visitors saved. Visitors never see the highlighted part.</p>
+  <header>
+    <h1>My daily habits</h1>
+    <p class="lead">Tap a day when you've done it. Every day in a row adds to your streak.</p>
+    <div class="today" id="today">
+      <div class="beads" id="beads" aria-hidden="true"></div>
+      <p class="sum"><b id="done">0</b> of <span id="total">0</span> done <br>today</p>
+    </div>
+    <div class="seg" role="group" aria-label="View">
+      <button type="button" id="v-week" aria-pressed="true">Week</button>
+      <button type="button" id="v-month" aria-pressed="false">Month</button>
+    </div>
+  </header>
+  <noscript><p class="note">Turn on JavaScript to check off your habits.</p></noscript>
+
+  <p class="note" id="note" hidden></p>
+  <p class="toast" id="status" role="status" aria-live="polite"></p>
+
+  <section id="week" class="sheet" aria-labelledby="week-h">
+    <h2 id="week-h" class="sr">Last 7 days</h2>
+    <div class="whead" id="whead" aria-hidden="true"></div>
+    <ul class="habits" id="list"></ul>
+  </section>
+  <template id="habit-row">
+    <li class="habit">
+      <span class="hname"></span>
+      <span class="st"><b class="cur"></b> <span>day streak</span> <span>best <b></b></span></span>
+      <div class="days" role="group"></div>
+    </li>
+  </template>
+
+  <section id="month" class="month" aria-labelledby="month-h" hidden>
+    <div class="mtop">
+      <label for="pick">Habit</label>
+      <select id="pick"></select>
+    </div>
+    <div class="cal-card">
+      <div class="mnav">
+        <button type="button" class="ghost" id="prev" aria-label="Previous month"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <h2 id="month-h"></h2>
+        <button type="button" class="ghost" id="next" aria-label="Next month"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      </div>
+      <div class="whead" id="mhead" aria-hidden="true"></div>
+      <div class="cal" id="cal" role="group" aria-labelledby="month-h"></div>
+    </div>
+    <dl class="facts">
+      <div><dt>Days done</dt><dd><b id="m-done">0</b> of <span id="m-days">0</span></dd></div>
+      <div><dt>Day streak</dt><dd><b id="m-cur">0</b></dd></div>
+      <div><dt>Best streak</dt><dd><b id="m-best">0</b></dd></div>
+    </dl>
+  </section>
+
+  <p class="small" id="saved-line">Loading your checks...</p>
+  <button type="button" class="ghost" id="retry" hidden>Try again</button>
+  <p class="small">Days follow this device's date and time zone.</p>
+
+  <section id="owner-box" aria-labelledby="owner-h" hidden>
+    <p class="only-you">Only you</p>
+    <h2 id="owner-h">Visitors' trackers <small>Counts only, one row per visitor.</small></h2>
+    <ul id="owner-list"></ul>
+    <button id="owner-more" type="button" hidden>Show more</button>
+    <p class="status" id="owner-status" role="status" aria-live="polite"></p>
+  </section>
+
+  <footer>
+    <p id="privacy">What you enter is saved on BrewPage and can be read by this page's author.</p>
+    <p>Made with a BrewPage template. Make your own: <a href="https://brewpage.app/templates" target="_blank" rel="noopener">brewpage.app/templates</a></p>
+  </footer>
+</main>
+
+<script type="application/json" id="habits">[
+  {"id": "h1", "name": "Workout"},
+  {"id": "h2", "name": "Read 20 pages"},
+  {"id": "h3", "name": "Drink 8 glasses of water"},
+  {"id": "h4", "name": "Meditate 10 minutes"},
+  {"id": "h5", "name": "Lights out by 11 pm"}
+]</script>
+<script type="application/json" id="bp-template-state">{"collections":{"checks":{"mode":"private","maxDocsPerVisitor":1}}}</script>
+<script>
+// Notice, error line, marks: each status text slides in at the top and leaves ("Saving..." waits); oops() also keeps an error
+// in flow after the control that failed; bump() floats "+n" / "−n", fly() any mark; hold() keeps an own write's marks for its answer.
+const still = window.matchMedia("(prefers-reduced-motion: reduce)"), errLine = document.createElement("span");
+let held = null, holds = 0, edits = [];
+function fly(c, text, kind) {
+  if (still.matches || !text) return;
+  const m = document.createElement("span");
+  m.className = "fly " + kind; m.dataset.t = text; m.setAttribute("aria-hidden", "true");
+  ["animationend", "animationcancel"].forEach((e) => m.addEventListener(e, () => m.remove()));
+  c.append(m);
+}
+function bump(c, d, dp = 0) {
+  if (held) return void held.set(c, [(held.has(c) ? held.get(c)[0] : 0) + d, dp]);
+  d = +d.toFixed(dp);
+  if (d) fly(c, (d > 0 ? "+" : "−") + Math.abs(d), d > 0 ? "up" : "down");
+}
+// Repaints during an own write move numbers only; once it is saved the net moves fly, and `at` (an edit) says "changed".
+async function hold(p, at) {
+  held = held || new Map(); holds++;
+  try { const r = await p; if (at) edits.push(at); return r; }
+  finally {
+    if (!--holds) { const h = held, e = edits; held = null; edits = []; h.forEach((v, c) => e.includes(c) || bump(c, ...v)); e.forEach((c) => fly(c, "changed", "edit")); }
+  }
+}
+function oops(text, at) { errLine.textContent = text; at.after(errLine); document.getElementById("status").textContent = text; }
+{
+  const t = document.getElementById("status");
+  let h = 0;
+  errLine.className = "err";
+  new MutationObserver(() => {
+    clearTimeout(h); t.classList.toggle("show", !!t.textContent);
+    if (t.textContent !== errLine.textContent) errLine.remove();
+    if (!t.textContent.endsWith("...")) h = setTimeout(() => t.classList.remove("show"), 2600);
+  }).observe(t, { childList: true, characterData: true, subtree: true });
+  document.addEventListener("input", () => errLine.remove());
+}
+</script>
+<script>
+// Checks model, no page access. A day = the visitor's local calendar date as a day number (days since 1970-01-01, UTC
+// arithmetic on the local date), so daylight-saving shifts never split or merge days.
+const DAY = 864e5, CAP = 16384, ID = /^[A-Za-z0-9][A-Za-z0-9_-]{0,31}$/, HEX = /^[0-9a-f]*$/;
+const dayOf = (t) => Math.round(Date.UTC(t.getFullYear(), t.getMonth(), t.getDate()) / DAY);
+const iso = (n) => new Date(n * DAY).toISOString().slice(0, 10);
+function dayNum(s) {
+  const m = typeof s === "string" && /^(\d{4})-(\d{2})-(\d{2})$/.exec(s);
+  if (!m) return null;
+  const n = Date.UTC(+m[1], m[2] - 1, +m[3]) / DAY;
+  return n >= 0 && iso(n) === s ? n : null;
+}
+// The list the author (or their AI) edits: [{id, name}]; ids stay stable, a bad or repeated id is skipped.
+function habitsOf(text) {
+  let list = null;
+  try { list = JSON.parse(text); } catch (e) { list = null; }
+  const seen = new Set();
+  return (Array.isArray(list) ? list : []).filter((x) => x && typeof x.id === "string" && ID.test(x.id) && typeof x.name === "string"
+    && x.name.trim() && !seen.has(x.id) && seen.add(x.id)).map((x) => ({ id: x.id, name: x.name.trim().slice(0, 80) }));
+}
+const empty = () => ({ start: null, h: Object.create(null) });
+// Entry {start: "YYYY-MM-DD", h: {<id>: hex}}: bit i of the map is day start + i, four days per hex digit, lowest bit first.
+const entry = (m) => ({ start: m.start === null ? null : iso(m.start), h: m.h });
+const size = (m) => JSON.stringify(entry(m)).length;
+// Trailing empty days go; leading ones every habit shares move `start` forward, four days per digit.
+function pack(m) {
+  const h = Object.create(null);
+  for (const k of Object.keys(m.h)) { const s = m.h[k].replace(/0+$/, ""); if (s) h[k] = s; }
+  const ks = Object.keys(h);
+  if (!ks.length) return empty();
+  const lead = Math.min(...ks.map((k) => /^0*/.exec(h[k])[0].length));
+  for (const k of ks) h[k] = h[k].slice(lead);
+  return { start: m.start + 4 * lead, h };
+}
+// A saved value is untrusted: only a real date and lowercase hex maps under id-shaped keys pass; the rest is dropped.
+function clean(v) {
+  const m = empty(), o = v && typeof v === "object" && !Array.isArray(v) ? v : {};
+  const h = o.h && typeof o.h === "object" && !Array.isArray(o.h) ? o.h : {};
+  m.start = dayNum(o.start);
+  if (m.start === null) return empty();
+  for (const k of Object.keys(h)) if (ID.test(k) && typeof h[k] === "string" && h[k].length <= CAP && HEX.test(h[k])) m.h[k] = h[k];
+  return pack(m);
+}
+const bit = (s, i) => (i >= 0 && i < s.length * 4 ? (parseInt(s[i >> 2], 16) >> (i & 3)) & 1 : 0);
+const done = (m, id, d) => m.start !== null && !!m.h[id] && bit(m.h[id], d - m.start) === 1;
+// One habit's day on or off; a day before `start` pads every map at the front by whole digits.
+function setDay(m, id, d, on) {
+  const h = Object.assign(Object.create(null), m.h);
+  let start = m.start === null ? d : m.start;
+  if (d < start) {
+    const pad = "0".repeat(Math.ceil((start - d) / 4));
+    for (const k of Object.keys(h)) h[k] = pad + h[k];
+    start -= 4 * pad.length;
+  }
+  const i = d - start, at = i >> 2, s = (h[id] || "").padEnd(at + 1, "0"), n = parseInt(s[at], 16), b = 1 << (i & 3);
+  h[id] = s.slice(0, at) + (on ? n | b : n & ~b).toString(16) + s.slice(at + 1);
+  return pack({ start, h });
+}
+// Current streak: days in a row up to today, or up to yesterday while today is still open; best: the longest run.
+function streaks(m, id, today) {
+  const s = m.h[id] || "";
+  let best = 0, run = 0, cur = 0, d = done(m, id, today) ? today : today - 1;
+  for (let i = 0; i < s.length * 4; i++) best = Math.max(best, run = bit(s, i) ? run + 1 : 0);
+  while (done(m, id, d)) { cur++; d--; }
+  return { cur, best };
+}
+const total = (m) => Object.keys(m.h).reduce((n, k) => [...m.h[k]].reduce((a, c) => a + +"0112122312232334"[parseInt(c, 16)], n), 0);
+</script>
+<script>
+const $ = (id) => document.getElementById(id), status = $("status"), note = $("note");
+const HABITS = habitsOf($("habits").textContent), KEY = "bp-habit-tracker:checks:" + location.pathname, FULL = "Your tracker is full, so this check wasn't saved.";
+const fmt = (o) => new Intl.DateTimeFormat(undefined, Object.assign({ timeZone: "UTC" }, o));
+const WD = fmt({ weekday: "short" }), LONG = fmt({ weekday: "long", day: "numeric", month: "long" }), MON = fmt({ month: "long", year: "numeric" });
+const date = (n) => new Date(n * DAY);
+const first = (n, k = 0) => { const t = date(n); return Date.UTC(t.getUTCFullYear(), t.getUTCMonth() + k, 1) / DAY; };
+const plural = (n, w) => n + " " + w + (n === 1 ? "" : "s");
+const nameOf = (id) => (HABITS.find((x) => x.id === id) || { name: "" }).name;
+// First weekday of the visitor's locale (0 = Sunday); Monday where the browser cannot tell.
+const FIRST = (() => { try { const l = new Intl.Locale(navigator.language), w = l.getWeekInfo ? l.getWeekInfo() : l.weekInfo; return w && w.firstDay ? w.firstDay % 7 : 1; } catch (e) { return 1; } })();
+let model = empty(), saved = model, ready = false, mem = false, today = dayOf(new Date()), month = first(today), pick = HABITS.length ? HABITS[0].id : "", spot = $("list"), cal = [];
+const WEEK = [0, 1, 2, 3, 4, 5, 6];
+// The k-th habit's colour, for its row, its bead on the bracelet and its month.
+const tint = (el, k) => el.style.setProperty("--c", "var(--c" + (k % 5 + 1) + ")");
+
+// A day button: habit and day are read at tap and paint time, so midnight needs no rebuild. Bound now, active once checks load.
+function cell(id, day, label) {
+  const b = document.createElement("button");
+  b.type = "button"; b.className = "day"; b.disabled = true;
+  if (label) b.textContent = label;
+  b.addEventListener("click", () => tap(id(), day(), b));
+  b.addEventListener("animationend", () => b.classList.remove("hit"));
+  return { b, id, day };
+}
+const heads = WEEK.map(() => $("whead").appendChild(document.createElement("span")));
+// Month head from the locale's first weekday (day 3 = Sunday 4 January 1970).
+for (const k of WEEK) $("mhead").appendChild(document.createElement("span")).textContent = WD.format(date(3 + (FIRST + k) % 7));
+const rows = HABITS.map((x, k) => {
+  const li = $("habit-row").content.firstElementChild.cloneNode(true), days = li.querySelector(".days"), [cur, best] = li.querySelectorAll(".st b");
+  li.querySelector(".hname").textContent = x.name; days.setAttribute("aria-label", x.name + ", last 7 days");
+  const cells = WEEK.map((j) => cell(() => x.id, () => today - 6 + j));
+  days.append(...cells.map((c) => c.b)); $("list").append(li);
+  const bead = $("beads").appendChild(document.createElement("i"));
+  bead.style.setProperty("--i", k); tint(bead, k); tint(li, k);
+  $("pick").append(new Option(x.name, x.id));
+  return { x, cur, best, cells, bead };
+});
+$("today").style.setProperty("--n", rows.length || 1);
+if (!rows.length) $("list").append(Object.assign(document.createElement("li"), { className: "none", textContent: "No habits on this page yet." }));
+
+function draw(c) {
+  const d = c.day(), id = c.id(), b = c.b, on = done(model, id, d);
+  b.setAttribute("aria-pressed", on);
+  b.classList.toggle("from", on && done(model, id, d - 1)); b.classList.toggle("to", on && done(model, id, d + 1));
+  b.classList.toggle("now", d === today); b.classList.toggle("later", d > today);
+  b.disabled = !ready || d > today;
+  b.setAttribute("aria-label", nameOf(id) + ", " + LONG.format(date(d)) + (d === today ? ", today" : ""));
+}
+function paint() {
+  today = dayOf(new Date());
+  heads.forEach((h, j) => {
+    const d = today - 6 + j, n = document.createElement("b");
+    n.textContent = date(d).getUTCDate(); h.className = d === today ? "now" : ""; h.replaceChildren(WD.format(date(d)), n);
+  });
+  let n = 0;
+  for (const r of rows) {
+    const s = streaks(model, r.x.id, today), on = done(model, r.x.id, today);
+    r.cur.textContent = s.cur; r.best.textContent = s.best; n += on ? 1 : 0;
+    r.cur.classList.toggle("zero", !s.cur); r.bead.classList.toggle("on", on);
+    r.cells.forEach(draw);
+  }
+  $("done").textContent = n; $("total").textContent = rows.length;
+  $("today").classList.toggle("all", n > 0 && n === rows.length);
+  cal.forEach(draw);
+  const end = Math.min(today, first(month, 1) - 1), s = streaks(model, pick, today);
+  let k = 0;
+  for (let d = month; d <= end; d++) k += done(model, pick, d) ? 1 : 0;
+  $("m-done").textContent = k; $("m-days").textContent = Math.max(0, end - month + 1);
+  $("m-cur").textContent = s.cur; $("m-best").textContent = s.best;
+  tint($("month"), Math.max(0, HABITS.findIndex((x) => x.id === pick)));
+}
+function buildMonth() {
+  const m = month, len = first(m, 1) - m, lead = ((m + 4) % 7 - FIRST + 7) % 7;
+  $("month-h").textContent = MON.format(date(m));
+  cal = Array.from({ length: len }, (_, i) => cell(() => pick, () => m + i, String(i + 1)));
+  $("cal").replaceChildren(...Array.from({ length: lead }, () => document.createElement("span")), ...cal.map((c) => c.b));
+  $("next").disabled = m + len > today;
+  paint();
+}
+function tap(id, d, b) {
+  if (!ready || !id || d > today) return;
+  const on = !done(model, id, d), t = $("today");
+  model = setDay(model, id, d, on);
+  spot = b.parentElement;
+  paint();
+  b.classList.toggle("hit", on); t.classList.toggle("spin", on && d === today && t.classList.contains("all"));
+  save();
+}
+// After a save: the streaks in view and the today count fly their net move (an own write marks only once it is saved).
+function marks(a, b) {
+  const inWeek = $("month").hidden;
+  let n = 0;
+  for (const r of rows) {
+    if (inWeek || r.x.id === pick) bump(inWeek ? r.cur : $("m-cur"), streaks(b, r.x.id, today).cur - streaks(a, r.x.id, today).cur);
+    n += done(b, r.x.id, today) - done(a, r.x.id, today);
+  }
+  bump($("done"), n);
+}
+function view(week) {
+  $("week").hidden = !week; $("month").hidden = week;
+  $("v-week").setAttribute("aria-pressed", week); $("v-month").setAttribute("aria-pressed", !week);
+  if (!week) buildMonth();
+}
+$("v-week").addEventListener("click", () => view(true));
+$("v-month").addEventListener("click", () => view(false));
+$("prev").addEventListener("click", () => { month = first(month, -1); buildMonth(); });
+$("next").addEventListener("click", () => { month = first(month, 1); buildMonth(); });
+$("pick").addEventListener("change", () => { pick = $("pick").value; paint(); });
+// Past midnight the grid moves on by itself: checked once a minute and whenever the tab shows again.
+function tick() { if (dayOf(new Date()) !== today) { if ($("month").hidden) paint(); else buildMonth(); } }
+setInterval(tick, 60000);
+document.addEventListener("visibilitychange", tick);
+paint();
+</script>
+<script>
+function begin() {
+  ready = true; saved = model;
+  $("saved-line").textContent = mem ? "Your checks last until you reload." : "Your checks are saved for this browser.";
+  paint();
+}
+// No Page data here: the checks stay in this browser's localStorage (in memory once it refuses a read or a write), and the note says why.
+let framed = false;
+function say() {
+  note.textContent = (framed ? "Saving on BrewPage needs this page in its own tab, so here " : "Saving on BrewPage isn't available here, so ")
+    + (mem ? "your checks last until you reload." : "your checks are saved for this browser.");
+  if (framed) { const a = document.createElement("a"); a.href = location.href; a.target = "_blank"; a.rel = "noopener"; a.textContent = "Open it"; note.append(" ", a); }
+}
+function local(inFrame) {
+  let raw = null;
+  framed = inFrame;
+  try { raw = localStorage.getItem(KEY); } catch (e) { mem = true; }
+  say(); note.hidden = false; $("privacy").hidden = true;
+  try { model = clean(JSON.parse(raw)); } catch (e) { model = empty(); }
+  begin();
+}
+function keep(m) {
+  if (size(m) > CAP) throw Object.assign(new Error(FULL), { code: "too_large" });
+  if (mem) return;
+  try { localStorage.setItem(KEY, JSON.stringify(entry(m))); } catch (e) { mem = true; say(); $("saved-line").textContent = "Your checks last until you reload."; }
+}
+function ago(iso) {
+  const m = Math.round((Date.now() - Date.parse(iso)) / 60000);
+  return m < 1 ? "just now" : m < 60 ? m + " min ago" : new Date(iso).toLocaleString([], { dateStyle: "medium", timeStyle: "short" });
+}
+const summary = (m) => plural(Object.keys(m.h).length, "habit") + " · " + plural(total(m), "check");
+</script>
+<script>
+let checks = null, saving = false, again = false, ownerNext = null, ownerRead = 0;
+const plain = (e) => (e && e.message) || "Something went wrong and this wasn't saved. Please try again.";
+// One writer: taps during a save go out with the next one; a failed save puts the last saved checks back.
+async function save() {
+  again = true;
+  if (saving) return;
+  saving = true; status.textContent = "Saving...";
+  try {
+    while (again) {
+      again = false;
+      const m = model;
+      if (checks) await checks.set("me", entry(m)); else keep(m);
+      marks(saved, m); saved = m;
+    }
+    status.textContent = mem ? "" : "Saved.";
+    if (!$("owner-box").hidden) showOwner();
+  } catch (e) {
+    again = false; model = saved; paint();
+    oops(e && (e.code === "too_large" || e.code === "quota") ? FULL : plain(e), spot);
+  } finally { saving = false; }
+}
+// Own checks first: the days stay off until they are read, so a tap never writes over saved checks.
+async function load() {
+  ready = false; $("retry").hidden = true; $("saved-line").textContent = "Loading your checks...";
+  try { model = clean(await checks.get("me")); begin(); }
+  catch (e) { $("saved-line").textContent = "Your checks couldn't load. " + plain(e); $("retry").hidden = false; paint(); }
+}
+// Owner block: counts per visitor (habits with a check, checks, last change), never more; each row with Remove.
+async function showOwner(more) {
+  const run = ++ownerRead, ul = $("owner-list"), st = $("owner-status");
+  $("owner-more").hidden = true;
+  try {
+    const docs = await checks.list({ all: true, limit: 50, order: "-updatedAt", cursor: more ? ownerNext : null });
+    if (run !== ownerRead) return;
+    if (!more) ul.replaceChildren();
+    ul.append(...docs.map(ownerRow));
+    ownerNext = docs.next; $("owner-more").hidden = !ownerNext;
+    st.textContent = ul.children.length ? "" : "No one has checked a day yet.";
+  } catch (e) { if (run === ownerRead) { st.textContent = plain(e); $("owner-more").hidden = !ownerNext; } }
+}
+function ownerRow(d) {
+  const li = document.createElement("li"), t = document.createElement("span"), b = document.createElement("button"), who = d.visitor ? "Visitor " + d.visitor : "Author";
+  t.className = "body"; t.textContent = who + " · " + summary(clean(d.value)) + " · " + ago(d.updatedAt || d.createdAt);
+  b.type = "button"; b.className = "ghost"; b.textContent = "Remove"; b.setAttribute("aria-label", "Remove the checks of " + who);
+  b.addEventListener("click", async () => {
+    b.disabled = true;
+    try { await checks.removeById(d.id); if (d.mine) await load(); await showOwner(); $("owner-status").textContent = "Removed."; }
+    catch (e) { b.disabled = false; $("owner-status").textContent = plain(e); }
+  });
+  li.append(t, b);
+  return li;
+}
+async function start() {
+  const s = window.bp && await bp.state();
+  if (!s) return local(!!window.bp && bp.state.reason === "embedded");
+  checks = s.col("checks");
+  if (s.onRole) s.onRole((r) => { const own = r === "owner"; $("owner-strip").hidden = $("owner-box").hidden = !own; if (own) showOwner(); });
+  await load();
+}
+$("retry").addEventListener("click", load);
+$("owner-more").addEventListener("click", () => showOwner(true));
+start();
+</script>
+</body>
+</html>

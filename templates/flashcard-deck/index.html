@@ -1,0 +1,536 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spanish Flashcards</title>
+<script>if (self !== top) document.documentElement.classList.add("framed");</script>
+<script src="https://brewpage.app/js/state.js"></script>
+<style>
+:root {
+  color-scheme: light;
+  --bg: #f8efe9; --card: #ffffff; --ink: #241d1a; --muted: #655a54; --line: #dccabf; --rim: #a18d80;
+  --accent: #1f4e9c; --accent-ink: #ffffff; --knew: #1f6b45; --knew-ink: #ffffff; --again: #8f4308; --again-bg: #fdeedd;
+  --note: #6b4a00; --note-bg: #fff3d6; --ok-ink: #1d5c33; --edit: #9a5800;
+  /* The painted wall tile: covers an answer and runs along the top of the page. */
+  --tile: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cpath fill='%23fdfaf4' d='M0 0h48v48H0z'/%3E%3Cpath fill='%231f4e9c' d='M0 0h13A13 13 0 0 1 0 13zM48 0v13A13 13 0 0 1 35 0zM0 48V35a13 13 0 0 1 13 13zM48 48H35a13 13 0 0 1 13-13z'/%3E%3Cpath fill='none' stroke='%231f4e9c' stroke-width='2' d='M24 5l19 19-19 19L5 24z'/%3E%3Cpath fill='%23dd9a2b' d='M24 11l4 9 9 4-9 4-4 9-4-9-9-4 9-4z'/%3E%3Ccircle cx='24' cy='24' r='3' fill='%23b5482a'/%3E%3C/svg%3E");
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --bg: #17120f; --card: #241d19; --ink: #f3ece7; --muted: #b9aca3; --line: #4a3d35; --rim: #8d7c70;
+    --accent: #9dbcf0; --accent-ink: #0e1726; --knew: #7fd1a1; --knew-ink: #0d2618; --again: #ffc58a; --again-bg: #3a2711;
+    --note: #ffd58a; --note-bg: #33270f; --ok-ink: #9fdcb2; --edit: #ffc266;
+    --tile: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cpath fill='%23322821' d='M0 0h48v48H0z'/%3E%3Cpath fill='%235a80c8' d='M0 0h13A13 13 0 0 1 0 13zM48 0v13A13 13 0 0 1 35 0zM0 48V35a13 13 0 0 1 13 13zM48 48H35a13 13 0 0 1 13-13z'/%3E%3Cpath fill='none' stroke='%235a80c8' stroke-width='2' d='M24 5l19 19-19 19L5 24z'/%3E%3Cpath fill='%23cf9133' d='M24 11l4 9 9 4-9 4-4 9-4-9-9-4 9-4z'/%3E%3Ccircle cx='24' cy='24' r='3' fill='%23c25f41'/%3E%3C/svg%3E");
+  }
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+body::before { content: ""; display: block; height: 1.5rem; background: var(--tile) 50% 0 / 1.5rem; }
+main { max-width: 62rem; margin: 0 auto; padding: 2.5rem 1.25rem 3rem; }
+header { max-width: 40rem; margin-bottom: 1.25rem; }
+h1 { font: 700 2rem/1.15 Georgia, "Times New Roman", serif; margin: 0 0 .4rem; }
+.lead { margin: 0; color: var(--muted); }
+.note { margin: 0 0 1rem; padding: .6rem .8rem; border-radius: 10px; background: var(--note-bg); color: var(--note); font-size: .9rem; }
+.note a { color: inherit; }
+.study { display: grid; gap: 1rem; }
+/* Where the cards are: new, then boxes 1 to 5; slips stand in each box, the box of the card on the table is filled. */
+.count { display: flex; align-items: end; gap: .75rem; }
+.due { flex: none; margin: 0; font-size: .8rem; line-height: 1.25; color: var(--muted); }
+.due b { display: block; font-size: 2.25rem; font-weight: 800; line-height: 1; letter-spacing: -.02em; color: var(--ink); }
+.piles { flex: 1; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)) auto; gap: .375rem; margin: 0; padding: 0; list-style: none; font-size: .75rem; line-height: 1.25; text-align: center; color: var(--muted); }
+.piles li { display: flex; flex-direction: column; justify-content: end; }
+.piles li::before { content: ""; height: calc(min(var(--k, 0), 8) * 4px); margin: 0 12%; background: repeating-linear-gradient(to top, var(--card) 0 3px, var(--rim) 0 4px); border: solid var(--rim); border-width: 0 1px; transition: height .35s ease; }
+.piles b { padding: .125rem 0; border: 1px solid var(--rim); border-radius: 2px 2px 7px 7px; background: var(--card); color: var(--ink); font-size: 1rem; }
+.piles .on b { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.piles .on { color: var(--ink); font-weight: 600; }
+.cnt { position: relative; font-variant-numeric: tabular-nums; }
+/* +n / −n float over a number and vanish, taking no layout space. */
+.fly { position: absolute; left: 50%; bottom: 100%; font-size: .75rem; font-weight: 700; line-height: 1.2; white-space: nowrap; pointer-events: none; color: var(--ok-ink); animation: fly .8s ease-out both; }
+.fly.down { top: 100%; bottom: auto; color: var(--muted); animation-name: sink; }
+.fly.edit { color: var(--edit); animation-duration: .9s; }
+.fly::before { content: attr(data-t); }
+@keyframes fly { from { opacity: 0; transform: translate(-50%, .15rem); } 25% { opacity: 1; } to { opacity: 0; transform: translate(-50%, -.6rem); } }
+@keyframes sink { from { opacity: 0; transform: translate(-50%, 0); } 25% { opacity: 1; } to { opacity: 0; transform: translate(-50%, .6rem); } }
+/* Notice at the top of the page: slides in, leaves on its own; never takes layout space. */
+.toast { position: fixed; z-index: 9; top: .75rem; left: 50%; width: max-content; max-width: calc(100% - 2rem); margin: 0; padding: .45rem 1rem; border-radius: 12px; background: var(--ink); color: var(--bg); font-size: .9rem; font-weight: 600; text-align: center; box-shadow: 0 4px 16px rgba(0, 0, 0, .2); pointer-events: none; opacity: 0; transform: translate(-50%, calc(-100% - 1rem)); transition: transform .3s ease, opacity .3s ease; }
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+/* An error also stays in flow right after the control that failed, until the next input or notice. */
+.err { display: block; margin: .25rem 0 0; padding: .4rem .75rem; border-radius: 10px; background: var(--note-bg); color: var(--note); font-size: .9rem; font-weight: 600; overflow-wrap: anywhere; }
+/* The card on top of the pile: the answer keeps its space under the tiles, so uncovering it moves nothing. */
+.card { display: grid; grid-template-rows: auto minmax(6.5rem, 1fr) minmax(7.5rem, auto); min-height: 17.5rem; overflow: hidden; background: var(--card); border: 1px solid var(--rim); border-radius: 14px; box-shadow: 0 6px 0 -1px var(--card), 0 6px 0 0 var(--rim), 0 12px 0 -1px var(--card), 0 12px 0 0 var(--rim); text-align: center; overflow-wrap: anywhere; }
+/* Nothing left today: the last message over a band of tiles. */
+.card.end { display: flex; flex-direction: column; box-shadow: none; }
+.end .front { margin-top: auto; }
+.end .later { margin-bottom: auto; }
+.card.end::after { content: ""; height: 4.5rem; border-top: 1px solid var(--rim); background: var(--tile) 50% 50% / 3rem; }
+.card:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.tag { margin: 0; padding: .75rem 1rem 0; color: var(--muted); font-size: .85rem; font-weight: 600; }
+.front { align-self: center; margin: 0; padding: .5rem 1rem; font: 700 clamp(1.9rem, 6vw, 3.25rem)/1.15 Georgia, "Times New Roman", serif; }
+.front.long { font-size: clamp(1.35rem, 3.5vw, 2rem); line-height: 1.25; }
+.answer { position: relative; display: grid; align-content: center; gap: .25rem; padding: 1rem; overflow: hidden; border-top: 1px solid var(--rim); background: color-mix(in srgb, var(--accent) 6%, var(--card)); }
+.answer::after { content: ""; position: absolute; inset: 0; background: var(--tile) 50% 50% / 3rem; transform: translateY(101%); transition: transform .4s cubic-bezier(.4, 0, .2, 1); }
+.answer.off { cursor: pointer; }
+.answer.off > * { visibility: hidden; }
+.answer.off::after { transform: none; transition: none; }
+.answer.off::before { content: "?"; content: "?" / ""; position: absolute; z-index: 1; inset: 0; width: 3.25rem; height: 3.25rem; margin: auto; border-radius: 50%; background: var(--card); box-shadow: 0 0 0 3px var(--card), 0 0 0 5px var(--accent); color: var(--accent); font: 700 1.75rem/3.25rem Georgia, "Times New Roman", serif; }
+.back { margin: 0; font-size: 1.5rem; font-weight: 650; line-height: 1.3; }
+.hint { margin: 0; color: var(--muted); font-size: .95rem; }
+.later { margin: 0; padding: 0 1rem; color: var(--muted); }
+/* One box for every button: same border width, padding and font, so a pair in a row has one height. */
+button { font: inherit; font-weight: 600; border: 1px solid transparent; border-radius: 10px; padding: .4rem 1.4rem; min-height: 40px; background: var(--accent); color: var(--accent-ink); cursor: pointer; }
+button.ghost { background: transparent; color: var(--ink); border-color: var(--rim); padding: .4rem 1rem; }
+button[disabled] { opacity: .6; cursor: progress; }
+button:active:enabled { transform: translateY(1px); }
+button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.row { display: flex; align-items: stretch; gap: .6rem; margin-top: 1.625rem; }
+.row button { flex: 1; }
+#again { background: var(--again-bg); color: var(--again); border-color: var(--again); }
+#knew { background: var(--knew); color: var(--knew-ink); }
+.keys { margin: .5rem 0 0; color: var(--muted); font-size: .8rem; text-align: center; }
+.foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 1rem; }
+.saved { flex: 1 1 10rem; margin: 0; color: var(--muted); font-size: .85rem; }
+#reset { font-size: .9rem; }
+.confirm { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .75rem; margin: 0; font-weight: 600; }
+.confirm .pair { display: flex; align-items: stretch; gap: .5rem; }
+@media (hover: none) { .keys { display: none; } }
+/* Very narrow: the due count takes its own line, so the pile labels keep apart. */
+@media (max-width: 339.98px) { .count { display: grid; gap: .25rem; } .due b { display: inline; } }
+@media (prefers-reduced-motion: reduce) { .toast, .answer::after, .piles li::before { transition: none; } .fly { display: none; } }
+/* From 760 px the table: a big card on the left, the boxes and the progress on the right. */
+@media (min-width: 760px) {
+  .study { grid-template: auto 1fr / minmax(0, 1fr) 19rem; gap: 1.5rem 2.5rem; }
+  .desk { grid-area: 1 / 1 / span 2; }
+  .card { grid-template-rows: auto minmax(11rem, 1fr) minmax(9.5rem, auto); min-height: 23rem; }
+  .count { display: grid; gap: .25rem; }
+  .due { font-size: 1.1rem; }
+  .due b { display: inline-block; margin-right: .25rem; font-size: 3.25rem; }
+  .piles { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .piles li { min-height: 6.5rem; }
+  .piles li::before { height: calc(min(var(--k, 0), 8) * 6px); background: repeating-linear-gradient(to top, var(--card) 0 5px, var(--rim) 0 6px); }
+  .piles b { padding: .3rem 0; font-size: 1.15rem; }
+  .foot { align-content: start; }
+}
+.status { min-height: 1.25rem; margin: .5rem 0 0; font-size: .9rem; color: var(--muted); }
+#owner-box h2 { font-size: 1.1rem; margin: .5rem 0 .75rem; }
+#owner-list { list-style: none; margin: 0; padding: 0; display: grid; gap: .5rem; }
+#owner-list li { display: flex; align-items: center; gap: .75rem; padding: .5rem .5rem .5rem 1rem; background: var(--card); border: 1px solid var(--line); border-radius: 12px; overflow-wrap: anywhere; }
+#owner-list li > span { flex: 1; min-width: 0; }
+#owner-list small { display: block; font-size: .8rem; color: var(--muted); }
+#owner-box button { background: transparent; color: var(--ink); border: 1px solid var(--rim); padding: .4rem 1rem; }
+.acts { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .75rem; }
+footer { margin-top: 2.5rem; font-size: .85rem; color: var(--muted); text-align: center; }
+footer p { margin: 0; }
+/* 44 px tap target from inline padding: it never changes the line height. */
+footer a { color: inherit; padding-block: calc((44px - 1em) / 2); }
+/* Inside a frame below 760 px (html.framed, set by the first script): the same parts, tighter. */
+@media (max-width: 759.98px) {
+  :where(.framed) body::before { height: 1rem; background-size: 1rem; }
+  :where(.framed) main { padding: 1rem .875rem; }
+  :where(.framed) header { margin-bottom: .75rem; }
+  :where(.framed) h1 { font-size: 1.4rem; margin-bottom: .25rem; }
+  :where(.framed) .lead { font-size: .9rem; line-height: 1.4; }
+  :where(.framed) .study { gap: .75rem; }
+  :where(.framed) .due b { font-size: 1.75rem; }
+  :where(.framed) .piles b { font-size: .9rem; }
+  :where(.framed) .piles li::before { height: calc(min(var(--k, 0), 8) * 3px); background: repeating-linear-gradient(to top, var(--card) 0 2px, var(--rim) 0 3px); }
+  :where(.framed) .card { grid-template-rows: auto minmax(4.5rem, 1fr) minmax(6rem, auto); min-height: 13rem; }
+  :where(.framed) .front { font-size: 1.9rem; }
+  :where(.framed) .front.long { font-size: 1.25rem; }
+  :where(.framed) .back { font-size: 1.3rem; }
+  :where(.framed) .row { margin-top: 1.25rem; }
+  :where(.framed) main > footer { margin-top: .75rem; font-size: .8rem; line-height: 1.45; }
+  :where(.framed) footer p { display: inline; }
+}
+/* Author view (role owner): the strip on top and the owner block are marked; visitors never get them. */
+#owner-strip { margin: 0 0 1.25rem; padding: .6rem .9rem; border-radius: 10px; background: var(--accent); color: var(--accent-ink); font-size: .9rem; text-align: left; }
+#owner-box { margin-top: 2rem; padding: 0 1rem 1rem; border: 2px solid var(--accent); border-radius: 14px; background: var(--card); background: color-mix(in srgb, var(--accent) 7%, var(--card)); text-align: left; }
+#owner-box .only-you { display: inline-block; margin: 1rem 0 0; padding: .15rem .6rem; border-radius: 999px; background: var(--accent); color: var(--accent-ink); font-size: .75rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
+</style>
+</head>
+<body>
+<main>
+  <p id="owner-strip" hidden><b>Author view:</b> you see everything visitors saved. Visitors never see the highlighted part.</p>
+  <header>
+    <h1>Spanish flashcards</h1>
+    <p class="lead">Twelve everyday words. Say the answer to yourself, then check. Cards you know come back later, cards you miss come back sooner.</p>
+  </header>
+
+  <p class="note" id="note" hidden></p>
+  <p class="note" id="full" hidden>Progress list full: this deck is too big to save every card. New grades count until you reload.</p>
+  <p class="toast" id="status" role="status" aria-live="polite"></p>
+
+  <div class="study">
+    <div class="count">
+      <p class="due"><b class="cnt" id="n-due">0</b> due today</p>
+      <ul class="piles" id="piles" aria-label="Your cards">
+        <li><b class="cnt" id="n-new">0</b> new</li>
+        <li><b class="cnt" id="n-1">0</b> box&nbsp;1</li>
+        <li><b class="cnt" id="n-2">0</b> box&nbsp;2</li>
+        <li><b class="cnt" id="n-3">0</b> box&nbsp;3</li>
+        <li><b class="cnt" id="n-4">0</b> box&nbsp;4</li>
+        <li><b class="cnt" id="n-learned">0</b> learned</li>
+      </ul>
+    </div>
+
+    <div class="desk">
+      <section class="card" id="card" tabindex="-1" aria-label="Flashcard" aria-live="polite">
+        <p class="tag" id="tag">New card</p>
+        <p class="front" id="front"></p>
+        <div class="answer off" id="answer">
+          <p class="back" id="back"></p>
+          <p class="hint" id="hint" hidden></p>
+        </div>
+        <p class="later" id="later" hidden></p>
+      </section>
+      <div class="row" id="grade-row">
+        <button type="button" id="show" disabled>Show answer</button>
+        <button type="button" id="again" hidden disabled>Again</button>
+        <button type="button" id="knew" hidden disabled>Knew it</button>
+      </div>
+      <p class="keys" id="keys">Keys: Space = show, 1 = again, 2 = knew it.</p>
+    </div>
+
+    <div class="foot">
+      <p class="saved" id="saved">Loading your progress...</p>
+      <div id="reset-row">
+        <button type="button" class="ghost" id="reset" disabled>Reset progress</button>
+        <p class="confirm" id="reset-ask" hidden>Forget every grade and start the deck again? <span class="pair"><button type="button" id="reset-yes">Yes, reset</button><button type="button" class="ghost" id="reset-keep">Keep my progress</button></span></p>
+      </div>
+    </div>
+  </div>
+
+  <section id="owner-box" aria-labelledby="owner-h" hidden>
+    <p class="only-you">Only you</p>
+    <h2 id="owner-h">Learners</h2>
+    <ul id="owner-list"></ul>
+    <p class="acts"><button id="owner-more" type="button" hidden>Show more</button><button id="owner-refresh" type="button">Refresh</button></p>
+    <p class="status" id="owner-status" role="status" aria-live="polite"></p>
+  </section>
+
+  <footer>
+    <p id="privacy">What you enter is saved on BrewPage and can be read by this page's author.</p>
+    <p>Made with a BrewPage template. Make your own: <a href="https://brewpage.app/templates" target="_blank" rel="noopener">brewpage.app/templates</a></p>
+  </footer>
+</main>
+
+<script type="application/json" id="deck">[
+  {"id": "c1", "front": "hola", "back": "hello", "note": "Works any time of day."},
+  {"id": "c2", "front": "gracias", "back": "thank you", "note": "The answer is \"de nada\": you're welcome."},
+  {"id": "c3", "front": "por favor", "back": "please", "note": ""},
+  {"id": "c4", "front": "el agua", "back": "the water", "note": "Feminine, but it takes \"el\"."},
+  {"id": "c5", "front": "la casa", "back": "the house, home", "note": "\"En casa\" means at home."},
+  {"id": "c6", "front": "el perro", "back": "the dog", "note": "The cat is \"el gato\"."},
+  {"id": "c7", "front": "el libro", "back": "the book", "note": ""},
+  {"id": "c8", "front": "comer", "back": "to eat", "note": "\"Como\" means I eat."},
+  {"id": "c9", "front": "hablar", "back": "to speak", "note": "\"¿Hablas inglés?\" Do you speak English?"},
+  {"id": "c10", "front": "mañana", "back": "tomorrow; morning", "note": "\"Por la mañana\" means in the morning."},
+  {"id": "c11", "front": "el amigo", "back": "the friend", "note": "For a woman: \"la amiga\"."},
+  {"id": "c12", "front": "¿dónde?", "back": "where?", "note": "\"¿Dónde está el baño?\" Where is the bathroom?"}
+]</script>
+<script type="application/json" id="bp-template-state">{"collections":{"progress":{"mode":"private","maxDocsPerVisitor":1}}}</script>
+<script>
+// Notice, error line, marks: each status text slides in at the top and leaves ("Saving..." waits); oops() also keeps an error
+// in flow after the control that failed; bump() floats "+n" / "−n", fly() any mark; hold() keeps an own write's marks for its answer.
+const still = window.matchMedia("(prefers-reduced-motion: reduce)"), errLine = document.createElement("span");
+let held = null, holds = 0, edits = [];
+function fly(c, text, kind) {
+  if (still.matches || !text) return;
+  const m = document.createElement("span");
+  m.className = "fly " + kind; m.dataset.t = text; m.setAttribute("aria-hidden", "true");
+  ["animationend", "animationcancel"].forEach((e) => m.addEventListener(e, () => m.remove()));
+  c.append(m);
+}
+function bump(c, d, dp = 0) {
+  if (held) return void held.set(c, [(held.has(c) ? held.get(c)[0] : 0) + d, dp]);
+  d = +d.toFixed(dp);
+  if (d) fly(c, (d > 0 ? "+" : "−") + Math.abs(d), d > 0 ? "up" : "down");
+}
+// Repaints during an own write move numbers only; once it is saved the net moves fly, and `at` (an edit) says "changed".
+async function hold(p, at) {
+  held = held || new Map(); holds++;
+  try { const r = await p; if (at) edits.push(at); return r; }
+  finally {
+    if (!--holds) { const h = held, e = edits; held = null; edits = []; h.forEach((v, c) => e.includes(c) || bump(c, ...v)); e.forEach((c) => fly(c, "changed", "edit")); }
+  }
+}
+function oops(text, at) { errLine.textContent = text; at.after(errLine); document.getElementById("status").textContent = text; }
+{
+  const t = document.getElementById("status");
+  let h = 0;
+  errLine.className = "err";
+  new MutationObserver(() => {
+    clearTimeout(h); t.classList.toggle("show", !!t.textContent);
+    if (t.textContent !== errLine.textContent) errLine.remove();
+    if (!t.textContent.endsWith("...")) h = setTimeout(() => t.classList.remove("show"), 2600);
+  }).observe(t, { childList: true, characterData: true, subtree: true });
+  document.addEventListener("input", () => errLine.remove());
+}
+</script>
+<script>
+const $ = (id) => document.getElementById(id);
+// Leitner boxes 1-5: a card you knew moves up one box and returns after DAYS[box] days; a card you missed goes to box 1, due today.
+const BOXES = 5, DAYS = [0, 1, 2, 4, 8, 16], MAX_DAY = 99999, ID_RE = /^[A-Za-z0-9_-]{1,40}$/;
+const line = (v) => (typeof v === "string" ? v.trim().slice(0, 500) : "");
+const today = () => { const d = new Date(); return Math.floor((d.getTime() - d.getTimezoneOffset() * 60000) / 864e5); };
+// Cards of the inert #deck block: text fields only, one card per id; anything else is skipped.
+function readDeck(raw) {
+  let list = null;
+  try { list = JSON.parse(raw); } catch (e) { list = null; }
+  const ids = new Set(), out = [];
+  for (const c of Array.isArray(list) ? list : []) {
+    const card = c && typeof c === "object" ? { id: c.id, front: line(c.front), back: line(c.back), note: line(c.note) } : null;
+    if (!card || typeof card.id !== "string" || !ID_RE.test(card.id) || ids.has(card.id) || !card.front || !card.back) continue;
+    ids.add(card.id);
+    out.push(card);
+  }
+  return out;
+}
+// Saved value -> Map id -> [box, due day], deck ids only; any other key or shape is dropped (entries are untrusted).
+function clean(v, ids) {
+  const c = v && typeof v === "object" && v.c && typeof v.c === "object" && !Array.isArray(v.c) ? v.c : {}, out = new Map();
+  for (const id of ids) {
+    const p = Object.prototype.hasOwnProperty.call(c, id) ? c[id] : null;
+    if (Array.isArray(p) && p.length === 2 && Number.isInteger(p[0]) && p[0] >= 1 && p[0] <= BOXES && Number.isInteger(p[1]) && p[1] >= 0 && p[1] <= MAX_DAY) out.set(id, [p[0], p[1]]);
+  }
+  return out;
+}
+// Entry value {c: {id: [box, due day]}} in deck order.
+function pack(prog, ids) {
+  const c = Object.create(null);
+  for (const id of ids) if (prog.has(id)) c[id] = prog.get(id);
+  return { c };
+}
+function step(p, knew, day) {
+  const box = knew ? Math.min((p ? p[0] : 0) + 1, BOXES) : 1;
+  return [box, knew ? day + DAYS[box] : day];
+}
+// Today's queue: reviews due (oldest first), then new cards, both in deck order.
+function queueOf(prog, deck, day) {
+  const old = deck.filter((c) => prog.has(c.id) && prog.get(c.id)[1] <= day).sort((a, b) => prog.get(a.id)[1] - prog.get(b.id)[1]);
+  return old.concat(deck.filter((c) => !prog.has(c.id))).map((c) => c.id);
+}
+function counts(prog, deck, day) {
+  const n = { due: 0, learned: 0, seen: 0 };
+  for (const c of deck) {
+    const p = prog.get(c.id);
+    if (!p) { n.due++; continue; }
+    n.seen++;
+    if (p[1] <= day) n.due++;
+    if (p[0] === BOXES) n.learned++;
+  }
+  return n;
+}
+// Cards per pile: new ones (0), then boxes 1 to 5.
+function pilesOf(prog, deck) {
+  const k = Array(BOXES + 1).fill(0);
+  for (const c of deck) k[prog.has(c.id) ? prog.get(c.id)[0] : 0]++;
+  return k;
+}
+// Largest entry: the page's settings block (maxDocBytes), else the 16 KiB default.
+function maxBytes() {
+  try { const n = JSON.parse($("bp-template-state").textContent).maxDocBytes; return Number.isInteger(n) && n >= 1024 ? n : 16384; } catch (e) { return 16384; }
+}
+const DECK = readDeck($("deck").textContent), IDS = DECK.map((c) => c.id), byId = new Map(DECK.map((c) => [c.id, c]));
+// Every counter on the page: due today and the six piles.
+const cnt = { due: $("n-due"), 0: $("n-new"), 1: $("n-1"), 2: $("n-2"), 3: $("n-3"), 4: $("n-4"), 5: $("n-learned") };
+let prog = new Map(), queue = [], shown = false, ready = false, full = false, last = null;
+function paint() {
+  const day = today(), n = { due: counts(prog, DECK, day).due, ...pilesOf(prog, DECK) }, card = byId.get(queue[0]), p = card && prog.get(card.id);
+  // Only a changed number is rewritten, so a mark still flying over it stays.
+  for (const k of Object.keys(cnt)) if (!last || last[k] !== n[k]) { cnt[k].textContent = n[k]; if (last) bump(cnt[k], n[k] - last[k]); }
+  last = n;
+  [...$("piles").children].forEach((li, k) => { li.style.setProperty("--k", n[k]); li.classList.toggle("on", !!card && k === (p ? p[0] : 0)); });
+  $("card").classList.toggle("end", !card);
+  $("answer").hidden = $("keys").hidden = !card;
+  $("later").hidden = !!card;
+  if (card) {
+    $("tag").textContent = p ? "Box " + p[0] + " of " + BOXES : "New card";
+    $("front").textContent = card.front;
+    $("front").classList.toggle("long", card.front.length > 24);
+    $("back").textContent = card.back;
+    $("hint").textContent = card.note;
+    $("hint").hidden = !card.note;
+    $("answer").classList.toggle("off", !shown);
+  } else {
+    let soon = null;
+    for (const [, q] of prog) if (q[1] > day && (soon === null || q[1] < soon)) soon = q[1];
+    $("tag").textContent = DECK.length ? "Done" : "No cards";
+    $("front").textContent = DECK.length ? "All done for today" : "This deck has no cards yet";
+    $("later").textContent = !DECK.length ? "" : soon === day + 1 ? "Next cards are due tomorrow." : soon ? "Next cards are due in " + (soon - day) + " days." : "Come back tomorrow.";
+  }
+  $("show").hidden = !card || shown;
+  $("again").hidden = $("knew").hidden = !card || !shown;
+  for (const b of ["show", "again", "knew", "reset"]) $(b).disabled = !ready;
+}
+// A new progress map (restored, reset or removed): counts repaint without marks.
+function restart(v) {
+  prog = clean(v, IDS); full = false; shown = false; last = null;
+  queue = queueOf(prog, DECK, today());
+  $("full").hidden = true;
+  paint();
+}
+function deal() {
+  if (!still.matches) $("card").animate([{ transform: "translateY(.4rem)", opacity: .4 }, { transform: "none", opacity: 1 }], { duration: 180, easing: "ease-out" });
+}
+function reveal() {
+  if (!ready || shown || !queue.length) return;
+  shown = true; paint(); $("knew").focus();
+}
+function answer(knew) {
+  if (!ready || !shown || !queue.length) return;
+  const id = queue.shift(), day = today();
+  prog.set(id, step(prog.get(id), knew, day));
+  if (!knew) queue.push(id);
+  if (!queue.length) queue = queueOf(prog, DECK, day);
+  shown = false;
+  hold(persist()).catch((err) => oops(err.message, $("grade-row")));
+  paint(); deal();
+  (queue.length ? $("show") : $("card")).focus();
+}
+function note(text, link) {
+  $("note").textContent = text;
+  if (link) { const a = document.createElement("a"); a.href = location.href; a.target = "_blank"; a.rel = "noopener"; a.textContent = "Open it"; $("note").append(" ", a); }
+  $("note").hidden = false;
+}
+$("show").addEventListener("click", reveal);
+$("answer").addEventListener("click", reveal);
+$("again").addEventListener("click", () => answer(false));
+$("knew").addEventListener("click", () => answer(true));
+document.addEventListener("keydown", (e) => {
+  if (e.altKey || e.ctrlKey || e.metaKey || e.repeat || !ready || (e.target.closest && e.target.closest("#reset-row, #owner-box"))) return;
+  if (shown && (e.key === "1" || e.key === "2")) { e.preventDefault(); answer(e.key === "2"); }
+  else if (!shown && (e.key === " " || e.key === "Enter") && e.target === document.body) { e.preventDefault(); reveal(); }
+});
+$("reset").addEventListener("click", () => { $("reset").hidden = true; $("reset-ask").hidden = false; $("reset-yes").focus(); });
+$("reset-keep").addEventListener("click", () => { $("reset-ask").hidden = true; $("reset").hidden = false; $("reset").focus(); });
+$("reset-yes").addEventListener("click", async () => {
+  $("reset-yes").disabled = true; $("status").textContent = "Resetting...";
+  try { await wipe(); restart(null); deal(); $("saved").textContent = IDLE[mode]; $("status").textContent = "Progress reset: the deck starts again."; }
+  catch (err) { oops(err.message, $("reset-row")); }
+  finally { $("reset-yes").disabled = false; $("reset-ask").hidden = true; $("reset").hidden = false; $("reset").focus(); }
+});
+restart(null);
+</script>
+<script>
+// Page data: the progress map is one private entry "me" in the list "progress"; without Page data it stays in this browser's storage.
+const LOCAL_KEY = "bp-flashcard-deck-progress:" + location.pathname, GAP = 2500, MAX_BYTES = maxBytes(), FULL = $("full").textContent;
+const IDLE = { wait: "", mem: "", ls: "Progress is kept in this browser's storage.", pd: "Your progress is saved for this browser as you go." };
+const MEM = "Progress is not saved here: it lasts until you reload.";
+let store = null, mode = "wait", timer = 0, lastAt = 0, inflight = null, waiters = [], ownerNext = null, ownerRead = 0;
+// Saves the whole map, at most one write per GAP ms (visitors write up to 30 times a minute); resolves once this grade is stored.
+function persist() {
+  // A refused write (storage full) goes on in memory, as a refused read does: the grade stays, the note says so.
+  if (mode === "ls") {
+    try { localStorage.setItem(LOCAL_KEY, JSON.stringify(pack(prog, IDS))); } catch (e) { mode = "mem"; note(MEM); $("saved").textContent = IDLE.mem; }
+    return Promise.resolve();
+  }
+  if (mode !== "pd" || full) return Promise.resolve();
+  return new Promise((ok, no) => { waiters.push([ok, no]); later(); });
+}
+function later(ms) {
+  if (!timer && !inflight) timer = setTimeout(flush, ms ?? Math.max(0, lastAt + GAP - Date.now()));
+}
+async function flush() {
+  timer = 0;
+  const batch = waiters.splice(0), v = pack(prog, IDS);
+  if (!batch.length) return;
+  lastAt = Date.now();
+  try {
+    if (new TextEncoder().encode(JSON.stringify(v)).length > MAX_BYTES) throw Object.assign(new Error(FULL), { code: "too_large" });
+    await (inflight = store.set("me", v));
+    $("saved").textContent = "Progress saved for this browser.";
+    batch.forEach((w) => w[0]());
+  } catch (err) {
+    if (err.code === "rate_limited") { waiters.unshift(...batch); inflight = null; later((err.retryAfter || 5) * 1000); return; }
+    if (err.code !== "too_large") return void batch.forEach((w) => w[1](err));
+    // List full: grades go on in this view; the note and the saved line say so.
+    full = true; $("full").hidden = false; $("status").textContent = FULL; $("saved").textContent = "Progress list full: new grades are not saved.";
+    batch.forEach((w) => w[0]());
+  } finally {
+    inflight = null;
+    if (waiters.length) later();
+  }
+}
+// Drops pending writes and waits for the one in flight, so nothing lands after a reset or removal.
+async function settle() {
+  clearTimeout(timer); timer = 0;
+  waiters.splice(0).forEach((w) => w[0]());
+  if (inflight) await inflight.catch(() => null);
+}
+async function wipe() {
+  await settle();
+  if (mode === "pd") await store.remove("me");
+  else if (mode === "ls") localStorage.removeItem(LOCAL_KEY);
+}
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden" && timer) { clearTimeout(timer); flush(); } });
+// Author view: counts per visitor only (no entry text), each row removable.
+function ownerRow(d) {
+  const n = counts(clean(d.value, IDS), DECK, today()), li = document.createElement("li"), main = document.createElement("span"), meta = document.createElement("small"), rm = document.createElement("button");
+  main.textContent = (d.visitor ? "Visitor " + d.visitor : "Author") + " · " + n.seen + " of " + DECK.length + " cards studied · " + n.learned + " learned";
+  meta.textContent = new Date(d.updatedAt).toLocaleString([], { dateStyle: "medium", timeStyle: "short" });
+  main.append(meta);
+  rm.type = "button"; rm.textContent = "Remove";
+  rm.addEventListener("click", async () => {
+    rm.disabled = true;
+    try {
+      if (d.mine) await settle();
+      await store.removeById(d.id);
+      if (d.mine) { restart(null); $("saved").textContent = IDLE[mode]; }
+      li.remove(); $("owner-status").textContent = "Removed.";
+    } catch (err) { rm.disabled = false; $("owner-status").textContent = err.message; }
+  });
+  li.append(main, rm);
+  return li;
+}
+async function showOwner(more) {
+  const gen = ++ownerRead;
+  $("owner-more").hidden = true;
+  try {
+    const docs = await store.list({ all: true, limit: 50, order: "-updatedAt", cursor: more ? ownerNext : null });
+    if (gen !== ownerRead) return;
+    if (!more) $("owner-list").replaceChildren();
+    $("owner-list").append(...docs.map(ownerRow));
+    ownerNext = docs.next; $("owner-more").hidden = !docs.next;
+    $("owner-status").textContent = $("owner-list").children.length ? "" : "No progress saved yet.";
+  } catch (err) { if (gen === ownerRead) { $("owner-status").textContent = err.message; $("owner-more").hidden = !ownerNext; } }
+}
+$("owner-more").addEventListener("click", () => showOwner(true));
+$("owner-refresh").addEventListener("click", () => showOwner());
+// Without Page data: this browser's storage, else nothing kept; the saving line goes, the note says why.
+function local(reason) {
+  let raw = null, v = null;
+  try { raw = localStorage.getItem(LOCAL_KEY); mode = "ls"; } catch (e) { mode = "mem"; }
+  try { v = JSON.parse(raw); } catch (e) { v = null; }
+  $("privacy").hidden = true;
+  restart(v);
+  if (mode === "mem") note(MEM);
+  else if (reason === "embedded") note("Inside this frame your progress is kept in this browser's storage. Open the page in its own tab to save it on BrewPage.", true);
+  else note("Saving on BrewPage is not available here, so your progress is kept in this browser's storage.");
+  $("saved").textContent = mode === "ls" && prog.size ? "Progress restored from this browser's storage." : IDLE[mode];
+}
+// Grades stay off until saved progress is back, so a grade never races the restore.
+async function start() {
+  let s = null;
+  try { s = window.bp && await bp.state(); } catch (e) { s = null; }
+  if (s) {
+    store = s.col("progress");
+    try {
+      restart(await store.get("me"));
+      mode = "pd";
+      $("saved").textContent = prog.size ? "Progress restored for this browser." : IDLE.pd;
+    } catch (err) {
+      mode = "mem";
+      note("Your saved progress could not be loaded, so new grades are not saved. Reload to try again. " + err.message);
+      $("saved").textContent = "";
+    }
+    if (s.onRole) s.onRole((r) => { const own = r === "owner"; $("owner-strip").hidden = $("owner-box").hidden = !own; if (own) showOwner(); });
+  } else local(window.bp && bp.state.reason);
+  ready = true;
+  paint();
+}
+start();
+</script>
+</body>
+</html>

@@ -1,0 +1,365 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Signal Grid</title>
+<script>if (self !== top) document.documentElement.classList.add("framed");</script>
+<script src="https://brewpage.app/js/state.js"></script>
+<style>
+/* Registered as colours, so a lamp's light can fade. */
+@property --core { syntax: "<color>"; inherits: false; initial-value: #2f4b44; }
+@property --edge { syntax: "<color>"; inherits: false; initial-value: #1b302b; }
+:root {
+  color-scheme: light; --bg: #ebf0e8; --card: #fff; --ink: #14302a; --muted: #4a6157; --line: #a9b9ad;
+  --accent: #1d5a46; --accent-ink: #fff; --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  /* The console is dark in both themes, so a lit tile has something to shine on. */
+  --panel: #10231f; --well: #091613; --rim: #35544b; --panel-ink: #e9f5ec; --panel-muted: #a3bfb2;
+  --lit: #dafa85; --on-ink: #2c401d; --glow: #c6ff52;
+}
+@media (prefers-color-scheme: dark) {
+  :root { color-scheme: dark; --bg: #0c1613; --card: #16241f; --ink: #ecf2e9; --muted: #a5b8ac; --line: #3f564b;
+    --accent: #c8e78a; --accent-ink: #21351d; }
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.45 system-ui, sans-serif; }
+main { max-width: 32rem; margin: auto; padding: 2.5rem 1.25rem 3rem; }
+.intro { display: grid; grid-template-columns: 1fr auto; align-items: center; column-gap: 1rem; margin-bottom: 1rem; }
+h1 { margin: 0; font: 700 clamp(1.8rem, 8vw, 2.2rem)/1.1 var(--mono); letter-spacing: -.06em; }
+.lead { margin: .4rem 0 0; color: var(--muted); }
+/* The rule as a picture: one tapped tile and the four it takes along. */
+.how { grid-row: 1 / 3; grid-column: 2; width: 5.5rem; height: auto; }
+.console { position: relative; padding: 1rem; border: 1px solid var(--rim); border-radius: 1.1rem; background: linear-gradient(160deg, #18312b, var(--panel) 45%); color: var(--panel-ink); box-shadow: 0 18px 40px -22px #0a1f19; transition: box-shadow .8s, border-color .8s; }
+.readout, .result { display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
+.readout { margin-bottom: .75rem; }
+#progress { font: 700 1rem/1.4 var(--mono); }
+#connection { color: var(--panel-muted); font-size: .82rem; text-align: right; }
+#connection::before { content: ""; display: inline-block; width: .55rem; height: .55rem; margin-right: .4rem; border-radius: 50%; background: #e0a243; }
+#connection[data-on]::before { background: var(--glow); box-shadow: 0 0 8px var(--glow); }
+#board { position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .6rem; padding: .7rem; border-radius: .8rem; background: var(--well); box-shadow: inset 0 2px 8px #000; }
+button { cursor: pointer; font: inherit; -webkit-tap-highlight-color: transparent; }
+button:disabled { cursor: default; }
+button:focus-visible, a:focus-visible { outline: 3px solid #5aa7ee; outline-offset: 2px; }
+/* A lamp: dark glass, or lit from inside. --wait makes a move spread outwards from the tapped tile. */
+.tile { position: relative; display: grid; place-items: center; height: clamp(72px, 22vw, 92px); padding: 0; border: 1px solid #4d6f64; border-radius: .7rem; --core: #2f4b44; --edge: #1b302b; background: radial-gradient(circle at 50% 42%, var(--core), var(--edge) 80%); color: #b5cdc2; touch-action: manipulation; --lamp: 0 0 0 0 transparent; --ring: transparent; box-shadow: var(--lamp), inset 0 0 0 3px var(--ring); transition: --core .25s var(--wait, 0s), --edge .25s var(--wait, 0s), color .25s var(--wait, 0s), box-shadow .25s var(--wait, 0s); }
+.tile span { position: absolute; top: .4rem; left: .55rem; font: 700 .75rem/1.1 var(--mono); }
+.tile::after { content: ""; width: 1.1rem; height: 1.1rem; border: 2px dashed currentColor; border-radius: 50%; }
+.tile[aria-pressed="true"] { --core: #fdffe6; --edge: #b9e556; border-color: #f0ffc4; color: var(--on-ink); --lamp: 0 0 22px 2px #c6ff5288; }
+.tile[aria-pressed="true"]::after { width: 2.1rem; height: 2.1rem; border: 0; border-radius: 0; background: currentColor; clip-path: polygon(50% 0, 61% 39%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0 50%, 39% 39%); }
+/* Aim: the tiles a press would flip. Pending: a sent move waiting for its answer. */
+.tile.aim { --ring: var(--lit); }
+.tile.aim[aria-pressed="true"] { --ring: var(--on-ink); }
+.tile:active { transform: scale(.95); }
+.console:not(.on) .tile { filter: saturate(.45) brightness(.8); }
+.result { min-height: 40px; margin-top: .75rem; }
+.result p { margin: 0; }
+.hint { color: var(--panel-muted); font-size: .85rem; line-height: 1.35; }
+#notice { font-size: .95rem; font-weight: 650; line-height: 1.3; }
+#notice:empty, #notice:not(:empty) + .hint, .console:not(.on) .hint { display: none; }
+.result button { margin-left: auto; }
+#replay, #retry { flex: none; min-height: 40px; padding: .3rem 1rem; border: 0; border-radius: .6rem; background: var(--lit); color: #1d2f12; font-weight: 700; }
+/* All nine lit: the console glows, a beam turns behind the lamps, sparks fly once. */
+.console.full { border-color: var(--lit); box-shadow: 0 0 0 1px var(--lit), 0 0 70px -6px var(--glow); }
+.beam { position: absolute; inset: 0; overflow: hidden; border-radius: inherit; opacity: 0; transition: opacity .8s; pointer-events: none; }
+.beam::before { content: ""; position: absolute; left: 50%; top: 50%; width: 150%; aspect-ratio: 1; translate: -50% -50%; background: repeating-conic-gradient(#dafa8540 0 9deg, transparent 14deg 26deg, #dafa8540 30deg); }
+.full .beam { opacity: 1; }
+/* The box reaches into the free space beside the console and clips there, so a spark never widens the page. */
+#sparks { position: absolute; inset: 0 calc(-1 * max(.875rem, 50vw - 15.5rem)); z-index: 2; overflow-x: clip; pointer-events: none; }
+#sparks i { position: absolute; width: 12px; height: 12px; margin: -6px; background: #f6ffd2; clip-path: polygon(50% 0, 61% 39%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0 50%, 39% 39%); }
+footer { margin-top: 1.2rem; color: var(--muted); font-size: .82rem; }
+footer p { margin: .3rem 0; }
+footer a { color: var(--accent); padding-block: calc((44px - 1em) / 2); }
+#owner-strip { margin: 0 0 1.25rem; padding: .6rem .9rem; border-radius: 10px; background: var(--accent); color: var(--accent-ink); font-size: .9rem; text-align: left; }
+#owner-box { margin-top: 2rem; padding: 0 1rem 1rem; border: 2px solid var(--accent); border-radius: 14px; background: var(--card); background: color-mix(in srgb, var(--accent) 7%, var(--card)); text-align: left; }
+#owner-box .only-you { display: inline-block; margin: 1rem 0 0; padding: .15rem .6rem; border-radius: 999px; background: var(--accent); color: var(--accent-ink); font-size: .75rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
+#owner-box h2 { margin: .5rem 0; font-size: 1.15rem; }
+#owner-list { padding: 0; margin: 0; list-style: none; }
+#owner-list li { display: flex; align-items: center; justify-content: space-between; gap: .75rem; padding-block: .35rem; border-top: 1px solid var(--line); }
+#owner-box button { min-height: 36px; padding: .2rem .9rem; border: 1px solid var(--line); border-radius: .6rem; background: transparent; color: var(--ink); font-weight: 600; }
+/* Wide pages: the rule on the left, a bigger board on the right. */
+@media (min-width: 900px) {
+  main { max-width: 60rem; }
+  #sparks { inset-inline: calc(-1 * max(.875rem, 50vw - 29.5rem)); }
+  .play { display: grid; grid-template-columns: minmax(0, 1fr) 32rem; align-items: center; gap: 4rem; }
+  .intro { display: block; margin: 0; }
+  h1 { font-size: 3.2rem; }
+  .lead { margin-top: .75rem; font-size: 1.15rem; }
+  .how { display: block; width: 13rem; margin-top: 2rem; }
+  .tile { height: 8.25rem; }
+  .tile::after { scale: 1.35; }
+}
+@media (max-width: 759.98px) {
+  :where(.framed) main { padding: 1rem .875rem; }
+  :where(.framed) .intro { margin-bottom: .75rem; }
+  :where(.framed) h1 { font-size: 1.5rem; }
+  :where(.framed) .lead { margin-top: .25rem; font-size: .9rem; }
+  :where(.framed) .how { width: 4.25rem; }
+  :where(.framed) .console { padding: .75rem; }
+  :where(.framed) .readout, :where(.framed) .result { margin-block: 0 .5rem; }
+  :where(.framed) .result { margin-block: .5rem 0; }
+  :where(.framed) .tile { height: clamp(64px, 19vw, 84px); }
+  :where(.framed) footer { margin-top: .75rem; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .tile[data-pending] { animation: charge .5s ease-in-out infinite alternate; }
+  .full .beam::before { animation: turn 40s linear infinite; }
+  @keyframes charge { to { box-shadow: var(--lamp), inset 0 0 0 5px var(--glow); } }
+  @keyframes turn { to { rotate: 360deg; } }
+}
+@media (prefers-reduced-motion: reduce) {
+  .console, .beam, .tile { transition: none; }
+  .tile[data-pending] { --ring: var(--glow); }
+}
+</style>
+</head>
+<body>
+<main>
+  <p id="owner-strip" hidden><b>Author view:</b> you see everything visitors saved. Visitors never see the highlighted part.</p>
+  <div class="play">
+  <header class="intro">
+    <h1>Signal Grid</h1>
+    <p class="lead">Light all nine tiles. Tapping a tile flips it and its neighbors.</p>
+    <svg class="how" viewBox="0 0 96 96" aria-hidden="true" focusable="false">
+      <rect x=".5" y=".5" width="95" height="95" rx="14" fill="var(--well)" stroke="var(--rim)"/>
+      <path d="M8 14a6 6 0 0 1 6-6h13a4 4 0 0 1 4 4v15a4 4 0 0 1-4 4H12a4 4 0 0 1-4-4zM65 12a4 4 0 0 1 4-4h13a6 6 0 0 1 6 6v13a4 4 0 0 1-4 4H69a4 4 0 0 1-4-4zM8 69a4 4 0 0 1 4-4h15a4 4 0 0 1 4 4v15a4 4 0 0 1-4 4H14a6 6 0 0 1-6-6zM65 69a4 4 0 0 1 4-4h15a4 4 0 0 1 4 4v13a6 6 0 0 1-6 6H69a4 4 0 0 1-4-4z" fill="#2c4740"/>
+      <g fill="var(--lit)"><rect x="36" y="8" width="24" height="23" rx="4"/><rect x="8" y="36" width="23" height="24" rx="4"/><rect x="65" y="36" width="23" height="24" rx="4"/><rect x="36" y="65" width="24" height="23" rx="4"/></g>
+      <rect x="35" y="35" width="26" height="26" rx="5" fill="#fbffe2" stroke="var(--glow)" stroke-width="3"/>
+      <path d="M48 44v-9M48 52v9M44 48h-9M52 48h9" stroke="var(--on-ink)" stroke-width="3" stroke-linecap="round"/>
+    </svg>
+  </header>
+  <section class="console" id="console" aria-label="Team puzzle">
+    <div class="beam" aria-hidden="true"></div>
+    <div class="readout"><span id="progress">Joining board…</span><span id="connection" role="status"></span></div>
+    <div id="board" role="group" aria-label="Lights"></div>
+    <div class="result">
+      <p id="notice" role="status"></p>
+      <p class="hint">Everyone who opens this page plays on the same board.</p>
+      <button id="replay" data-key="again" type="button" hidden>Play again</button>
+      <button id="retry" type="button" hidden>Reconnect</button>
+    </div>
+    <div id="sparks" aria-hidden="true"></div>
+  </section>
+  </div>
+  <section id="owner-box" aria-labelledby="owner-h" hidden>
+    <p class="only-you">Only you</p>
+    <h2 id="owner-h">Player moves</h2>
+    <ul id="owner-list"></ul>
+    <button id="owner-more" type="button" hidden>Show more</button>
+    <p id="owner-status" role="status"></p>
+  </section>
+  <footer>
+    <p id="privacy">What you enter is saved on BrewPage and can be read by this page's author.</p>
+    <p>Made with a BrewPage template. Make your own: <a href="https://brewpage.app/templates" target="_blank" rel="noopener">brewpage.app/templates</a></p>
+  </footer>
+</main>
+<script type="application/json" id="bp-template-state">{"collections":{"moves":{"mode":"private","maxDocsPerVisitor":10,"choices":{"marker":["tile-1","tile-2","tile-3","tile-4","tile-5","tile-6","tile-7","tile-8","tile-9","again"]}}}}</script>
+<script>
+const $ = (id) => document.getElementById(id);
+const keys = Array.from({ length: 9 }, (_, i) => "tile-" + (i + 1));
+const allLit = (1 << keys.length) - 1;
+const steps = (i, j) => Math.abs(i % 3 - j % 3) + Math.abs(Math.floor(i / 3) - Math.floor(j / 3));
+const cross = keys.map((_, i) => keys.reduce((mask, _, j) => (steps(i, j) <= 1 ? mask | (1 << j) : mask), 0));
+const start = allLit ^ cross[0] ^ cross[4] ^ cross[8];
+const scramble = cross[2] ^ cross[4] ^ cross[6];
+const tiles = keys.map((key, i) => {
+  const tile = document.createElement("button"), label = document.createElement("span");
+  tile.type = "button"; tile.className = "tile"; tile.dataset.key = key; tile.disabled = true;
+  tile.setAttribute("aria-label", "Tile " + (i + 1)); label.textContent = String(i + 1);
+  tile.append(label); tile.addEventListener("click", () => tap(key)); $("board").append(tile);
+  return tile;
+});
+let lights = start, joined = false, available = false, local = false, projected = false, message = "";
+const queue = [];
+function say(id, text) { if ($(id).textContent !== text) $(id).textContent = text; }
+// Nine lit on this screen celebrate at once; the win counts when the shared totals agree.
+function paint() {
+  const full = joined && lights === allLit, won = full && !projected, count = tiles.reduce((n, tile, i) => {
+    const on = Boolean(lights & (1 << i));
+    tile.setAttribute("aria-pressed", String(on)); tile.disabled = !available || won;
+    tile.toggleAttribute("data-pending", queue.includes(keys[i]));
+    return n + Number(on);
+  }, 0);
+  say("progress", joined ? count + " of 9 lit" : "Waiting for board");
+  $("replay").hidden = !won; $("replay").disabled = !available || queue.includes("again");
+  $("console").classList.toggle("on", available); $("console").classList.toggle("full", full);
+  say("notice", message || (won ? "All nine lit. Your team won!" : full ? "All nine lit! Checking the board…" : ""));
+  react(full);
+}
+function applyTotals(stats) {
+  if (stats.scope !== "all" || !stats.by) throw Error("Shared totals are unavailable.");
+  lights = keys.reduce((mask, key, i) => stats.by[key] % 2 ? mask ^ cross[i] : mask, start);
+  if (stats.by.again % 2) lights ^= scramble;
+}
+function connection(text, ready, retry) {
+  available = ready; say("connection", text); $("connection").toggleAttribute("data-on", ready); $("retry").hidden = !retry; paint();
+}
+function detail(error) { return error && error.message ? " " + error.message : ""; }
+</script>
+<script>
+// What a change feels like: flipped tiles turn one step after another from the tapped one, nine lit throw sparks.
+const still = window.matchMedia("(prefers-reduced-motion: reduce)");
+let seen = null, origin = 4, wasFull = false;
+function react(full) {
+  const first = seen === null, flips = first ? 0 : seen ^ lights;
+  tiles.forEach((tile, i) => {
+    if (!(flips & (1 << i))) return;
+    const wait = steps(origin, i) * 90;
+    tile.style.setProperty("--wait", wait + "ms");
+    if (!still.matches) tile.animate([{ transform: "perspective(400px) rotateX(-70deg) scale(.9)" }, { transform: "perspective(400px) rotateX(12deg) scale(1.05)", offset: .6 }, { transform: "none" }], { duration: 380, delay: wait, easing: "ease-out" });
+  });
+  if (joined) seen = lights;
+  if (full && !wasFull && !first && !still.matches) celebrate();
+  wasFull = full;
+}
+function celebrate() {
+  const box = $("sparks").getBoundingClientRect();
+  tiles.forEach((tile, i) => {
+    const at = tile.getBoundingClientRect(), wait = 350 + steps(origin, i) * 110;
+    tile.animate([{ transform: "none" }, { transform: "scale(1.12)", filter: "brightness(1.25)" }, { transform: "none" }], { duration: 420, delay: wait });
+    for (let k = 0; k < 4; k++) {
+      const spark = document.createElement("i"), angle = (k + Math.random()) * Math.PI / 2, far = 50 + Math.random() * 90;
+      spark.style.left = at.left - box.left + at.width / 2 + "px"; spark.style.top = at.top - box.top + at.height / 2 + "px";
+      $("sparks").append(spark);
+      spark.animate([{ transform: "scale(0)", opacity: 1 }, { transform: "translate(" + Math.cos(angle) * far + "px," + Math.sin(angle) * far + "px) rotate(200deg) scale(" + (1 + Math.random()) + ")", opacity: 1, offset: .6 },
+        { transform: "translate(" + Math.cos(angle) * far * 1.2 + "px," + (Math.sin(angle) * far + 40) + "px) rotate(320deg) scale(0)", opacity: 0 }], { duration: 1100, delay: wait, easing: "ease-out", fill: "backwards" }).onfinish = () => spark.remove();
+    }
+  });
+}
+// Hover or keyboard focus shows which tiles a press would flip.
+function aim(mask) { tiles.forEach((tile, i) => tile.classList.toggle("aim", Boolean(mask & (1 << i)))); }
+tiles.forEach((tile, i) => {
+  tile.addEventListener("pointerenter", () => aim(cross[i]));
+  tile.addEventListener("focus", () => { if (tile.matches(":focus-visible")) aim(cross[i]); });
+  ["pointerleave", "blur"].forEach((leave) => tile.addEventListener(leave, () => aim(0)));
+});
+paint();
+</script>
+<script>
+let moves, mine = new Set(), generation = 0, deadline, poll, busy = false, needsJoin = false, needsTotals = false;
+function pause(text, retry) {
+  generation++; clearTimeout(deadline); clearTimeout(poll);
+  needsJoin = needsTotals = false;
+  if (queue.length) { queue.length = 0; message ||= "Play paused. Reconnecting checks your last move."; }
+  connection(text, false, retry);
+}
+function connect() {
+  pause("Connecting…", false);
+  if (document.hidden || !navigator.onLine) return connection("Board paused", false, true);
+  needsJoin = true; run();
+}
+function nextPoll(delay = 5000) {
+  clearTimeout(poll);
+  poll = setTimeout(() => { needsTotals = true; run(); }, delay);
+}
+// Tabs share a visitor cookie. Read the marker inside the per-tile lock before choosing PUT or DELETE.
+async function move(token) {
+  const key = queue[0];
+  if (navigator.locks) await navigator.locks.request("signal-grid/" + key, () => toggle(key, token));
+  else await toggle(key, token);
+}
+// A due totals read takes the next turn, even during continuous taps. Writes never reset its clock.
+async function run() {
+  if (busy) return;
+  busy = true;
+  try {
+    while (needsJoin || needsTotals || (queue.length && available)) {
+      const token = generation, joining = needsJoin, reading = needsTotals;
+      try {
+        if (joining) { needsJoin = false; await join(token); }
+        else if (reading) { needsTotals = false; await totals(token); }
+        else await move(token);
+      } catch (error) {
+        if (token !== generation) continue;
+        if (joining) connection("Could not load board." + detail(error), false, true);
+        else if (reading) {
+          queue.length = 0;
+          connection("Board update failed." + detail(error), false, true);
+          nextPoll(Math.max(5000, (error.retryAfter || 0) * 1000));
+        } else { message = "Move unconfirmed." + detail(error); connect(); }
+      }
+    }
+  } finally { busy = false; }
+}
+function tap(key) {
+  if (!available) return;
+  queue.push(key); message = ""; paint(); run();
+}
+$("replay").addEventListener("click", () => tap("again"));
+$("retry").addEventListener("click", connect);
+document.addEventListener("visibilitychange", () => document.hidden ? pause("Board paused", false) : connect());
+window.addEventListener("online", connect);
+window.addEventListener("offline", () => pause("Offline · board paused", true));
+</script>
+<script>
+let roleBound = false, ownerNext = null, ownerGeneration = 0;
+async function totals(token) {
+  const stats = await moves.stats({ countBy: "marker" });
+  if (token !== generation) return;
+  applyTotals(stats); joined = true; projected = false;
+  connection(local ? "Local preview" : "Board updated", true, false);
+  clearTimeout(deadline);
+  if (!local) deadline = setTimeout(() => connection("Board update delayed", false, true), 12000);
+  nextPoll();
+}
+async function join(token) {
+  const s = window.bp && await bp.state();
+  if (token !== generation) return;
+  if (!s) return connection("Shared board unavailable", false, true);
+  local = Boolean(s.local); moves = s.col("moves");
+  const entries = await moves.list({ limit: 10 });
+  if (token !== generation) return;
+  mine = new Set(entries.filter((d) => d.value && d.key === d.value.marker).map((d) => d.key));
+  if (!roleBound) {
+    roleBound = true;
+    if (s.onRole) s.onRole((r) => { const own = r === "owner"; $("owner-strip").hidden = $("owner-box").hidden = !own; if (own) showOwner(); });
+  }
+  await totals(token);
+}
+async function toggle(key, token) {
+  if (token !== generation) return;
+  const previous = await moves.get(key);
+  if (token !== generation) return;
+  const removing = previous !== null, known = mine.has(key) === removing;
+  const changed = removing ? await moves.remove(key) : await moves.set(key, { marker: key });
+  if (token !== generation) return;
+  if (removing) mine.delete(key); else mine.add(key);
+  origin = key === "again" ? 4 : keys.indexOf(key);
+  if (changed && known) lights ^= key === "again" ? scramble : cross[origin];
+  queue.shift(); projected = true;
+  if (available) say("connection", local ? "Local preview" : "Move sent");
+  if (local) needsTotals = true;
+  paint();
+  if (!$("owner-box").hidden) showOwner();
+}
+async function showOwner(more) {
+  const token = ++ownerGeneration;
+  $("owner-more").hidden = true;
+  try {
+    const docs = await moves.list({ all: true, limit: 50, order: "-updatedAt", cursor: more ? ownerNext : null });
+    if (token !== ownerGeneration || $("owner-box").hidden) return;
+    if (!more) $("owner-list").replaceChildren();
+    for (const d of docs) {
+      const marker = d.value && d.value.marker, label = keys.indexOf(marker);
+      if (label < 0 && marker !== "again") continue;
+      const row = document.createElement("li"), remove = document.createElement("button");
+      row.textContent = (d.visitor ? "Visitor " + d.visitor : "Author") + " · " + (marker === "again" ? "Play again" : "Tile " + (label + 1)) + " marker";
+      remove.type = "button"; remove.textContent = "Remove";
+      remove.addEventListener("click", async () => {
+        remove.disabled = true;
+        try { await moves.removeById(d.id); await connect(); await showOwner(); }
+        catch (error) { $("owner-status").textContent = "Could not remove move." + detail(error); remove.disabled = false; }
+      });
+      row.append(remove); $("owner-list").append(row);
+    }
+    ownerNext = docs.next; $("owner-more").hidden = !ownerNext;
+    $("owner-status").textContent = $("owner-list").children.length ? "" : "No moves yet.";
+  } catch (error) {
+    if (token === ownerGeneration) { $("owner-status").textContent = "Could not load moves." + detail(error); $("owner-more").hidden = !ownerNext; }
+  }
+}
+$("owner-more").addEventListener("click", () => showOwner(true));
+connect();
+</script>
+</body>
+</html>

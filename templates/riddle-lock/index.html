@@ -168,6 +168,7 @@ input:focus-visible, button:focus-visible, a:focus-visible { outline: 2px solid 
 /* A failed Remove shows its reason in its own row. */
 #owner-list #owner-status { flex-basis: 100%; margin: 0; color: inherit; }
 #owner-box button { min-height: 36px; padding: 0 1rem; border: 1px solid var(--edge); border-radius: 10px; background: transparent; color: var(--ink); }
+#owner-list [data-sure] { border-color: var(--accent); background: var(--accent); color: var(--accent-ink); }
 #owner-more { margin-top: .75rem; }
 footer { margin-top: 1.75rem; font-size: .75rem; line-height: 1.4; color: var(--muted); text-align: center; }
 footer p { margin: 0; }
@@ -221,7 +222,7 @@ footer p { margin: 0; }
     <p class="riddle" id="riddle">I have keys but open no locks. I have space but no room. You can enter, but you can't go outside. What am I?</p>
     <form id="guess-form" novalidate>
       <label class="vh" for="answer">Your answer</label>
-      <div class="row"><input id="answer" type="text" maxlength="40" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Your answer"><button id="unlock" type="submit" disabled><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="12" r="4.500"/><path d="M11.500 12H22M20 12v4.500M16 12v3.200"/></svg><span class="dots" aria-hidden="true"><i>.</i><i>.</i><i>.</i></span>Unlock</button></div>
+      <div class="row"><input id="answer" type="text" maxlength="80" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Your answer"><button id="unlock" type="submit" disabled><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="12" r="4.500"/><path d="M11.500 12H22M20 12v4.500M16 12v3.200"/></svg><span class="dots" aria-hidden="true"><i>.</i><i>.</i><i>.</i></span>Unlock</button></div>
     </form>
     <p class="reply" id="reply" aria-live="polite"></p>
     <div class="solved" id="solved" hidden>
@@ -274,20 +275,22 @@ function fly(c, text, kind) {
 function bump(c, d) { if (d) fly(c, (d > 0 ? "+" : "−") + Math.abs(d), d > 0 ? "up" : "down"); }
 // Restarts a one-shot animation class.
 function replay(el, cls) { el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); }
-// This browser's own record per riddle text (t tries, h hint, n place, a answer, b cracked before):
-// a reload shows the open lock or the earned hint without a server run.
+// Own record per riddle text, `mem` in this browser (t tries, h hint, n place, a answer, b cracked before) and `tab` in this tab
+// (w typed, c no server code): a reload shows the open lock, the earned hint and the typed answer without a server run.
 const riddleKey = (() => { let h = 0; for (const c of document.getElementById("riddle").textContent.trim()) h = (h * 31 + c.codePointAt(0)) | 0; return "riddle:" + (h >>> 0).toString(36); })();
-const stored = () => { try { return JSON.parse(localStorage.getItem(riddleKey)) || {}; } catch (e) { return {}; } }, mem = stored();
-function keep() { try { localStorage.setItem(riddleKey, JSON.stringify(mem)); } catch (e) { /* private mode: this visit only */ } }
+const stored = (where = "localStorage") => { try { return JSON.parse(window[where].getItem(riddleKey)) || {}; } catch (e) { return {}; } }, mem = stored(), tab = stored("sessionStorage");
+function keep() { try { localStorage.setItem(riddleKey, JSON.stringify(mem)); sessionStorage.setItem(riddleKey, JSON.stringify(tab)); } catch (e) { /* private mode: this visit only */ } }
 </script>
 <script>
 // Drawing: the note, the number of solvers, the own tries. Nothing here reads or saves.
 const $ = (id) => document.getElementById(id);
 const form = $("guess-form"), input = $("answer"), btn = $("unlock"), reply = $("reply");
-let last = null, floor = 0;
+let last = null, got = null;
+// The totals come up to 5 seconds late: that long after a reload or an own solve the number shown is at least `floor`.
+let floor = mem.n || 0, until = 5000;
 
-// Nothing can be checked or saved: every sentence that says so goes; the lead keeps its room, so the card stays put.
-function noPromise() { $("lead").style.visibility = "hidden"; $("privacy").hidden = $("proof").hidden = true; }
+// Nothing can be checked or saved: every sentence that says so goes until an answer works; the lead keeps its room, so the card stays put.
+function noPromise(off = true) { $("lead").style.visibility = off ? "hidden" : ""; $("privacy").hidden = off; $("proof").hidden = off || !mem.t; }
 // No Page data here: hide the answer row, show why; the riddle stays readable.
 function showNote(text, link) {
   form.hidden = true; noPromise();
@@ -296,11 +299,11 @@ function showNote(text, link) {
   $("note").hidden = false;
 }
 
-// How many cracked it (a count only); `floor` holds an own solve until the server's total includes it.
-// Who has an open lock counts as one, also after the author removed that solve.
-function paint(st, own) {
-  const got = (st && st.count) || 0, n = Math.max(got, floor, mem.n ? 1 : 0), c = $("count");
-  if (!own && got >= floor) floor = 0;
+// How many cracked it (a count only; no st: the last one), never lower than the author's list below.
+function paint(st) {
+  if (st) got = st.count || 0;
+  if (got === null) return;
+  const n = Math.max(got, $("owner-list").children.length || (performance.now() < until ? floor : 0)), c = $("count");
   $("count-t").textContent = n ? n + (n === 1 ? " person" : " people") + " cracked it" : "Nobody has cracked it yet";
   c.hidden = false;
   if (last !== null) bump(c, n - last);
@@ -308,9 +311,32 @@ function paint(st, own) {
 }
 // The own tries, and after the first one the line on how answers are checked.
 function paintTries() { $("tries").textContent = mem.t ? "Your tries: " + mem.t : ""; $("proof").hidden = !mem.t; }
+// The line under the field; text only, never markup. kind: "" wrong, "close", "err", "calm".
+function say(text, kind = "") {
+  const line = document.createElement("span"), hint = document.createElement("span");
+  reply.className = "reply " + kind;
+  line.className = "say"; line.textContent = text; hint.className = "hint"; hint.textContent = mem.h || "";
+  reply.replaceChildren(line, ...(mem.h ? [hint] : []));
+  if (kind !== "calm") replay(reply, "in");
+}
+// The own solve is removed: the lock closes again.
+function lock() {
+  floor = 0;
+  if ($("solved").hidden) return;
+  form.hidden = false; $("solved").hidden = true; $("box").classList.remove("open", "turning"); say("", "calm"); paint();
+}
+// The status line: below the list, after a failed Remove in its row (`at`).
+const ownerLine = $("owner-status");
+function ownerSay(text, at = $("owner-box")) { at.append(ownerLine); ownerLine.textContent = text; }
+// Remove asks first: a slip or a row that moved takes nothing away. The question goes after 4 seconds.
+function ask(b, sure = true) {
+  clearTimeout(b.wait); b.style.minWidth = b.offsetWidth + "px";
+  b.toggleAttribute("data-sure", sure); b.textContent = sure ? "Sure?" : "Remove";
+  if (sure) { gone = performance.now(); b.wait = setTimeout(ask, 4000, b, false); }
+}
 </script>
 <script>
-const OFF = "Answers can't be checked on this page.";
+const OFF = "Answers can't be checked right now. Reload the page or try again later.";
 const NO_CODE = "Answers can't be checked on this page yet: it has no server code.";
 const plain = (e) => (e && e.message) || "Something went wrong. Please try again.";
 // Only a 404 means this copy has no server code; 503 (paused, busy) and 403 (cookies) say why in place.
@@ -318,12 +344,12 @@ const noServerCode = (err) => !!err && err.status === 404;
 let solves = null, live = false, noCode = false;
 
 // The author's list follows the others: each reading of the totals reads it too, while it is one page long and nothing is being saved.
-// It is redrawn only if it changed and no mouse rests on it; an answer older than the last Remove is dropped.
+// It is redrawn only if it changed, no question stands and no mouse rests on it; an answer older than the last Remove is dropped.
 let gone;
 const rowKey = (d) => d.id + d.updatedAt;
 function follow() {
   const list = $("owner-list"), was = gone;
-  const busy = () => gone !== was || $("owner-box").hidden || list.children.length > 50 || document.querySelector("button:disabled") || (matchMedia("(hover: hover)").matches && list.matches(":hover"));
+  const busy = () => gone !== was || $("owner-box").hidden || list.children.length > 50 || document.querySelector("button:disabled, [data-sure]") || (matchMedia("(hover: hover)").matches && list.matches(":hover"));
   const same = (docs) => docs.map(rowKey).join() === [...list.children].map((li) => li.dataset.key).join();
   // The rows move: the double-press guard starts again.
   if (!busy()) showOwner(false, (docs) => busy() || same(docs) || void (gone = performance.now()));
@@ -334,6 +360,8 @@ async function showCount() {
 }
 
 function showSolved(anim) {
+  // A new solve: the totals do not hold it yet.
+  if (last !== null && !mem.b && $("solved").hidden) { floor = last + 1; until = performance.now() + 5000; }
   form.hidden = true; reply.replaceChildren();
   // .turning goes on first: it holds the opening back until the key has turned.
   if (anim) $("box").classList.add("turning");
@@ -341,22 +369,13 @@ function showSolved(anim) {
   $("rank-pre").textContent = mem.b ? "You cracked it before:" : "You're";
   $("rank-post").textContent = mem.b ? "" : "to crack it.";
   $("answer-text").textContent = mem.a || "";
-  $("rank").textContent = mem.n; $("solved").hidden = false;
+  $("rank").textContent = mem.n; $("solved").hidden = false; paint();
   if (!anim) return;
   replay($("burst"), "go");
   // The form is gone: focus the result, the live line says the place.
   const said = document.createElement("span");
   said.className = "vh"; said.textContent = "Unlocked! " + $("rank-pre").textContent + " #" + mem.n + " " + $("rank-post").textContent;
   $("solved-h").focus(); reply.replaceChildren(said);
-}
-
-// The line under the field; text only, never markup. kind: "" wrong, "close", "err", "calm".
-function say(text, kind = "") {
-  const line = document.createElement("span"), hint = document.createElement("span");
-  reply.className = "reply " + kind;
-  line.className = "say"; line.textContent = text; hint.className = "hint"; hint.textContent = mem.h || "";
-  reply.replaceChildren(line, ...(mem.h ? [hint] : []));
-  if (kind !== "calm") replay(reply, "in");
 }
 
 form.addEventListener("submit", async (e) => {
@@ -370,51 +389,45 @@ form.addEventListener("submit", async (e) => {
   try {
     const r = (await bp.lambda("guess", { answer, tries })) || {};
     // A try counts once the server answered it (never on a refusal, timeout or lost connection).
+    tab.c = false; tab.w = r.ok || input.value.trim() === answer ? "" : input.value; noPromise(false);
     mem.t = tries; mem.h = r.hint || mem.h; keep(); paintTries();
     if (r.ok) {
-      mem.n = Number.isSafeInteger(r.rank) && r.rank > 0 ? r.rank : 1; mem.a = String(r.answer || answer); mem.b = !r.first; keep();
+      mem.n = Number.isSafeInteger(r.rank) && r.rank > 0 ? r.rank : 1; mem.a = String(r.answer || answer); mem.b = !r.first; input.value = ""; keep();
       showSolved(true);
-      if (r.first && last !== null) { floor = last + 1; paint({ count: floor }, true); }
       if (!live) await showCount();
-      if (!$("owner-box").hidden) await showOwner();
     } else {
       say(String(r.say || "Not quite. Try again."), r.close ? "close" : "");
       replay($("lock"), r.close ? "wiggle" : "shake"); replay(input, "flash");
     }
   } catch (err) {
-    noCode = noServerCode(err);
+    noCode = noServerCode(err); tab.c = tab.c || noCode; keep();
     if (noCode) { noPromise(); say(NO_CODE, "calm"); } else say(plain(err), "err");
   } finally {
     btn.disabled = false; btn.removeAttribute("aria-busy");
     if (!mem.n) { input.focus(); input.select(); }
+    follow();
   }
 });
 // Another tab of this visitor got an answer: this one goes on from there.
-window.addEventListener("storage", (e) => { if (e.key === riddleKey) { Object.assign(mem, stored()); paintTries(); if (mem.n) showSolved(false); } });
-input.addEventListener("input", () => { if (reply.classList.contains("err")) say("", "calm"); });
+window.addEventListener("storage", (e) => { if (e.key === riddleKey) { Object.assign(mem, stored()); paintTries(); if (mem.n) showSolved(false); else lock(); } });
+input.addEventListener("input", () => { tab.w = input.value; keep(); if (reply.classList.contains("err")) say("", "calm"); });
 
 // Owner block: every solve, only for the page's owner (the server decides); values come from server code, read defensively.
-// The status line: below the list, after a failed Remove in its row (`at`).
-const ownerLine = $("owner-status");
-function ownerSay(text, at = $("owner-box")) { at.append(ownerLine); ownerLine.textContent = text; }
 // `keep` (from follow) says whether the rows shown stay.
 let ownerNext = null;
 async function showOwner(more, keep) {
-  if (more) $("owner-more").hidden = true;
   try {
     const docs = await solves.list({ all: true, limit: 50, order: "-createdAt", cursor: more ? ownerNext : null });
     if (keep && keep(docs)) return;
-    // A Remove is under way: its row stays.
-    if (!more && $("owner-list").querySelector(":disabled")) return;
-    const at = document.activeElement.dataset.id;
+    // The focused row keeps the focus; after Show more the first new row gets it.
+    const at = more ? docs[0]?.id : document.activeElement.dataset.id;
     if (!more) $("owner-list").replaceChildren();
     for (const d of docs) $("owner-list").append(ownerRow(d));
-    // The focused row keeps the focus.
     for (const rm of $("owner-list").querySelectorAll("button")) if (rm.dataset.id === at) rm.focus({ preventScroll: true });
     ownerNext = docs.next; $("owner-more").hidden = !docs.next;
-    ownerSay($("owner-list").children.length ? "" : "No solvers yet.");
+    ownerSay($("owner-list").children.length ? "" : "No solvers yet."); paint();
   } catch (e) {
-    if (!keep) ownerSay(plain(e)); $("owner-more").hidden = !ownerNext;
+    if (!keep) ownerSay(plain(e));
   }
 }
 function ownerRow(d) {
@@ -427,31 +440,38 @@ function ownerRow(d) {
   // A held Enter presses once.
   rm.onkeydown = (e) => !(e.repeat && e.key === "Enter");
   rm.addEventListener("click", async () => {
-    // The next row just slid under a double press.
+    // A double press, or the row just moved.
     if (performance.now() - gone < 500) return;
-    rm.disabled = true;
+    if (!("sure" in rm.dataset)) return ask(rm);
+    ask(rm, false); rm.disabled = true;
     try {
       await solves.removeById(d.id);
       ownerSay("Removed.");
       const next = li.nextElementSibling || li.previousElementSibling;
       li.remove(); gone = performance.now(); (next ? next.lastChild : ownerLine).focus();
-      // While `floor` holds an own solve the total lacks it: the shown number goes down by one.
-      if (floor) paint({ count: --floor }, true);
+      floor = 0;
+      if (n && n === mem.n) { mem.n = 0; keep(); lock(); } else paint();
       if (!live) await showCount();
     } catch (e) { rm.disabled = false; rm.focus(); ownerSay(plain(e), li); li.scrollIntoView({ block: "nearest" }); }
   });
   li.append(main, rm);
   return li;
 }
-$("owner-more").addEventListener("click", () => showOwner(true));
+$("owner-more").addEventListener("click", async ({ target }) => {
+  target.disabled = true; await showOwner(true); target.disabled = false;
+  if (document.activeElement === document.body) target.focus();
+});
 
 // Unlock stays disabled until bp.state() answers; the server code runs only on a press, never on load.
 async function start() {
-  paintTries();
-  if (mem.n) showSolved(false); else if (mem.h) say("", "calm");
-  if (!window.bp) return showNote(OFF);
-  const s = await bp.state();
-  if (!s) return bp.state.reason === "embedded" ? showNote("Open this page in its own tab to answer.", true) : showNote(OFF);
+  paintTries(); input.value = tab.w || "";
+  if (mem.n) showSolved(false); else say("Loading...", "calm");
+  // A short failure is asked once more. `never`: this copy cannot save at all, then the SDK answers without asking.
+  let never = window.bp, s = never && await bp.state();
+  if (never && !s) { setTimeout(() => { never = false; }); s = await bp.state(); }
+  if (!mem.n) say(s && tab.c ? NO_CODE : "", "calm");
+  if (!s) return window.bp && bp.state.reason === "embedded" ? showNote("Open this page in its own tab to answer.", true) : showNote(never ? "This copy does not check answers." : OFF);
+  if (tab.c) noPromise();
   solves = s.col("solves");
   if (solves.onStats) { solves.onStats({}, (st) => { paint(st); follow(); }); live = true; } else await showCount();
   btn.disabled = false;

@@ -69,7 +69,9 @@ State: `votes` private, choice: pizza/ramen/salad. Saving works only on a page p
 | `go(view)` | swaps `vote` (choices) and `res` (bars), moves the focus along |
 | submit of `#poll`, `#drop` | `votes.set("me", v)`, `votes.remove("me")`; `tabs` hands the vote to the visitor's other tabs |
 | `showNote()` | no saving here: hides the poll, says why |
-| `showOwner()`, `ownerRow()` | `#owner-box`: all votes, 50 at a time, Remove; `follow()` keeps them up to date with every reading of the totals, never under a resting mouse |
+| `showOwner()`, `ownerRow()` | `#owner-box`: all votes, 50 at a time, Remove; `follow()` keeps them up to date with every reading of the totals, never under a resting mouse or an open question |
+| `ask(button)` | the first press on Remove only asks "Sure?" for 4 seconds, the second one removes |
+| `keepPick()` | a pick that is not sent yet, in `sessionStorage`, for a reload |
 | second script | notice, error line `oops()`, marks `bump()` and `hold()`; knows nothing about votes, keep as is |
 
 Traps:

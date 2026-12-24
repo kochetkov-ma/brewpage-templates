@@ -61,6 +61,7 @@ State: `solves` shared, write author. Saving works only on a page published on B
 |---|---|---|
 | list `solves` | `s-<visitor id>`, one per visitor | `{ n, tries }`, n = place; only `lambda.js` writes, everybody may read |
 | `localStorage` | `riddle:<hash of the riddle text>` | `t` tries, `h` hint, `n` place, `a` answer, `b` solved before |
+| `sessionStorage` | the same | `w` typed and not sent, `c` no server code, for a reload of this tab |
 
 | Code | What it does |
 |---|---|
@@ -70,13 +71,15 @@ State: `solves` shared, write author. Saving works only on a page published on B
 | submit of `#guess-form` | the only call of `bp.lambda("guess")`, never on load |
 | `say(text, kind)` | the one line under the field: reply, error, "Checking..."; the hint stays below it |
 | `showSolved(anim)` | open lock; `anim` = key, confetti, focus on the result |
-| `paint(totals)` | "2 people cracked it" |
-| `showOwner()`, `ownerRow()` | `#owner-box`: all solves, 50 at a time, Remove; `follow()` keeps them up to date with every reading of the totals, never under a resting mouse |
+| `lock()` | closes it again after the author removed their own solve |
+| `paint(totals)` | "2 people cracked it"; the totals come up to 5 seconds late, so it is at least the own place (`floor`) that long after a reload; never lower than the author's list |
+| `showOwner()`, `ownerRow()` | `#owner-box`: all solves, 50 at a time, Remove; `follow()` keeps them up to date with every reading of the totals, never under a resting mouse or an open question |
+| `ask(button)` | the first press on Remove only asks "Sure?" for 4 seconds, the second one removes |
 
 Traps:
 - A new riddle = two places: `#riddle` in the page and `RIDDLE` in `lambda.js`. Never put the answer into the page, everybody can read its source.
 - Old solves outlive a new riddle, and their visitors get "You cracked it before": remove them in the author's block.
-- Without `lambda.js` the first Unlock gets a 404: the page says calmly that answers can't be checked, `noPromise()` hides the sentences about checking and saving, no try is counted.
+- Without `lambda.js` the first Unlock gets a 404: the page says calmly that answers can't be checked, `noPromise()` hides the sentences about checking and saving, no try is counted. After a reload of the tab it says so at once, one press asks the server again, and the first answer that works brings the sentences back.
 - Place = newest stored place + 1: removing the newest solve frees its number, removing an older one does not.
 
 <!-- gen:foot -->

@@ -11,14 +11,14 @@
   color-scheme: light;
   --bg: #f2f7f6; --card: #ffffff; --ink: #14302b; --muted: #4f6b65; --line: #9fc2b9;
   --accent: #0f7a66; --accent-ink: #ffffff; --bar: #bfe3da; --mine: #e3f4ef; --note: #6b4a00; --note-bg: #fff3d6;
-  --ok: #e8f6ec; --ok-ink: #1d5c33; --edit: #9a5800;
+  --ok: #e8f6ec; --ok-ink: #1d5c33;
 }
 @media (prefers-color-scheme: dark) {
   :root {
     color-scheme: dark;
     --bg: #0f1a18; --card: #15241f; --ink: #e3f1ed; --muted: #a3bdb6; --line: #3d5f56;
     --accent: #4fd1b3; --accent-ink: #062019; --bar: #1f4d42; --mine: #18332c; --note: #ffd58a; --note-bg: #33270f;
-    --ok: #16301f; --ok-ink: #9be0b0; --edit: #ffc266;
+    --ok: #16301f; --ok-ink: #9be0b0;
   }
 }
 * { box-sizing: border-box; }
@@ -97,17 +97,16 @@ button.ghost:not([disabled]):hover { background: color-mix(in srgb, var(--accent
 /* The line is reserved (count pill height) before the first totals arrive, so nothing below it moves. */
 .total { position: relative; justify-self: start; display: flex; align-items: center; gap: .4rem; min-height: calc(1.2rem + 2px); margin: .25rem 0 0; font-size: .85rem; color: var(--muted); }
 #sum { position: static; }
-/* +n / −n / "changed" float over a number and vanish, taking no layout space. */
-.fly { position: absolute; left: 50%; bottom: 100%; font-size: .75rem; font-weight: 700; line-height: 1.2; white-space: nowrap; pointer-events: none; color: var(--ok-ink); animation: fly .8s ease-out both; }
-.fly.down { top: 100%; bottom: auto; color: var(--muted); animation-name: sink; }
-.fly.edit { color: var(--edit); animation-duration: .9s; }
+/* +n / −n move beside the total in empty space and vanish, taking no layout space. */
+.fly { position: absolute; left: calc(100% + .5rem); bottom: 0; font-size: .75rem; font-weight: 700; line-height: 1.2; white-space: nowrap; pointer-events: none; color: var(--ok-ink); animation: fly .8s ease-out both; }
+.fly.down { color: var(--muted); animation-name: sink; }
 .fly::before { content: attr(data-t); }
-/* Above the total stands a button: its mark rises beside the line. */
-.total .fly { left: calc(100% + 1rem); top: auto; bottom: 0; }
-/* Inside a row the mark crosses the border: it brings its own ground. */
-.bar .fly { padding: 0 .3rem; border-radius: 999px; background: var(--card); }
-@keyframes fly { from { opacity: 0; transform: translate(-50%, .15rem); } 25% { opacity: 1; } to { opacity: 0; transform: translate(-50%, -.6rem); } }
-@keyframes sink { from { opacity: 0; transform: translate(-50%, 0); } 25% { opacity: 1; } to { opacity: 0; transform: translate(-50%, .6rem); } }
+/* In a row the mark takes the place of the number in its pill for a moment: it crosses nothing at any width. */
+.bar .fly { inset: 0; line-height: 1.2rem; animation: swap .9s both; }
+.bar .cnt:has(.fly) b { visibility: hidden; }
+@keyframes fly { from { opacity: 0; transform: translateY(.15rem); } 25% { opacity: 1; } to { opacity: 0; transform: translateY(-.6rem); } }
+@keyframes sink { from { opacity: 0; } 25% { opacity: 1; } to { opacity: 0; transform: translateY(.6rem); } }
+@keyframes swap { from, to { opacity: 0; } 20%, 80% { opacity: 1; } }
 /* Notice at the top of the page: slides in, leaves on its own; never takes layout space. */
 .toast { position: fixed; z-index: 9; top: .75rem; left: 50%; width: max-content; max-width: calc(100% - 2rem); margin: 0; padding: .45rem 1rem; border-radius: 12px; background: var(--ink); color: var(--bg); font-size: .9rem; font-weight: 600; text-align: center; box-shadow: 0 4px 16px rgba(0, 0, 0, .2); pointer-events: none; opacity: 0; transform: translate(-50%, calc(-100% - 1rem)); transition: transform .3s ease, opacity .3s ease; }
 .toast.show { opacity: 1; transform: translate(-50%, 0); }
@@ -129,6 +128,7 @@ footer p { margin: 0; }
 /* A failed Remove shows its reason in its own row. */
 #owner-list #owner-status { flex-basis: 100%; margin: 0; color: inherit; }
 #owner-box button { background: transparent; color: var(--ink); border: 1px solid var(--line); }
+#owner-list [data-sure] { background: var(--accent); color: var(--accent-ink); }
 #owner-more { margin-top: .75rem; }
 @media (prefers-reduced-motion: reduce) { form, .bar .fill, .bar .pct, .toast, .opt, .opt input, .emo, button { transition: none; } .fly { display: none; } .icon, .pick, .you .tick { animation: none; } button:not([disabled]):hover, .opt:active { transform: none; } }
 /* Inside a frame below 760 px (html.framed, set by the first script): the same parts, tighter; 40 px controls kept. */
@@ -182,7 +182,7 @@ footer p { margin: 0; }
     <div class="acts" id="acts-vote"><button id="vote" type="submit" disabled>Vote</button><button id="peek" class="ghost" type="button" disabled>View results</button></div>
     <div class="acts" id="acts-mine" hidden><button id="change" class="ghost" type="button">Change vote</button><button id="drop" class="ghost" type="button">Remove vote</button></div>
     <div class="acts" id="acts-peek" hidden><button id="back" class="ghost" type="button">Back to vote</button></div>
-    <p class="total" id="total"><span class="cnt" id="sum" hidden><b></b></span><span id="total-text"></span></p>
+    <p class="total" id="total"><span class="cnt" id="sum" hidden><b></b></span><span id="total-text">Loading...</span></p>
   </form>
 
   <section id="owner-box" aria-labelledby="owner-h" hidden>
@@ -255,7 +255,8 @@ function oops(text, at) { errLine.textContent = text; at.after(errLine); documen
 const $ = (id) => document.getElementById(id);
 const note = $("note"), status = $("status"), choice = $("poll").elements.choice;
 const NAMES = { pizza: "Pizza place", ramen: "Ramen bar", salad: "Salad corner" }, CHOICES = Object.keys(NAMES);
-let mine = null, last = null, drawn = null, view = "vote";
+// `view` is empty until the own vote is read.
+let mine = null, last = null, drawn = null, view = "";
 
 // Nobody can vote here: hide the poll and every word about saving, show why.
 function showNote(text, link) {
@@ -287,8 +288,8 @@ function paint(st, grow) {
   });
   if (was) bump($("sum"), sum - before);
   if (st) drawn = by;
-  $("sum").hidden = !last; $("sum").firstChild.textContent = last ? sum : "";
-  $("total-text").textContent = last ? (sum === 1 ? " vote" : " votes") + " so far" : "";
+  $("sum").hidden = !last || !view; $("sum").firstChild.textContent = last ? sum : "";
+  $("total-text").textContent = !view ? "Loading..." : !last ? "" : (sum === 1 ? " vote" : " votes") + " so far";
   $("vote").textContent = mine ? "Save my vote" : "Vote";
   $("peek").textContent = mine ? "Cancel" : "View results";
 }
@@ -306,9 +307,15 @@ $("change").addEventListener("click", () => { if (mine) choice.value = mine.choi
 const row = () => [...document.querySelectorAll("#poll .acts")].find((a) => !a.hidden);
 </script>
 <script>
-const OFF = "Voting is not available on this page.";
+const OFF = "Voting is not available right now. Reload the page or try again later.";
 const plain = (e) => (e && e.message) || "Something went wrong and this wasn't saved. Please try again.";
 let votes = null, live = false;
+
+// A pick that is not sent yet survives a reload of this tab; a blocked storage keeps none.
+const PICK = "pick:" + location.pathname;
+function keepPick(v) { try { if (v) sessionStorage.setItem(PICK, v); else sessionStorage.removeItem(PICK); } catch (e) { /* blocked */ } }
+try { choice.value = sessionStorage.getItem(PICK); } catch (e) { /* blocked */ }
+$("pick").addEventListener("change", () => keepPick(!mine && choice.value));
 
 // Tabs of one browser share the vote: a save or removal shows in the others at once.
 // They also read it once: the SDK counts the next change from the vote it knows.
@@ -321,12 +328,12 @@ tabs.onmessage = ({ data }) => {
 };
 
 // The author's list follows the others: each reading of the totals reads it too, while it is one page long and nothing is being saved.
-// It is redrawn only if it changed and no mouse rests on it; an answer older than the last Remove is dropped.
+// It is redrawn only if it changed, no question stands and no mouse rests on it; an answer older than the last Remove is dropped.
 let gone;
 const rowKey = (d) => d.id + d.updatedAt;
 function follow() {
   const list = $("owner-list"), was = gone;
-  const busy = () => gone !== was || $("owner-box").hidden || list.children.length > 50 || document.querySelector("button:disabled") || (matchMedia("(hover: hover)").matches && list.matches(":hover"));
+  const busy = () => gone !== was || $("owner-box").hidden || list.children.length > 50 || document.querySelector("button:disabled, [data-sure]") || (matchMedia("(hover: hover)").matches && list.matches(":hover"));
   const same = (docs) => docs.map(rowKey).join() === [...list.children].map((li) => li.dataset.key).join();
   // The rows move: the double-press guard starts again.
   if (!busy()) showOwner(false, (docs) => busy() || same(docs) || void (gone = performance.now()));
@@ -350,14 +357,13 @@ $("poll").addEventListener("submit", async (e) => {
   if (!v.choice) return oops("Pick one first.", row());
   $("vote").disabled = true; status.textContent = "Saving...";
   try {
-    await hold(votes.set("me", v).then(() => { mine = v; tabs.postMessage(v); go("res"); }), moved && $("res").querySelector('[data-k="' + v.choice + '"] .cnt'));
+    await hold(votes.set("me", v).then(() => { mine = v; keepPick(); tabs.postMessage(v); go("res"); }));
     status.textContent = moved ? "Vote changed to " + NAMES[v.choice] + "." : "Thanks! Your vote is counted.";
     await show();
-    if (!$("owner-box").hidden) await showOwner();
   } catch (err) {
     oops(plain(err), row());
   } finally {
-    $("vote").disabled = false;
+    $("vote").disabled = false; follow();
     if (view === "vote") $("vote").focus();
   }
 });
@@ -370,12 +376,11 @@ $("drop").addEventListener("click", async () => {
     $("poll").reset(); go("vote");
     status.textContent = "Your vote is removed.";
     await show();
-    if (!$("owner-box").hidden) await showOwner();
   } catch (err) {
     mine = was; go("res");
     oops(plain(err), row());
   } finally {
-    $("drop").disabled = false;
+    $("drop").disabled = false; follow();
   }
 });
 
@@ -386,22 +391,25 @@ function ownerSay(text, at = $("owner-box")) { at.append(ownerLine); ownerLine.t
 // `keep` (from follow) says whether the rows shown stay.
 let ownerNext = null;
 async function showOwner(more, keep) {
-  if (more) $("owner-more").hidden = true;
   try {
     const docs = await votes.list({ all: true, limit: 50, order: "-updatedAt", cursor: more ? ownerNext : null });
     if (keep && keep(docs)) return;
-    // A Remove is under way: its row stays.
-    if (!more && $("owner-list").querySelector(":disabled")) return;
-    const at = document.activeElement.dataset.id;
+    // The focused row keeps the focus; after Show more the first new row gets it.
+    const at = more ? docs[0]?.id : document.activeElement.dataset.id;
     if (!more) $("owner-list").replaceChildren();
     for (const d of docs) $("owner-list").append(ownerRow(d));
-    // The focused row keeps the focus.
     for (const rm of $("owner-list").querySelectorAll("button")) if (rm.dataset.id === at) rm.focus({ preventScroll: true });
     ownerNext = docs.next; $("owner-more").hidden = !docs.next;
     ownerSay($("owner-list").children.length ? "" : "No votes yet.");
   } catch (e) {
-    if (!keep) ownerSay(plain(e)); $("owner-more").hidden = !ownerNext;
+    if (!keep) ownerSay(plain(e));
   }
+}
+// Remove asks first: a slip or a row that moved takes nothing away. The question goes after 4 seconds.
+function ask(b, sure = true) {
+  clearTimeout(b.wait); b.style.minWidth = b.offsetWidth + "px";
+  b.toggleAttribute("data-sure", sure); b.textContent = sure ? "Sure?" : "Remove";
+  if (sure) { gone = performance.now(); b.wait = setTimeout(ask, 4000, b, false); }
 }
 function ownerRow(d) {
   const v = d.value || {}, li = document.createElement("li"), main = document.createElement("span"), meta = document.createElement("small"), rm = document.createElement("button");
@@ -411,9 +419,10 @@ function ownerRow(d) {
   // A held Enter presses once.
   rm.onkeydown = (e) => !(e.repeat && e.key === "Enter");
   rm.addEventListener("click", async () => {
-    // The next row just slid under a double press.
+    // A double press, or the row just moved.
     if (performance.now() - gone < 500) return;
-    rm.disabled = true;
+    if (!("sure" in rm.dataset)) return ask(rm);
+    ask(rm, false); rm.disabled = true;
     try {
       await votes.removeById(d.id);
       ownerSay("Removed." + (live ? "" : " Totals update within half a minute."));
@@ -425,17 +434,22 @@ function ownerRow(d) {
   li.append(main, rm);
   return li;
 }
-$("owner-more").addEventListener("click", () => showOwner(true));
+$("owner-more").addEventListener("click", async ({ target }) => {
+  target.disabled = true; await showOwner(true); target.disabled = false;
+  if (document.activeElement === document.body) target.focus();
+});
 
 // Vote stays disabled until bp.state() answers. onStats repaints after an own save, then with the server's numbers.
 async function start() {
   if (!window.bp) return showNote(OFF);
-  const s = await bp.state();
-  if (!s) return bp.state.reason === "embedded" ? showNote("Open this page in its own tab to vote.", true) : showNote(OFF);
+  // A short failure is asked once more. `never`: this copy cannot save at all, then the SDK answers without asking.
+  let s = await bp.state(), never = true;
+  if (!s) { setTimeout(() => { never = false; }); s = await bp.state(); }
+  if (!s) return bp.state.reason === "embedded" ? showNote("Open this page in its own tab to vote.", true) : showNote(never ? "This copy does not collect votes." : OFF);
   votes = s.col("votes");
   if (votes.onStats) { votes.onStats({ countBy: "choice" }, (st) => { paint(st); follow(); }); live = true; }
   await show();
-  if (mine) { view = "res"; paint(undefined, true); }
+  view = mine ? "res" : view || "vote"; paint(undefined, !!mine);
   $("vote").disabled = false;
   if (s.onRole) s.onRole((r) => { const own = r === "owner"; $("owner-strip").hidden = $("owner-box").hidden = !own; if (own) showOwner(); });
 }

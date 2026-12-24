@@ -10,13 +10,13 @@
 :root {
   color-scheme: light;
   --bg: #fbf6ef; --card: #ffffff; --ink: #2a2118; --muted: #6e6153; --line: #c9b49c;
-  --accent: #b4481f; --accent-ink: #ffffff; --ring: #f3c9a8; --ok: #e9f5ea; --ok-ink: #24572a; --note: #6b4a00; --note-bg: #fff3d6; --edit: #9a5800;
+  --accent: #b4481f; --accent-ink: #ffffff; --ring: #f3c9a8; --ok: #e9f5ea; --ok-ink: #24572a; --note: #6b4a00; --note-bg: #fff3d6;
 }
 @media (prefers-color-scheme: dark) {
   :root {
     color-scheme: dark;
     --bg: #16110c; --card: #211a13; --ink: #f4ebe1; --muted: #c2b19f; --line: #5a4836;
-    --accent: #f28c5c; --accent-ink: #1d120b; --ring: #5a3a26; --ok: #18301b; --ok-ink: #a6dcab; --note: #ffd58a; --note-bg: #33270f; --edit: #ffc266;
+    --accent: #f28c5c; --accent-ink: #1d120b; --ring: #5a3a26; --ok: #18301b; --ok-ink: #a6dcab; --note: #ffd58a; --note-bg: #33270f;
   }
 }
 * { box-sizing: border-box; }
@@ -28,7 +28,7 @@ main { max-width: 480px; margin: 0 auto; padding: 2.5rem 1.25rem 3rem; text-alig
 .portrait { display: block; width: 19rem; max-width: 100%; height: 5.55rem; margin: 0 auto; overflow: visible; }
 h1 { margin: .75rem 0 .15rem; font: 700 1.9rem/1.2 "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; letter-spacing: -.01em; }
 .bio { margin: 0 0 .75rem; color: var(--muted); }
-.about { margin: 0 0 1.5rem; text-wrap: pretty; }
+.about { margin: 0 0 1.5rem; text-wrap: balance; }
 ul { list-style: none; margin: 0; padding: 0; display: grid; gap: .65rem; }
 a.btn { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: .85rem; padding: .6rem .9rem .6rem .7rem; border: 1px solid var(--line); border-radius: 14px; background: var(--card); color: var(--ink); font-weight: 650; line-height: 1.35; text-align: left; text-decoration: none; transition: border-color .2s, box-shadow .2s, transform .2s; }
 a.btn small { display: block; font-size: .85rem; font-weight: 400; color: var(--muted); }
@@ -39,31 +39,32 @@ a.btn:hover { border-color: var(--accent); box-shadow: 0 8px 18px -14px var(--ac
 a.btn:hover .ico { transform: rotate(-5deg) scale(1.06); }
 a.btn:hover .go { color: var(--accent); transform: translate(2px, -2px); }
 a.btn:active { transform: scale(.985); background: color-mix(in srgb, var(--accent) 7%, var(--card)); }
+/* Very narrow: the count takes less room, so the title beside it keeps one line; a long count goes below it. */
+@media (max-width: 359.98px) { .news { white-space: nowrap; } .news-head { flex-wrap: wrap; gap: .25rem; } .cnt { padding: 0 .3rem; font-size: .7rem; } }
 /* Narrow: the arrow gives its room to the text, so each link keeps one line of it. */
 @media (max-width: 479.98px) { .go { display: none; } a.btn { grid-template-columns: auto 1fr; gap: .7rem; padding-right: .5rem; } }
 a:focus-visible, input:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-.news-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .25rem .5rem; margin: 2rem 0 .25rem; }
+.news-head { display: flex; align-items: center; justify-content: center; gap: .5rem; margin: 2rem 0 .25rem; }
 .news { margin: 0; font-weight: 700; }
 .news-lead { margin: 0 0 .75rem; color: var(--muted); font-size: .95rem; }
 form { display: flex; flex-wrap: wrap; gap: .5rem; padding: .75rem; border: 1px solid var(--line); border-radius: 14px; background: var(--card); text-align: left; transition: background-color .4s, border-color .4s; }
 form.in { background: var(--ok); border-color: var(--ok-ink); border-color: color-mix(in srgb, var(--ok-ink) 45%, var(--line)); }
 form.in input { background: var(--card); }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-input { flex: 1 1 12rem; min-width: 0; min-height: 40px; font: inherit; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: .5rem .7rem; }
+input { flex: 1 1 12rem; min-width: 0; min-height: 40px; font: inherit; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: .4rem .7rem; }
 input::placeholder { color: var(--muted); opacity: 1; }
 button { flex: none; min-height: 40px; font: inherit; font-weight: 600; border: 0; border-radius: 10px; padding: .3rem 1.1rem; background: var(--accent); color: var(--accent-ink); cursor: pointer; }
 button[disabled] { opacity: .6; cursor: progress; }
 button.ghost { background: transparent; color: var(--ink); border: 1px solid var(--line); padding: .3rem .9rem; }
+#send.ghost { padding-inline: calc(1.1rem - 1px); }
 .hint { flex: 1 1 100%; margin: 0; font-size: .85rem; color: var(--muted); }
-/* Subscriber count: a pill; +n / −n / "changed" float over it and vanish, taking no layout space. */
-.cnt { position: relative; padding: 0 .55rem; border: 1px solid var(--line); border-radius: 999px; background: var(--card); color: var(--muted); font-size: .8rem; font-weight: 700; line-height: 1.6; font-variant-numeric: tabular-nums; }
+/* Subscriber count: a pill; +n / −n rise in the empty space beside it and vanish, taking no layout space. */
+.cnt { position: relative; flex: none; padding: 0 .55rem; border: 1px solid var(--line); border-radius: 999px; background: var(--card); color: var(--muted); font-size: .8rem; font-weight: 700; line-height: 1.6; font-variant-numeric: tabular-nums; }
 .cnt.mine { background: var(--ok); border-color: var(--ok-ink); color: var(--ok-ink); }
-.fly { position: absolute; left: 50%; bottom: 100%; font-size: .75rem; font-weight: 700; line-height: 1.2; white-space: nowrap; pointer-events: none; color: var(--ok-ink); animation: fly .8s ease-out both; }
-.fly.down { top: 100%; bottom: auto; color: var(--muted); animation-name: sink; }
-.fly.edit { color: var(--edit); animation-duration: .9s; }
+.fly { position: absolute; left: calc(100% + .35rem); bottom: 0; font-size: .75rem; font-weight: 700; line-height: 1.2; white-space: nowrap; pointer-events: none; color: var(--ok-ink); animation: fly .8s ease-out both; }
+.fly.down { color: var(--muted); }
 .fly::before { content: attr(data-t); }
-@keyframes fly { from { opacity: 0; transform: translate(-50%, .15rem); } 25% { opacity: 1; } to { opacity: 0; transform: translate(-50%, -.6rem); } }
-@keyframes sink { from { opacity: 0; transform: translate(-50%, 0); } 25% { opacity: 1; } to { opacity: 0; transform: translate(-50%, .6rem); } }
+@keyframes fly { from { opacity: 0; transform: translateY(.15rem); } 25% { opacity: 1; } to { opacity: 0; transform: translateY(-.6rem); } }
 .mine-row { flex: 1 1 100%; display: flex; align-items: center; gap: .5rem; color: var(--ok-ink); font-size: .9rem; }
 .mine-row p { flex: 1; min-width: 0; margin: 0; overflow-wrap: anywhere; }
 .tick { flex: none; display: grid; place-items: center; width: 1.25rem; height: 1.25rem; border-radius: 50%; background: var(--ok-ink); color: var(--ok); }
@@ -73,7 +74,9 @@ button.ghost { background: transparent; color: var(--ink); border: 1px solid var
 .toast.show { opacity: 1; transform: translate(-50%, 0); }
 /* An error also stays in flow right after the control that failed (here a row of its own), until the next input or notice. */
 .err { display: block; flex: 1 1 100%; margin: .25rem 0 0; padding: .4rem .75rem; border-radius: 10px; background: var(--note-bg); color: var(--note); font-size: .9rem; font-weight: 600; overflow-wrap: anywhere; }
-.status { min-height: 1.5rem; margin: .5rem 0 0; font-size: .9rem; color: var(--muted); }
+.status { margin: .75rem 0 0; font-size: .9rem; color: var(--muted); }
+.status:empty { margin: 0; }
+.status:focus { outline: none; }
 /* On load the sprigs draw themselves; joining stamps the tick. */
 @media (prefers-reduced-motion: no-preference) {
   .stem { stroke-dasharray: 1; animation: draw .6s ease-out both; }
@@ -91,20 +94,20 @@ button.ghost { background: transparent; color: var(--ink); border: 1px solid var
 #owner-box h2 { font-size: 1.1rem; margin: .5rem 0 .75rem; display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .5rem; }
 #owner-box h2 small { font-weight: 400; color: var(--muted); font-size: .85rem; }
 #owner-list { gap: .5rem; }
-#owner-list li { display: flex; align-items: center; gap: .75rem; padding: .5rem .5rem .5rem 1rem; background: var(--card); border: 1px solid var(--line); border-radius: 12px; overflow-wrap: anywhere; }
-#owner-list li > span { flex: 1; min-width: 0; }
+#owner-list li { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem .75rem; padding: .5rem .5rem .5rem .75rem; font-size: .95rem; background: var(--card); border: 1px solid var(--line); border-radius: 12px; overflow-wrap: anywhere; }
+#owner-list li > span { flex: 1 1 9rem; min-width: 0; }
 #owner-list small { display: block; font-size: .8rem; color: var(--muted); }
+/* A failed Remove shows its reason in its own row. */
+#owner-list #owner-status { flex-basis: 100%; margin: 0; color: inherit; }
 #owner-box button { min-height: 36px; background: transparent; color: var(--ink); border: 1px solid var(--line); margin: .75rem .5rem 0 0; }
-#owner-list button { margin: 0; }
-footer { margin-top: 2.5rem; font-size: .85rem; color: var(--muted); }
+#owner-list button { margin: 0; padding-inline: .8rem; }
+#owner-list [data-sure], #drop[data-sure] { background: var(--accent); color: var(--accent-ink); }
+footer { margin-top: 2.5rem; font-size: .75rem; line-height: 1.4; color: var(--muted); }
 footer p { margin: 0; }
-/* 44 px tap target from inline padding: it never changes the line height. */
-footer a { color: inherit; padding-block: calc((44px - 1em) / 2); }
 /* Wide windows: who on the left, where to go on the right. */
 @media (min-width: 860px) {
   main { display: grid; grid-template-columns: 21rem minmax(0, 1fr); column-gap: 4rem; max-width: 62rem; text-align: left; }
   #owner-strip, #owner-box, footer { grid-column: 1 / -1; }
-  .me { position: sticky; top: 3rem; align-self: start; }
   .portrait { width: 25rem; max-width: none; height: 7.57rem; margin-left: -8.75rem; }
   .left { display: none; }
   h1 { margin-top: 1.25rem; font-size: 2.6rem; }
@@ -124,18 +127,17 @@ footer a { color: inherit; padding-block: calc((44px - 1em) / 2); }
   :where(.framed) .ico { width: 38px; height: 38px; }
   :where(.framed) .news-head { margin-top: 1rem; }
   :where(.framed) .news-lead { margin-bottom: .5rem; font-size: .9rem; }
-  :where(.framed) main > footer { margin-top: .75rem; font-size: .8rem; line-height: 1.45; }
-  :where(.framed) footer p { display: inline; }
+  :where(.framed) footer { margin-top: .75rem; }
 }
 /* Author view (role owner): the strip on top and the owner block are marked; visitors never get them. */
-#owner-strip { margin: 0 0 1.25rem; padding: .6rem .9rem; border-radius: 10px; background: var(--accent); color: var(--accent-ink); font-size: .9rem; text-align: left; }
+#owner-strip { margin: 0 0 1.25rem; padding: .6rem .9rem; border-radius: 10px; background: var(--accent); color: var(--accent-ink); font-size: .9rem; text-align: left; text-wrap: balance; }
 #owner-box { margin-top: 2rem; padding: 0 1rem 1rem; border: 2px solid var(--accent); border-radius: 14px; background: var(--card); background: color-mix(in srgb, var(--accent) 7%, var(--card)); text-align: left; }
 #owner-box .only-you { display: inline-block; margin: 1rem 0 0; padding: .15rem .6rem; border-radius: 999px; background: var(--accent); color: var(--accent-ink); font-size: .75rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
 </style>
 </head>
 <body>
 <main>
-  <p id="owner-strip" hidden><b>Author view:</b> you see everything visitors saved. Visitors never see the highlighted part.</p>
+  <p id="owner-strip" hidden><b>Author view:</b> you also see the highlighted part below. Visitors never see it.</p>
   <svg class="map" viewBox="0 0 1200 384" preserveAspectRatio="xMidYMin slice" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.5"><path d="M170 60c60-40 160-20 190 40s-10 130-90 140-170-30-170-90 30-64 70-90zM196 82c44-28 116-14 138 28s-8 94-66 102-124-22-124-66 22-44 52-64zM224 104c28-18 72-8 86 18s-4 60-42 64-78-14-78-42 14-28 34-40z"/><path d="M850 30c80-40 210-10 240 60s-30 170-130 180-210-40-206-120 40-94 96-120zM878 62c58-28 150-8 172 44s-22 122-94 130-150-30-148-86 30-68 70-88zM910 96c38-18 92-4 106 28s-14 74-58 78-92-18-90-52 18-42 42-54z"/><path d="M0 300c160-50 300 40 470 0s260-60 420-10 220 20 310-10M0 330c160-50 300 40 470 0s260-60 420-10 220 20 310-10M420 0c40 60-20 110 30 170s60 60 36 125M740 0c-30 50 20 90-10 150s-60 70-46 111"/></g><path d="M250 22c90 34 160-20 260-4s190 26 420-6" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-dasharray="7 8"/><path d="M940 6l13 13m0-13l-13 13" fill="none" stroke="var(--accent)" stroke-width="4" stroke-linecap="round"/></svg>
   <header class="me">
     <svg class="portrait" viewBox="0 0 304 92" aria-hidden="true">
@@ -171,32 +173,44 @@ footer a { color: inherit; padding-block: calc((44px - 1em) / 2); }
 
     <section id="news-box" aria-labelledby="news-h">
       <div class="news-head"><p class="news" id="news-h">Monthly newsletter</p><span class="cnt" id="subs" hidden></span></div>
-      <p class="news-lead">New prints and sketches, once a month.</p>
+      <p class="news-lead" id="lead">New prints and sketches, once a month.</p>
       <p class="note" id="note" hidden></p>
       <p class="toast" id="status" role="status" aria-live="polite"></p>
       <form id="join">
         <label class="sr" for="email">Your email</label>
-        <input id="email" type="email" maxlength="120" autocomplete="email" placeholder="Your email" required>
+        <input id="email" type="email" autocomplete="email" placeholder="Your email" required>
         <button id="send" type="submit" disabled>Join</button>
-        <p class="hint" id="hint">The page's author sees your email.</p>
-        <div class="mine-row" id="mine" hidden><span class="tick" aria-hidden="true"></span><p id="done"></p><button id="drop" class="ghost" type="button" aria-label="Remove my email from the list">Leave</button></div>
+        <p class="hint" id="hint">This page's author sees your email.</p>
+        <div class="mine-row" id="mine" hidden><span class="tick" aria-hidden="true"></span><p id="done"></p><button id="drop" class="ghost" type="button" aria-label="Leave the list" data-label="Leave the list" data-text="Leave">Leave</button></div>
       </form>
     </section>
   </div>
 
   <section id="owner-box" aria-labelledby="owner-h" hidden>
     <p class="only-you">Only you</p>
-    <h2 id="owner-h">Subscribers <small>Only you, the page's owner, see this.</small></h2>
+    <h2 id="owner-h">Subscribers <small>Only you, this page's author, see this.</small></h2>
     <ul id="owner-list"></ul>
     <button id="owner-copy" type="button">Copy emails</button>
     <button id="owner-more" type="button" hidden>Show more</button>
-    <p class="status" id="owner-status" role="status" aria-live="polite"></p>
+    <p class="status" id="owner-status" role="status" aria-live="polite" tabindex="-1"></p>
   </section>
 
   <footer>
     <p id="privacy">What you enter is saved on BrewPage and can be read by this page's author.</p>
-    <p>Made with a BrewPage template. Make your own: <a href="https://brewpage.app/templates" target="_blank" rel="noopener">brewpage.app/templates</a></p>
-  </footer>
+<!-- gen:links -->
+<style>
+#bp-links { margin: 0 -.3rem; font-size: .75rem; }
+#bp-links a { display: inline-flex; align-items: center; gap: .4em; min-height: 24px; margin-inline: .3rem; padding: 0; vertical-align: top; color: inherit; }
+#bp-links svg { width: 1.2em; height: 1.2em; fill: currentColor; }
+</style>
+<nav id="bp-links" aria-label="About this template">
+<a href="https://brewpage.app/templates/link-page" target="_blank" rel="noopener">BrewPage template: Link page on your domain</a>
+<a href="https://brewpage.app/templates/booking" target="_blank" rel="noopener">Book a time</a> <a href="https://brewpage.app/templates/blog-post" target="_blank" rel="noopener">Blog post</a> <a href="https://brewpage.app/templates" target="_blank" rel="noopener">All templates</a>
+<a href="https://github.com/kochetkov-ma/brewpage-templates/tree/main/templates/link-page" target="_blank" rel="noopener nofollow"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .5C5.73.5.66 5.58.66 11.84c0 4.95 3.21 9.15 7.67 10.63.56.1.77-.24.77-.54 0-.27-.01-.97-.02-1.9-3.12.68-3.78-1.5-3.78-1.5-.51-1.3-1.25-1.65-1.25-1.65-1.02-.7.08-.68.08-.68 1.13.08 1.72 1.16 1.72 1.16 1 1.72 2.63 1.22 3.28.94.1-.73.39-1.22.71-1.5-2.49-.28-5.11-1.25-5.11-5.54 0-1.22.44-2.22 1.15-3.01-.12-.28-.5-1.42.11-2.96 0 0 .94-.3 3.08 1.15.89-.25 1.85-.37 2.8-.38.95.01 1.91.13 2.8.38 2.14-1.45 3.08-1.15 3.08-1.15.61 1.54.22 2.68.11 2.96.71.79 1.15 1.79 1.15 3.01 0 4.3-2.62 5.25-5.12 5.53.4.35.76 1.02.76 2.07 0 1.49-.01 2.7-.01 3.07 0 .3.2.65.78.54 4.45-1.49 7.66-5.69 7.66-10.63C23.34 5.58 18.26.5 12 .5z"/></svg>Code on GitHub</a>
+<a href="https://github.com/kochetkov-ma/brewpage-templates/tree/main/templates/link-page#make-it-with-yasna" target="_blank" rel="noopener nofollow">Make one with a Yasna prompt</a> <a href="https://yasna.bot/en/" target="_blank" rel="noopener nofollow">Yasna, a personal cloud AI agent</a>
+</nav>
+<!-- /gen:links -->
+</footer>
 </main>
 
 <script type="application/json" id="bp-template-state">{"collections":{"subscribers":{"mode":"private"}}}</script>
@@ -240,29 +254,14 @@ function oops(text, at) { errLine.textContent = text; at.after(errLine); documen
 </script>
 <script>
 const $ = (id) => document.getElementById(id);
-const status = $("status");
-const OFF = "Saving is not available on this page right now.";
-const plain = (e) => (e && e.message) || "Something went wrong and this wasn't saved. Please try again.";
-let subs = null, mine = null, last = null, live = false;
+let mine = null;
 
-// Nothing is saved here: the links stay, the sign-up and the saving line go, the note says why.
+// Nobody can join here: the links stay, the sign-up and every word about it go, the note says why.
 function showNote(text, link) {
-  $("join").hidden = true; $("privacy").hidden = true;
+  $("join").hidden = $("lead").hidden = $("privacy").hidden = true;
   $("note").textContent = text;
   if (link) { const a = document.createElement("a"); a.href = location.href; a.target = "_blank"; a.rel = "noopener"; a.textContent = "Open it"; $("note").append(" ", a); }
   $("note").hidden = false;
-}
-
-// How many joined, from every visitor (a count only, never an address); moves when anyone joins or leaves.
-function paint(st) {
-  const n = (st && st.count) || 0, c = $("subs");
-  c.textContent = n ? n + (n === 1 ? " subscriber" : " subscribers") : "Be the first to join"; c.hidden = false;
-  if (last !== null) bump(c, n - last);
-  last = n;
-}
-
-async function showCount() {
-  try { paint(await subs.stats()); } catch (e) { /* the count stays as it was */ }
 }
 
 // One address per visitor under the fixed key "me"; joining again replaces it. Joined: the form turns green and says so.
@@ -270,97 +269,172 @@ function showMine(v) {
   mine = v && typeof v.email === "string" ? v : null;
   $("join").classList.toggle("in", !!mine); $("subs").classList.toggle("mine", !!mine);
   $("mine").hidden = !mine; $("hint").hidden = !!mine;
-  $("send").textContent = mine ? "Update" : "Join";
+  $("send").textContent = mine ? "Update" : "Join"; quiet();
   if (!mine) return;
-  $("done").replaceChildren(bp.text("You're on the list: " + v.email + ". Send another address to change it."));
-  // The field gets back only an address it accepts; anything else leaves it empty for a fresh one.
-  const em = $("email"); em.value = v.email; if (!em.checkValidity()) em.value = "";
+  $("done").replaceChildren(bp.text("You're on the list: " + v.email + ". Use Update to change it."));
+  // An empty field gets back the address, if it accepts it; what the visitor types meanwhile stays.
+  const em = $("email"); if (!em.value) { em.value = v.email; if (!em.checkValidity()) em.value = ""; }
+  if (em.value === v.email) keepTyped();
+  quiet();
+}
+// Update is loud only while the field holds another address than the saved one.
+function quiet() { $("send").classList.toggle("ghost", !!mine && $("email").value === mine.email); }
+
+// An address that is not sent yet survives a reload of this tab; a blocked storage keeps none.
+const TYPED = "email:" + location.pathname;
+function keepTyped(v) { try { if (v) sessionStorage.setItem(TYPED, v); else sessionStorage.removeItem(TYPED); } catch (e) { /* blocked */ } }
+try { $("email").value = sessionStorage.getItem(TYPED); } catch (e) { /* blocked */ }
+$("email").addEventListener("input", (e) => { keepTyped(e.target.value); quiet(); });
+// Remove and Leave ask first: a slip or a row that moved takes nothing away. The question goes after 4 seconds.
+function ask(b, sure = true) {
+  clearTimeout(b.wait); b.style.minWidth = b.offsetWidth + "px";
+  b.toggleAttribute("data-sure", sure); b.textContent = sure ? "Sure?" : b.dataset.text || "Remove"; b.setAttribute("aria-label", (sure ? "Sure? " : "") + b.dataset.label);
+  if (sure) { gone = b.asked = performance.now(); b.wait = setTimeout(ask, 4000, b, false); }
+}
+</script>
+<script>
+const status = $("status");
+const OFF = "Joining is not available right now. Reload the page or try again later.";
+const plain = (e) => (e && e.message) || "Something went wrong and this wasn't saved. Please try again.";
+let subs = null, last = null, live = false;
+
+// How many joined, from every visitor (a count only, never an address); moves when anyone joins or leaves.
+function paint(st) {
+  const n = (st && st.count) || 0, c = $("subs"), d = last === null ? 0 : n - last;
+  c.textContent = n ? n + (n === 1 ? " subscriber" : " subscribers") : "Be the first to join"; c.hidden = false;
+  last = n;
+  bump(c, d);
+  follow();
+}
+
+async function showCount() {
+  try { paint(await subs.stats()); } catch (e) { /* the count stays as it was */ }
+}
+
+async function showOwn() {
+  try { showMine(await subs.get("me")); } catch (e) { oops(plain(e), $("send")); }
 }
 
 $("join").addEventListener("submit", async (e) => {
   e.preventDefault();
   if (!subs) return;
-  const email = $("email").value.trim();
-  if (!email) return oops("Add your email first.", $("send"));
+  // The browser trims and checks the address; the focus goes back where it was, on Update or in the field.
+  const email = $("email").value, at = document.activeElement;
   $("send").disabled = true; status.textContent = "Saving...";
   try {
-    await hold(subs.set("me", { email }), !!mine && mine.email !== email && $("subs"));
-    status.textContent = "Thanks! You're on the list.";
+    // Another tab may have changed it since.
+    const was = mine && await subs.get("me");
+    await hold(subs.set("me", { email }));
+    status.textContent = !was ? "Thanks! You're on the list." : was.email === email ? "Nothing changed." : "Your address is saved.";
     showMine({ email });
-    if (!live) await showCount();
-    if (!$("owner-box").hidden) await showOwner();
   } catch (err) {
     oops(plain(err), $("send"));
-  } finally {
-    $("send").disabled = false;
   }
+  $("send").disabled = false; at.focus();
+  if (!live) await showCount();
+  follow();
 });
 
-$("drop").addEventListener("click", async () => {
-  if (!subs) return;
+$("drop").onkeydown = (e) => !(e.repeat && e.key === "Enter");
+$("drop").addEventListener("click", async ({ target }) => {
+  if (performance.now() - target.asked < 500) return;
+  if (!("sure" in target.dataset)) return ask(target);
+  ask(target, false);
+  const typed = $("email").value;
   $("drop").disabled = $("send").disabled = true; status.textContent = "Removing...";
   try {
     await subs.remove("me");
     status.textContent = "You're off the list.";
-    showMine(null);
-    if (!live) await showCount();
-    if (!$("owner-box").hidden) await showOwner();
+    showMine(null); if ($("email").value === typed) { $("join").reset(); keepTyped(); }
   } catch (err) {
     oops(plain(err), $("mine"));
-  } finally {
-    $("drop").disabled = $("send").disabled = false;
   }
+  $("drop").disabled = $("send").disabled = false;
+  // Leave is gone with its row; the field is empty, so an Enter still held on Join does not join again.
+  (mine ? $("drop") : $("send")).focus();
+  if (!live) await showCount();
+  follow();
 });
 
 // Owner block: every address, only for the page's owner (the server decides); text only, never markup.
+// The status line: below the list, after a failed Remove in its row (`at`).
+const ownerLine = $("owner-status");
+function ownerSay(text, at = $("owner-box")) { at.append(ownerLine); ownerLine.textContent = text; }
+// The author's list follows the others: each reading of the totals reads it too, while it is one page long and nothing is being saved.
+// It is redrawn only if it changed, no question stands and no mouse rests on it; an answer older than the last Remove is dropped.
+let gone;
+const rowKey = (d) => d.id + d.updatedAt;
+function follow() {
+  const list = $("owner-list"), was = gone;
+  const busy = () => gone !== was || $("owner-box").hidden || list.children.length > 50 || document.querySelector("button:disabled, [data-sure]") || (matchMedia("(hover: hover)").matches && list.matches(":hover"));
+  const same = (docs) => docs.map(rowKey).join() === [...list.children].map((li) => li.dataset.key).join();
+  // The rows move: the double-press guard starts again.
+  if (!busy()) showOwner(false, (docs) => busy() || same(docs) || void (gone = performance.now()));
+}
+// `keep` (from follow) says whether the rows shown stay.
 let ownerNext = null;
-async function showOwner(more) {
-  $("owner-more").hidden = true;
+async function showOwner(more, keep) {
   try {
     const docs = await subs.list({ all: true, limit: 50, order: "-updatedAt", cursor: more ? ownerNext : null });
+    if (keep && keep(docs)) return;
+    // The focused row keeps the focus; after Show more the first new row gets it.
+    const at = more ? docs[0]?.id : document.activeElement.dataset.id;
     if (!more) $("owner-list").replaceChildren();
     for (const d of docs) $("owner-list").append(ownerRow(d));
+    for (const rm of $("owner-list").querySelectorAll("button")) if (rm.dataset.id === at) rm.focus({ preventScroll: true });
     ownerNext = docs.next; $("owner-more").hidden = !docs.next;
-    $("owner-status").textContent = $("owner-list").children.length ? "" : "No subscribers yet.";
+    ownerSay($("owner-list").children.length ? "" : "No subscribers yet.");
   } catch (e) {
-    $("owner-status").textContent = plain(e); $("owner-more").hidden = !ownerNext;
+    if (!keep) ownerSay(plain(e));
   }
 }
 function ownerRow(d) {
   const v = d.value || {}, li = document.createElement("li"), main = document.createElement("span"), meta = document.createElement("small"), rm = document.createElement("button");
-  li.dataset.email = typeof v.email === "string" ? v.email : "";
+  // Copy emails takes one address per entry, never a text that holds several.
+  li.dataset.email = /^[^\s,;@]+@[^\s,;@]+$/.test(v.email) ? v.email : "";
   meta.textContent = new Date(d.updatedAt).toLocaleString([], { dateStyle: "medium", timeStyle: "short" });
   main.append(bp.text(v.email), meta);
-  rm.type = "button"; rm.textContent = "Remove";
+  rm.type = "button"; rm.dataset.id = d.id; li.dataset.key = rowKey(d); rm.dataset.label = "Remove " + li.dataset.email; ask(rm, false);
+  // A held Enter presses once.
+  rm.onkeydown = (e) => !(e.repeat && e.key === "Enter");
   rm.addEventListener("click", async () => {
-    rm.disabled = true;
-    try { await subs.removeById(d.id); li.remove(); $("owner-status").textContent = "Removed."; showMine(await subs.get("me")); if (!live) await showCount(); }
-    catch (e) { rm.disabled = false; $("owner-status").textContent = plain(e); }
+    // A double press, or the row just moved.
+    if (performance.now() - gone < 500) return;
+    if (!("sure" in rm.dataset)) return ask(rm);
+    ask(rm, false); rm.disabled = true;
+    try {
+      await subs.removeById(d.id);
+      ownerSay("Removed.");
+      const next = li.nextElementSibling || li.previousElementSibling;
+      li.remove(); gone = performance.now(); (next ? next.lastChild : ownerLine).focus();
+      await showOwn(); if (!live) await showCount();
+    } catch (e) { rm.disabled = false; rm.focus(); ownerSay(plain(e), li); li.scrollIntoView({ block: "nearest" }); }
   });
   li.append(main, rm);
   return li;
 }
-$("owner-more").addEventListener("click", () => showOwner(true));
+$("owner-more").addEventListener("click", async ({ target }) => {
+  target.disabled = true; await showOwner(true); target.disabled = false;
+  if (document.activeElement === document.body) target.focus();
+});
 $("owner-copy").addEventListener("click", async () => {
   const emails = [...$("owner-list").children].map((li) => li.dataset.email).filter(Boolean);
-  if (!emails.length) { $("owner-status").textContent = "No emails to copy yet."; return; }
-  try { await navigator.clipboard.writeText(emails.join("\n")); $("owner-status").textContent = "Copied " + emails.length + (emails.length === 1 ? " email." : " emails."); }
-  catch (e) { $("owner-status").textContent = "Copying didn't work in this browser."; }
+  if (!emails.length) return ownerSay("No emails to copy yet.");
+  try { await navigator.clipboard.writeText(emails.join("\n")); ownerSay("Copied " + emails.length + (emails.length === 1 ? " email." : " emails.") + ($("owner-more").hidden ? "" : " Press Show more first to copy all.")); }
+  catch (e) { ownerSay("Copying didn't work in this browser. Select the emails in the list above."); }
 });
 
 // Join stays disabled until bp.state() answers, so an early click is never lost. subs.onStats repaints the count
 // right after this page's own change and again as other visitors join or leave; an SDK copy without it reads it once.
 async function start() {
   if (!window.bp) return showNote(OFF);
-  const s = await bp.state();
-  if (!s) return bp.state.reason === "embedded" ? showNote("Open this page in its own tab to save.", true) : showNote(OFF);
+  // A short failure is asked once more. `never`: this copy cannot save at all, then the SDK answers without asking.
+  let s = await bp.state(), never = true;
+  if (!s) { setTimeout(() => { never = false; }); s = await bp.state(); }
+  if (!s) return bp.state.reason === "embedded" ? showNote("Open this page in its own tab to join.", true) : showNote(never ? "This copy does not collect sign-ups." : OFF);
   subs = s.col("subscribers");
   if (subs.onStats) { subs.onStats({}, paint); live = true; } else await showCount();
-  try {
-    showMine(await subs.get("me"));
-  } catch (err) {
-    oops(plain(err), $("send"));
-  }
+  await showOwn();
   $("send").disabled = false;
   if (s.onRole) s.onRole((r) => { const own = r === "owner"; $("owner-strip").hidden = $("owner-box").hidden = !own; if (own) showOwner(); });
 }

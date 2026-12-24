@@ -25,5 +25,5 @@
 {"slug":"file-drop","name":"Expense Sheet","group":"Planners","tags":["money"],"line":"Import a CSV, edit expense rows, see the total and export it."},
 {"slug":"link-page","name":"Link page on your domain","group":"Pages","tags":["custom-domain"],"line":"Open someone's links from one page and sign up for their newsletter."},
 {"slug":"booking","name":"Book a time","group":"Pages","tags":["booking"],"line":"Pick a free time and leave your name."},
-{"slug":"blog-post","name":"Blog post","group":"Pages","tags":["comments"],"line":"Read a short illustrated post and comment from the round button."}
+{"slug":"blog-post","name":"Blog post","group":"Pages","tags":["comments"],"line":"Read a short illustrated post, with comments where they are switched on."}
 ]

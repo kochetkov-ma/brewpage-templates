@@ -1,7 +1,7 @@
 // Riddle lock server code: the answer lives here, never in the page.
-// New riddle: edit RIDDLE below and the riddle text in the page.
+// New riddle: edit RIDDLE below and the riddle text in the page. A guess may hold an answer in a sentence, in the plural or with spaces in it.
 const RIDDLE = {
-  answers: ["keyboard", "a keyboard", "computer keyboard", "the keyboard"],
+  answers: ["keyboard"],
   reveal: "a keyboard",
   hints: [[3, "Hint: you probably used one today."], [6, "Hint: it starts with K."]],
 };
@@ -9,7 +9,7 @@ const RIDDLE = {
 // Any script: accents dropped, letters, numbers and their marks kept, the rest is a space.
 const norm = (s) => String(s).toLowerCase().normalize("NFKD").replace(/[\u{300}-\u{36f}]/gu, "")
   .replace(/[^\p{L}\p{N}\p{M} ]+/gu, " ").replace(/\s+/g, " ").trim();
-const ANS = RIDDLE.answers.map(norm);
+const ANS = RIDDLE.answers.map((a) => norm(a).replaceAll(" ", ""));
 
 // Edit distance, stops early once it is over `max`.
 function dist(a, b, max) {
@@ -27,7 +27,10 @@ function dist(a, b, max) {
   }
   return prev[b.length];
 }
-const near = (g) => g.length >= 4 && ANS.some((a) => dist(g, a, 2) <= 2);
+// "key board" is as right as "keyboard", so a space may stand between any two letters.
+const right = (g) => ANS.some((a) => new RegExp(`(^| )${[...a, "s?"].join(" ?")}( |$)`).test(g));
+// Close: the whole guess or one word of it is at most two letters off.
+const near = (g) => [g.replaceAll(" ", ""), ...g.split(" ")].some((w) => w.length >= 4 && ANS.some((a) => dist(w, a, 2) <= 2));
 
 export const endpoints = {
   async guess(req, bp) {
@@ -35,13 +38,13 @@ export const endpoints = {
     const g = norm(typeof b.answer === "string" ? b.answer.slice(0, 80) : "");
     const tries = Number.isSafeInteger(b.tries) && b.tries > 0 ? Math.min(b.tries, 999) : 1;
     if (!g) return { ok: false, say: "Type an answer first." };
-    if (!ANS.includes(g)) {
+    if (!right(g)) {
       const hint = RIDDLE.hints.filter(([n]) => tries >= n).map(([, t]) => t).pop() || null;
       return near(g) ? { ok: false, close: true, say: "So close! Check the spelling.", hint }
         : { ok: false, say: "Not quite. Try again.", hint };
     }
     // One solve per visitor: create() is atomic and returns null when the key is taken.
-    // Place = newest stored place + 1, so a removed or expired solve never hands its number out again.
+    // Place = newest stored place + 1: removing an older solve frees no number, removing the newest one does.
     const key = "s-" + String((req.visitor && req.visitor.id) || "anon").replace(/[^A-Za-z0-9]/g, "");
     const { items } = await bp.data.list("solves", { order: "-createdAt", limit: 1 });
     const top = items && items[0] && items[0].value && Number.isSafeInteger(items[0].value.n) ? items[0].value.n : 0;

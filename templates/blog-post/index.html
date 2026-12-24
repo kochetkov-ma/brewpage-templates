@@ -50,10 +50,8 @@ blockquote p { margin: 0; }
 .brick { stroke: var(--brick); stroke-width: 2; } .clip { stroke: var(--pipe); stroke-width: 6; } .bars { stroke: var(--rail); stroke-width: 4; } .cane { stroke: var(--cane); stroke-width: 4; } .tie { stroke: var(--bg); stroke-width: 2; }
 .stem { stroke: var(--leaf-2); stroke-width: 4; } .stalk { stroke: var(--leaf-2); stroke-width: 2; } .can-line { stroke: var(--can); stroke-width: 4; } .shine { stroke: #fff; stroke-width: 2; opacity: .38; }
 a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 2px; }
-footer { margin-top: 2.5rem; padding: 1.25rem 0 1.5rem; border-top: 1px solid var(--line); font-size: .85rem; color: var(--muted); text-align: center; }
+footer { margin-top: 2.5rem; padding-top: 1.25rem; border-top: 1px solid var(--line); font-size: .75rem; line-height: 1.4; color: var(--muted); text-align: center; }
 footer p { margin: 0; }
-/* 44 px tap target from inline padding: it never changes the line height. */
-footer a { color: inherit; padding-block: calc((44px - 1em) / 2); }
 /* Wide windows, wider than any frame cut to this page's height: larger type, a drop cap, picture and quote reach past the text. */
 @media (min-width: 1200px) {
   h1 { font-size: 3.1rem; line-height: 1.1; }
@@ -63,7 +61,7 @@ footer a { color: inherit; padding-block: calc((44px - 1em) / 2); }
   figure { margin: 2.5rem -6.5rem; }
   blockquote { margin: 2.75rem -2.5rem; padding: 1.75rem 0 1.5rem; font-size: 1.7rem; line-height: 1.4; }
 }
-/* Inside a frame below 760 px (html.framed, set by the first script): the same parts, tighter; 44 px targets kept. */
+/* Inside a frame below 760 px (html.framed, set by the first script): the same parts, tighter. */
 @media (max-width: 759.98px) {
   :where(.framed) main { padding: 1rem .875rem; }
   :where(.framed) article { font-size: 1rem; line-height: 1.6; }
@@ -72,12 +70,10 @@ footer a { color: inherit; padding-block: calc((44px - 1em) / 2); }
   :where(.framed) h2 { margin: 1.25rem 0 .35rem; font-size: 1.15rem; }
   :where(.framed) .byline { margin-bottom: 1rem; padding-bottom: .75rem; font-size: .8rem; }
   :where(.framed) .lede { font-size: 1.05rem; }
-  :where(.framed) article p { margin-bottom: .75rem; }
+  :where(.framed) article > p { margin-bottom: .75rem; }
   :where(.framed) figure { margin: 1rem 0; }
   :where(.framed) blockquote { margin: 1.25rem 0; padding: .975rem 0; font-size: 1.1rem; }
-  :where(.framed) blockquote p { margin: 0; }
-  :where(.framed) main > footer { margin-top: 1.25rem; padding: .75rem 0 1rem; font-size: .8rem; line-height: 1.45; }
-  :where(.framed) footer p { display: inline; }
+  :where(.framed) footer { margin-top: 1.25rem; padding-top: .75rem; }
 }
 </style>
 </head>
@@ -87,7 +83,7 @@ footer a { color: inherit; padding-block: calc((44px - 1em) / 2); }
     <header>
       <p class="kicker">Small Balcony · Garden notes</p>
       <h1>What a year of balcony tomatoes taught me</h1>
-      <p class="byline"><span class="avatar" aria-hidden="true">LP</span><span><b>Lena Park</b>4 min read</span></p>
+      <p class="byline"><span class="avatar" aria-hidden="true">LP</span><span><b>Lena Park</b>1 min read</span></p>
     </header>
     <p class="lede">Last spring I bought three tomato seedlings on a whim and set them on a balcony the size of a doormat. By August they had climbed the railing, fed half the building and changed how I start my mornings.</p>
     <p>The first lesson was light. My balcony faces east, so the plants got the soft morning sun and lost it by noon. I moved the pots twice before I noticed that the corner by the drainpipe kept the sun an hour longer. That hour was worth more than any fertiliser.</p>
@@ -132,13 +128,25 @@ footer a { color: inherit; padding-block: calc((44px - 1em) / 2); }
     <h2>Water less often, but deeper</h2>
     <p>I watered a little every evening, and the leaves curled anyway. A neighbour two floors down told me to soak the pots twice a week instead, until water ran out of the bottom. The roots went deeper, the plants stopped sulking in the heat, and I stopped carrying the watering can around like a worried parent.</p>
     <blockquote><p>Tomatoes forgive almost everything except a cold night and a shallow pot.</p></blockquote>
-    <p>Next year I want to try a climbing bean beside them, and basil in the gaps. If you grow food in a small space, I would love to hear what worked for you and what didn't.</p>
+    <p>Next year I want to try a climbing bean beside them, and basil in the gaps. If you grow food in a small space too, start with one plant, the sunniest corner and the deepest pot you can carry.</p>
   </article>
 
   <footer>
-    <p>When comments are on, readers open them from the round button in the corner.</p>
-    <p>Made with a BrewPage template. Make your own: <a href="https://brewpage.app/templates" target="_blank" rel="noopener">brewpage.app/templates</a></p>
-  </footer>
+    <p>See a round button in the corner? It opens the comments.</p>
+<!-- gen:links -->
+<style>
+#bp-links { margin: 0 -.3rem; font-size: .75rem; }
+#bp-links a { display: inline-flex; align-items: center; gap: .4em; min-height: 24px; margin-inline: .3rem; padding: 0; vertical-align: top; color: inherit; }
+#bp-links svg { width: 1.2em; height: 1.2em; fill: currentColor; }
+</style>
+<nav id="bp-links" aria-label="About this template">
+<a href="https://brewpage.app/templates/blog-post" target="_blank" rel="noopener">BrewPage template: Blog post</a>
+<a href="https://brewpage.app/templates/link-page" target="_blank" rel="noopener">Link page on your domain</a> <a href="https://brewpage.app/templates/booking" target="_blank" rel="noopener">Book a time</a> <a href="https://brewpage.app/templates" target="_blank" rel="noopener">All templates</a>
+<a href="https://github.com/kochetkov-ma/brewpage-templates/tree/main/templates/blog-post" target="_blank" rel="noopener nofollow"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .5C5.73.5.66 5.58.66 11.84c0 4.95 3.21 9.15 7.67 10.63.56.1.77-.24.77-.54 0-.27-.01-.97-.02-1.9-3.12.68-3.78-1.5-3.78-1.5-.51-1.3-1.25-1.65-1.25-1.65-1.02-.7.08-.68.08-.68 1.13.08 1.72 1.16 1.72 1.16 1 1.72 2.63 1.22 3.28.94.1-.73.39-1.22.71-1.5-2.49-.28-5.11-1.25-5.11-5.54 0-1.22.44-2.22 1.15-3.01-.12-.28-.5-1.42.11-2.96 0 0 .94-.3 3.08 1.15.89-.25 1.85-.37 2.8-.38.95.01 1.91.13 2.8.38 2.14-1.45 3.08-1.15 3.08-1.15.61 1.54.22 2.68.11 2.96.71.79 1.15 1.79 1.15 3.01 0 4.3-2.62 5.25-5.12 5.53.4.35.76 1.02.76 2.07 0 1.49-.01 2.7-.01 3.07 0 .3.2.65.78.54 4.45-1.49 7.66-5.69 7.66-10.63C23.34 5.58 18.26.5 12 .5z"/></svg>Code on GitHub</a>
+<a href="https://github.com/kochetkov-ma/brewpage-templates/tree/main/templates/blog-post#make-it-with-yasna" target="_blank" rel="noopener nofollow">Make one with a Yasna prompt</a> <a href="https://yasna.bot/en/" target="_blank" rel="noopener nofollow">Yasna, a personal cloud AI agent</a>
+</nav>
+<!-- /gen:links -->
+</footer>
 </main>
 </body>
 </html>

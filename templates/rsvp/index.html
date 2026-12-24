@@ -11,7 +11,7 @@
   color-scheme: light;
   --bg: #fbf4ef; --card: #ffffff; --ink: #2a1c47; --muted: #665a7c; --line: #cbbfd8;
   --accent: #5b3cc4; --accent-ink: #ffffff; --soft: #eee8fb; --note: #6b4a00; --note-bg: #fff3d6;
-  --ok: #e8f6ec; --ok-ink: #1d5c33; --edit: #9a5800;
+  --ok: #e8f6ec; --ok-ink: #1d5c33;
   --sky: #fdeedd; --sky-low: #fbdcc4; --say: #54436e; --edge: #efcdb3;
   --dusk: #ec8f8c; --sun: #ffd27a; --far: #c98aa6; --near: #7d5497; --roof: #34235c; --lit: #ffdf9a; --bulb: #f59e1b; --wire: #54407a;
 }
@@ -20,7 +20,7 @@
     color-scheme: dark;
     --bg: #110e1d; --card: #1c1830; --ink: #f0ebff; --muted: #b3abcb; --line: #4a4270;
     --accent: #ab9bff; --accent-ink: #170f3b; --soft: #29224a; --note: #ffd58a; --note-bg: #33270f;
-    --ok: #16301f; --ok-ink: #9be0b0; --edit: #ffc266;
+    --ok: #16301f; --ok-ink: #9be0b0;
     --sky: #19143a; --sky-low: #271e52; --say: #c4bbe2; --edge: #3a3064;
     --dusk: #74427f; --sun: #ffe9bd; --far: #3a2b66; --near: #241b48; --roof: #0d0a1c; --lit: #ffd27a; --bulb: #ffd98f; --wire: #7a6bb0;
   }
@@ -77,13 +77,14 @@ input:focus-visible, select:focus-visible, button:focus-visible, a:focus-visible
 button { font: inherit; font-weight: 600; border: 1px solid transparent; border-radius: 10px; padding: .4375rem 1.4rem; min-height: 40px; background: var(--accent); color: var(--accent-ink); cursor: pointer; transition: transform .15s; }
 button:not([disabled]):active { transform: scale(.97); }
 button[disabled] { opacity: .6; cursor: progress; }
-.row { display: flex; align-items: center; gap: .75rem; flex-wrap: wrap; }
-.hint { flex: 1 1 10rem; margin: 0; font-size: .85rem; line-height: 1.4; color: var(--muted); text-wrap: balance; }
-.done { display: flex; align-items: flex-start; gap: .5rem; margin: 0; font-size: .9rem; color: var(--ok-ink); overflow-wrap: anywhere; }
+#send { justify-self: start; }
+/* Two lines, as tall as the confirmation that takes its place. */
+.hint { min-height: 2.7rem; margin: 0; font-size: .85rem; line-height: 1.4; color: var(--muted); text-wrap: balance; }
+.done { display: flex; align-items: flex-start; gap: .5rem; min-height: 2.7rem; margin: 0; font-size: .9rem; color: var(--ok-ink); overflow-wrap: anywhere; }
 .tick { flex: none; display: grid; place-items: center; width: 1.25rem; height: 1.25rem; margin-top: .1rem; border-radius: 50%; background: var(--ok-ink); color: var(--ok); }
 .tick::before { content: ""; width: .3rem; height: .6rem; margin-top: -.15rem; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg); }
 h2 { font-size: 1.1rem; margin: 1.5rem 0 .6rem; }
-/* Totals: one ticket torn into three parts; "coming" leads, your own answer is tinted. */
+/* Totals: one ticket torn into three parts; "yes" leads, your own answer is tinted. */
 .totals { display: grid; grid-template-columns: 1.3fr 1fr 1fr; margin: 0; padding: 0; border: 1px solid var(--line); border-radius: 16px; background: var(--card); list-style: none; }
 .totals li { display: flex; flex-direction: column; justify-content: flex-end; padding: .7rem .5rem .75rem; text-align: center; }
 .totals li + li { border-left: 2px dashed var(--line); }
@@ -96,15 +97,15 @@ h2 { font-size: 1.1rem; margin: 1.5rem 0 .6rem; }
 .totals li.mine > span { color: var(--ink); font-weight: 600; }
 .totals li.mine > span::after { content: " \2713"; }
 .total { margin: .5rem 0 0; font-size: .85rem; color: var(--muted); text-align: center; }
-/* +n / −n / "changed" float over a total and vanish, taking no layout space. */
-.fly { position: absolute; left: 50%; bottom: 100%; font-size: .75rem; font-weight: 700; line-height: 1.2; white-space: nowrap; pointer-events: none; color: var(--ok-ink); animation: fly .8s ease-out both; }
-.fly.down { top: 100%; bottom: auto; color: var(--muted); animation-name: sink; }
-.fly.edit { color: var(--edit); animation-duration: .9s; }
+/* +n / −n float beside a total, where its part is empty, and vanish; they take no layout space. */
+.fly { position: absolute; left: calc(50% + 2rem); top: .6rem; font-size: .75rem; font-weight: 700; line-height: 1.2; white-space: nowrap; pointer-events: none; color: var(--ok-ink); animation: fly .8s ease-out both; }
+.totals li + li .fly { left: calc(50% + 1.75rem); }
+.fly.down { top: .2rem; color: var(--muted); animation-name: sink; }
 .fly::before { content: attr(data-t); }
 @keyframes fly { from { opacity: 0; transform: translate(-50%, .15rem); } 25% { opacity: 1; } to { opacity: 0; transform: translate(-50%, -.6rem); } }
 @keyframes sink { from { opacity: 0; transform: translate(-50%, 0); } 25% { opacity: 1; } to { opacity: 0; transform: translate(-50%, .6rem); } }
 /* Notice at the top of the page: slides in, leaves on its own; never takes layout space. */
-.toast { position: fixed; z-index: 9; top: .75rem; left: 50%; width: max-content; max-width: calc(100% - 2rem); margin: 0; padding: .45rem 1rem; border-radius: 12px; background: var(--ink); color: var(--bg); font-size: .9rem; font-weight: 600; text-align: center; box-shadow: 0 4px 16px rgba(0, 0, 0, .2); pointer-events: none; opacity: 0; transform: translate(-50%, calc(-100% - 1rem)); transition: transform .3s ease, opacity .3s ease; }
+.toast { position: fixed; z-index: 9; top: .75rem; left: 50%; width: max-content; max-width: calc(100% - 2rem); margin: 0; padding: .45rem 1rem; border-radius: 12px; background: var(--ink); color: var(--bg); font-size: .9rem; font-weight: 600; text-align: center; overflow-wrap: anywhere; box-shadow: 0 4px 16px rgba(0, 0, 0, .2); pointer-events: none; opacity: 0; transform: translate(-50%, calc(-100% - 1rem)); transition: transform .3s ease, opacity .3s ease; }
 .toast.show { opacity: 1; transform: translate(-50%, 0); }
 /* An error also stays in flow right after the control that failed, until the next input or notice. */
 .err { display: block; margin: .25rem 0 0; padding: .4rem .75rem; border-radius: 10px; background: var(--note-bg); color: var(--note); font-size: .9rem; font-weight: 600; overflow-wrap: anywhere; }
@@ -115,17 +116,21 @@ h2 { font-size: 1.1rem; margin: 1.5rem 0 .6rem; }
 #owner-box h2 small { font-weight: 400; color: var(--muted); font-size: .85rem; }
 .people { margin: 0 0 .6rem; font-weight: 600; }
 #owner-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 24rem), 1fr)); gap: .5rem; }
-#owner-list li { display: flex; align-items: center; gap: .75rem; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: .5rem .5rem .5rem 1rem; overflow-wrap: anywhere; }
+#owner-list li { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem .75rem; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: .5rem .5rem .5rem 1rem; overflow-wrap: anywhere; }
 #owner-list li > span { flex: 1; min-width: 0; }
 #owner-list small { display: block; font-size: .8rem; color: var(--muted); }
+/* A failed Remove shows its reason in its own row. */
+#owner-list #owner-status { flex-basis: 100%; margin: 0; color: inherit; }
 #owner-box button { background: transparent; color: var(--ink); border: 1px solid var(--line); padding: .4375rem 1rem; }
+#owner-list [data-sure] { background: var(--accent); color: var(--accent-ink); }
 #owner-more { margin-top: .6rem; }
 .status { margin: .75rem 0 0; font-size: .9rem; color: var(--muted); }
 .status:empty { margin: 0; }
-footer { margin-top: 2.5rem; font-size: .85rem; color: var(--muted); text-align: center; }
+.status:focus { outline: none; }
+/* The author's answer stays in sight at the lower edge of the window, no row moves for it. */
+#owner-box > .status:not(:empty) { position: sticky; bottom: .25rem; width: fit-content; margin: .5rem 0 -.25rem -.5rem; padding: .25rem .5rem; border-radius: 8px; background: inherit; }
+footer { margin-top: 1.75rem; font-size: .75rem; line-height: 1.4; color: var(--muted); text-align: center; }
 footer p { margin: 0; }
-/* 44 px tap target from inline padding: it never changes the line height. */
-footer a { color: inherit; padding-block: calc((44px - 1em) / 2); }
 /* From 860 px the invitation stands beside the form and the totals, as tall as both. */
 @media (min-width: 860px) {
   main { display: grid; grid-template-columns: 1.1fr 1fr; column-gap: 1.5rem; max-width: 980px; }
@@ -150,22 +155,21 @@ footer a { color: inherit; padding-block: calc((44px - 1em) / 2); }
   :where(.framed) h2 { margin: 1rem 0 .5rem; }
   :where(.framed) .totals li { padding: .4rem; }
   :where(.framed) .totals b { font-size: 1.4rem; }
-  :where(.framed) main > footer { margin-top: .75rem; font-size: .8rem; line-height: 1.45; }
-  :where(.framed) footer p { display: inline; }
+  :where(.framed) footer { margin-top: .75rem; }
 }
 /* Author view (role owner): the strip on top and the owner block are marked; visitors never get them. */
-#owner-strip { margin: 0 0 1.25rem; padding: .6rem .9rem; border-radius: 10px; background: var(--accent); color: var(--accent-ink); font-size: .9rem; text-align: left; }
+#owner-strip { margin: 0 0 1.25rem; padding: .6rem .9rem; border-radius: 10px; background: var(--accent); color: var(--accent-ink); font-size: .9rem; text-align: left; text-wrap: balance; }
 #owner-box { margin-top: 2rem; padding: 0 1rem 1rem; border: 2px solid var(--accent); border-radius: 14px; background: var(--card); background: color-mix(in srgb, var(--accent) 7%, var(--card)); text-align: left; }
 #owner-box .only-you { display: inline-block; margin: 1rem 0 0; padding: .15rem .6rem; border-radius: 999px; background: var(--accent); color: var(--accent-ink); font-size: .75rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
 </style>
 </head>
 <body>
 <main>
-  <p id="owner-strip" hidden><b>Author view:</b> you see everything visitors saved. Visitors never see the highlighted part.</p>
+  <p id="owner-strip" hidden><b>Author view:</b> you also see the highlighted part below. Visitors never see it.</p>
   <header class="invite" id="invite">
     <p class="kicker">You're invited</p>
     <h1>Rooftop party <span>Saturday at 7 pm</span></h1>
-    <p class="lead">Music, snacks and a sunset view. Let us know if you can make it; you can change your reply later.</p>
+    <p class="lead">Music, snacks and a sunset view. <span id="ask">Let us know if you can make it; you can change your reply later.</span></p>
     <svg class="scene" viewBox="0 0 480 270" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
       <defs><linearGradient id="dusk" x2="0" y2="1"><stop class="glow" offset="0" stop-opacity="0"/><stop class="glow" offset="1"/></linearGradient></defs>
       <rect x="-480" y="70" width="1440" height="180" fill="url(#dusk)"/>
@@ -190,11 +194,11 @@ footer a { color: inherit; padding-block: calc((44px - 1em) / 2); }
   <p class="note" id="note" hidden></p>
   <p class="toast" id="status" role="status" aria-live="polite"></p>
 
-  <form id="rsvp">
+  <form id="rsvp" novalidate>
     <div><label for="name">Your name</label><input id="name" type="text" maxlength="60" autocomplete="name" required></div>
     <fieldset>
       <legend>Are you coming?</legend>
-      <div class="seg">
+      <div class="seg" id="seg">
         <label><input type="radio" name="coming" value="yes"><span>Yes</span></label>
         <label><input type="radio" name="coming" value="maybe"><span>Maybe</span></label>
         <label><input type="radio" name="coming" value="no"><span>Can't come</span></label>
@@ -207,36 +211,47 @@ footer a { color: inherit; padding-block: calc((44px - 1em) / 2); }
         <option value="3">+3</option><option value="4">+4</option><option value="5">+5</option>
       </select></span>
     </div>
-    <div class="row">
-      <button id="send" type="submit" disabled>Send reply</button>
-      <p class="hint" id="hint">The page's author sees your name; other visitors see the totals.</p>
-    </div>
+    <button id="send" type="submit" disabled>Send reply</button>
+    <p class="hint" id="hint">This page's author sees your name; other visitors see the totals.</p>
+    <p class="hint" id="unsaved" hidden>Your change is not saved yet: press Update my reply.</p>
     <p class="done" id="done" hidden><span class="tick" aria-hidden="true"></span><span id="done-text"></span></p>
   </form>
 
   <section id="totals-box" aria-labelledby="totals-h">
     <h2 id="totals-h">Replies so far</h2>
     <ul class="totals">
-      <li data-c="yes"><b>0</b><span>coming</span></li>
-      <li data-c="maybe"><b>0</b><span>maybe</span></li>
-      <li data-c="no"><b>0</b><span>can't</span></li>
+      <li data-c="yes"><b>&nbsp;</b><span>yes</span></li>
+      <li data-c="maybe"><b>&nbsp;</b><span>maybe</span></li>
+      <li data-c="no"><b>&nbsp;</b><span>can't</span></li>
     </ul>
-    <p class="total" id="total"></p>
+    <p class="total" id="total">&nbsp;</p>
   </section>
 
   <section id="owner-box" aria-labelledby="owner-h" hidden>
     <p class="only-you">Only you</p>
-    <h2 id="owner-h">Guest list <small>Only you, the page's owner, see this.</small></h2>
+    <h2 id="owner-h">Guest list <small>Only you, this page's author, see this.</small></h2>
     <p class="people" id="people"></p>
     <ul id="owner-list"></ul>
     <button id="owner-more" type="button" hidden>Show more</button>
-    <p class="status" id="owner-status" role="status" aria-live="polite"></p>
+    <p class="status" id="owner-status" role="status" aria-live="polite" tabindex="-1"></p>
   </section>
 
   <footer>
     <p id="privacy">What you enter is saved on BrewPage and can be read by this page's author.</p>
-    <p>Made with a BrewPage template. Make your own: <a href="https://brewpage.app/templates" target="_blank" rel="noopener">brewpage.app/templates</a></p>
-  </footer>
+<!-- gen:links -->
+<style>
+#bp-links { margin: 0 -.3rem; font-size: .75rem; }
+#bp-links a { display: inline-flex; align-items: center; gap: .4em; min-height: 24px; margin-inline: .3rem; padding: 0; vertical-align: top; color: inherit; }
+#bp-links svg { width: 1.2em; height: 1.2em; fill: currentColor; }
+</style>
+<nav id="bp-links" aria-label="About this template">
+<a href="https://brewpage.app/templates/rsvp" target="_blank" rel="noopener">BrewPage template: Event RSVP</a>
+<a href="https://brewpage.app/templates/bring-list" target="_blank" rel="noopener">Potluck sign up sheet</a> <a href="https://brewpage.app/templates/guestbook" target="_blank" rel="noopener">Guestbook</a> <a href="https://brewpage.app/templates" target="_blank" rel="noopener">All templates</a>
+<a href="https://github.com/kochetkov-ma/brewpage-templates/tree/main/templates/rsvp" target="_blank" rel="noopener nofollow"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .5C5.73.5.66 5.58.66 11.84c0 4.95 3.21 9.15 7.67 10.63.56.1.77-.24.77-.54 0-.27-.01-.97-.02-1.9-3.12.68-3.78-1.5-3.78-1.5-.51-1.3-1.25-1.65-1.25-1.65-1.02-.7.08-.68.08-.68 1.13.08 1.72 1.16 1.72 1.16 1 1.72 2.63 1.22 3.28.94.1-.73.39-1.22.71-1.5-2.49-.28-5.11-1.25-5.11-5.54 0-1.22.44-2.22 1.15-3.01-.12-.28-.5-1.42.11-2.96 0 0 .94-.3 3.08 1.15.89-.25 1.85-.37 2.8-.38.95.01 1.91.13 2.8.38 2.14-1.45 3.08-1.15 3.08-1.15.61 1.54.22 2.68.11 2.96.71.79 1.15 1.79 1.15 3.01 0 4.3-2.62 5.25-5.12 5.53.4.35.76 1.02.76 2.07 0 1.49-.01 2.7-.01 3.07 0 .3.2.65.78.54 4.45-1.49 7.66-5.69 7.66-10.63C23.34 5.58 18.26.5 12 .5z"/></svg>Code on GitHub</a>
+<a href="https://github.com/kochetkov-ma/brewpage-templates/tree/main/templates/rsvp#make-it-with-yasna" target="_blank" rel="noopener nofollow">Make one with a Yasna prompt</a> <a href="https://yasna.bot/en/" target="_blank" rel="noopener nofollow">Yasna, a personal cloud AI agent</a>
+</nav>
+<!-- /gen:links -->
+</footer>
 </main>
 
 <script type="application/json" id="bp-template-state">{"collections":{"rsvps":{"mode":"private","choices":{"coming":["yes","maybe","no"]}}}}</script>
@@ -280,53 +295,70 @@ function oops(text, at) { errLine.textContent = text; at.after(errLine); documen
 </script>
 <script>
 const $ = (id) => document.getElementById(id);
-const note = $("note"), status = $("status"), acts = $("send").parentNode;
+const note = $("note"), status = $("status"), send = $("send");
 const ANSWERS = { yes: "coming", maybe: "maybe", no: "can't come" };
-const OFF = "Saving is not available on this page right now.";
+const OFF = "Replies are not available right now. Reload the page or try again later.";
 const plain = (e) => (e && e.message) || "Something went wrong and this wasn't saved. Please try again.";
 const guestsOf = (v) => Math.min(5, Math.max(0, parseInt(v && v.guests, 10) || 0));
 const answerOf = (v) => (v && typeof v.coming === "string" && Object.prototype.hasOwnProperty.call(ANSWERS, v.coming) ? v.coming : "");
 const picked = () => { const r = document.querySelector('input[name="coming"]:checked'); return r ? r.value : ""; };
 let rsvps = null, mine = null, later = 0, live = false, drawn = null;
 
-// Nothing is saved here: hide the form, the totals and the saving line, show why.
+// Every change in the form gets a number: a field whose last change came after the last save is never replaced.
+let typed = 0, saved = 0;
+const form = $("rsvp"), touched = {}, free = (field) => !(touched[field] > saved);
+form.addEventListener("input", ({ target: f }) => { touched[f.name || f.id] = ++typed; syncGuests(); agree(); });
+// What is not sent yet stays in this tab, all fields together, and is back after a reload as a change.
+const UNSENT = "unsent:" + location.pathname;
+function keep() {
+  const left = ["name", "coming", "guests"].filter((f) => !free(f)).map((f) => [f, form.elements[f].value]);
+  try { sessionStorage.setItem(UNSENT, JSON.stringify(left)); } catch (e) { /* not kept */ }
+}
+try { for (const [f, v] of JSON.parse(sessionStorage.getItem(UNSENT)) || []) { form.elements[f].value = v; touched[f] = ++typed; } } catch (e) { /* nothing kept */ }
+
+// Nobody can reply here: hide the form, the totals and every word about replying and saving, show why.
 function showNote(text, link) {
-  $("rsvp").hidden = true; $("totals-box").hidden = true; $("privacy").hidden = true;
+  $("rsvp").hidden = $("totals-box").hidden = $("ask").hidden = $("privacy").hidden = true;
   note.textContent = text;
   if (link) { const a = document.createElement("a"); a.href = location.href; a.target = "_blank"; a.rel = "noopener"; a.textContent = "Open it"; note.append(" ", a); }
   note.hidden = false;
 }
 
-function ago(iso) {
-  const m = Math.round((Date.now() - Date.parse(iso)) / 60000);
-  return m < 1 ? "just now" : m < 60 ? m + " min ago" : new Date(iso).toLocaleString([], { dateStyle: "medium", timeStyle: "short" });
-}
-
 // Nobody comes along with "Can't come".
 function syncGuests() { $("guests").disabled = picked() === "no"; }
-document.querySelectorAll('input[name="coming"]').forEach((r) => r.addEventListener("change", syncGuests));
+syncGuests();
+// A full field says so; this runs after the listener that clears the last error.
+document.addEventListener("input", ({ target: t }) => { if (t.value.length === t.maxLength) oops("This field is full: " + t.maxLength + " characters fit.", t); });
 
 // The invitation celebrates a saved Yes (CSS skips it under reduced motion).
 function cheer() { const i = $("invite"); i.classList.remove("cheer"); void i.offsetWidth; i.classList.add("cheer"); }
 
+// What a press would save. The card looks saved only while that is what is saved, else it says that the change is not.
+const entry = () => ({ name: $("name").value.trim(), coming: picked(), guests: picked() === "no" ? 0 : Number($("guests").value) });
+function agree() {
+  // A change taken back is none, but not during a save: nobody knows yet what will be saved.
+  if (mine && !held) for (const [k, v] of Object.entries(entry())) if (v === mine[k]) touched[k] = 0;
+  const ok = !!mine && Object.keys(touched).every(free);
+  form.classList.toggle("in", ok); $("done").hidden = !ok; $("unsaved").hidden = !mine || ok; keep();
+}
 // One reply per visitor under the fixed key "me"; a second save replaces it. Saved: the form turns green and says so.
 function showMine(v) {
-  mine = v;
-  const a = answerOf(v), ok = !!a;
+  const a = answerOf(v); mine = a ? v : null;
   document.querySelectorAll(".totals li").forEach((li) => li.classList.toggle("mine", li.dataset.c === a));
-  $("rsvp").classList.toggle("in", ok); $("done").hidden = !ok; $("hint").hidden = ok;
-  if (!ok) { $("send").textContent = "Send reply"; return; }
+  $("hint").hidden = !!a;
+  if (!a) { send.textContent = "Send reply"; return agree(); }
   const g = guestsOf(v), extra = a !== "no" && g ? " with " + g + (g === 1 ? " guest" : " guests") : "";
   const say = a === "yes" ? "You're coming" + extra + "." : a === "maybe" ? "You might come" + extra + "." : "You can't come this time.";
-  $("done-text").replaceChildren(bp.text(String(v.name || "") + ": " + say + " Change anything above and save again to update your reply."));
-  $("name").value = v.name || "";
-  document.querySelector('input[name="coming"][value="' + a + '"]').checked = true;
-  $("guests").value = String(g);
-  $("send").textContent = "Update my reply";
-  syncGuests();
+  $("done-text").replaceChildren(bp.text(String(v.name || "") + ": " + say + " Change it above."));
+  send.textContent = "Update my reply";
+  if (free("name")) $("name").value = v.name || "";
+  if (free("coming")) document.querySelector('input[name="coming"][value="' + a + '"]').checked = true;
+  if (free("guests")) $("guests").value = String(g);
+  syncGuests(); agree();
 }
-
-// Totals for everyone; each part marks what moved since the last numbers drawn (an own changed answer: "changed").
+</script>
+<script>
+// Totals of replies for everyone, guests not counted; each part marks what moved since the last numbers drawn.
 function paintTotals(st) {
   const by = (st && st.by) || {};
   let sum = 0;
@@ -336,9 +368,27 @@ function paintTotals(st) {
     if (drawn) bump(b, n - (drawn[c] || 0));
   });
   drawn = by;
-  $("total").textContent = sum ? sum + (sum === 1 ? " reply" : " replies") + " in all." : "No replies yet.";
+  $("total").textContent = sum ? sum + (sum === 1 ? " reply" : " replies") + " in all, guests not counted." : "No replies yet.";
 }
 
+// No second press while the page reads or saves; if nothing was typed meanwhile and the focus stayed, the button gets it back.
+let at, from;
+function wait(on) {
+  send.disabled = on;
+  if (on) { at = typed; from = document.activeElement; status.textContent = "Saving..."; } else if (typed === at && [from, document.body].includes(document.activeElement)) send.focus();
+}
+// A held Enter presses once.
+send.onkeydown = (e) => !(e.repeat && e.key === "Enter");
+
+// Remove asks first: a slip or a row that moved takes nothing away. The question goes after 4 seconds.
+function ask(b, sure = true) {
+  clearTimeout(b.wait); b.style.minWidth = b.offsetWidth + "px";
+  b.toggleAttribute("data-sure", sure); b.textContent = sure ? "Sure?" : "Remove";
+  b.setAttribute("aria-label", (sure ? "Sure? " : "") + b.dataset.label);
+  if (sure) { gone = performance.now(); b.wait = setTimeout(ask, 4000, b, false); }
+}
+</script>
+<script>
 async function showTotals() {
   try {
     paintTotals(await rsvps.stats({ countBy: "coming" }));
@@ -347,39 +397,84 @@ async function showTotals() {
   }
 }
 
+// Without onStats the server's numbers are half a minute old.
+function readLater() { if (!live) { clearTimeout(later); later = setTimeout(showTotals, 31000); } }
+
+// Open tabs of one visitor follow each other: after a save or removal the others show it at once and read the reply again.
+let tabs = { postMessage() {} }, turn = 0, read = false;
+try { tabs = new BroadcastChannel("bp-tabs:" + location.pathname); } catch (e) { /* blocked like the storage: each tab for itself */ }
+// `was`: the turn before the save. Another tab changed it meanwhile: nobody knows whose came last, so it is read again.
+function changed(v, was) { turn++; showMine(v); tabs.postMessage(v); if (turn > was + 1) show(); }
+
+// The author's list follows the others: each reading of the totals reads all its open pages too, while nothing is being saved.
+// It is redrawn only if it changed, no question stands and no mouse rests on it; an answer older than the last Remove is dropped.
+let gone;
+const rowKey = (d) => d.id + d.updatedAt;
+function follow() {
+  const list = $("owner-list"), was = gone, open = loaded.length;
+  const busy = () => gone !== was || loaded.length !== open || $("owner-box").hidden || document.querySelector("button:disabled, [data-sure]") || (matchMedia("(hover: hover)").matches && list.matches(":hover"));
+  // The oldest come first: the 51st entry shows only in "Show more".
+  const same = (docs) => docs.map(rowKey).join() === [...list.children].map((li) => li.dataset.key).join() && !docs.next === $("owner-more").hidden;
+  // The rows move: the double-press guard starts again.
+  if (!busy()) showOwner(false, (docs) => busy() || same(docs) || void (gone = performance.now()));
+}
+
+// Reads the own reply; an answer older than the last change is dropped.
+async function show() {
+  const at = ++turn;
+  try { const v = await rsvps.get("me"); read = true; if (at === turn) showMine(v); } catch (e) { oops(plain(e), send); }
+}
+
 $("rsvp").addEventListener("submit", async (e) => {
   e.preventDefault();
   if (!rsvps) return;
-  const coming = picked(), v = { name: $("name").value.trim(), coming, guests: coming === "no" ? 0 : Number($("guests").value) };
-  if (!v.name || !v.coming) return oops(v.name ? "Pick Yes, Maybe or Can't come first." : "Add your name first.", acts);
-  $("send").disabled = true; status.textContent = "Saving...";
+  // The saved reply could not be read yet: without it the fields left alone would overwrite it.
+  if (!read) { wait(true); await show(); wait(false); if (read) status.textContent = ""; }
+  // Only now the browser checks the fields: one left alone may have been empty until here.
+  if (!read || !form.reportValidity()) return;
+  const v = entry(), was = turn;
+  if (!v.name) { $("name").focus(); return oops("Add your name first.", $("name")); }
+  if (!v.coming) { $("seg").querySelector("input").focus(); return oops("Pick Yes, Maybe or Can't come first.", $("seg")); }
+  wait(true);
   try {
-    await hold(rsvps.set("me", v), answerOf(mine) && document.querySelector('.totals [data-c="' + v.coming + '"] b'));
+    await hold(rsvps.set("me", v));
     status.textContent = "Thanks, " + v.name + "! Your reply is saved." + (live ? "" : " Totals update within half a minute.");
-    showMine(v);
+    saved = at; changed(v, was);
     if (v.coming === "yes") cheer();
-    if (!$("owner-box").hidden) await showOwner();
-    if (!live) { clearTimeout(later); later = setTimeout(showTotals, 31000); }
+    readLater();
   } catch (err) {
-    oops(plain(err), acts);
+    oops(plain(err), send);
   } finally {
-    $("send").disabled = false;
+    wait(false); follow();
   }
 });
 
 // Owner block: every reply, only for the page's owner (the server decides), and a head count over the loaded rows.
+// The status line: below the list, after a failed Remove in its row (`at`).
+const ownerLine = $("owner-status");
+function ownerSay(text, at = $("owner-box")) { at.append(ownerLine); ownerLine.textContent = text; }
 let ownerNext = null, loaded = [];
-async function showOwner(more) {
-  $("owner-more").hidden = true;
+// `more` adds the next page, else every open page is read again. `keep` (from follow) says whether the rows shown stay.
+async function showOwner(more, keep) {
   try {
-    const docs = await rsvps.list({ all: true, order: "createdAt", limit: 50, cursor: more ? ownerNext : null });
+    const docs = [];
+    let left = more ? 1 : Math.ceil(loaded.length / 50);
+    docs.next = more ? ownerNext : null;
+    do {
+      const page = await rsvps.list({ all: true, order: "createdAt", limit: 50, cursor: docs.next });
+      docs.push(...page); docs.next = page.next;
+    } while (--left > 0 && docs.next);
+    if (keep && keep(docs)) return;
+    // The focused row keeps the focus; after Show more the first new row gets it.
+    const at = more ? docs[0]?.id : document.activeElement.dataset.id;
     if (!more) { $("owner-list").replaceChildren(); loaded = []; }
     for (const d of docs) { $("owner-list").append(ownerRow(d)); loaded.push(d); }
+    for (const rm of $("owner-list").querySelectorAll("button")) if (rm.dataset.id === at) rm.focus({ preventScroll: true });
     ownerNext = docs.next; $("owner-more").hidden = !docs.next;
-    $("owner-status").textContent = loaded.length ? "" : "No replies yet.";
+    ownerSay(loaded.length ? "" : "No replies yet.");
     countPeople();
   } catch (e) {
-    $("owner-status").textContent = plain(e); $("owner-more").hidden = !ownerNext;
+    if (!keep) ownerSay(plain(e));
   }
 }
 function countPeople() {
@@ -389,38 +484,48 @@ function countPeople() {
 function ownerRow(d) {
   const v = d.value || {}, a = answerOf(v), g = guestsOf(v), li = document.createElement("li"), main = document.createElement("span"), who = document.createElement("b"), meta = document.createElement("small"), rm = document.createElement("button");
   who.append(bp.text(v.name), " · " + (a ? ANSWERS[a] : "no answer") + (a && a !== "no" && g ? " +" + g : ""));
-  meta.textContent = (d.visitor ? "visitor " + d.visitor : "author") + " · " + ago(d.updatedAt || d.createdAt);
+  meta.textContent = (d.visitor ? "visitor " + d.visitor : "author") + " · " + new Date(d.updatedAt).toLocaleString([], { dateStyle: "medium", timeStyle: "short" });
   main.append(who, meta);
-  rm.type = "button"; rm.textContent = "Remove"; rm.setAttribute("aria-label", "Remove the reply of " + String(v.name == null ? "" : v.name));
+  rm.type = "button"; rm.textContent = "Remove"; rm.dataset.id = d.id; li.dataset.key = rowKey(d); rm.setAttribute("aria-label", rm.dataset.label = "Remove the reply of " + String(v.name == null ? "" : v.name));
+  // A held Enter presses once.
+  rm.onkeydown = (e) => !(e.repeat && e.key === "Enter");
   rm.addEventListener("click", async () => {
-    rm.disabled = true;
+    // A double press, or the row just moved.
+    if (performance.now() - gone < 500) return;
+    if (!("sure" in rm.dataset)) return ask(rm);
+    ask(rm, false); rm.disabled = true;
     try {
-      await rsvps.removeById(d.id); li.remove(); loaded = loaded.filter((x) => x !== d); countPeople();
-      $("owner-status").textContent = "Removed." + (live ? "" : " Totals update within half a minute.");
-      showMine(await rsvps.get("me"));
-    }
-    catch (e) { rm.disabled = false; $("owner-status").textContent = plain(e); }
+      await rsvps.removeById(d.id);
+      ownerSay("Removed." + (live ? "" : " Totals update within half a minute."));
+      const next = li.nextElementSibling || li.previousElementSibling;
+      li.remove(); gone = performance.now(); (next ? next.lastChild : ownerLine).focus();
+      loaded = loaded.filter((x) => x !== d); countPeople();
+      if (d.mine) { changed(null); show(); }
+      readLater();
+    } catch (e) { rm.disabled = false; rm.focus(); ownerSay(plain(e), li); li.scrollIntoView({ block: "nearest" }); }
   });
   li.append(main, rm);
   return li;
 }
-$("owner-more").addEventListener("click", () => showOwner(true));
+$("owner-more").addEventListener("click", async ({ target }) => {
+  target.disabled = true; await showOwner(true); target.disabled = false;
+  if (document.activeElement === document.body) target.focus();
+});
 
 // Send stays disabled until bp.state() answers, so an early click is never lost. col.onStats repaints the totals right after this
 // page's own save or removal and again with the server's numbers; an SDK copy without it reads them, and again half a minute after a save.
 async function start() {
   if (!window.bp) return showNote(OFF);
-  const s = await bp.state();
-  if (!s) return bp.state.reason === "embedded" ? showNote("Open this page in its own tab to save.", true) : showNote(OFF);
+  // A short failure is asked once more. `never`: this copy cannot save at all, then the SDK answers without asking.
+  let s = await bp.state(), never = true;
+  if (!s) { setTimeout(() => { never = false; }); s = await bp.state(); }
+  if (!s) return bp.state.reason === "embedded" ? showNote("Open this page in its own tab to reply.", true) : showNote(never ? "This copy does not collect replies." : OFF);
   rsvps = s.col("rsvps");
+  if (rsvps.onStats) { rsvps.onStats({ countBy: "coming" }, (st) => { paintTotals(st); follow(); }); live = true; } else await showTotals();
+  tabs.onmessage = (e) => { showMine(e.data); show(); };
+  await show();
   if (s.onRole) s.onRole((r) => { const own = r === "owner"; $("owner-strip").hidden = $("owner-box").hidden = !own; if (own) showOwner(); });
-  if (rsvps.onStats) { rsvps.onStats({ countBy: "coming" }, paintTotals); live = true; } else await showTotals();
-  try {
-    showMine(await rsvps.get("me"));
-  } catch (err) {
-    oops(plain(err), acts);
-  }
-  $("send").disabled = false;
+  send.disabled = false;
 }
 start();
 </script>

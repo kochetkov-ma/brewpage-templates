@@ -10,15 +10,15 @@
 :root {
   color-scheme: light;
   --bg: #fbf6ee; --card: #ffffff; --ink: #2e2414; --muted: #685a43; --line: #d6c3a0;
-  --accent: #965700; --accent-ink: #ffffff; --soft: #f6ead4; --star: #c98a00; --sun: #f2b632; --on-star: #3a2500; --star-off: #857760; --bar: #ecd9b4;
-  --note: #6b4a00; --note-bg: #fff3d6; --ok: #e8f6ec; --ok-ink: #1d5c33; --edit: #9a5800;
+  --accent: #965700; --accent-ink: #ffffff; --soft: #f6ead4; --star: #b27800; --sun: #f2b632; --on-star: #3a2500; --star-off: #857760; --bar: #ecd9b4;
+  --note: #6b4a00; --note-bg: #fff3d6; --ok: #e8f6ec; --ok-ink: #1d5c33;
 }
 @media (prefers-color-scheme: dark) {
   :root {
     color-scheme: dark;
     --bg: #17130c; --card: #221c12; --ink: #f4ead8; --muted: #c2b192; --line: #5c4c30;
     --accent: #f2b53c; --accent-ink: #241703; --soft: #2d2416; --star: #f5c04a; --sun: #f5c04a; --on-star: #3a2500; --star-off: #a8977a; --bar: #5a4520;
-    --note: #ffd58a; --note-bg: #33270f; --ok: #16301f; --ok-ink: #9be0b0; --edit: #ffc266;
+    --note: #ffd58a; --note-bg: #33270f; --ok: #16301f; --ok-ink: #9be0b0;
   }
 }
 * { box-sizing: border-box; }
@@ -55,7 +55,7 @@ fieldset { border: 0; margin: 0; padding: 0; }
 .stars label:hover .s { transform: scale(1.12); }
 @keyframes pop { 40% { transform: scale(1.35) rotate(12deg); } }
 /* The rating in words has its place beside the stars from the start, so a pick moves nothing. */
-.word { flex: 1 0 4.75rem; min-height: 1.5rem; margin: 0 0 0 .5rem; font-size: .95rem; font-weight: 600; white-space: nowrap; }
+.word { flex: 1 0 4.75rem; min-height: 1.5rem; margin: 0 0 0 5px; font-size: .95rem; font-weight: 600; white-space: nowrap; }
 .word:empty::before { content: "Pick a star"; font-weight: 400; color: var(--muted); }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 textarea { display: block; width: 100%; min-height: 5.5rem; font: inherit; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: .6rem .75rem; resize: vertical; transition: border-color .2s; }
@@ -64,8 +64,9 @@ textarea:focus-visible, button:focus-visible, a:focus-visible { outline: 2px sol
 button { font: inherit; font-weight: 600; border: 1px solid transparent; border-radius: 10px; padding: .4375rem 1.4rem; min-height: 40px; background: var(--accent); color: var(--accent-ink); cursor: pointer; transition: transform .15s; }
 button:not([disabled]):active { transform: scale(.97); }
 button[disabled] { opacity: .6; cursor: progress; }
-.row { display: flex; align-items: center; gap: .75rem; flex-wrap: wrap; }
-.hint, .done { flex: 1 1 14rem; margin: 0; font-size: .85rem; }
+/* The line stands under the button before and after a save, two lines high: the button keeps its place. */
+.row { display: grid; justify-items: start; gap: .75rem; }
+.hint, .done { min-height: 3em; margin: 0; font-size: .85rem; }
 .hint { color: var(--muted); }
 .result { display: grid; grid-template-columns: auto 1fr; gap: 1.25rem; align-items: center; margin-top: 1.25rem; }
 .avg { text-align: center; min-width: 6.5rem; }
@@ -75,7 +76,7 @@ button[disabled] { opacity: .6; cursor: progress; }
 .avg small { display: block; color: var(--muted); font-size: .85rem; }
 .bars { list-style: none; margin: 0; padding: 0; display: grid; gap: .3rem; }
 .bars li { display: grid; grid-template-columns: 1.6rem 1fr 2rem; align-items: center; gap: .5rem; font-size: .85rem; font-variant-numeric: tabular-nums; }
-.bars .track { height: .6rem; border-radius: 999px; background: var(--soft); overflow: hidden; }
+.bars .track { height: .6rem; margin-right: .75rem; border-radius: 999px; background: var(--soft); overflow: hidden; }
 .bars .fill { display: block; height: 100%; width: 0; border-radius: inherit; background: var(--star); transition: width .4s ease-out; }
 .bars .n { position: relative; justify-self: end; min-width: 1.75rem; border-radius: 999px; color: var(--muted); text-align: center; }
 .bars li.mine { font-weight: 700; }
@@ -84,13 +85,13 @@ button[disabled] { opacity: .6; cursor: progress; }
 .tick { flex: none; display: grid; place-items: center; width: 1.25rem; height: 1.25rem; border-radius: 50%; background: var(--ok-ink); color: var(--ok); }
 .tick svg { width: .875rem; height: .875rem; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 14; animation: draw .3s .1s ease-out both; }
 @keyframes draw { from { stroke-dashoffset: 14; } }
-/* +n / −n / "changed" float over a number and vanish, taking no layout space. */
-.fly { position: absolute; left: 50%; bottom: 100%; font-size: .75rem; font-weight: 700; line-height: 1.2; white-space: nowrap; pointer-events: none; color: var(--ok-ink); animation: fly .8s ease-out both; }
-.fly.down { top: 100%; bottom: auto; color: var(--muted); animation-name: sink; }
-.fly.edit { color: var(--edit); animation-duration: .9s; }
+/* +n / −n show for a moment beside the average, or between a bar and its count; nothing else stands there. */
+.fly { position: absolute; left: calc(50% + 2.3rem); top: .2rem; font-size: .75rem; font-weight: 700; line-height: 1.2; white-space: nowrap; pointer-events: none; color: var(--ok-ink); animation: fly .8s ease-out both; }
+.bars .fly { left: auto; right: calc(100% + .25rem); }
+.fly.down { color: var(--muted); animation-name: sink; }
 .fly::before { content: attr(data-t); }
-@keyframes fly { from { opacity: 0; transform: translate(-50%, .15rem); } 25% { opacity: 1; } to { opacity: 0; transform: translate(-50%, -.6rem); } }
-@keyframes sink { from { opacity: 0; transform: translate(-50%, 0); } 25% { opacity: 1; } to { opacity: 0; transform: translate(-50%, .6rem); } }
+@keyframes fly { from { opacity: 0; transform: translateY(.2rem); } 25% { opacity: 1; } to { opacity: 0; transform: translateY(-.2rem); } }
+@keyframes sink { from { opacity: 0; transform: translateY(-.2rem); } 25% { opacity: 1; } to { opacity: 0; transform: translateY(.2rem); } }
 /* Notice at the top of the page: slides in, leaves on its own; never takes layout space. */
 .toast { position: fixed; z-index: 9; top: .75rem; left: 50%; width: max-content; max-width: calc(100% - 2rem); margin: 0; padding: .45rem 1rem; border-radius: 12px; background: var(--ink); color: var(--bg); font-size: .9rem; font-weight: 600; text-align: center; box-shadow: 0 4px 16px rgba(0, 0, 0, .2); pointer-events: none; opacity: 0; transform: translate(-50%, calc(-100% - 1rem)); transition: transform .3s ease, opacity .3s ease; }
 .toast.show { opacity: 1; transform: translate(-50%, 0); }
@@ -98,24 +99,28 @@ button[disabled] { opacity: .6; cursor: progress; }
 .err { display: block; margin: .25rem 0 0; padding: .4rem .75rem; border-radius: 10px; background: var(--note-bg); color: var(--note); font-size: .9rem; font-weight: 600; overflow-wrap: anywhere; }
 .status { margin: .75rem 0 0; font-size: .9rem; color: var(--muted); }
 .status:empty { margin: 0; }
+.status:focus { outline: none; }
+/* The author's answer stays in sight at the lower edge of the window, no row moves for it. */
+#owner-box > .status:not(:empty) { position: sticky; bottom: .25rem; width: fit-content; margin: .5rem 0 -.25rem -.5rem; padding: .25rem .5rem; border-radius: 8px; background: inherit; }
 .note { margin: 0 0 1rem; padding: .6rem .8rem; border-radius: 10px; background: var(--note-bg); color: var(--note); font-size: .9rem; }
 .note a { color: inherit; }
 #owner-box h2 { font-size: 1.1rem; margin: .5rem 0 .75rem; display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .5rem; }
 #owner-box h2 small { font-weight: 400; color: var(--muted); font-size: .85rem; }
 #owner-box button { padding-inline: .875rem; background: transparent; color: var(--ink); border: 1px solid var(--line); font-size: .9rem; }
 #owner-list { list-style: none; margin: 0; padding: 0; display: grid; gap: .5rem; }
-#owner-list li { display: flex; align-items: center; gap: .75rem; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: .5rem .5rem .5rem 1rem; overflow-wrap: anywhere; }
+#owner-list li { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem .75rem; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: .5rem .5rem .5rem 1rem; overflow-wrap: anywhere; }
 #owner-list .body { flex: 1; min-width: 0; }
 #owner-list .row-stars { color: var(--accent); }
 #owner-list .text { display: block; }
-#owner-list .meta, #owner-list li.empty { display: block; font-size: .8rem; color: var(--muted); }
+#owner-list .meta { display: block; font-size: .8rem; color: var(--muted); }
+/* A failed Remove shows its reason in its own row. */
+#owner-list #owner-status { flex-basis: 100%; margin: 0; color: inherit; }
+#owner-list [data-sure] { background: var(--accent); color: var(--accent-ink); }
 #owner-more { margin-top: .75rem; }
-footer { margin-top: 2.5rem; font-size: .85rem; color: var(--muted); text-align: center; }
+footer { margin-top: 2rem; font-size: .75rem; line-height: 1.4; color: var(--muted); text-align: center; }
 footer p { margin: 0; }
-/* 44 px tap target from inline padding: it never changes the line height. */
-footer a { color: inherit; padding-block: calc((44px - 1em) / 2); }
-@media (max-width: 480px) { #owner-list li { gap: .5rem; padding-left: .75rem; font-size: .9rem; } }
-@media (max-width: 420px) { .result { grid-template-columns: 1fr; } }
+@media (max-width: 480px) { #owner-list li { gap: .25rem .5rem; padding-left: .75rem; font-size: .9rem; } }
+@media (max-width: 420px) { .result { grid-template-columns: 1fr; } } @media (max-width: 340px) { .hint, .done { min-height: 4.5em; } }
 /* Wide screens: title and results on the left, the form on the right; the owner's rows in two columns. */
 @media (min-width: 960px) {
   main { display: grid; grid-template: "strip strip" auto "head form" auto "sum form" 1fr "own own" auto "foot foot" auto / minmax(0, 1fr) minmax(0, 480px); align-items: start; column-gap: 4rem; max-width: 1040px; }
@@ -143,19 +148,18 @@ footer a { color: inherit; padding-block: calc((44px - 1em) / 2); }
   :where(.framed) textarea { min-height: 4.5rem; }
   :where(.framed) .result { gap: .75rem; margin-top: .75rem; padding: .875rem; }
   :where(.framed) .avg b { font-size: 2.1rem; }
-  :where(.framed) main > footer { margin-top: .75rem; font-size: .8rem; line-height: 1.45; }
-  :where(.framed) footer p { display: inline; }
+  :where(.framed) main > footer { margin-top: .75rem; }
 }
 @media (prefers-reduced-motion: reduce) { .stars .s, .bars .fill, form, .toast, textarea, button { transition: none; } .stars input:checked + .s, .tick svg, main:has(form.in) .face { animation: none; } .stars label:hover .s, button:not([disabled]):active { transform: none; } .fly { display: none; } }
 /* Author view (role owner): the strip on top and the owner block are marked; visitors never get them. */
-#owner-strip { margin: 0 0 1.25rem; padding: .6rem .9rem; border-radius: 10px; background: var(--accent); color: var(--accent-ink); font-size: .9rem; text-align: left; }
+#owner-strip { margin: 0 0 1.25rem; padding: .6rem .9rem; border-radius: 10px; background: var(--accent); color: var(--accent-ink); font-size: .9rem; text-align: left; text-wrap: balance; }
 #owner-box { margin-top: 2rem; padding: 0 1rem 1rem; border: 2px solid var(--accent); border-radius: 14px; background: var(--card); background: color-mix(in srgb, var(--accent) 7%, var(--card)); text-align: left; }
 #owner-box .only-you { display: inline-block; margin: 1rem 0 0; padding: .15rem .6rem; border-radius: 999px; background: var(--accent); color: var(--accent-ink); font-size: .75rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
 </style>
 </head>
 <body>
 <main>
-  <p id="owner-strip" hidden><b>Author view:</b> you see everything visitors saved. Visitors never see the highlighted part.</p>
+  <p id="owner-strip" hidden><b>Author view:</b> you also see the highlighted part below. Visitors never see it.</p>
   <header>
     <svg class="art" viewBox="0 0 40 26" aria-hidden="true">
       <symbol id="star" viewBox="0 0 24 24"><path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z"/></symbol>
@@ -163,7 +167,7 @@ footer a { color: inherit; padding-block: calc((44px - 1em) / 2); }
       <g class="face"><use href="#star" x="8" y="1" width="24" height="24"/><circle cx="17.5" cy="12" r=".9"/><circle cx="22.5" cy="12" r=".9"/><path class="mouth" id="mouth" d="M17.8 15q2.2 1.9 4.4 0"/></g>
     </svg>
     <h1>How was the workshop?</h1>
-    <p class="lead">Rate it and tell us what to keep or change. You can update yours later.</p>
+    <p class="lead" id="lead">Rate it and tell us what to keep or change. You can update your feedback later.</p>
   </header>
 
   <p class="note" id="note" hidden></p>
@@ -187,34 +191,47 @@ footer a { color: inherit; padding-block: calc((44px - 1em) / 2); }
     </div>
     <div class="row">
       <button id="send" type="submit" disabled>Send feedback</button>
-      <p class="hint" id="hint">The page's author sees your comment; other visitors see the average.</p>
+      <p class="hint" id="hint">This page's author sees your rating and comment; other visitors see only the ratings.</p>
+      <p class="hint" id="unsaved" hidden>Your change is not saved yet: press Update my feedback.</p>
       <p class="done" id="done" hidden><span class="tick" aria-hidden="true"><svg viewBox="0 0 20 20"><path d="M5.5 10.5l3 3 6-6.5"/></svg></span><span id="done-text"></span></p>
     </div>
   </form>
 
   <section class="result" id="result" aria-label="Ratings so far">
-    <div class="avg"><b id="avg">–</b><span class="avg-stars" id="avg-stars" aria-hidden="true">★★★★★</span><small id="count">No ratings yet.</small></div>
+    <div class="avg"><b id="avg">–</b><span class="avg-stars" id="avg-stars" aria-hidden="true">★★★★★</span><small id="count">&nbsp;</small></div>
     <ul class="bars" id="bars">
-      <li data-r="5"><span>5★</span><span class="track"><span class="fill"></span></span><span class="n">0</span></li>
-      <li data-r="4"><span>4★</span><span class="track"><span class="fill"></span></span><span class="n">0</span></li>
-      <li data-r="3"><span>3★</span><span class="track"><span class="fill"></span></span><span class="n">0</span></li>
-      <li data-r="2"><span>2★</span><span class="track"><span class="fill"></span></span><span class="n">0</span></li>
-      <li data-r="1"><span>1★</span><span class="track"><span class="fill"></span></span><span class="n">0</span></li>
+      <li data-r="5"><span>5★</span><span class="track"><span class="fill"></span></span><span class="n">&nbsp;</span></li>
+      <li data-r="4"><span>4★</span><span class="track"><span class="fill"></span></span><span class="n">&nbsp;</span></li>
+      <li data-r="3"><span>3★</span><span class="track"><span class="fill"></span></span><span class="n">&nbsp;</span></li>
+      <li data-r="2"><span>2★</span><span class="track"><span class="fill"></span></span><span class="n">&nbsp;</span></li>
+      <li data-r="1"><span>1★</span><span class="track"><span class="fill"></span></span><span class="n">&nbsp;</span></li>
     </ul>
   </section>
 
   <section id="owner-box" aria-labelledby="owner-h" hidden>
     <p class="only-you">Only you</p>
-    <h2 id="owner-h">Comments <small>Only you, the page's owner, see this.</small></h2>
+    <h2 id="owner-h">All feedback <small>Only you, this page's author, see this.</small></h2>
     <ul id="owner-list"></ul>
     <button id="owner-more" type="button" hidden>Show more</button>
-    <p class="status" id="owner-status" role="status" aria-live="polite"></p>
+    <p class="status" id="owner-status" role="status" aria-live="polite" tabindex="-1"></p>
   </section>
 
   <footer>
     <p id="privacy">What you enter is saved on BrewPage and can be read by this page's author.</p>
-    <p>Made with a BrewPage template. Make your own: <a href="https://brewpage.app/templates" target="_blank" rel="noopener">brewpage.app/templates</a></p>
-  </footer>
+<!-- gen:links -->
+<style>
+#bp-links { margin: 0 -.3rem; font-size: .75rem; }
+#bp-links a { display: inline-flex; align-items: center; gap: .4em; min-height: 24px; margin-inline: .3rem; padding: 0; vertical-align: top; color: inherit; }
+#bp-links svg { width: 1.2em; height: 1.2em; fill: currentColor; }
+</style>
+<nav id="bp-links" aria-label="About this template">
+<a href="https://brewpage.app/templates/feedback" target="_blank" rel="noopener">BrewPage template: Feedback with ratings</a>
+<a href="https://brewpage.app/templates/job-application" target="_blank" rel="noopener">Job application form</a> <a href="https://brewpage.app/templates/poll" target="_blank" rel="noopener">Poll</a> <a href="https://brewpage.app/templates" target="_blank" rel="noopener">All templates</a>
+<a href="https://github.com/kochetkov-ma/brewpage-templates/tree/main/templates/feedback" target="_blank" rel="noopener nofollow"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .5C5.73.5.66 5.58.66 11.84c0 4.95 3.21 9.15 7.67 10.63.56.1.77-.24.77-.54 0-.27-.01-.97-.02-1.9-3.12.68-3.78-1.5-3.78-1.5-.51-1.3-1.25-1.65-1.25-1.65-1.02-.7.08-.68.08-.68 1.13.08 1.72 1.16 1.72 1.16 1 1.72 2.63 1.22 3.28.94.1-.73.39-1.22.71-1.5-2.49-.28-5.11-1.25-5.11-5.54 0-1.22.44-2.22 1.15-3.01-.12-.28-.5-1.42.11-2.96 0 0 .94-.3 3.08 1.15.89-.25 1.85-.37 2.8-.38.95.01 1.91.13 2.8.38 2.14-1.45 3.08-1.15 3.08-1.15.61 1.54.22 2.68.11 2.96.71.79 1.15 1.79 1.15 3.01 0 4.3-2.62 5.25-5.12 5.53.4.35.76 1.02.76 2.07 0 1.49-.01 2.7-.01 3.07 0 .3.2.65.78.54 4.45-1.49 7.66-5.69 7.66-10.63C23.34 5.58 18.26.5 12 .5z"/></svg>Code on GitHub</a>
+<a href="https://github.com/kochetkov-ma/brewpage-templates/tree/main/templates/feedback#make-it-with-yasna" target="_blank" rel="noopener nofollow">Make one with a Yasna prompt</a> <a href="https://yasna.bot/en/" target="_blank" rel="noopener nofollow">Yasna, a personal cloud AI agent</a>
+</nav>
+<!-- /gen:links -->
+</footer>
 </main>
 
 <script type="application/json" id="bp-template-state">{"collections":{"feedback":{"mode":"private","choices":{"rating":["1","2","3","4","5"]}}}}</script>
@@ -261,10 +278,6 @@ const WORDS = ["", "Poor", "Fair", "Good", "Very good", "Excellent"];
 const MOUTHS = ["M17.8 15q2.2 1.9 4.4 0", "M17.4 16.4q2.6-2.4 5.2 0", "M17.8 15.4h4.4", "M17.8 15q2.2 1.4 4.4 0", "M17.3 14.6q2.7 3 5.4 0", "M17 14.7q3 4.6 6 0z"];
 const starsOf = (n) => "★".repeat(n) + "☆".repeat(5 - n);
 const labels = [...document.querySelectorAll("#stars label")];
-function ago(iso) {
-  const m = Math.round((Date.now() - Date.parse(iso)) / 60000);
-  return m < 1 ? "just now" : m < 60 ? m + " min ago" : new Date(iso).toLocaleString([], { dateStyle: "medium", timeStyle: "short" });
-}
 
 // Stars fill up to the picked one, or to the one under the pointer; the star in the header reacts.
 const picked = () => { const r = document.querySelector('input[name="rating"]:checked'); return r ? Number(r.value) : 0; };
@@ -278,35 +291,50 @@ labels.forEach((l, i) => {
   l.querySelector("input").addEventListener("change", () => paint(picked()));
 });
 document.getElementById("stars").addEventListener("pointerleave", () => paint(picked()));
+
+// A full field says so: the browser cuts what does not fit.
+document.addEventListener("input", ({ target: f }) => { if (f.value.length === f.maxLength) oops("This field is full: " + f.maxLength + " characters fit.", f); });
 </script>
 <script>
+// Drawing: the note, the results, the own feedback. Nothing here reads or saves.
 const $ = (id) => document.getElementById(id);
-const note = $("note"), status = $("status"), acts = $("send").parentNode;
-const OFF = "Saving is not available on this page right now.";
-const plain = (e) => (e && e.message) || "Something went wrong and this wasn't saved. Please try again.";
+const note = $("note"), status = $("status");
 const ratingOf = (v) => { const n = parseInt(v && v.rating, 10); return n >= 1 && n <= 5 ? n : 0; };
-let feedback = null, mine = 0, later = 0, live = false, lastBy = null, drawn = null;
+let mine = null, lastBy = null, drawn = null;
 
-// Nothing is saved here: hide the form, the results and the saving line, show why.
+// Every change in the form gets a number: a field whose last change came after the last save is never replaced.
+let typed = 0, saved = 0;
+const form = $("fb"), touched = {}, free = (field) => !(touched[field] > saved);
+form.addEventListener("input", ({ target: f }) => { touched[f.name || f.id] = ++typed; agree(); });
+// What is not sent yet stays in this tab, all fields together, and is back after a reload as a change.
+const UNSENT = "unsent:" + location.pathname;
+function keep() {
+  const left = ["rating", "text"].filter((f) => !free(f)).map((f) => [f, form.elements[f].value]);
+  try { sessionStorage.setItem(UNSENT, JSON.stringify(left)); } catch (e) { /* not kept */ }
+}
+try { for (const [f, v] of JSON.parse(sessionStorage.getItem(UNSENT)) || []) { form.elements[f].value = v; touched[f] = ++typed; } } catch (e) { /* nothing kept */ }
+paint(picked());
+
+// Nobody can rate here: hide the form, the results and every word that asks for feedback, show why.
 function showNote(text, link) {
-  $("fb").hidden = true; $("result").hidden = true; $("privacy").hidden = true;
+  $("fb").hidden = $("result").hidden = $("lead").hidden = $("privacy").hidden = true;
   note.textContent = text;
   if (link) { const a = document.createElement("a"); a.href = location.href; a.target = "_blank"; a.rel = "noopener"; a.textContent = "Open it"; note.append(" ", a); }
   note.hidden = false;
 }
 
-// lastBy stays null until real numbers arrive, so a failed read is never repainted as "No ratings yet.". next omitted: the last ones
-// again; new numbers mark what moved since the last drawn (bar counts, the average; an own re-rate: "changed").
+// Until real numbers arrive nothing stands there and lastBy is null. next omitted: the last ones again;
+// new numbers mark what moved since the last drawn (bar counts, the average).
 const avgOf = (by) => { let s = 0, t = 0; for (let i = 1; i <= 5; i++) { s += i * (by[i] || 0); t += by[i] || 0; } return [t ? s / t : 0, t]; };
 function showResult(next) {
-  const by = next || lastBy || {}, was = next && drawn, [avg, total] = avgOf(by);
+  const by = next || lastBy, was = next && drawn, [avg, total] = avgOf(by);
   if (next) lastBy = next;
   $("avg").firstChild.data = total ? avg.toFixed(1) : "–";
   $("avg-stars").style.setProperty("--fill", avg * 20 + "%");
   $("count").textContent = total ? "from " + total + (total === 1 ? " rating" : " ratings") : "No ratings yet.";
   document.querySelectorAll("#bars li").forEach((li) => {
     const i = Number(li.dataset.r), n = by[i] || 0, c = li.querySelector(".n");
-    li.classList.toggle("mine", i === mine);
+    li.classList.toggle("mine", i === ratingOf(mine));
     li.setAttribute("aria-label", i + (i === 1 ? " star: " : " stars: ") + n);
     li.querySelector(".fill").style.width = (total ? Math.round(n * 100 / total) : 0) + "%";
     c.firstChild.data = n;
@@ -315,6 +343,47 @@ function showResult(next) {
   if (was) { const [a0, t0] = avgOf(was); if (t0 && total) bump($("avg"), avg - a0, 1); }
   if (next) drawn = next;
 }
+
+// What a press would save. The card looks saved only while that is what is saved, else it says that the change is not.
+const entry = () => ({ rating: form.elements.rating.value, text: $("text").value.trim() });
+function agree() {
+  // A change taken back is none, but not during a save: nobody knows yet what will be saved.
+  if (mine && !held) for (const [k, v] of Object.entries(entry())) if (v === mine[k]) touched[k] = 0;
+  const ok = !!mine && Object.keys(touched).every(free);
+  form.classList.toggle("in", ok); $("done").hidden = !ok; $("unsaved").hidden = !mine || ok; keep();
+}
+// One answer per visitor under the fixed key "me"; a second save replaces it.
+function showMine(v) {
+  const n = ratingOf(v); mine = n ? v : null;
+  if (n && free("rating")) form.elements.rating.value = n;
+  if (v && free("text")) $("text").value = typeof v.text === "string" ? v.text : "";
+  paint(picked());
+  $("send").textContent = n ? "Update my feedback" : "Send feedback";
+  $("hint").hidden = !!n; agree();
+  if (n) $("done-text").textContent = "Saved: " + n + (n === 1 ? " star" : " stars") + ". Change it above and press Update my feedback.";
+  if (lastBy) showResult();
+}
+
+// No second press while the page reads or saves; if nothing was typed meanwhile and the focus stayed, the button gets it back.
+let at, from;
+function wait(on) {
+  $("send").disabled = on;
+  if (on) { at = typed; from = document.activeElement; status.textContent = "Saving..."; } else if (typed === at && [from, document.body].includes(document.activeElement)) $("send").focus();
+}
+// A held Enter presses once.
+$("send").onkeydown = (e) => !(e.repeat && e.key === "Enter");
+
+// Remove asks first: a slip or a row that moved takes nothing away. The question goes after 4 seconds.
+function ask(b, sure = true) {
+  clearTimeout(b.wait); b.style.minWidth = b.offsetWidth + "px";
+  b.toggleAttribute("data-sure", sure); b.textContent = sure ? "Sure?" : "Remove";
+  if (sure) { gone = performance.now(); b.wait = setTimeout(ask, 4000, b, false); }
+}
+</script>
+<script>
+const acts = $("send").parentNode, OFF = "Feedback is not available right now. Reload the page or try again later.";
+const plain = (e) => (e && e.message) || "Something went wrong and this wasn't saved. Please try again.";
+let feedback = null, later = 0, live = false;
 
 async function showTotals() {
   try {
@@ -325,86 +394,121 @@ async function showTotals() {
   }
 }
 
-// One answer per visitor under the fixed key "me"; a second save replaces it.
-function showMine(v) {
-  mine = ratingOf(v);
-  const r = mine && document.querySelector('input[name="rating"][value="' + mine + '"]');
-  if (r) r.checked = true;
-  if (v) $("text").value = typeof v.text === "string" ? v.text : "";
-  paint(picked());
-  $("send").textContent = mine ? "Update my feedback" : "Send feedback";
-  $("fb").classList.toggle("in", !!mine); $("done").hidden = !mine; $("hint").hidden = !!mine;
-  if (mine) $("done-text").textContent = "Saved: " + mine + (mine === 1 ? " star" : " stars") + ". Change it above and press Update my feedback.";
+// Without onStats the server's numbers are half a minute old.
+function readLater() { if (!live) { clearTimeout(later); later = setTimeout(showTotals, 31000); } }
+
+// Open tabs of one visitor follow each other: after a save or removal the others show it at once and read the feedback again.
+let tabs = { postMessage() {} }, turn = 0, read = false;
+try { tabs = new BroadcastChannel("bp-tabs:" + location.pathname); } catch (e) { /* blocked like the storage: each tab for itself */ }
+// `was`: the turn before the save. Another tab changed it meanwhile: nobody knows whose came last, so it is read again.
+function changed(v, was) { turn++; showMine(v); tabs.postMessage(v); if (turn > was + 1) show(); }
+
+// The author's list follows the others: each reading of the totals reads it too, while it is one page long and nothing is being saved.
+// It is redrawn only if it changed, no question stands and no mouse rests on it; an answer older than the last Remove is dropped.
+let gone;
+const rowKey = (d) => d.id + d.updatedAt;
+function follow() {
+  const list = $("owner-list"), was = gone;
+  const busy = () => gone !== was || $("owner-box").hidden || list.children.length > 50 || document.querySelector("button:disabled, [data-sure]") || (matchMedia("(hover: hover)").matches && list.matches(":hover"));
+  const same = (docs) => docs.map(rowKey).join() === [...list.children].map((li) => li.dataset.key).join();
+  // The rows move: the double-press guard starts again.
+  if (!busy()) showOwner(false, (docs) => busy() || same(docs) || void (gone = performance.now()));
+}
+
+// Reads the own feedback; an answer older than the last change is dropped.
+async function show() {
+  const at = ++turn;
+  try { const v = await feedback.get("me"); read = true; if (at === turn) showMine(v); } catch (e) { oops(plain(e), acts); }
 }
 
 $("fb").addEventListener("submit", async (e) => {
   e.preventDefault();
   if (!feedback) return;
-  const n = picked();
-  if (!n) { labels[0].querySelector("input").focus(); return oops("Pick from 1 to 5 stars first.", acts); }
-  const v = { rating: String(n), text: $("text").value.trim() };
-  $("send").disabled = true; status.textContent = "Saving...";
+  // The saved feedback could not be read yet: without it the fields left alone would overwrite it.
+  if (!read) { wait(true); await show(); wait(false); }
+  if (!read) return;
+  const v = entry(), was = turn;
+  if (!v.rating) { labels[0].querySelector("input").focus(); return oops("Pick from 1 to 5 stars first.", $("stars")); }
+  wait(true);
   try {
-    await hold(feedback.set("me", v), mine && document.querySelector('#bars [data-r="' + n + '"] .n'));
-    status.textContent = "Thanks for your " + n + (n === 1 ? " star" : " stars") + "!" + (live ? "" : " The average updates within half a minute.");
-    showMine(v);
-    if (live && lastBy) showResult(); else await showTotals();
-    if (!$("owner-box").hidden) await showOwner();
-    if (!live) { clearTimeout(later); later = setTimeout(showTotals, 31000); }
+    await hold(feedback.set("me", v));
+    status.textContent = "Thanks! Your feedback is saved." + (live ? "" : " The average updates within half a minute.");
+    saved = at; changed(v, was);
+    if (!live || !lastBy) await showTotals();
+    readLater();
   } catch (err) {
     oops(plain(err), acts);
   } finally {
-    $("send").disabled = false;
+    wait(false); follow();
   }
 });
 
-// Owner block: every rating with its comment, each with Remove.
-async function showOwner(cursor) {
-  const ul = $("owner-list"), more = $("owner-more"), st = $("owner-status");
-  st.textContent = "";
-  more.disabled = true;
+// Owner block: every rating with its comment, only for the page's owner (the server decides); text only, never markup.
+// The status line: below the list, after a failed Remove in its row (`at`).
+const ownerLine = $("owner-status");
+function ownerSay(text, at = $("owner-box")) { at.append(ownerLine); ownerLine.textContent = text; }
+let ownerNext = null;
+// `keep` (from follow) says whether the rows shown stay.
+async function showOwner(more, keep) {
   try {
-    const docs = await feedback.list({ all: true, order: "-updatedAt", limit: 50, cursor });
-    if (!cursor) ul.replaceChildren();
-    if (!cursor && !docs.length) { const li = document.createElement("li"); li.className = "empty"; li.textContent = "No feedback yet."; ul.append(li); }
-    for (const d of docs) {
-      const v = d.value || {}, n = ratingOf(v), li = document.createElement("li");
-      const body = document.createElement("span"); body.className = "body";
-      const top = document.createElement("span"); top.className = "row-stars"; top.textContent = starsOf(n);
-      top.setAttribute("aria-label", n + (n === 1 ? " star" : " stars"));
-      const text = document.createElement("span"); text.className = "text";
-      text.append(typeof v.text === "string" && v.text ? bp.text(v.text) : "(no comment)");
-      const meta = document.createElement("span"); meta.className = "meta";
-      meta.textContent = (d.visitor ? "visitor " + d.visitor : "author") + " · " + ago(d.updatedAt || d.createdAt);
-      const b = document.createElement("button"); b.type = "button"; b.textContent = "Remove";
-      b.setAttribute("aria-label", "Remove this feedback");
-      b.addEventListener("click", async () => {
-        b.disabled = true;
-        try { await feedback.removeById(d.id); li.remove(); st.textContent = "Removed." + (live ? "" : " The average updates within half a minute."); showMine(await feedback.get("me")); if (live && lastBy) showResult(); }
-        catch (e) { st.textContent = plain(e); b.disabled = false; }
-      });
-      body.append(top, text, meta); li.append(body, b); ul.append(li);
-    }
-    more.hidden = !docs.next; more.onclick = () => showOwner(docs.next);
-  } catch (e) { st.textContent = plain(e); } finally { more.disabled = false; }
+    const docs = await feedback.list({ all: true, limit: 50, order: "-updatedAt", cursor: more ? ownerNext : null });
+    if (keep && keep(docs)) return;
+    // The focused row keeps the focus; after Show more the first new row gets it.
+    const at = more ? docs[0]?.id : document.activeElement.dataset.id;
+    if (!more) $("owner-list").replaceChildren();
+    for (const d of docs) $("owner-list").append(ownerRow(d));
+    for (const rm of $("owner-list").querySelectorAll("button")) if (rm.dataset.id === at) rm.focus({ preventScroll: true });
+    ownerNext = docs.next; $("owner-more").hidden = !docs.next;
+    ownerSay($("owner-list").children.length ? "" : "No feedback yet.");
+  } catch (e) {
+    if (!keep) ownerSay(plain(e));
+  }
 }
+function ownerRow(d) {
+  const v = d.value || {}, n = ratingOf(v), li = document.createElement("li"), rm = document.createElement("button");
+  const [main, top, text, meta] = ["body", "row-stars", "text", "meta"].map((name) => { const e = document.createElement("span"); e.className = name; return e; });
+  top.textContent = starsOf(n); top.setAttribute("role", "img"); top.setAttribute("aria-label", n + (n === 1 ? " star" : " stars"));
+  text.append(typeof v.text === "string" && v.text ? bp.text(v.text) : "(no comment)");
+  meta.textContent = (d.visitor ? "visitor " + d.visitor : "author") + " · " + new Date(d.updatedAt).toLocaleString([], { dateStyle: "medium", timeStyle: "short" });
+  main.append(top, text, meta);
+  rm.type = "button"; rm.textContent = "Remove"; rm.dataset.id = d.id; li.dataset.key = rowKey(d);
+  // A held Enter presses once.
+  rm.onkeydown = (e) => !(e.repeat && e.key === "Enter");
+  rm.addEventListener("click", async () => {
+    // A double press, or the row just moved.
+    if (performance.now() - gone < 500) return;
+    if (!("sure" in rm.dataset)) return ask(rm);
+    ask(rm, false); rm.disabled = true;
+    try {
+      await feedback.removeById(d.id);
+      ownerSay("Removed." + (live ? "" : " The average updates within half a minute."));
+      const next = li.nextElementSibling || li.previousElementSibling;
+      li.remove(); gone = performance.now(); (next ? next.lastChild : ownerLine).focus();
+      if (d.mine) { changed(null); show(); }
+      readLater();
+    } catch (e) { rm.disabled = false; rm.focus(); ownerSay(plain(e), li); li.scrollIntoView({ block: "nearest" }); }
+  });
+  li.append(main, rm);
+  return li;
+}
+$("owner-more").addEventListener("click", async ({ target }) => {
+  target.disabled = true; await showOwner(true); target.disabled = false;
+  if (document.activeElement === document.body) target.focus();
+});
 
 // Send stays disabled until bp.state() answers, so an early click is never lost. col.onStats repaints the results right after this
 // page's own save or removal and again with the server's numbers; an SDK copy without it reads them, and again half a minute after a save.
 async function start() {
-  showResult();
   if (!window.bp) return showNote(OFF);
-  const s = await bp.state();
-  if (!s) return bp.state.reason === "embedded" ? showNote("Open this page in its own tab to save.", true) : showNote(OFF);
+  // A short failure is asked once more. `never`: this copy cannot save at all, then the SDK answers without asking.
+  let s = await bp.state(), never = true;
+  if (!s) { setTimeout(() => { never = false; }); s = await bp.state(); }
+  if (!s) return bp.state.reason === "embedded" ? showNote("Open this page in its own tab to give feedback.", true) : showNote(never ? "This copy does not collect feedback." : OFF);
   feedback = s.col("feedback");
+  if (feedback.onStats) { feedback.onStats({ countBy: "rating" }, (st) => { showResult(st && st.by); follow(); }); live = true; } else await showTotals();
+  tabs.onmessage = (e) => { showMine(e.data); show(); };
+  await show();
   if (s.onRole) s.onRole((r) => { const own = r === "owner"; $("owner-strip").hidden = $("owner-box").hidden = !own; if (own) showOwner(); });
-  if (feedback.onStats) { feedback.onStats({ countBy: "rating" }, (st) => showResult(st && st.by)); live = true; } else await showTotals();
-  try {
-    showMine(await feedback.get("me"));
-    if (lastBy) showResult();
-  } catch (err) {
-    oops(plain(err), acts);
-  }
   $("send").disabled = false;
 }
 start();

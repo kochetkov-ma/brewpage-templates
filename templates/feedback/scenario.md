@@ -1,0 +1,28 @@
+---
+source_sha256: 6b9d486099a916beb5ed85dcf50f5c93bc8a92a9d349b6f67024fb5149bdbebd
+manual: passed
+---
+
+# Feedback: manual scenario
+
+The browser test proves that ratings are saved and averaged. These steps judge what it cannot: look, feel, wording and fun.
+
+## Setup
+
+1. `node tests/fixtures.js feedback` starts the page with no ratings and prints its addresses. "Visitor" is the page where you become somebody else or the author.
+2. Do all steps at 375 px wide in light, then again at 375 px dark, 1280 px light and 1280 px dark. Start the command anew each time.
+
+## Steps
+
+| # | Do | Expect | Seen |
+|---|---|---|---|
+| 1 | Open the page, look for three seconds, look away. | You can say what is asked (how the workshop was) and that five stars wait for your answer. Send feedback is the only filled button, and the empty results do not look like an error. | "How was the workshop?" under a smiling star, five empty stars with "Pick a star" beside them, then a comment field. Send feedback is the only filled button. The results show a dash, pale stars and "No ratings yet." with five empty bars. |
+| 2 | Pick one star, then two, up to five, with the thumb of one hand. | No star is missed or hit by mistake. All stars up to yours fill, yours pops, the word beside them goes from "Poor" to "Excellent" and nothing moves aside for it. | Each press hit its star: 1 to 5 filled up, the pressed one a little larger, and the word went Poor, Fair, Good, Very good, Excellent on the same spot. Form, comment field, button and results did not move by a pixel. |
+| 3 | Do the same again and watch the face of the big star. | Its mouth goes from sad through flat to a broad laugh, a different one for each rating. It makes you smile or at least look twice. | One star: corners of the mouth down. Two: a straight line. Three: a small smile. Four: a wide one. Five: an open laughing mouth. Five different faces, just as clear on the dark page. |
+| 4 | Reload, write a comment and press Send feedback without picking a star. | The message says what to do next and stands right under the stars. Your comment is still there. | "Pick from 1 to 5 stars first." stood 4 px under the stars, and "Loved the live demo, the break was too short." was still in the field. |
+| 5 | Pick four stars and press Send feedback. | The card turns green, the big star jumps once, the bar of four stars grows and a small +1 shows between the bar and its number. Send feedback turns into Update my feedback and keeps its place. The line with the tick names exactly your number of stars. | Card green, the big star hopped once with a tilt, the bar of 4★ ran to its full length and "+1" stood between bar and number for under a second. Send feedback became Update my feedback on the same spot; the line says "Saved: 4 stars." with a tick. |
+| 6 | Read the results as if you saw them for the first time. | The average is the loudest number, the small stars below it are filled as far as it says, and your own row is marked. | 4.0 in the largest type of the page, four of five small stars filled, "from 1 rating". The own row 4★ is bold and its number stands in a green pill. |
+| 7 | Become a second visitor, look at the results, then give two stars without a comment. | Nothing of the first visitor's comment is to be seen. The average falls to 3.0 with a small mark beside it that covers nothing, and you understand that a comment was not needed. | The second visitor saw 4.0 from 1 rating and an empty form, no word of the first comment. Two stars without a comment were saved: 3.0 from 2 ratings, a small "−1" at the upper right of the average and "+1" at 2★, the field still labelled "Comment (optional)". |
+| 8 | Change your two stars to five, wait, reload, then press Update my feedback. | Until you press it the card is not green and says that your change is not saved, in the place of the line with the tick; nothing moves. After it a small −1 at two stars and a +1 at five stars show what moved, cover no bar or number and are gone within a second; the line with the tick names five stars. | With five stars picked the card was white and said "Your change is not saved yet: press Update my feedback."; the results stayed at 3.0, after the reload too. After the press "+1" at 5★, "−1" at 2★ and "+1.5" at the average for under a second, all clear of bars and numbers (at 375 px the bar of 2★ needs a little scrolling), then "Saved: 5 stars." |
+| 9 | Become the author, find all feedback, press Remove on the one without words, wait, then press it twice with a short pause. | The strip at the top and the block "All feedback" clearly do not belong to the visitors' page. "(no comment)" reads as a remark, not as somebody's words. The first press only asks "Sure?", and the question goes away by itself. After the second press the row goes, "Removed." stands in the block and the average follows. | Filled strip "Author view" on top and a framed block "Only you" below the results. "(no comment)" stands in brackets beside five stars, the other row has its text. One press or a quick double press only asked "Sure?", back to Remove after 4 seconds; the second press after a pause took the row away, "Removed." stood in the block and the average went from 4.5 to 4.0. In a window of 1280 x 800 px "Removed." lay over the first letters of the remaining row until the page was scrolled. |
+| 10 | Open the "Framed" address. | At 375 px the question, the stars, the comment field and Send feedback are visible without scrolling, and nothing looks squeezed. | At 375 px question, stars, comment field and Send feedback end at 381 of 640 px, and the results begin below them. At 1280 px the two columns of the page itself; nothing cut. |

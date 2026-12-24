@@ -38,17 +38,26 @@ input, select { min-height: 40px; font: inherit; color: var(--ink); background: 
 input { width: 100%; }
 input:focus-visible, select:focus-visible, button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 /* One box for every button: same border width, padding and font, so a pair in a row has one height. */
-button { font: inherit; font-weight: 600; border: 1px solid var(--rim); border-radius: 8px; padding: .4rem 1rem; min-height: 40px; background: transparent; color: var(--ink); cursor: pointer; }
+button { position: relative; font: inherit; font-weight: 600; border: 1px solid var(--rim); border-radius: 8px; padding: .4rem 1rem; min-height: 40px; background: transparent; color: var(--ink); cursor: pointer; }
+/* 40 px to see, 44 px to press. */
+button::after { content: ""; position: absolute; inset: -3px 0; }
 button[disabled], select[disabled] { opacity: .6; cursor: progress; }
 .small { margin: .4rem 0 0; font-size: .85rem; color: var(--muted); }
-#forget { margin-top: .6rem; font-size: .9rem; }
+#forget { margin-top: 1rem; font-size: .9rem; }
+/* The removal asks once, in place: the question and its two buttons (one box) under the control. */
+.confirm { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .75rem; margin: .75rem 0 0; font-weight: 600; }
+.confirm .pair { display: flex; align-items: stretch; gap: .5rem; }
+#forget-yes { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
 /* Club bar: how many people marked films, then Show and Sort, each one box of two buttons. */
 .bar { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .75rem; margin-bottom: .875rem; }
 .people { flex: 1 0 auto; min-width: 100%; margin: 0; font-weight: 600; }
 .people .n { position: relative; display: inline-block; }
+.people small { display: block; font-weight: 400; color: var(--muted); }
 .seg { display: inline-flex; border-radius: 8px; background: color-mix(in srgb, var(--ink) 9%, var(--bg)); }
 .seg button { border-color: transparent; padding: .4rem .8rem; font-size: .9rem; }
-.seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); }
+.seg button[aria-pressed="true"] { border-color: var(--rim); background: var(--card); }
+/* New ratings came after the last sorting: a press sorts again. */
+.seg [data-old]::before { content: "↻" / ""; position: absolute; right: .15rem; color: var(--accent); font-size: .8rem; line-height: 1.7; }
 /* A film is a ticket: the author's fields and the visitor's marks, then a torn-off stub with the group rating. */
 .films { list-style: none; margin: 0; padding: 0; display: grid; gap: .75rem; }
 .film { --stub: 5.25rem; position: relative; display: grid; grid-template-columns: minmax(0, 1fr) var(--stub); overflow: hidden; border: 1px solid var(--line); border-radius: 8px; background: var(--card); overflow-wrap: anywhere; }
@@ -60,13 +69,13 @@ button[disabled], select[disabled] { opacity: .6; cursor: progress; }
 .yr { font-weight: 400; color: var(--muted); font-variant-numeric: tabular-nums; }
 .avg { position: relative; display: grid; align-content: center; justify-items: center; border-left: 2px dashed var(--line); color: var(--accent); line-height: 1.2; text-align: center; transition: background-color .3s, color .3s; }
 .avg b { white-space: nowrap; font-size: 1.9rem; font-weight: 800; line-height: 1.1; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
-.avg small { font-size: .75rem; color: var(--muted); transition: color .3s; }
+.avg small { text-wrap: balance; font-size: .75rem; color: var(--muted); transition: color .3s; }
 .seen-by-me .avg { border-color: var(--card); background: var(--accent); color: var(--accent-ink); }
 .seen-by-me .avg small { color: inherit; }
 .meta { margin: .125rem 0 0; font-size: .85rem; color: var(--muted); }
 .line { margin: .4rem 0 0; font-size: .95rem; line-height: 1.4; }
 .meta:empty, .line:empty { display: none; }
-.acts { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .75rem; margin-top: auto; padding-top: .75rem; }
+.acts { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .75rem; padding-top: .75rem; }
 .seen { display: inline-flex; align-items: center; gap: .45rem; padding-inline: .75rem; }
 .seen i { display: inline-grid; place-items: center; width: 1.1rem; height: 1.1rem; border: 2px solid var(--rim); border-radius: 50%; transition: background-color .2s, border-color .2s; }
 .seen i::before { content: ""; width: .24rem; height: .48rem; margin-top: -.1rem; border: solid var(--accent-ink); border-width: 0 2px 2px 0; transform: rotate(45deg) scale(0); transition: transform .2s ease-out; }
@@ -86,14 +95,18 @@ button[disabled], select[disabled] { opacity: .6; cursor: progress; }
   .off .intro { grid-template-columns: minmax(0, 1fr); }
   .people { min-width: 0; }
   .films { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+  /* Two lines for every note: the buttons of a pair stand level and keep their place when "Seen by" comes. */
+  .line { min-height: 2lh; }
 }
 /* +n / −n / "changed" float over a number and vanish, taking no layout space. */
 .fly { position: absolute; left: 50%; bottom: 100%; font-size: .75rem; font-weight: 700; line-height: 1.2; white-space: nowrap; pointer-events: none; color: var(--ok-ink); animation: fly .8s ease-out both; }
 .fly.down { top: 100%; bottom: auto; color: var(--muted); animation-name: sink; }
 .fly.edit { color: var(--edit); animation-duration: .9s; }
 /* On a stub the marks stay inside the ticket: above the rating, or below its count. */
-.avg .fly { bottom: calc(50% + 1.5rem); color: inherit; }
-.avg .fly.down { top: calc(50% + 1.5rem); bottom: auto; }
+.avg .fly { bottom: calc(50% + 1.75rem); color: inherit; }
+.avg .fly.down { top: calc(50% + 1.75rem); bottom: auto; }
+/* Beside the text, always rising: the line above belongs to the introduction, the buttons stand below. */
+.people .fly { top: auto; left: calc(100% + 1rem); bottom: .2rem; animation-name: fly; }
 .fly::before { content: attr(data-t); }
 @keyframes fly { from { opacity: 0; transform: translate(-50%, .15rem); } 25% { opacity: 1; } to { opacity: 0; transform: translate(-50%, -.6rem); } }
 @keyframes sink { from { opacity: 0; transform: translate(-50%, 0); } 25% { opacity: 1; } to { opacity: 0; transform: translate(-50%, .6rem); } }
@@ -101,25 +114,27 @@ button[disabled], select[disabled] { opacity: .6; cursor: progress; }
 .toast { position: fixed; z-index: 9; top: .75rem; left: 50%; width: max-content; max-width: calc(100% - 2rem); margin: 0; padding: .45rem 1rem; border-radius: 12px; background: var(--ink); color: var(--bg); font-size: .9rem; font-weight: 600; text-align: center; box-shadow: 0 4px 16px rgba(0, 0, 0, .2); pointer-events: none; opacity: 0; transform: translate(-50%, calc(-100% - 1rem)); transition: transform .3s ease, opacity .3s ease; }
 .toast.show { opacity: 1; transform: translate(-50%, 0); }
 /* An error also stays in flow right after the control that failed, until the next input or notice. */
-.err { display: block; margin: .25rem 0 0; padding: .4rem .75rem; border-radius: 10px; background: var(--note-bg); color: var(--note); font-size: .9rem; font-weight: 600; overflow-wrap: anywhere; }
+.err { display: block; margin: .5rem 0 0; padding: .4rem .75rem; border-radius: 10px; background: var(--note-bg); color: var(--note); font-size: .9rem; font-weight: 600; overflow-wrap: anywhere; }
 @media (prefers-reduced-motion: reduce) { .toast, .avg, .avg small, .seen i, .seen i::before { transition: none; } .fly { display: none; } }
 .note { margin: 0 0 1rem; padding: .6rem .8rem; border-radius: 10px; background: var(--note-bg); color: var(--note); font-size: .9rem; }
 .note a { color: inherit; }
-.off #name-box, .off .people, .off #privacy { display: none; }
+.off #name-box, .off .people, .off #forget, .off #privacy { display: none; }
 #owner-box h2 { font-size: 1.1rem; margin: .5rem 0 .75rem; display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .5rem; }
 #owner-box h2 small { font-weight: 400; color: var(--muted); font-size: .85rem; }
 #owner-box button { border-color: var(--line); }
+#owner-list [data-sure] { background: var(--accent); color: var(--accent-ink); }
 #owner-list { list-style: none; margin: 0; padding: 0; display: grid; gap: .5rem; }
-#owner-list li { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .75rem; padding: .5rem .5rem .5rem 1rem; background: var(--card); border: 1px solid var(--line); border-radius: 8px; }
-#owner-list li > span { flex: 1 1 12rem; min-width: 0; }
-#owner-list small, #owner-list li.empty { display: block; font-size: .8rem; color: var(--muted); }
-#owner-list .err { flex: 1 1 100%; margin: 0; }
+#owner-list li { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .75rem; padding: .5rem .5rem .5rem 1rem; background: var(--card); border: 1px solid var(--line); border-radius: 8px; overflow-wrap: anywhere; }
+#owner-list li > span { flex: 1; min-width: 0; }
+#owner-list small { display: block; font-size: .8rem; color: var(--muted); }
+/* A failed Remove shows its reason in its own row. */
+#owner-list #owner-status { flex-basis: 100%; margin: 0; color: inherit; }
 #owner-more { margin-top: .6rem; }
-.status { min-height: 1.25rem; margin: .5rem 0 0; font-size: .9rem; color: var(--muted); }
-footer { margin-top: 2.5rem; font-size: .85rem; color: var(--muted); text-align: center; }
+.status { margin: .75rem 0 0; font-size: .9rem; color: var(--muted); }
+.status:empty { margin: 0; }
+.status:focus { outline: none; }
+footer { margin-top: 2.5rem; font-size: .75rem; line-height: 1.4; color: var(--muted); text-align: center; }
 footer p { margin: 0; }
-/* 44 px tap target from inline padding: it never changes the line height. */
-footer a { color: inherit; padding-block: calc((44px - 1em) / 2); }
 /* Inside a frame below 760 px (html.framed, set by the first script): the same parts, tighter. */
 @media (max-width: 759.98px) {
   :where(.framed) main { padding: 1rem .875rem; }
@@ -136,8 +151,7 @@ footer a { color: inherit; padding-block: calc((44px - 1em) / 2); }
   :where(.framed) .line { margin-top: .25rem; font-size: .9rem; }
   :where(.framed) .acts { padding-top: .5rem; }
   :where(.framed) .who { margin-top: .5rem; }
-  :where(.framed) main > footer { margin-top: .75rem; font-size: .8rem; line-height: 1.45; }
-  :where(.framed) footer p { display: inline; }
+  :where(.framed) footer { margin-top: .75rem; }
 }
 /* Phones: a slimmer stub; the two switches fill their rows. */
 @media (max-width: 479.98px) {
@@ -165,24 +179,23 @@ footer a { color: inherit; padding-block: calc((44px - 1em) / 2); }
   .rate select { width: 3.25rem; padding-inline: .5rem 1.3rem; background-position-x: calc(100% - .3rem); }
 }
 /* Author view (role owner): the strip on top and the owner block are marked; visitors never get them. */
-#owner-strip { margin: 0 0 1.25rem; padding: .6rem .9rem; border-radius: 10px; background: var(--accent); color: var(--accent-ink); font-size: .9rem; text-align: left; }
+#owner-strip { margin: 0 0 1.25rem; padding: .6rem .9rem; border-radius: 10px; background: var(--accent); color: var(--accent-ink); font-size: .9rem; text-align: left; text-wrap: balance; }
 #owner-box { margin-top: 2rem; padding: 0 1rem 1rem; border: 2px solid var(--accent); border-radius: 14px; background: var(--card); background: color-mix(in srgb, var(--accent) 7%, var(--card)); text-align: left; }
 #owner-box .only-you { display: inline-block; margin: 1rem 0 0; padding: .15rem .6rem; border-radius: 999px; background: var(--accent); color: var(--accent-ink); font-size: .75rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
 </style>
 </head>
 <body>
 <main id="app">
-  <p id="owner-strip" hidden><b>Author view:</b> you see everything visitors saved. Visitors never see the highlighted part.</p>
+  <p id="owner-strip" hidden><b>Author view:</b> you also see the highlighted part below. Visitors never see it.</p>
   <div class="intro">
     <header>
       <div class="sign"><h1>Movie club: our film list</h1></div>
-      <p class="lead">Mark the films you've seen and rate them from 1 to 10. Each card shows the group rating and who has seen it.</p>
+      <p class="lead">Mark the films you've seen and rate them from 1 to 10.</p>
     </header>
     <div class="card" id="name-box">
       <label for="who">Your name</label>
       <input id="who" maxlength="40" autocomplete="nickname">
-      <p class="small">Your name and marks are saved with this page and shown on its film cards.</p>
-      <button id="forget" type="button" hidden>Remove my name and marks</button>
+      <p class="small" id="hint">Your name and marks are saved with this page and shown on its film cards.</p>
     </div>
   </div>
 
@@ -191,7 +204,7 @@ footer a { color: inherit; padding-block: calc((44px - 1em) / 2); }
   <p class="toast" id="status" role="status" aria-live="polite"></p>
 
   <div class="bar">
-    <p class="people" id="people"><span class="n">Loading the club...</span></p>
+    <p class="people" id="people"><span class="n">Loading the club...</span><small id="alone"></small></p>
     <div class="seg" role="group" aria-label="Show">
       <button type="button" data-view="all" aria-pressed="true">All films</button>
       <button type="button" data-view="new" aria-pressed="false">Not seen by me</button>
@@ -204,21 +217,35 @@ footer a { color: inherit; padding-block: calc((44px - 1em) / 2); }
 
   <ul class="films" id="films-list" aria-label="Films"></ul>
   <p class="empty" id="none" hidden>You've seen every film on the list.</p>
+  <button id="forget" type="button" hidden>Remove my name and marks</button>
+  <p class="confirm" id="forget-ask" hidden>Remove your name and all your marks? <span class="pair"><button type="button" id="forget-yes">Yes, remove them</button><button type="button" id="forget-keep">Keep them</button></span></p>
 
-  <template id="film-card"><li class="film"><div class="body"><h3 class="ttl"><span class="t"></span> <span class="yr"></span></h3><p class="meta"></p><p class="line"></p><div class="acts"><button class="seen" type="button" aria-pressed="false" disabled><i aria-hidden="true"></i>Seen it</button><label class="rate"><span>Your rating</span> <select disabled><option value="">–</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option></select></label></div><p class="who" hidden><span>Seen by</span></p></div><span class="avg"><b>–</b><small>not rated</small></span></li></template>
+  <template id="film-card"><li class="film"><div class="body"><h3 class="ttl"><span class="t"></span> <span class="yr"></span></h3><p class="meta"></p><p class="line"></p><div class="acts"><button class="seen" type="button" aria-pressed="false" disabled><i aria-hidden="true"></i>Seen it</button><label class="rate"><span>Your rating</span> <select disabled><option value="">–</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option></select></label></div><p class="who" hidden><span>Seen by</span></p></div><span class="avg"><b>–</b><small>&nbsp;</small></span></li></template>
 
   <section id="owner-box" aria-labelledby="owner-h" hidden>
     <p class="only-you">Only you</p>
-    <h2 id="owner-h">Members' marks <small>Only you, the page's owner, see this.</small></h2>
+    <h2 id="owner-h">Members' marks <small>Only you, this page's author, see this.</small></h2>
     <ul id="owner-list"></ul>
     <button id="owner-more" type="button" hidden>Show more</button>
-    <p class="status" id="owner-status" role="status" aria-live="polite"></p>
+    <p class="status" id="owner-status" role="status" aria-live="polite" tabindex="-1"></p>
   </section>
 
   <footer>
     <p id="privacy">What you enter is saved on BrewPage and can be read by this page's author.</p>
-    <p>Made with a BrewPage template. Make your own: <a href="https://brewpage.app/templates" target="_blank" rel="noopener">brewpage.app/templates</a></p>
-  </footer>
+<!-- gen:links -->
+<style>
+#bp-links { margin: 0 -.3rem; font-size: .75rem; }
+#bp-links a { display: inline-flex; align-items: center; gap: .4em; min-height: 24px; margin-inline: .3rem; padding: 0; vertical-align: top; color: inherit; }
+#bp-links svg { width: 1.2em; height: 1.2em; fill: currentColor; }
+</style>
+<nav id="bp-links" aria-label="About this template">
+<a href="https://brewpage.app/templates/movie-club" target="_blank" rel="noopener">BrewPage template: Movie club</a>
+<a href="https://brewpage.app/templates/rsvp" target="_blank" rel="noopener">Event RSVP</a> <a href="https://brewpage.app/templates/bring-list" target="_blank" rel="noopener">Potluck sign up sheet</a> <a href="https://brewpage.app/templates" target="_blank" rel="noopener">All templates</a>
+<a href="https://github.com/kochetkov-ma/brewpage-templates/tree/main/templates/movie-club" target="_blank" rel="noopener nofollow"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .5C5.73.5.66 5.58.66 11.84c0 4.95 3.21 9.15 7.67 10.63.56.1.77-.24.77-.54 0-.27-.01-.97-.02-1.9-3.12.68-3.78-1.5-3.78-1.5-.51-1.3-1.25-1.65-1.25-1.65-1.02-.7.08-.68.08-.68 1.13.08 1.72 1.16 1.72 1.16 1 1.72 2.63 1.22 3.28.94.1-.73.39-1.22.71-1.5-2.49-.28-5.11-1.25-5.11-5.54 0-1.22.44-2.22 1.15-3.01-.12-.28-.5-1.42.11-2.96 0 0 .94-.3 3.08 1.15.89-.25 1.85-.37 2.8-.38.95.01 1.91.13 2.8.38 2.14-1.45 3.08-1.15 3.08-1.15.61 1.54.22 2.68.11 2.96.71.79 1.15 1.79 1.15 3.01 0 4.3-2.62 5.25-5.12 5.53.4.35.76 1.02.76 2.07 0 1.49-.01 2.7-.01 3.07 0 .3.2.65.78.54 4.45-1.49 7.66-5.69 7.66-10.63C23.34 5.58 18.26.5 12 .5z"/></svg>Code on GitHub</a>
+<a href="https://github.com/kochetkov-ma/brewpage-templates/tree/main/templates/movie-club#make-it-with-yasna" target="_blank" rel="noopener nofollow">Make one with a Yasna prompt</a> <a href="https://yasna.bot/en/" target="_blank" rel="noopener nofollow">Yasna, a personal cloud AI agent</a>
+</nav>
+<!-- /gen:links -->
+</footer>
 </main>
 
 <!-- The films: the author edits this list. Keep each film's id, so saved marks stay with it; give a new film a new id. -->
@@ -307,25 +334,25 @@ function marksOf(o, known) {
 }
 const member = (d, known) => { const v = d && d.value && typeof d.value === "object" ? d.value : {}; return { name: txt(v.name, 40), seen: marksOf(v.seen, known) }; };
 const copy = (m) => ({ name: m.name, seen: Object.assign(Object.create(null), m.seen) });
-let me = { name: "", seen: Object.create(null) }, saved = copy(me), has = false, others = [], view = "all", sort = "rating", painted = false;
+let me = { name: "", seen: Object.create(null) }, saved = copy(me), has = false, others = [], view = "all", sort = "rating", alone = false;
 // The stored entry, which another tab may have saved, with what changed here since the last save on top.
 function adopt(v) {
   const own = member({ value: v }, false), now = copy(own), who = $("who");
   if (me.name !== saved.name || !own.name) now.name = me.name; else if (who.value === saved.name) who.value = own.name;
   for (const id in { ...saved.seen, ...me.seen }) if (me.seen[id] !== saved.seen[id]) { if (id in me.seen) now.seen[id] = me.seen[id]; else delete now.seen[id]; }
-  saved = own; me = now; has = !!v; $("forget").hidden = !has;
+  saved = own; me = now; has = !!v; unsent();
 }
-// Group rating = average of the ratings 1-10; a change from a repaint floats over it (never on the first paint).
+// Group rating = average of the ratings 1-10; a change from a repaint floats over it.
 function render() {
   const group = [{ name: me.name, seen: me.seen, mine: true }].concat(others);
   for (const f of FILMS) {
     const c = f.card, has = f.id in me.seen, a = c.querySelector(".avg"), rs = group.map((m) => m.seen[f.id]).filter((n) => n > 0);
     const avg = rs.length ? rs.reduce((s, n) => s + n, 0) / rs.length : null, who = c.querySelector(".who");
     a.firstChild.textContent = avg === null ? "–" : avg.toFixed(1);
-    a.querySelector("small").textContent = rs.length ? rs.length + (rs.length === 1 ? " rating" : " ratings") : "not rated";
-    if (painted && f.avg !== null && avg !== null) bump(a, avg - f.avg, 1);
+    a.querySelector("small").textContent = alone ? (rs.length ? "your rating" : "not rated by you") : rs.length ? rs.length + (rs.length === 1 ? " rating" : " ratings") : "not rated";
+    if (f.avg !== null && avg !== null) bump(a, avg - f.avg, 1);
     f.avg = avg;
-    c.classList.toggle("seen-by-me", has);
+    c.classList.toggle("seen-by-me", has && avg !== null); if (!has) c.hidden = false;
     c.querySelector(".seen").setAttribute("aria-pressed", has);
     c.querySelector("select").value = has && me.seen[f.id] ? String(me.seen[f.id]) : "";
     const chips = group.filter((m) => f.id in m.seen).map((m) => {
@@ -335,16 +362,23 @@ function render() {
     });
     who.replaceChildren(who.firstChild, ...chips); who.hidden = !chips.length;
   }
-  painted = true;
+  $("forget").hidden = !Object.keys(me.seen).length; if ($("forget").hidden) $("forget-ask").hidden = true;
+  tell();
 }
 // Order and filter change only when asked (and once the marks are in), so a card never jumps away while it is used.
 function arrange() {
+  for (const f of ranked()) { f.card.hidden = view === "new" && f.id in me.seen; list.append(f.card); }
+  tell();
+}
+function ranked() {
   const key = sort === "year" ? (f) => (f.year === null ? -1e9 : f.year) : (f) => (f.avg === null ? -1 : f.avg);
-  let n = 0;
-  for (const f of FILMS.slice().sort((a, b) => key(b) - key(a) || a.at - b.at)) {
-    f.card.hidden = view === "new" && f.id in me.seen; n += !f.card.hidden; list.append(f.card);
-  }
-  $("none").hidden = n > 0 || !FILMS.length;
+  return FILMS.slice().sort((a, b) => key(b) - key(a) || a.at - b.at);
+}
+// What the list shows now: is a film left, and does it still stand by rating? The chosen sort stays marked, `data-old` = a press sorts again.
+function tell() {
+  $("none").hidden = !FILMS.length || FILMS.some((f) => !f.card.hidden);
+  const b = document.querySelector("[data-sort=rating]"), old = sort === "rating" && ranked().some((f, i) => f.card !== list.children[i]);
+  b.toggleAttribute("data-old", old); b.title = old ? "The ratings changed: press to sort again" : "";
 }
 document.querySelectorAll("[data-view], [data-sort]").forEach((b) => b.addEventListener("click", () => {
   if (b.dataset.view) view = b.dataset.view; else sort = b.dataset.sort;
@@ -352,33 +386,134 @@ document.querySelectorAll("[data-view], [data-sort]").forEach((b) => b.addEventL
   arrange();
 }));
 // Without Page data the own marks stay in this browser (localStorage); `mem`: storage refused, they last until a reload.
-let mem = false;
-function keep() { if (mem) return false; try { localStorage.setItem(KEY, JSON.stringify({ seen: me.seen })); return true; } catch (e) { oops("This browser did not keep your marks.", list); return false; } }
-function kept() { let raw = null; try { raw = localStorage.getItem(KEY); } catch (e) { mem = true; } try { const v = JSON.parse(raw); return marksOf(v && v.seen, false); } catch (e) { return Object.create(null); } }
+let mem = false, keptAt = 0;
+function keep() { if (mem) return false; try { localStorage.setItem(KEY, JSON.stringify({ seen: me.seen, at: Date.now() })); return true; } catch (e) { oops("This browser did not keep your marks.", list); return false; } }
+function kept() { let raw = null; try { raw = localStorage.getItem(KEY); } catch (e) { mem = true; } try { const v = JSON.parse(raw); keptAt = v && v.at; return marksOf(v && v.seen, false); } catch (e) { return Object.create(null); } }
 function ago(iso) {
   const m = Math.round((Date.now() - Date.parse(iso)) / 60000);
   return m < 1 ? "just now" : m < 60 ? m + " min ago" : m < 1440 ? Math.round(m / 60) + " h ago" : new Date(iso).toLocaleDateString();
 }
-render(); arrange();
+arrange();
 </script>
 <script>
-// Page data: shared list "marks", one entry per person (key "me"): name, {filmId: rating}, a new tick per save.
-const note = $("note"), OFF = "Saving on BrewPage is not available here right now, so your marks are saved for this browser only.";
+// Messages, the missing name, the visitor's presses, a copy without saving: everything around the marks that asks the server nothing.
+let marks = null, ready = false, early = false, live = false, pending = 0, sig = null, people = -1, chain = Promise.resolve();
+const note = $("note"), LATER = "Saving on BrewPage is not available right now. Reload the page or try again later. Until then your marks are kept in this browser.";
 const plain = (e) => (e && e.message) || "Something went wrong and this wasn't saved. Please try again.";
 // One past the tick of the own stored entry, so the counts move with every save; a first save starts anywhere.
 const nextTick = (was) => String(((was ? was.tick | 0 : Math.random() * 32) + 1) & 31);
-let marks = null, ready = false, live = false, pending = 0, sig = null, people = -1, chain = Promise.resolve();
-function go() { ready = true; document.querySelectorAll(".seen, .rate select").forEach((x) => (x.disabled = false)); }
+// No Page data: the marks stay in this browser (in memory when its storage refuses) and the note says so.
+function local(text, link) {
+  $("app").classList.add("off");
+  me.seen = kept();
+  // Saved in another tab: this one goes on from there.
+  addEventListener("storage", (e) => { if (e.key === KEY && e.newValue) { me.seen = kept(); render(); } });
+  note.textContent = mem ? "Your marks are not saved here: they last until you reload." + (link ? " Open this page in its own tab to save them on BrewPage." : "") : text;
+  if (link) { const a = el("a", "", "Open it"); a.href = location.href; a.target = "_blank"; a.rel = "noopener"; note.append(" ", a); }
+  note.hidden = false; render(); arrange(); go();
+}
+// Kept in this browser while saving was away: a copy newer than the entry joins it, an older one only adds films. Saved once, then the copy goes (`carried`).
+// Marks without a name wait for it, as any mark does.
+let carried = false, savedAt = "";
+const drop = () => { carried = false; try { localStorage.removeItem(KEY); } catch (e) { /* no copy */ } };
+function carry() {
+  const c = kept(), newer = !has || keptAt > Date.parse(savedAt);
+  for (const id in c) if (!(id in me.seen) || (newer && c[id] && c[id] !== me.seen[id])) { me.seen[id] = c[id]; carried = true; }
+  if (!carried) return drop();
+  render(); arrange();
+  if (me.name) change("Saved: the marks kept in this browser.", $("who")); else if (!early) oops("Add your name, then the marks kept in this browser are saved.", $("who"));
+}
+// The status line: below the list, after a failed Remove in its row (`at`).
+const ownerLine = $("owner-status");
+function ownerSay(text, at = $("owner-box")) { at.append(ownerLine); ownerLine.textContent = text; }
+// The author's list follows the others: each reading of the totals reads it too, while it is one page long and nothing is being saved.
+// It is redrawn only if it changed, no question stands and no mouse rests on it; an answer older than the last Remove is dropped.
+let gone;
+const rowKey = (d) => d.id + d.updatedAt;
+function follow() {
+  const list = $("owner-list"), was = gone;
+  const busy = () => gone !== was || $("owner-box").hidden || list.children.length > 50 || document.querySelector("button:disabled, [data-sure]") || (matchMedia("(hover: hover)").matches && list.matches(":hover"));
+  const same = (docs) => docs.map(rowKey).join() === [...list.children].map((li) => li.dataset.key).join();
+  // The rows move: the double-press guard starts again.
+  if (!busy()) showOwner(false, (docs) => busy() || same(docs) || void (gone = performance.now()));
+}
+// Remove asks first: a slip or a row that moved takes nothing away. The question goes after 4 seconds.
+function ask(b, sure = true) {
+  clearTimeout(b.wait); b.style.minWidth = b.offsetWidth + "px";
+  b.toggleAttribute("data-sure", sure); b.textContent = sure ? "Sure?" : "Remove";
+  b.setAttribute("aria-label", (sure ? "Sure? " : "") + b.dataset.label);
+  if (sure) { gone = performance.now(); b.wait = setTimeout(ask, 4000, b, false); }
+}
+// A name that is not saved yet survives a reload of this tab.
+function unsent() { try { sessionStorage.setItem(KEY, $("who").value === saved.name ? "" : $("who").value); } catch (e) { /* not kept */ } }
+try { $("who").value = sessionStorage.getItem(KEY); early = !!$("who").value; } catch (e) { /* nothing kept */ }
+$("who").addEventListener("input", unsent);
+document.addEventListener("input", ({ target: t }) => { if (t.value.length === t.maxLength) oops("This field is full: " + t.maxLength + " characters fit.", t); });
+// `early`: a name was typed before the page was ready, it counts now.
+function go() { ready = true; document.querySelectorAll(".seen, .rate select").forEach((x) => (x.disabled = false)); if (early) $("who").dispatchEvent(new Event("change")); }
+function forgotten() { me = { name: "", seen: Object.create(null) }; saved = copy(me); has = false; slips = {}; $("who").value = ""; unsent(); drop(); render(); }
+// A mark without a name waits for the name, then again() makes it; a new press on the same film (`at`) counts instead.
+let waiting = null;
+function again() { const w = waiting; waiting = null; w.press(); }
+function named(at, press) {
+  if (!marks) return true;
+  if (waiting && waiting.at === at) waiting = null;
+  me.name = txt($("who").value, 40);
+  if (me.name) { if (waiting) again(); return true; }
+  waiting = { at, press };
+  $("who").focus(); render(); oops("Add your name first, then your mark is saved.", $("who")); return false;
+}
+// A press that leaves the name field ends first: nothing moves under the finger.
+function settled(then) { setTimeout(() => (document.querySelector(":active") ? settled(then) : then()), 50); }
+// `slips`: the rating a mark took along when it went, the next press on that film brings it back.
+let slips = {};
+list.addEventListener("click", (e) => {
+  const b = e.target.closest(".seen"), c = b && b.closest(".film");
+  if (!c || !ready || !named(c.querySelector(".acts"), () => b.click())) return;
+  const f = F.get(c.dataset.film), had = f.id in me.seen, was = had ? me.seen[f.id] : slips[f.id] | 0;
+  if (had) { slips[f.id] = was; delete me.seen[f.id]; } else me.seen[f.id] = was;
+  change(had ? "“" + f.title + "”: your mark " + (was ? "and rating are" : "is") + " removed." : was ? "Saved: “" + f.title + "”, " + was + "/10." : "Saved: you've seen “" + f.title + "”.", c.querySelector(".acts"));
+});
+list.addEventListener("change", (e) => {
+  const s = e.target.closest("select"), c = s && s.closest(".film"), f = c && F.get(c.dataset.film), n = s ? Number(s.value) : 0;
+  if (!f || !ready || (!n && !(f.id in me.seen)) || !named(c.querySelector(".acts"), () => { s.value = n; s.dispatchEvent(new Event("change", { bubbles: true })); })) return;
+  const was = me.seen[f.id];
+  me.seen[f.id] = n;
+  change(n ? "Saved: “" + f.title + "”, " + n + "/10." : "Saved: “" + f.title + "”, seen without a rating.", c.querySelector(".acts"), was > 0 ? c.querySelector(".avg") : null);
+});
+$("who").addEventListener("change", () => {
+  const n = txt($("who").value, 40);
+  early = !ready;
+  if (!marks || !ready || n === me.name) return;
+  if (!n) { $("who").value = me.name; return; }
+  settled(() => {
+    // A film pressed meanwhile took the name along, or its error stands.
+    if (me.name === n || errLine.closest(".film")) return;
+    me.name = n;
+    // The film that waited comes back into view, unless another control was pressed.
+    if (waiting) { const { at } = waiting; again(); if ([document.body, $("who")].includes(document.activeElement)) at.firstChild.focus(); }
+    else if (has || Object.keys(me.seen).length) change("Saved: your name is " + n + ".", $("who"));
+    else status.textContent = "Now mark a film to save your name.";
+  });
+});
+</script>
+<script>
+// Page data: shared list "marks", one entry per person (key "me"): name, {filmId: rating}, a new tick per save.
 // Everybody's marks: read again whenever the counts move, also after an own save, which may have hidden another person's.
 async function sync(first) {
   try {
     const docs = await marks.list({ order: "createdAt", limit: 100 });
-    const own = docs.find((d) => d.mine === true);
-    if (own) adopt(own.value);
+    const mine = docs.find((d) => d.mine === true);
+    if (mine || docs.length < 100) adopt(mine && mine.value);
+    savedAt = mine && mine.updatedAt;
     others = docs.filter((d) => d.mine !== true).map((d) => member(d, true));
+    open = open || others.length > 0; solo();
     render(); if (first) arrange();
-    if (!first && !$("owner-box").hidden) showOwner();
-  } catch (e) { if (first) oops(plain(e), list); }
+  } catch (e) {
+    // A failed read forgets the counts it came for, so the next poll asks again.
+    sig = "?";
+    if (first) oops(plain(e), list);
+  }
 }
 // Each save sets a new tick, so the counts move on every save, also when a person changes an existing entry.
 function stats(st) {
@@ -388,15 +523,26 @@ function stats(st) {
   if (people >= 0) bump(p, n - people);
   people = n;
   if (sig !== null && s !== sig) chain = chain.then(() => sync());
-  sig = s;
+  sig = s; chain = chain.then(() => { solo(); follow(); });
+}
+// A private list gives visitors only their own marks: if more people are counted, the page says so. `open`: others were read once.
+let open = null;
+function solo() {
+  const now = open === false && people > +has;
+  if (now === alone || sig === "?") return;
+  alone = now; $("alone").textContent = now ? " The films show just your own marks." : "";
+  $("hint").textContent = "Your name and marks are saved with this page" + (now ? "." : " and shown on its film cards.");
+  render();
 }
 async function counts() { try { stats(await marks.stats({ countBy: "tick" })); } catch (e) { /* the count stays as it is */ } }
+// Two tabs of one person write the same entry: one after the other.
+const inTurn = (action) => (navigator.locks ? navigator.locks.request(KEY, action) : action());
 // Own change: painted at once, saved in order (the newest marks win). A failed save paints the saved marks back,
 // unless a newer change waits: its save sends both.
 function change(msg, at, edit) {
   if (!marks) { render(); if (keep()) status.textContent = msg; return; }
   pending++; status.textContent = "Saving...";
-  hold(new Promise((ok, no) => { chain = chain.then(() => save(msg, at).then(ok, no)); }), edit).catch(() => {});
+  hold(new Promise((ok, no) => { chain = chain.then(() => inTurn(() => save(msg, at)).then(ok, no)); }), edit).catch(() => {});
   render();
 }
 async function save(msg, at) {
@@ -404,100 +550,94 @@ async function save(msg, at) {
   try {
     const was = await marks.get("me");
     adopt(was); render();
-    const now = copy(me);
-    await marks.set("me", { ...now, tick: nextTick(was) });
-    has = true; saved = now; $("forget").hidden = false; status.textContent = msg;
+    const now = copy(me), left = Object.keys(now.seen).length > 0;
+    // The last mark is off: the entry goes too, so nobody without marks is counted.
+    await (left ? marks.set("me", { ...now, tick: nextTick(was) }) : marks.remove("me"));
+    has = left; saved = now; unsent(); if (carried) drop(); status.textContent = msg;
     if (!live) await counts();
-    if (!$("owner-box").hidden) showOwner();
   } catch (e) {
-    if (!pending) me = copy(saved);
+    if (!pending) { me = copy(saved); carried = false; }
     render();
     oops(e && e.code === "too_large" ? "Your list of marks is full. Unmark a film to mark another one." : plain(e), at);
     throw e;
   }
 }
-function named(at) {
-  if (!marks) return true;
-  me.name = txt($("who").value, 40);
-  if (me.name) return true;
-  $("who").focus(); render(); oops("Add your name first.", at); return false;
-}
-list.addEventListener("click", (e) => {
-  const b = e.target.closest(".seen"), c = b && b.closest(".film");
-  if (!c || !ready || !named(c.querySelector(".acts"))) return;
-  const f = F.get(c.dataset.film), had = f.id in me.seen;
-  if (had) delete me.seen[f.id]; else me.seen[f.id] = 0;
-  change(had ? "“" + f.title + "” is off your list." : "Saved: you've seen “" + f.title + "”.", c.querySelector(".acts"));
-});
-list.addEventListener("change", (e) => {
-  const s = e.target.closest("select"), c = s && s.closest(".film"), f = c && F.get(c.dataset.film), n = s ? Number(s.value) : 0;
-  if (!f || !ready || (!n && !(f.id in me.seen)) || !named(c.querySelector(".acts"))) return;
-  const was = me.seen[f.id];
-  me.seen[f.id] = n;
-  change(n ? "Saved: “" + f.title + "”, " + n + "/10." : "Saved: “" + f.title + "”, seen without a rating.", c.querySelector(".acts"), was > 0 ? c.querySelector(".avg") : null);
-});
-$("who").addEventListener("change", () => {
-  const n = txt($("who").value, 40);
-  if (!marks || !ready || n === me.name) return;
-  if (!n) { $("who").value = me.name; return; }
-  me.name = n;
-  if (has || Object.keys(me.seen).length) change("Saved: your name is " + n + ".", $("who"));
-});
-function forgotten() { me = { name: "", seen: Object.create(null) }; saved = copy(me); has = false; $("who").value = ""; $("forget").hidden = true; render(); }
-$("forget").addEventListener("click", (e) => {
-  const b = e.currentTarget;
+const sure = $("forget-ask");
+// Enter pressed twice or held lands on the harmless answer; held, it presses no film either.
+$("forget").addEventListener("click", () => { sure.hidden = false; $("forget-keep").focus(); });
+sure.onkeydown = list.onkeydown = (e) => !(e.repeat && e.key === "Enter");
+$("forget-keep").addEventListener("click", () => { sure.hidden = true; $("forget").focus(); });
+$("forget-yes").addEventListener("click", () => {
+  const b = $("forget");
   if (!marks || !ready) return;
-  b.disabled = true; status.textContent = "Removing...";
+  sure.hidden = true; b.disabled = true; ready = false; status.textContent = "Removing...";
   chain = chain.then(async () => {
+    // The button goes: the film above it takes the focus, the page stays where it is.
+    let next = list.lastElementChild.querySelector(".seen");
     try {
-      await hold(marks.remove("me")); forgotten(); status.textContent = "Your name and marks are removed from this page.";
+      await hold(inTurn(() => marks.remove("me"))); forgotten(); status.textContent = "Your name and marks are removed from this page.";
       if (!live) await counts();
-      if (!$("owner-box").hidden) showOwner();
-    } catch (err) { oops(plain(err), b); } finally { b.disabled = false; }
+    } catch (err) { next = b; render(); oops(plain(err), b); }
+    b.disabled = false; ready = true; next.focus();
   });
 });
-// Owner block: one row per person, counts only (never names), each with Remove.
-async function showOwner(cursor) {
-  const ul = $("owner-list"), more = $("owner-more"), st = $("owner-status");
-  if (cursor) st.textContent = "";
-  more.disabled = true;
+// Author block: one row per person. `keep` (from follow) says whether the rows shown stay.
+let ownerNext = null;
+async function showOwner(more, keep) {
   try {
-    const docs = await marks.list({ all: true, order: "createdAt", limit: 50, cursor });
-    if (!cursor) ul.replaceChildren(...(docs.length ? [] : [el("li", "empty", "No marks yet.")]));
-    for (const d of docs) {
-      const m = member(d, true), n = Object.keys(m.seen).length, r = Object.values(m.seen).filter((x) => x > 0).length;
-      const who = d.mine === true ? "You" : d.visitor ? "Visitor " + d.visitor : "Author", li = el("li"), sp = el("span"), b = el("button", "", "Remove");
-      sp.append(el("b", "", who), el("small", "", n + (n === 1 ? " film" : " films") + " marked, " + r + " rated · " + ago(d.updatedAt)));
-      b.type = "button"; b.setAttribute("aria-label", "Remove the marks of " + who);
-      b.addEventListener("click", async () => {
-        b.disabled = true;
-        try { await marks.removeById(d.id); li.remove(); st.textContent = "Removed."; if (d.mine === true) forgotten(); chain = chain.then(() => sync()); }
-        catch (e) { oops(plain(e), b); b.disabled = false; }
-      });
-      li.append(sp, b); ul.append(li);
-    }
-    more.hidden = !docs.next; more.onclick = () => showOwner(docs.next);
-  } catch (e) { st.textContent = plain(e); } finally { more.disabled = false; }
+    const docs = await marks.list({ all: true, limit: 50, order: "createdAt", cursor: more ? ownerNext : null });
+    if (keep && keep(docs)) return;
+    // The focused row keeps the focus; after Show more the first new row gets it.
+    const at = more ? docs[0]?.id : document.activeElement.dataset.id;
+    if (!more) $("owner-list").replaceChildren();
+    for (const d of docs) $("owner-list").append(ownerRow(d));
+    for (const rm of $("owner-list").querySelectorAll("button")) if (rm.dataset.id === at) rm.focus({ preventScroll: true });
+    ownerNext = docs.next; $("owner-more").hidden = !docs.next;
+    ownerSay($("owner-list").children.length ? "" : "No marks yet.");
+  } catch (e) {
+    if (!keep) ownerSay(plain(e));
+  }
 }
-// No Page data: the marks stay in this browser (in memory when its storage refuses) and the note says so.
-function local(text, link) {
-  $("app").classList.add("off");
-  me.seen = kept();
-  note.textContent = mem ? "Your marks are not saved here: they last until you reload." + (link ? " Open this page in its own tab to save them on BrewPage." : "") : text;
-  if (link) { const a = el("a", "", "Open it"); a.href = location.href; a.target = "_blank"; a.rel = "noopener"; note.append(" ", a); }
-  note.hidden = false; render(); arrange(); go();
+function ownerRow(d) {
+  const m = member(d, true), n = Object.keys(m.seen).length, r = Object.values(m.seen).filter((x) => x > 0).length;
+  const who = m.name || "Someone", li = el("li"), sp = el("span"), rm = el("button", "", "Remove");
+  sp.append(el("b", "", who), el("small", "", (d.visitor ? "visitor " + d.visitor : "author") + " · " + n + (n === 1 ? " film" : " films") + " marked, " + r + " rated · " + ago(d.updatedAt)));
+  rm.type = "button"; rm.ariaLabel = rm.dataset.label = "Remove the marks of " + who; rm.dataset.id = d.id; li.dataset.key = rowKey(d);
+  // A held Enter presses once.
+  rm.onkeydown = (e) => !(e.repeat && e.key === "Enter");
+  rm.addEventListener("click", async () => {
+    // A double press, or the row just moved.
+    if (performance.now() - gone < 500) return;
+    if (!("sure" in rm.dataset)) return ask(rm);
+    ask(rm, false); rm.disabled = true;
+    try {
+      await inTurn(() => marks.removeById(d.id)); if (d.mine === true) { adopt(null); drop(); }
+      ownerSay("Removed.");
+      const next = li.nextElementSibling || li.previousElementSibling;
+      li.remove(); gone = performance.now(); (next ? next.lastChild : ownerLine).focus();
+      chain = chain.then(() => sync());
+    } catch (e) { rm.disabled = false; rm.focus(); ownerSay(plain(e), li); li.scrollIntoView({ block: "nearest" }); }
+  });
+  li.append(sp, rm);
+  return li;
 }
+$("owner-more").addEventListener("click", async ({ target }) => {
+  target.disabled = true; await showOwner(true); target.disabled = false;
+  if (document.activeElement === document.body) target.focus();
+});
 // The controls stay disabled until bp.state() answers, so an early click is never lost.
 async function start() {
-  if (!window.bp) return local(OFF);
-  const s = await bp.state();
-  if (!s) return bp.state.reason === "embedded" ? local("Your marks are saved for this browser only. Open this page in its own tab to save them on BrewPage.", true) : local(OFF);
+  if (!window.bp) return local(LATER);
+  // A short failure is asked once more. `never`: this copy cannot save at all, then the SDK answers without asking.
+  let s = await bp.state(), never = true;
+  if (!s) { setTimeout(() => { never = false; }); s = await bp.state(); }
+  if (!s) return bp.state.reason === "embedded" ? local("Your marks are saved for this browser only. Open this page in its own tab to save them on BrewPage.", true) : local(never ? "Your marks stay in this browser only." : LATER);
   marks = s.col("marks");
-  if (s.onRole) s.onRole((r) => { const own = r === "owner"; $("owner-strip").hidden = $("owner-box").hidden = !own; if (own) showOwner(); });
   if (marks.onStats) { marks.onStats({ countBy: "tick" }, stats); live = true; } else await counts();
   try { adopt(await marks.get("me")); } catch (e) { return oops(plain(e), list); }
   await sync(true);
-  go();
+  carry(); go();
+  if (s.onRole) s.onRole((r) => { const own = r === "owner"; $("owner-strip").hidden = $("owner-box").hidden = !own; if (own) showOwner(); });
 }
 start();
 </script>

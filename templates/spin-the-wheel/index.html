@@ -39,8 +39,10 @@ h1 { margin: .15rem 0 .4rem; font-size: clamp(1.7rem, 1.3rem + 1.8vw, 2.5rem); f
 input, textarea, button { font: inherit; color: inherit; }
 :is(input, textarea, button, a):focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 /* One box for every button: same border width, padding and font, so a pair in a row has one height. */
-button { font-weight: 600; border: 1px solid transparent; border-radius: 10px; padding: .4rem 1rem; min-height: 40px; background: var(--accent); color: var(--accent-ink); cursor: pointer; touch-action: manipulation; }
-button.ghost { background: transparent; color: var(--ink); border-color: var(--field); }
+button { position: relative; font-weight: 600; border: 1px solid transparent; border-radius: 10px; padding: .4rem 1rem; min-height: 40px; background: var(--accent); color: var(--accent-ink); cursor: pointer; touch-action: manipulation; }
+/* 40 px to see, 44 px to press. */
+button::after { content: ""; position: absolute; inset: -3px 0; }
+button.ghost, #owner-box button { background: transparent; color: var(--ink); border-color: var(--field); }
 button[disabled] { opacity: .55; cursor: default; }
 .row { display: flex; flex-wrap: wrap; align-items: stretch; gap: .5rem; }
 
@@ -53,10 +55,12 @@ button[disabled] { opacity: .55; cursor: default; }
 .rim { fill: var(--rim); }
 .bare { fill: var(--soft); }
 .peg { fill: var(--peg); }
-.slice { transition: opacity .35s ease; }
+.slice * { transition: opacity .35s ease, fill .35s ease; }
 .slice path, .slice circle { fill: var(--s); stroke: var(--rim); stroke-width: .8; stroke-linejoin: round; }
 .slice text { fill: var(--t); font-weight: 700; text-anchor: end; dominant-baseline: central; }
-.disc.landed .slice:not(.hit) { opacity: .3; }
+/* After a pick the other slices fade, their names stay readable. */
+.disc.landed .slice:not(.hit) path { opacity: .3; }
+.disc.landed .slice:not(.hit) text { fill: var(--ink); }
 .front { overflow: visible; pointer-events: none; }
 .hub { fill: #ffffff; stroke: var(--accent); stroke-width: 2.6; filter: drop-shadow(0 1px 2px rgba(42, 20, 32, .35)); }
 .hub-dot { fill: var(--accent); }
@@ -65,9 +69,9 @@ button[disabled] { opacity: .55; cursor: default; }
 /* Six strong colours, light and dark ink in turn; the pick's card and the option dots use the same ones. */
 .c0 { --s: #c2255c; --t: #ffffff; } .c1 { --s: #ffc53d; --t: #2a1420; } .c2 { --s: #0b7285; --t: #ffffff; }
 .c3 { --s: #ff8a3d; --t: #2a1420; } .c4 { --s: #4c3fb1; --t: #ffffff; } .c5 { --s: #8fce4a; --t: #2a1420; }
-#spin { display: block; width: min(100%, 20rem); min-height: 56px; margin: 1.5rem auto 0; border-radius: 999px; font-size: 1.25rem; font-weight: 800; box-shadow: 0 .5rem 1.1rem -.5rem var(--shade); transition: transform .12s ease; }
+#spin { display: block; width: min(100%, 20rem); margin: 1.5rem auto 0; padding-block: 0; border-radius: 999px; font-size: 1.25rem; font-weight: 800; box-shadow: 0 .5rem 1.1rem -.5rem var(--shade); transition: transform .12s ease; }
 #spin:active { transform: translateY(2px) scale(.985); }
-/* Small burst at the pointer when the wheel lands; the bits leave no box behind. */
+/* Small burst at the pointer when the wheel lands; the bits fly up, down and outward, never over the pick. */
 .burst { position: absolute; left: 93%; top: 50%; }
 .bit { position: absolute; left: -4px; top: -3px; width: 9px; height: 6px; border-radius: 2px; background: var(--s); pointer-events: none; animation: bit .85s cubic-bezier(.15, .7, .3, 1) both; }
 .bit:nth-child(3n) { width: 7px; height: 7px; border-radius: 50%; }
@@ -90,7 +94,8 @@ button[disabled] { opacity: .55; cursor: default; }
 .pick.on button:focus-visible { outline-color: currentColor; }
 @keyframes land { from { transform: scale(.94); } to { transform: none; } }
 
-.head { display: flex; align-items: center; justify-content: space-between; gap: .75rem; min-height: 40px; margin: 0 0 .5rem; }
+.head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .25rem .75rem; min-height: 40px; margin: 0 0 .5rem; }
+.head > * { flex: none; }
 h2 { margin: 0; font-size: 1.05rem; line-height: 1.3; }
 .cnt { position: relative; display: inline-block; min-width: 1.75rem; margin-left: .35rem; padding: 0 .5rem; border: 1px solid var(--line); border-radius: 999px; background: var(--card); color: var(--muted); font-size: .8rem; font-weight: 700; line-height: 1.5; text-align: center; font-variant-numeric: tabular-nums; }
 .opts { display: flex; flex-wrap: wrap; gap: .4rem; list-style: none; margin: 0; padding: 0; }
@@ -110,7 +115,7 @@ h2 { margin: 0; font-size: 1.05rem; line-height: 1.3; }
 .hint b { flex: none; font-variant-numeric: tabular-nums; }
 .sets { display: flex; flex-wrap: wrap; gap: .4rem; }
 .sets span { flex: 1 1 100%; font-size: .9rem; font-weight: 600; }
-.sets button { padding: .2rem .8rem; min-height: 36px; border-radius: 999px; font-size: .9rem; }
+.sets button { padding: .2rem .8rem; border-radius: 999px; font-size: .9rem; }
 .last { list-style: none; margin: 0; padding: 0; }
 .last li { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; padding: .35rem 0; border-top: 1px solid var(--line); overflow-wrap: anywhere; }
 .last small { flex: none; font-size: .85rem; color: var(--muted); font-variant-numeric: tabular-nums; }
@@ -128,26 +133,29 @@ h2 { margin: 0; font-size: 1.05rem; line-height: 1.3; }
 .head + .err { margin: 0 0 .6rem; }
 .note { margin: 0 0 1rem; padding: .6rem .8rem; border-radius: 10px; background: var(--note-bg); color: var(--note); font-size: .9rem; }
 .note a { color: inherit; }
-.offline #privacy { display: none; }
 #owner-box h2 { margin: .5rem 0 .25rem; }
 #owner-box .small { margin: 0 0 .75rem; font-size: .85rem; color: var(--muted); }
-#owner-box button { background: transparent; color: var(--ink); border-color: var(--field); }
 #owner-list { list-style: none; margin: 0; padding: 0; display: grid; gap: .5rem; }
-#owner-list li { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .75rem; padding: .5rem .5rem .5rem 1rem; background: var(--card); border: 1px solid var(--line); border-radius: 12px; }
-#owner-list li > span { flex: 1 1 12rem; min-width: 0; }
-#owner-list small, #owner-list li.empty { display: block; font-size: .85rem; color: var(--muted); }
+#owner-list li { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem .75rem; padding: .5rem .5rem .5rem 1rem; background: var(--card); border: 1px solid var(--line); border-radius: 12px; }
+#owner-list li > span { flex: 1; min-width: 0; }
+#owner-list small { display: block; font-size: .85rem; color: var(--muted); }
+#owner-list [data-sure] { background: var(--accent); color: var(--accent-ink); }
 #owner-more { margin-top: .6rem; }
-.status { min-height: 1.5rem; margin: .75rem 0 0; font-size: .9rem; color: var(--muted); }
-footer { margin-top: 2.5rem; font-size: .85rem; color: var(--muted); text-align: center; }
+.status { margin: .75rem 0 0; font-size: .9rem; color: var(--muted); }
+.status:empty { margin: 0; }
+.status:focus { outline: none; }
+#owner-list #owner-status { flex-basis: 100%; margin: 0; color: inherit; }
+footer { margin-top: 2.5rem; font-size: .75rem; line-height: 1.4; color: var(--muted); text-align: center; }
 footer p { margin: 0; }
-/* 44 px tap target from inline padding: it never changes the line height. */
-footer a { color: inherit; padding-block: calc((44px - 1em) / 2); }
 /* Author view (role owner): the strip on top and the owner block are marked; visitors never get them. */
-#owner-strip { margin: 0 0 1.25rem; padding: .6rem .9rem; border-radius: 10px; background: var(--accent); color: var(--accent-ink); font-size: .9rem; text-align: left; }
+#owner-strip { margin: 0 0 1.25rem; padding: .6rem .9rem; border-radius: 10px; background: var(--accent); color: var(--accent-ink); font-size: .9rem; text-align: left; text-wrap: balance; }
 #owner-box { margin-top: 2rem; padding: 0 1rem 1rem; border: 2px solid var(--accent); border-radius: 14px; background: var(--card); background: color-mix(in srgb, var(--accent) 7%, var(--card)); text-align: left; }
 #owner-box .only-you { display: inline-block; margin: 1rem 0 0; padding: .15rem .6rem; border-radius: 999px; background: var(--accent); color: var(--accent-ink); font-size: .75rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
-/* Phones: rays and flying bits end at the screen's edge. */
-@media (max-width: 759.98px) { main { overflow-x: clip; } }
+/* Phones: rays and flying bits end at the screen's edge; a new wheel scrolls into view below the notice. */
+@media (max-width: 759.98px) {
+  main { overflow-x: clip; }
+  .stage { scroll-margin-top: 4rem; }
+}
 @media (min-width: 760px) {
   .play { grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); grid-template-rows: auto auto auto 1fr; gap: 1.25rem 4rem; }
   .stage { grid-column: 1; grid-row: 1 / span 4; position: sticky; top: 2rem; align-self: start; }
@@ -161,23 +169,22 @@ footer a { color: inherit; padding-block: calc((44px - 1em) / 2); }
   :where(.framed) h1 { font-size: 1.5rem; margin: 0 0 .2rem; }
   :where(.framed) .lead { font-size: .9rem; line-height: 1.4; }
   :where(.framed) .wheel { width: min(100% - 1.75rem, 24rem); }
-  :where(.framed) #spin { margin-top: 1rem; min-height: 50px; }
-  :where(.framed) .pick { min-height: 10rem; padding: .75rem 1rem; }
+  :where(.framed) #spin { margin-top: .75rem; }
+  :where(.framed) .pick { min-height: 9rem; padding: .75rem 1rem; }
   :where(.framed) .pick-t { font-size: 1.6rem; }
   :where(.framed) .pick-t.long { font-size: 1.15rem; }
-  :where(.framed) main > footer { margin-top: 1rem; font-size: .8rem; line-height: 1.45; }
-  :where(.framed) footer p { display: inline; }
+  :where(.framed) footer { margin-top: 1rem; }
 }
 @media (prefers-reduced-motion: reduce) {
   .fly, .bit { display: none; }
   .pick.on { animation: none; }
-  .toast, .slice, #spin { transition: none; }
+  .toast, .slice *, #spin { transition: none; }
 }
 </style>
 </head>
 <body>
-<main id="app">
-  <p id="owner-strip" hidden><b>Author view:</b> you see everything visitors saved. Visitors never see the highlighted part.</p>
+<main>
+  <p id="owner-strip" hidden><b>Author view:</b> you also see the highlighted part below. Visitors never see it.</p>
   <p class="note" id="note" hidden></p>
   <p class="toast" id="status" role="status" aria-live="polite"></p>
   <p class="vh" id="said" role="status" aria-live="polite"></p>
@@ -213,16 +220,16 @@ footer a { color: inherit; padding-block: calc((44px - 1em) / 2); }
       <ul class="opts" id="opts"></ul>
       <button type="button" class="ghost" id="back" hidden>Put everything back</button>
       <form id="editor" hidden>
+        <div class="sets" role="group" aria-labelledby="sets-h"><span id="sets-h">Quick sets</span><button type="button" class="ghost" data-set="yes">Yes or no</button><button type="button" class="ghost" data-set="ten">1 to 10</button><button type="button" class="ghost" data-set="tonight">Tonight</button></div>
         <div><label for="ed-t">Title</label><input id="ed-t" maxlength="60" autocomplete="off"></div>
         <div><label for="ed-o">Options, one per line</label><textarea id="ed-o" rows="8" maxlength="4000" spellcheck="false" aria-describedby="ed-h"></textarea>
           <p class="hint" id="ed-h"><span>The same option twice doubles its chance.</span><b id="ed-n"></b></p></div>
-        <div class="sets" role="group" aria-labelledby="sets-h"><span id="sets-h">Quick sets</span><button type="button" class="ghost" data-set="yes">Yes or no</button><button type="button" class="ghost" data-set="ten">1 to 10</button><button type="button" class="ghost" data-set="tonight">Tonight</button></div>
         <div class="row" id="ed-acts"><button type="submit" id="save">Save options</button><button type="button" class="ghost" id="cancel">Cancel</button></div>
       </form>
     </section>
 
     <section class="box" aria-labelledby="last-h">
-      <div class="head"><h2 id="last-h">Last picks</h2><span class="cnt" id="spins"><b id="spins-n">0</b> <span id="spins-w">spins</span></span></div>
+      <div class="head"><h2 id="last-h">Last picks</h2><span class="cnt" id="spins" hidden><b id="spins-n">0</b> <span id="spins-w">spins</span></span></div>
       <ol class="last" id="last"></ol>
       <p id="last-none">Your last ten picks show up here.</p>
     </section>
@@ -234,13 +241,25 @@ footer a { color: inherit; padding-block: calc((44px - 1em) / 2); }
     <p class="small">How much each visitor spins. What they typed is not shown here.</p>
     <ul id="owner-list"></ul>
     <button id="owner-more" type="button" hidden>Show more</button>
-    <p class="status" id="owner-status" role="status" aria-live="polite"></p>
+    <p class="status" id="owner-status" role="status" aria-live="polite" tabindex="-1"></p>
   </section>
 
   <footer>
     <p id="privacy">What you enter is saved on BrewPage and can be read by this page's author.</p>
-    <p>Made with a BrewPage template. Make your own: <a href="https://brewpage.app/templates" target="_blank" rel="noopener">brewpage.app/templates</a></p>
-  </footer>
+<!-- gen:links -->
+<style>
+#bp-links { margin: 0 -.3rem; font-size: .75rem; }
+#bp-links a { display: inline-flex; align-items: center; gap: .4em; min-height: 24px; margin-inline: .3rem; padding: 0; vertical-align: top; color: inherit; }
+#bp-links svg { width: 1.2em; height: 1.2em; fill: currentColor; }
+</style>
+<nav id="bp-links" aria-label="About this template">
+<a href="https://brewpage.app/templates/spin-the-wheel" target="_blank" rel="noopener">BrewPage template: Spin the wheel</a>
+<a href="https://brewpage.app/templates/quiz" target="_blank" rel="noopener">Quiz with answers</a> <a href="https://brewpage.app/templates/flashcard-deck" target="_blank" rel="noopener">Flashcards</a> <a href="https://brewpage.app/templates" target="_blank" rel="noopener">All templates</a>
+<a href="https://github.com/kochetkov-ma/brewpage-templates/tree/main/templates/spin-the-wheel" target="_blank" rel="noopener nofollow"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .5C5.73.5.66 5.58.66 11.84c0 4.95 3.21 9.15 7.67 10.63.56.1.77-.24.77-.54 0-.27-.01-.97-.02-1.9-3.12.68-3.78-1.5-3.78-1.5-.51-1.3-1.25-1.65-1.25-1.65-1.02-.7.08-.68.08-.68 1.13.08 1.72 1.16 1.72 1.16 1 1.72 2.63 1.22 3.28.94.1-.73.39-1.22.71-1.5-2.49-.28-5.11-1.25-5.11-5.54 0-1.22.44-2.22 1.15-3.01-.12-.28-.5-1.42.11-2.96 0 0 .94-.3 3.08 1.15.89-.25 1.85-.37 2.8-.38.95.01 1.91.13 2.8.38 2.14-1.45 3.08-1.15 3.08-1.15.61 1.54.22 2.68.11 2.96.71.79 1.15 1.79 1.15 3.01 0 4.3-2.62 5.25-5.12 5.53.4.35.76 1.02.76 2.07 0 1.49-.01 2.7-.01 3.07 0 .3.2.65.78.54 4.45-1.49 7.66-5.69 7.66-10.63C23.34 5.58 18.26.5 12 .5z"/></svg>Code on GitHub</a>
+<a href="https://github.com/kochetkov-ma/brewpage-templates/tree/main/templates/spin-the-wheel#make-it-with-yasna" target="_blank" rel="noopener nofollow">Make one with a Yasna prompt</a> <a href="https://yasna.bot/en/" target="_blank" rel="noopener nofollow">Yasna, a personal cloud AI agent</a>
+</nav>
+<!-- /gen:links -->
+</footer>
 </main>
 
 <script type="application/json" id="bp-template-state">{"collections":{"wheels":{"mode":"private","maxDocsPerVisitor":1}}}</script>
@@ -307,11 +326,13 @@ function clean(v, block) {
   return { v: 1, own: own ? 1 : 0, t: (own && cut(s.t, TITLE)) || block.t, o, off: was.join("\n") === o.join("\n") ? off : carry(was, off, o),
     last: last.slice(0, KEPT), n: Number.isInteger(s.n) && s.n > 0 ? Math.min(s.n, 1e9) : 0 };
 }
-// Another tab may have saved `now` since `base`, the last wheel this tab opened or saved: only what this tab changed goes over it.
+const lines = (w) => w.o.join("\n");
+// Another tab may have saved `now` since `base`, the last wheel this tab opened or saved: only what this tab changed goes over it, title and options each for itself.
 function merge(base, mine, now) {
-  const words = (w) => JSON.stringify([w.own, w.t, w.o]), typed = words(mine) !== words(base);
-  const moved = words(mine) === words(now) && String(mine.off) !== String(base.off), spins = mine.n - base.n;
-  return { ...(typed || moved ? mine : now), last: [...mine.last.slice(0, spins), ...now.last].slice(0, KEPT), n: now.n + spins };
+  const typed = lines(mine) !== lines(base), spins = mine.n - base.n, moved = !typed && lines(mine) === lines(now) && String(mine.off) !== String(base.off);
+  // What either tab took off stays off, unless this one put everything back.
+  const off = typed || (moved && !mine.off.length) ? mine.off : moved ? [...new Set([...now.off, ...mine.off])] : now.off;
+  return { ...now, own: mine.own | now.own, t: mine.t === base.t ? now.t : mine.t, o: typed ? mine.o : now.o, off, last: [...mine.last.slice(0, spins), ...now.last].slice(0, KEPT), n: now.n + spins };
 }
 // The editor's lines -> options, or the one thing to fix.
 function readLines(text) {
@@ -428,6 +449,7 @@ function render() {
   else if (busy) card("Turning", me.o[ids[under(turn, ids.length)]], "calm turn");
   else if (few) card("", "Add at least two options.", "calm");
   else if (out) card("", "Everything had its turn.", "calm");
+  else if (editing) card("", "Save your options, then spin.", "calm");
   else card(gone ? "Off the wheel: " + gone : "Press Spin", gone ? "What's next?" : "What will it be?", "calm");
   disc.classList.toggle("landed", hit >= 0);
   for (const g of disc.querySelectorAll(".slice")) g.classList.toggle("hit", Number(g.dataset.i) === hit);
@@ -436,19 +458,24 @@ function render() {
   $("spin").textContent = hit < 0 ? "Spin" : "Spin again";
   $("last").replaceChildren(...me.last.map((p) => { const li = el("li", "", p.x); li.append(el("small", "", clock(p.at))); return li; }));
   $("last-none").hidden = me.last.length > 0;
-  $("spins-n").textContent = me.n; $("spins-w").textContent = me.n === 1 ? "spin" : "spins";
+  $("spins").hidden = !ready; $("spins-n").textContent = me.n; $("spins-w").textContent = me.n === 1 ? "spin" : "spins";
   for (const id of ["edit", "save", "take", "back", "refill"]) $(id).disabled = busy || !ready;
-  $("spin").disabled = busy || !ready || few || out;
+  $("spin").disabled = busy || !ready || few || out || editing;
 }
 // Today's picks show the time, older ones the day.
 function clock(ms) {
   const d = new Date(ms);
   return d.toDateString() === new Date().toDateString() ? d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) : d.toLocaleDateString([], { day: "numeric", month: "short" });
 }
+function ago(iso) {
+  const m = Math.round((Date.now() - Date.parse(iso)) / 60000);
+  return m < 1 ? "just now" : m < 60 ? m + " min ago" : m < 1440 ? Math.round(m / 60) + " h ago" : new Date(iso).toLocaleDateString();
+}
+const plural = (n, w) => n + " " + w + (n === 1 ? "" : "s");
 function burst() {
   for (let i = 0; i < 20; i++) {
     const b = el("i", "bit c" + (i % COLOURS));
-    b.style.setProperty("--a", i * 18 + Math.random() * 14 + "deg"); b.style.setProperty("--d", 40 + Math.random() * 64 + "px");
+    b.style.setProperty("--a", i * 10 - 100 + Math.random() * 10 + "deg"); b.style.setProperty("--d", 40 + Math.random() * 64 + "px");
     b.addEventListener("animationend", () => b.remove()); $("burst").append(b);
   }
 }
@@ -460,7 +487,14 @@ const SETS = {
   ten: ["Pick a number", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10"],
   tonight: ["What do we do tonight?", "Board game", "Film night", "Long walk", "Cook together", "Call a friend", "Bake bread", "Puzzle", "Early night"],
 };
+// A held Enter presses once, also where the focus moves on; only in the options it goes on as typed.
+let first = null, taken;
+document.addEventListener("keydown", (e) => {
+  if (!e.repeat) first = e.target; else if (e.key === "Enter" && first !== $("ed-o")) e.preventDefault();
+});
 const say = (text) => { $("said").textContent = text; }, focus = (id) => $(id).focus({ preventScroll: true });
+// A new wheel comes into view, ready to spin.
+const toWheel = () => { focus("spin"); $("spin").parentNode.scrollIntoView({ block: "nearest" }); };
 // draw() decides before anything moves; the turn only shows it, and Math.random only varies the rounds and the spot inside that slice.
 // A timer ends the turn, so a tab in the background lands too.
 function spin() {
@@ -493,120 +527,213 @@ function change(part, k) { me = { ...me, ...part }; hit = -1; lay(k, true); }
 $("spin").addEventListener("click", spin);
 disc.addEventListener("click", spin);
 $("take").addEventListener("click", () => {
-  gone = me.o[hit];
+  gone = me.o[hit]; taken = performance.now();
   change({ off: [...me.off, hit] }, onWheel(me).indexOf(hit));
   say(gone + " is off the wheel."); keep(); focus(onWheel(me).length ? "spin" : "refill");
 });
 for (const id of ["refill", "back"]) $(id).addEventListener("click", () => {
+  // This button just took the place of "Take it off" under a double press.
+  if (performance.now() - taken < 500) return;
   gone = ""; change({ off: [] }, 0);
-  say("Everything is back on the wheel."); keep(); focus("spin");
+  say("Everything is back on the wheel."); keep(); toWheel();
 });
 
-function count() { $("ed-n").textContent = $("ed-o").value.split("\n").filter((r) => r.trim()).length + " of " + MAX; }
-function fill(t, o) { errLine.remove(); $("ed-t").value = t; $("ed-o").value = o.join("\n"); count(); }
-$("ed-o").addEventListener("input", count);
-$("edit").addEventListener("click", () => { fill(me.t, me.o); editing = true; render(); $("ed-o").focus(); });
-$("cancel").addEventListener("click", () => { errLine.remove(); editing = false; render(); focus("edit"); });
+const full = el("p", "err");
+full.setAttribute("role", "status");
+const unsent = () => { try { return sessionStorage.getItem(KEY); } catch (e) { return null; } };
+const typed = (id) => !!$(id).value.trim() && $(id).value !== $(id).defaultValue;
+// Title and options that are not saved yet, each for itself, survive a reload of the tab, unless the browser keeps no storage.
+function keepLines() {
+  const t = editing ? $("ed-t").value : me.t, o = editing ? $("ed-o").value : lines(me), draft = [t === base.t ? null : t, o === lines(base) ? null : o];
+  try { sessionStorage.setItem(KEY, draft.join("") ? JSON.stringify(draft) : ""); } catch (e) { /* not kept */ }
+}
+// No quick set replaces typed lines, a typed title stays too.
+function count() {
+  $("ed-n").textContent = $("ed-o").value.split("\n").filter((r) => r.trim()).length + " of " + MAX;
+  for (const b of $("editor").querySelectorAll("[data-set]")) b.disabled = typed("ed-o");
+  keepLines();
+}
+function fill(t, o) {
+  errLine.remove(); full.remove();
+  if (!typed("ed-t")) $("ed-t").value = $("ed-t").defaultValue = t;
+  $("ed-o").value = $("ed-o").defaultValue = o.join("\n"); count();
+}
+// Opens with the wheel on screen; what a Cancel left in the title goes.
+function edit() { $("ed-t").value = ""; editing = true; fill(me.t, me.o); render(); }
+$("editor").addEventListener("input", ({ target: t }) => {
+  count(); full.textContent = "This field is full: " + t.maxLength + " characters fit.";
+  if (t.value.length < t.maxLength) full.remove(); else t.after(full);
+});
+$("edit").addEventListener("click", () => { edit(); $("ed-o").focus(); });
+$("cancel").addEventListener("click", () => { editing = false; keepLines(); render(); focus("edit"); });
 $("editor").addEventListener("click", (e) => { const set = SETS[e.target.dataset.set]; if (set) fill(set[0], set.slice(1)); });
 $("editor").addEventListener("submit", (e) => {
   e.preventDefault();
   if ($("save").disabled) return;
   const r = readLines($("ed-o").value);
   if (r.fix) { $("ed-o").focus(); return oops(r.fix, $("ed-acts")); }
-  gone = ""; editing = false;
-  change({ own: 1, t: cut($("ed-t").value, TITLE) || "Spin the wheel", o: r.o, off: carry(me.o, me.off, r.o) }, 0);
-  keep(r.o.length + " options"); focus("edit");
+  const t = cut($("ed-t").value, TITLE) || "Spin the wheel", same = lines(r) === lines(me);
+  editing = false;
+  if (same && t === me.t && me === base) { keepLines(); render(); $("status").textContent = "Nothing changed."; return toWheel(); }
+  gone = ""; change({ own: 1, t, o: r.o, off: carry(me.o, me.off, r.o) }, 0); keepLines();
+  // Another tab may have saved other options: a new title promises none.
+  keep(t !== base.t && lines(r) === lines(base) ? "the title" : r.o.length + " options", !same && $("cnt")); toWheel();
+});
+// No Page data here: the wheel stays in this browser (or only until a reload), and the note says which.
+function tell() {
+  const framed = never && bp.state.reason === "embedded", tab = " Open this page in its own tab to save it on BrewPage.";
+  note.textContent = !store ? "Your wheel is not saved here: it lasts until you reload." + (framed ? tab : "") : framed ? "Your wheel is saved for this browser only." + tab
+    : never ? "Your wheel stays in this browser only." : "Saving on BrewPage is not available right now. Reload the page or try again later. Until then your wheel is kept in this browser.";
+  if (framed) { const a = el("a", "", "Open it"); a.href = location.href; a.target = "_blank"; a.rel = "noopener"; note.append(" ", a); }
+  note.hidden = false; $("keep").hidden = !store;
+}
+// Kept in this browser while saving was away: a wheel newer than the entry joins it and is saved once, then the copy goes (`carried`).
+let carried = false;
+const drop = () => { carried = false; try { localStorage.removeItem(KEY); } catch (e) { /* no copy */ } };
+async function copy(own) {
+  let c = null;
+  try { c = JSON.parse(localStorage.getItem(KEY)); } catch (e) { /* no copy */ }
+  if (!c) return null;
+  const [d] = await own();
+  return d && !(c.at > Date.parse(d.updatedAt)) ? drop() : clean(c, BLOCK);
+}
+// The author's status line: below the list, after a failed Remove in its row (`at`).
+const ownerLine = $("owner-status");
+function ownerSay(text, at = $("owner-box")) { at.append(ownerLine); ownerLine.textContent = text; }
+// Remove asks first: a slip or a row that moved takes nothing away. The question goes after 4 seconds.
+function ask(b, sure = true) {
+  clearTimeout(b.wait); b.style.minWidth = b.offsetWidth + "px";
+  b.toggleAttribute("data-sure", sure); b.textContent = sure ? "Sure?" : "Remove"; b.setAttribute("aria-label", (sure ? "Sure? " : "") + b.dataset.label);
+  if (sure) { removed = performance.now(); b.wait = setTimeout(ask, 4000, b, false); }
+}
+$("owner-more").addEventListener("click", async ({ target }) => {
+  target.disabled = true; await showOwner(true); target.disabled = false;
+  if (document.activeElement === document.body) target.focus();
 });
 lay(0);
 </script>
 <script>
 // Page data: private list "wheels", one entry "me" per visitor; without it, this browser's localStorage under KEY.
 const KEY = "bp-spin-the-wheel:" + location.pathname, note = $("note");
-const OFF = "Saving on BrewPage is not available here right now, so your wheel is saved for this browser only.";
 const plain = (e) => (e && e.message) || "Something went wrong and this wasn't saved. Please try again.";
 const parse = (text) => { try { return JSON.parse(text); } catch (e) { return null; } };
-let wheels = null, store = null, lost = false, saving = null, dirty = false, base = me;
+let never = !!window.bp, wheels = null, store = null, lost = false, saving = null, dirty = false, base = me, sent = null;
 // True once the wheel is stored; false where nothing is kept (a refused storage, or a saved wheel that could not be read).
 async function write(v) {
   if (lost) return false;
-  const over = (now) => (now ? merge(base, v, clean(now, BLOCK)) : v);
-  if (wheels) await wheels.set("me", over(await wheels.get("me")));
-  else try { if (store) store.setItem(KEY, JSON.stringify(over(parse(store.getItem(KEY))))); } catch (e) { store = null; tell(); }
+  const over = (now) => (now || !wheels ? merge(base, v, clean(now, BLOCK)) : v);
+  if (wheels) {
+    // Removed meanwhile: nothing is left to save.
+    if (v === base) return true;
+    const now = await wheels.get("me"), text = (w) => JSON.stringify(clean(w, BLOCK));
+    // The last save arrived, only the reply was lost: it does not count again.
+    if (sent && text(now) === sent.text) base = sent.v;
+    const next = over(now);
+    sent = { v, text: text(next) };
+    await wheels.set("me", next);
+  } else try { if (store) store.setItem(KEY, JSON.stringify({ ...over(parse(store.getItem(KEY))), at: Date.now() })); } catch (e) { store = null; tell(); }
   base = v;
   return !!(wheels || store);
 }
+// Two tabs of one visitor write the same entry: one after the other.
+const alone = (action) => (wheels && navigator.locks ? navigator.locks.request(KEY, action) : action());
 // Saves the wheel on screen; changes made meanwhile go in the next round.
 function persist() {
   dirty = true;
   return saving || (saving = (async () => {
     let kept = false;
-    try { while (dirty) { dirty = false; kept = await write(me); } if (!$("owner-box").hidden) showOwner(); return kept; }
+    try { while (dirty) kept = await alone(() => { dirty = false; return write(me); }); follow(); return kept; }
     catch (e) { if (held) held.clear(); throw e; } finally { saving = null; }
   })());
 }
-// `what` = an edit to confirm. After a failed save the wheel stays as it is on screen and the next save sends all of it.
-async function keep(what) {
+// `what` = an edit to confirm, `at` = the count it changed. After a failed save the wheel stays as it is on screen and the next save sends all of it.
+async function keep(what, at) {
   if (what) $("status").textContent = "Saving...";
   try {
-    const kept = await hold(persist(), what && $("cnt"));
+    const kept = await hold(persist(), at);
+    keepLines(); if (carried) drop();
     if (what) $("status").textContent = (kept ? "Saved: " : "On the wheel: ") + what + ".";
+    else if (!editing) errLine.remove();
   } catch (e) { oops("Not saved: " + plain(e) + " The wheel still works.", $(editing ? "ed-acts" : "opts-head")); }
 }
-function ago(iso) {
-  const m = Math.round((Date.now() - Date.parse(iso)) / 60000);
-  return m < 1 ? "just now" : m < 60 ? m + " min ago" : m < 1440 ? Math.round(m / 60) + " h ago" : new Date(iso).toLocaleDateString();
-}
-const plural = (n, w) => n + " " + w + (n === 1 ? "" : "s");
 // Owner block: one row per visitor, counts only (never what they typed), each with Remove.
-async function showOwner(cursor) {
-  const ul = $("owner-list"), more = $("owner-more"), st = $("owner-status");
-  if (cursor) st.textContent = "";
-  more.disabled = true;
+// The author's list follows the others: each reading of the totals reads it too, while it is one page long and nothing is being saved.
+// It is redrawn only if it changed, no question stands and no mouse rests on it; an answer older than the last Remove is dropped.
+let removed, following, ownerNext = null;
+const rowKey = (d) => d.id + d.updatedAt;
+function follow() {
+  const list = $("owner-list"), was = removed;
+  const busy = () => removed !== was || $("owner-box").hidden || list.children.length > 50 || $("owner-box").querySelector("button:disabled, [data-sure]") || (matchMedia("(hover: hover)").matches && list.matches(":hover"));
+  const same = (docs) => docs.map(rowKey).join() === [...list.children].map((li) => li.dataset.key).join();
+  // The rows move: the double-press guard starts again.
+  if (!busy()) showOwner(false, (docs) => busy() || same(docs) || void (removed = performance.now()));
+}
+// `keep` (from follow) says whether the rows shown stay.
+async function showOwner(more, keep) {
   try {
-    const docs = await wheels.list({ all: true, order: "-updatedAt", limit: 50, cursor });
-    if (!cursor) ul.replaceChildren(...(docs.length ? [] : [el("li", "empty", "No wheels saved yet.")]));
-    for (const d of docs) {
-      const v = clean(d.value, BLOCK), mine = d.mine === true, who = mine ? "You" : d.visitor ? "Visitor " + d.visitor : "Author";
-      const li = el("li"), sp = el("span"), b = el("button", "", "Remove");
-      sp.append(el("b", "", who), el("small", "", plural(v.o.length, "option") + " · " + plural(v.n, "spin") + " · " + ago(d.updatedAt)));
-      b.type = "button"; b.setAttribute("aria-label", "Remove the wheel of " + who);
-      b.addEventListener("click", async () => {
-        b.disabled = true;
-        try { await wheels.removeById(d.id); if (mine) go(null); await showOwner(); st.textContent = "Removed."; }
-        catch (e) { st.textContent = plain(e); b.disabled = false; }
-      });
-      li.append(sp, b); ul.append(li);
-    }
-    more.hidden = !docs.next; more.onclick = () => showOwner(docs.next);
-  } catch (e) { st.textContent = plain(e); } finally { more.disabled = false; }
+    const docs = await wheels.list({ all: true, limit: 50, order: "-updatedAt", cursor: more ? ownerNext : null });
+    if (keep && keep(docs)) return;
+    // The focused row keeps the focus; after Show more the first new row gets it.
+    const at = more ? docs[0]?.id : document.activeElement.dataset.id;
+    if (!more) $("owner-list").replaceChildren();
+    for (const d of docs) $("owner-list").append(ownerRow(d));
+    for (const rm of $("owner-list").querySelectorAll("button")) if (rm.dataset.id === at) rm.focus({ preventScroll: true });
+    ownerNext = docs.next; $("owner-more").hidden = !docs.next;
+    ownerSay($("owner-list").children.length ? "" : "No wheels saved yet.");
+    // No visitor sees a total, so only the author's page asks for them.
+    if (!following && wheels.onStats) following = wheels.onStats({}, follow);
+  } catch (e) {
+    if (!keep) ownerSay(plain(e));
+  }
 }
-// Opens a saved wheel (null = the author's) and frees the controls; a turn still running is dropped.
-function go(v) {
+function ownerRow(d) {
+  const v = clean(d.value, BLOCK), mine = d.mine === true, who = mine ? "You" : d.visitor ? "Visitor " + d.visitor : "Author";
+  const li = el("li"), sp = el("span"), rm = el("button");
+  sp.append(el("b", "", who), el("small", "", plural(v.o.length, "option") + " · " + plural(v.n, "spin") + " · " + ago(d.updatedAt)));
+  rm.type = "button"; rm.dataset.label = mine ? "Remove your wheel" : "Remove the wheel of " + who; ask(rm, false); rm.dataset.id = d.id; li.dataset.key = rowKey(d);
+  // A held Enter presses once.
+  rm.onkeydown = (e) => !(e.repeat && e.key === "Enter");
+  rm.addEventListener("click", async () => {
+    // A double press, or the row just moved.
+    if (performance.now() - removed < 500) return;
+    if (!("sure" in rm.dataset)) return ask(rm);
+    ask(rm, false); rm.disabled = true;
+    try {
+      // The own wheel goes after its save under way, else that brings it back.
+      await (mine ? alone(() => wheels.removeById(d.id).then(() => { drop(); go(null); })) : wheels.removeById(d.id));
+      ownerSay("Removed.");
+      const next = li.nextElementSibling || li.previousElementSibling;
+      li.remove(); removed = performance.now(); (next ? next.lastChild : ownerLine).focus();
+    } catch (e) { rm.disabled = false; rm.focus(); ownerSay(plain(e), li); li.scrollIntoView({ block: "nearest" }); }
+  });
+  li.append(sp, rm);
+  return li;
+}
+// Opens a saved wheel (null = the author's), with what was kept here (`c`), and frees the controls; a turn still running is dropped.
+function go(v, c) {
   clearTimeout(timer); busy = editing = false; hit = -1; gone = ""; ready = true;
-  me = base = clean(v, BLOCK); lay(0);
-}
-// No Page data here: the wheel stays in this browser (or only until a reload), and the note says which.
-function tell() {
-  const framed = !!window.bp && bp.state.reason === "embedded", tab = " Open this page in its own tab to save it on BrewPage.";
-  note.textContent = store ? (framed ? "Your wheel is saved for this browser only." + tab : OFF) : "Your wheel is not saved here: it lasts until you reload." + (framed ? tab : "");
-  if (framed) { const a = el("a", "", "Open it"); a.href = location.href; a.target = "_blank"; a.rel = "noopener"; note.append(" ", a); }
-  note.hidden = false; $("keep").hidden = !store;
+  base = clean(v, BLOCK); me = c ? merge(clean(null, BLOCK), c, base) : base; lay(0);
+  const [t, o] = parse(unsent()) || [];
+  if ((t ?? me.t) !== me.t || (o ?? lines(me)) !== lines(me)) { edit(); $("ed-t").value = t ?? me.t; $("ed-o").value = o ?? lines(me); count(); } else keepLines();
+  if (c) { carried = true; keep("the wheel kept in this browser"); }
 }
 function offline() {
   let v = null;
-  $("app").classList.add("offline");
+  $("privacy").hidden = true;
   try { store = window.localStorage; v = store.getItem(KEY); } catch (e) { store = null; }
   tell(); go(parse(v));
 }
 async function start() {
   let s = null;
-  try { if (window.bp) s = await bp.state(); } catch (e) { /* the same as no Page data */ }
+  // A short failure is asked once more. `never`: this copy cannot save at all, then the SDK answers without asking.
+  if (never) s = await bp.state();
+  if (never && !s) { const t = setTimeout(() => { never = false; }); s = await bp.state(); clearTimeout(t); }
   if (!s) return offline();
   wheels = s.col("wheels");
   if (s.onRole) s.onRole((r) => { const own = r === "owner"; $("owner-strip").hidden = $("owner-box").hidden = !own; if (own) showOwner(); });
-  try { go(await wheels.get("me")); }
+  try { const v = await wheels.get("me"); go(v, await copy(() => wheels.list({ limit: 1 }))); }
   catch (e) {
-    lost = true; note.hidden = false; $("keep").hidden = true;
+    lost = true; note.hidden = false; $("keep").hidden = $("privacy").hidden = true;
     note.textContent = "Your saved wheel couldn't be loaded: " + plain(e) + " You can spin this one, but nothing is saved until you reload the page.";
     go(null);
   }

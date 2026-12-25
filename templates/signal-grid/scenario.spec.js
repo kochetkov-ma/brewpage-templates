@@ -181,6 +181,17 @@ test('a refused move leaves the board as it was, a lost answer does not lose the
     expect(moves(app), 'stored moves').toEqual(['tile-5', 'tile-9']);
 });
 
+test('a browser that blocks cookies: every tap says what counting needs, the board stays as it was', async ({ app }) => {
+    const page = await app.open(PHONE);
+    await app.withoutCookies(page);
+    for (const n of [1, 5]) {
+        await ready(page);
+        await tile(page, n).tap();
+        await says(page, 'Your tap did not count. Tap again. Saving needs cookies. Allow cookies for this page, then reload.');
+        await lit(page, '234678');
+    }
+});
+
 test('an own move stays on the board while the server still sends older totals', async ({ app }) => {
     // GIVEN a server that sends what it counted up to 3 seconds ago (`kept`), as the live one does
     const page = await open(app, PHONE);

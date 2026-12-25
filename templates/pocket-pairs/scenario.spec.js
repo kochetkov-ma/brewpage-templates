@@ -203,6 +203,17 @@ test('a refused save does not stop the game and can be tried again; the best sco
     expect(results(app), 'stored pairs, moves, best').toEqual([[2, 2, 6]]);
 });
 
+test('a browser that blocks cookies: the page says what saving needs, also after Retry, and the game goes on', async ({ app }) => {
+    const page = await app.open(PHONE);
+    await app.withoutCookies(page);
+    await ready(page, 'Pick any tile to start.');
+    for (const control of [tile(page, 1), button(page, 'Retry save')]) {
+        await control.tap();
+        await saved(page, 'Game not saved. You can keep playing. Saving needs cookies. Allow cookies for this page, then reload.');
+    }
+    await expect(tile(page, 2), 'the next tile').toBeEnabled();
+});
+
 test('works inside a frame on another page; a copy without Page data can be played and says that nothing is saved', async ({ app }) => {
     const game = (await open(app, { ...PHONE, framed: true })).frameLocator('iframe');
     await app.shot('375-light-framed');

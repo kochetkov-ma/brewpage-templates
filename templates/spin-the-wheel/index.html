@@ -635,8 +635,10 @@ async function write(v) {
   base = v;
   return !!(wheels || store);
 }
+// A browser that blocks cookies refuses locks too: then the page saves without them.
+let locks = navigator.locks; locks?.request("probe", () => {}).catch(() => { locks = null; });
 // Two tabs of one visitor write the same entry: one after the other.
-const alone = (action) => (wheels && navigator.locks ? navigator.locks.request(KEY, action) : action());
+const alone = (action) => (wheels && locks ? locks.request(KEY, action) : action());
 // Saves the wheel on screen; changes made meanwhile go in the next round.
 function persist() {
   dirty = true;

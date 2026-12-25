@@ -182,7 +182,7 @@ test('a wheel that cannot be read is an empty one to fill; a long option is name
     await options(page, ['Rice', 'Pizza, off the wheel', 'Soup', 'Pizza']);
 });
 
-test('a browser that blocks its storage: the page says how long the wheel lasts and still turns it', async ({ app }) => {
+test('a browser that blocks its storage: the page says how long the wheel lasts, or what saving needs, and still turns it', async ({ app }) => {
     const page = await app.open(CALM);
     await app.withoutStorage(page);
     const about = page.locator('#note, #keep, #privacy').filter({ visible: true });
@@ -191,6 +191,14 @@ test('a browser that blocks its storage: the page says how long the wheel lasts 
     await notice(page, 'On the wheel: 2 options.');
     await button(page, 'Spin').click();
     await picked(page, ['Ana', 'Mia']);
+
+    // WHEN the page could save and only the browser's block is in the way, THEN it says so
+    const blocked = await app.open(CALM);
+    await app.withoutCookies(blocked);
+    await edit(blocked, 'Who starts?', ['Ana', 'Mia']);
+    await reason(blocked, 'Not saved: Saving needs cookies. Allow cookies for this page, then reload. The wheel still works.');
+    await button(blocked, 'Spin').click();
+    await picked(blocked, ['Ana', 'Mia']);
 });
 
 test('every visitor has a wheel of their own, the author sees only how much it is used', async ({ app }) => {

@@ -333,8 +333,10 @@ tabs.onmessage = ({ data }) => {
   if (!$("retry").hidden) { $("retry").hidden = true; $("saved").classList.remove("fail"); $("saved").textContent = ""; }
   render();
 };
+// A browser that blocks cookies refuses locks too: then the page saves without them.
+let locks = navigator.locks; locks?.request("probe", () => {}).catch(() => { locks = null; });
 // Two tabs write the same entry: one after the other, each with the game as it is then.
-const inTurn = (action) => (navigator.locks ? navigator.locks.request("pocket-pairs", action) : action());
+const inTurn = (action) => (locks ? locks.request("pocket-pairs", action) : action());
 let reading = false; // from the press until the stored game has been read
 async function send() { await saves.set("slot1", { ...game, deck: game.deck.slice(), matched: game.matched.slice() }); }
 // The round saved last stays, but the best score of another device joins it first: the lower one counts.

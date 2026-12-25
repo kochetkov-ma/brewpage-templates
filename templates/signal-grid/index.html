@@ -308,10 +308,12 @@ function nextPoll(delay) {
   clearTimeout(poll);
   poll = setTimeout(() => { needsTotals = true; run(); }, delay);
 }
+// A browser that blocks cookies refuses locks too: then the page saves without them.
+let locks = navigator.locks; locks?.request("probe", () => {}).catch(() => { locks = null; });
 // Tabs share a visitor cookie. Read the marker inside the per-tile lock before choosing PUT or DELETE.
 async function move(token) {
   const key = queue[0];
-  if (navigator.locks) await navigator.locks.request("signal-grid/" + key, () => toggle(key, token));
+  if (locks) await locks.request("signal-grid/" + key, () => toggle(key, token));
   else await toggle(key, token);
 }
 // A due totals read takes the next turn, even during continuous taps. Writes never reset its clock.
@@ -335,7 +337,7 @@ async function run() {
         } else if (error.code === "rate_limited" && !(error.retryAfter > 9)) {
           // Too many moves in a minute (a failed human check is a 429 too): the tap stays first and goes out when the server says so.
           await new Promise((next) => setTimeout(next, (error.retryAfter || 2) * 1000));
-        } else { message = error.status ? MISSED + detail(error) : UNSURE; if (!error.status) lostKey = key; connect(); }
+        } else { const unsure = error.code === "network"; message = unsure ? UNSURE : MISSED + detail(error); if (unsure) lostKey = key; connect(); }
       }
     }
   } finally { busy = false; }

@@ -66,9 +66,9 @@ main:has(#sent:not([hidden])) .lead { display: none; }
 main:not(.wait) .loading { display: none; }
 @keyframes late { to { opacity: 1; } }
 /* A heading scrolled into sight brings along what stands above it: the step numbers on a phone, the tick of "Sent". */
-.step > h2, #sent h2 { margin: 0; font-size: 1.25rem; line-height: 1.3; scroll-margin-top: 5.5rem; }
+.step > h2, #sent h2 { margin: 0; font-size: 1.25rem; line-height: 1.3; scroll-margin-top: 9.25rem; }
 /* A question scrolled into sight keeps clear of the notice and brings along the heading above it. */
-.f { min-width: 0; margin: 0; padding: 0; border: 0; scroll-margin: 6.5rem 0 1rem; }
+.f { min-width: 0; margin: 0; padding: 0; border: 0; scroll-margin: 10.25rem 0 1rem; }
 .f > label, .f > legend, .f .lbl { display: block; margin-bottom: .3rem; padding: 0; font-size: .95rem; font-weight: 600; }
 .f i { color: var(--muted); font-style: normal; font-weight: 400; }
 .help, .count { margin: 0 0 .4rem; color: var(--muted); font-size: .85rem; }
@@ -128,8 +128,8 @@ dd a { padding-block: .25rem; color: var(--accent); font-weight: 600; }
 .file > .fly { top: -1.45rem; }
 .fly::before { content: "changed"; }
 @keyframes fly { from { opacity: 0; transform: translateY(.15rem); } 25% { opacity: 1; } to { opacity: 0; transform: translateY(-.6rem); } }
-/* Notice at the top of the page: slides in, leaves on its own; never takes layout space. */
-.toast { position: fixed; z-index: 9; top: .75rem; left: 50%; width: max-content; max-width: calc(100% - 2rem); margin: 0; padding: .45rem 1rem; border-radius: 12px; background: var(--ink); color: var(--bg); font-size: .9rem; font-weight: 600; text-align: center; box-shadow: 0 4px 16px rgba(0, 0, 0, .2); pointer-events: none; opacity: 0; transform: translate(-50%, calc(-100% - 1rem)); transition: transform .3s ease, opacity .3s ease; }
+/* Notice at the top of the page, below BrewPage's own line: slides in, leaves on its own; never takes layout space. */
+.toast { position: fixed; z-index: 9; top: 4.5rem; left: 50%; width: max-content; max-width: calc(100% - 2rem); margin: 0; padding: .45rem 1rem; border-radius: 12px; background: var(--ink); color: var(--bg); font-size: .9rem; font-weight: 600; text-align: center; box-shadow: 0 4px 16px rgba(0, 0, 0, .2); pointer-events: none; opacity: 0; transform: translate(-50%, calc(-100% - 1rem)); transition: transform .3s ease, opacity .3s ease; }
 .toast.show { opacity: 1; transform: translate(-50%, 0); }
 dd { margin: 0; overflow-wrap: anywhere; white-space: pre-line; }
 #owner-box h2 { font-size: 1.1rem; margin: .5rem 0 .75rem; display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .5rem; }
@@ -630,7 +630,7 @@ function ask(b, sure = true) {
 function ownerRow(d) {
   const v = d.value && typeof d.value === "object" ? d.value : {}, f = fileOf(v.resume), web = webLink(str(v.link, 3000)), li = make("li");
   const meta = [labelOf("years", v.years), labelOf("start", v.start) && "Start: " + labelOf("start", v.start), ago(d.updatedAt || d.createdAt),
-    d.visitor ? "visitor " + d.visitor : "author"].filter(Boolean).join(" · ");
+    d.mine ? "you" : d.visitor ? "visitor " + d.visitor : "author"].filter(Boolean).join(" · ");
   const contact = [str(v.email, 120), str(v.phone, 30), str(v.city, 80)].filter(Boolean).join(" · ");
   const links = make("p");
   if (f) links.append(make("a", { href: f.url, target: "_blank", rel: "noopener" }, "Résumé (PDF): " + f.name));

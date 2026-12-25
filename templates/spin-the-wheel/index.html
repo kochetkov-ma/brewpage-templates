@@ -125,8 +125,8 @@ h2 { margin: 0; font-size: 1.05rem; line-height: 1.3; }
 .fly.edit { color: var(--edit); animation-duration: .9s; }
 .fly::before { content: attr(data-t); }
 @keyframes fly { from { opacity: 0; transform: translate(-50%, .15rem); } 25% { opacity: 1; } to { opacity: 0; transform: translate(-50%, -.6rem); } }
-/* Notice at the top of the page: slides in, leaves on its own; never takes layout space. */
-.toast { position: fixed; z-index: 9; top: .75rem; left: 50%; width: max-content; max-width: calc(100% - 2rem); margin: 0; padding: .45rem 1rem; border-radius: 12px; background: var(--ink); color: var(--bg); font-size: .9rem; font-weight: 600; text-align: center; box-shadow: 0 4px 16px rgba(0, 0, 0, .2); pointer-events: none; opacity: 0; transform: translate(-50%, calc(-100% - 1rem)); transition: transform .3s ease, opacity .3s ease; }
+/* Notice at the top of the page, below BrewPage's own line: slides in, leaves on its own; never takes layout space. */
+.toast { position: fixed; z-index: 9; top: 4.5rem; left: 50%; width: max-content; max-width: calc(100% - 2rem); margin: 0; padding: .45rem 1rem; border-radius: 12px; background: var(--ink); color: var(--bg); font-size: .9rem; font-weight: 600; text-align: center; box-shadow: 0 4px 16px rgba(0, 0, 0, .2); pointer-events: none; opacity: 0; transform: translate(-50%, calc(-100% - 1rem)); transition: transform .3s ease, opacity .3s ease; }
 .toast.show { opacity: 1; transform: translate(-50%, 0); }
 /* An error also stays in flow right after the control that failed, until the next input or notice. */
 .err { display: block; margin: .25rem 0 0; padding: .4rem .75rem; border-radius: 10px; background: var(--note-bg); color: var(--note); font-size: .9rem; font-weight: 600; overflow-wrap: anywhere; }
@@ -154,7 +154,7 @@ footer p { margin: 0; }
 /* Phones: rays and flying bits end at the screen's edge; a new wheel scrolls into view below the notice. */
 @media (max-width: 759.98px) {
   main { overflow-x: clip; }
-  .stage { scroll-margin-top: 4rem; }
+  .stage { scroll-margin-top: 7.75rem; }
 }
 @media (min-width: 760px) {
   .play { grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); grid-template-rows: auto auto auto 1fr; gap: 1.25rem 4rem; }

@@ -83,8 +83,8 @@ h2 { font-size: 1.1rem; margin: 1.5rem 0 .6rem; }
 .add input { flex: 1; min-width: 0; background: var(--card); }
 /* The count says "bringing" until as many names stand under it; screen readers hear it always. */
 :is(.sr, .named .w) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-/* Notice at the top of the page: slides in, leaves on its own; never takes layout space. */
-.toast { position: fixed; z-index: 9; top: .75rem; left: 50%; width: max-content; max-width: calc(100% - 2rem); margin: 0; padding: .45rem 1rem; border-radius: 12px; background: var(--ink); color: var(--bg); font-size: .9rem; font-weight: 600; text-align: center; overflow-wrap: anywhere; box-shadow: 0 4px 16px rgba(0, 0, 0, .2); pointer-events: none; opacity: 0; transform: translate(-50%, calc(-100% - 1rem)); transition: transform .3s ease, opacity .3s ease; }
+/* Notice at the top of the page, below BrewPage's own line: slides in, leaves on its own; never takes layout space. */
+.toast { position: fixed; z-index: 9; top: 4.5rem; left: 50%; width: max-content; max-width: calc(100% - 2rem); margin: 0; padding: .45rem 1rem; border-radius: 12px; background: var(--ink); color: var(--bg); font-size: .9rem; font-weight: 600; text-align: center; overflow-wrap: anywhere; box-shadow: 0 4px 16px rgba(0, 0, 0, .2); pointer-events: none; opacity: 0; transform: translate(-50%, calc(-100% - 1rem)); transition: transform .3s ease, opacity .3s ease; }
 .toast.show { opacity: 1; transform: translate(-50%, 0); }
 /* An error also stays in flow right after the control that failed, until the next input or notice. */
 .err { display: block; margin: .25rem 0 0; padding: .4rem .75rem; border-radius: 10px; background: var(--note-bg); color: var(--note); font-size: .9rem; font-weight: 600; overflow-wrap: anywhere; }
@@ -459,7 +459,7 @@ async function showOwner(more, keep) {
 function ownerRow(d) {
   const v = d.value || {}, li = document.createElement("li"), main = document.createElement("span"), top = document.createElement("b"), meta = document.createElement("small"), rm = document.createElement("button");
   top.append(bp.text(v.item), " · ", bp.text(v.name));
-  meta.textContent = (d.visitor ? "visitor " + d.visitor : "author") + " · " + new Date(d.updatedAt).toLocaleString([], { dateStyle: "medium", timeStyle: "short" });
+  meta.textContent = (d.mine ? "you" : d.visitor ? "visitor " + d.visitor : "author") + " · " + new Date(d.updatedAt).toLocaleString([], { dateStyle: "medium", timeStyle: "short" });
   main.append(top, meta);
   rm.type = "button"; rm.textContent = "Remove"; rm.dataset.id = d.id; li.dataset.key = rowKey(d); rm.dataset.label = "Remove: " + str(v.item); rm.setAttribute("aria-label", rm.dataset.label);
   // A held Enter presses once.

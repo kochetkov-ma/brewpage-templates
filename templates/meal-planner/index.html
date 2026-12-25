@@ -52,7 +52,7 @@ input:focus-visible, button:focus-visible, a:focus-visible { outline: 2px solid 
 .people b { min-width: 1.75rem; text-align: center; font-size: 1.15rem; font-variant-numeric: tabular-nums; }
 /* The saved line shares the row of "Cooking for"; a failed save makes it a full line that stays in sight. */
 .saved { display: flex; align-items: center; justify-content: flex-end; width: max-content; max-width: calc(100% - 13.75rem); min-height: 40px; margin: calc(-40px - .75rem) 0 .75rem auto; font-size: .82rem; line-height: 1.3; color: var(--muted); text-align: right; }
-.saved.bad { position: sticky; z-index: 5; top: .5rem; justify-content: center; width: auto; max-width: none; margin-top: 0; padding: .3rem .75rem; border-radius: 10px; background: var(--note-bg); color: var(--note); font-weight: 600; text-align: center; }
+.saved.bad { position: sticky; z-index: 5; top: 4.5rem; justify-content: center; width: auto; max-width: none; margin-top: 0; padding: .3rem .75rem; border-radius: 10px; background: var(--note-bg); color: var(--note); font-weight: 600; text-align: center; }
 .seg { display: grid; grid-template-columns: 2fr 3fr; margin-bottom: 1rem; padding: 3px; border-radius: 12px; background: var(--soft); }
 .seg button { min-height: 38px; padding: .3rem .5rem; background: transparent; color: var(--muted); }
 .seg button[aria-pressed="true"] { background: var(--card); color: var(--ink); box-shadow: 0 1px 3px rgb(60 20 10 / .2); }
@@ -147,8 +147,8 @@ h2 { margin: 0; font-size: 1.35rem; line-height: 1.3; }
 @keyframes swap { from, to { opacity: 0; } 20%, 80% { opacity: 1; } }
 @keyframes fly { from { opacity: 0; transform: translate(-50%, .15rem); } 25% { opacity: 1; } to { opacity: 0; transform: translate(-50%, -.6rem); } }
 @keyframes sink { from { opacity: 0; transform: translate(-50%, 0); } 25% { opacity: 1; } to { opacity: 0; transform: translate(-50%, .6rem); } }
-/* Notice at the top of the page: slides in, leaves on its own; never takes layout space. */
-.toast { position: fixed; z-index: 9; top: .75rem; left: 50%; width: max-content; max-width: calc(100% - 2rem); margin: 0; padding: .45rem 1rem; border-radius: 12px; background: var(--ink); color: var(--bg); font-size: .9rem; font-weight: 600; text-align: center; box-shadow: 0 4px 16px rgba(0, 0, 0, .2); pointer-events: none; opacity: 0; transform: translate(-50%, calc(-100% - 1rem)); transition: transform .3s ease, opacity .3s ease; }
+/* Notice at the top of the page, below BrewPage's own line: slides in, leaves on its own; never takes layout space. */
+.toast { position: fixed; z-index: 9; top: 4.5rem; left: 50%; width: max-content; max-width: calc(100% - 2rem); margin: 0; padding: .45rem 1rem; border-radius: 12px; background: var(--ink); color: var(--bg); font-size: .9rem; font-weight: 600; text-align: center; box-shadow: 0 4px 16px rgba(0, 0, 0, .2); pointer-events: none; opacity: 0; transform: translate(-50%, calc(-100% - 1rem)); transition: transform .3s ease, opacity .3s ease; }
 .toast.show { opacity: 1; transform: translate(-50%, 0); }
 /* An error also stays in flow right after the control that failed, until the next input or notice. */
 .err { display: block; margin: .25rem 0 0; padding: .4rem .75rem; border-radius: 10px; background: var(--note-bg); color: var(--note); font-size: .9rem; font-weight: 600; overflow-wrap: anywhere; }

@@ -491,7 +491,7 @@ async function start() {
     if (saved && typeof saved === "object") {
       // What waits to be sent wins over what is saved.
       const typed = filled(); fill(saved); fill(typed);
-      showMine(saved, "Your answers are saved. "); keepUnsent();
+      showMine(saved, "Saved. "); keepUnsent();
     }
   } catch (err) {
     oops(plain(err), $("send").parentNode);

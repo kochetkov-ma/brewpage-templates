@@ -62,8 +62,14 @@ for (const { width, theme, act } of matrix(byTouch, byKeyboard)) {
         await app.shot(`${width}-${theme}-done`);
         expect(sent(app), 'stored answers').toEqual([entry('Ada', PICKS, 3)]);
         await page.reload();
-        await results(page, 'Your answers are saved. You got 3 of 5.', VERDICTS);
+        await results(page, 'Saved. You got 3 of 5.', VERDICTS);
         await expect(nameField(page), 'name').toHaveValue('Ada');
+
+        // WHEN the visitor picks another answer then, THEN the line above the questions keeps its height and nothing jumps
+        const height = () => page.locator('#result').evaluate((line) => line.offsetHeight), before = await height();
+        await option(page, QUESTIONS[1], 'Jupiter').check();
+        await expect(page.locator('#result'), 'score').toHaveText('Last score: 3 of 5. Send again.');
+        expect(await height(), 'height of the score').toBe(before);
     });
 }
 

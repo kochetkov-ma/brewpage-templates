@@ -36,6 +36,10 @@ svg { display: block; }
 .menu { position: relative; max-width: 31rem; padding: 1rem 1.25rem 1.1rem; border-radius: 12px; background: var(--card); text-align: center; box-shadow: 0 6px 20px rgb(60 20 10 / .16); }
 h1 { margin: 0 0 .25rem; font-size: 2rem; line-height: 1.15; }
 .lead { margin: 0; color: var(--muted); }
+/* Whose week it is: known only after others were read or counted, so the line keeps its place empty until then. */
+.who { display: grid; margin: -.4rem 0 .6rem; font-size: .82rem; line-height: 1.4; color: var(--muted); text-align: center; }
+.who span { grid-area: 1 / 1; visibility: hidden; }
+.together .who .shared, .alone .who .solo { visibility: visible; }
 button { font: inherit; font-weight: 600; border: 1px solid transparent; border-radius: 10px; padding: .4rem 1rem; min-height: 40px; background: var(--accent); color: var(--accent-ink); cursor: pointer; }
 button.ghost { background: transparent; color: var(--ink); border-color: var(--line); }
 button[disabled] { opacity: .5; cursor: default; }
@@ -152,7 +156,7 @@ h2 { margin: 0; font-size: 1.35rem; line-height: 1.3; }
 @media (prefers-reduced-motion: reduce) { .toast, .meter i, .dinner::after { transition: none; } .fly { display: none; } }
 .note { margin: 0 0 1rem; padding: .6rem .8rem; border-radius: 10px; background: var(--note-bg); color: var(--note); font-size: .9rem; }
 .note a { color: inherit; }
-.off #privacy, .off .saved, .off .shared, .alone .shared, main:not(.alone) .solo { display: none; }
+.off #privacy, .off .saved, .off .who, main:not(.together) .ask .shared { display: none; }
 #owner-box h2 { font-size: 1.1rem; margin: .5rem 0 .75rem; display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .5rem; }
 #owner-box h2 small { font: 400 .85rem system-ui, sans-serif; color: var(--muted); }
 #owner-box button { background: transparent; color: var(--ink); border: 1px solid var(--line); }
@@ -193,7 +197,7 @@ footer p { margin: 0; }
   .table { place-items: start; min-height: 0; margin: 0 0 4mm; padding: 0; background: none; }
   .menu { padding: 0; box-shadow: none; }
   h1 { font-size: 22pt; }
-  .table > svg, .lead, .saved, .seg, .people button, #fill, #again, .more, .foot, .ask, .dishes, .x, .meter, .toast, .err, .note, .dinner::after, #owner-strip, #owner-box, footer { display: none !important; }
+  .table > svg, .lead, .who, .saved, .seg, .people button, #fill, #again, .more, .foot, .ask, .dishes, .x, .meter, .toast, .err, .note, .dinner::after, #owner-strip, #owner-box, footer { display: none !important; }
   .people { position: absolute; top: 2mm; right: 0; margin: 0; }
   .cols { display: grid; grid-template-columns: 64mm 1fr; align-items: start; gap: 8mm; margin: 0; }
   .days { gap: 2mm; margin-top: 2mm; }
@@ -236,9 +240,10 @@ footer p { margin: 0; }
     <svg aria-hidden="true"><use href="#a-pasta"/></svg><svg aria-hidden="true"><use href="#a-fish"/></svg><svg aria-hidden="true"><use href="#a-rice"/></svg><svg aria-hidden="true"><use href="#a-pancake"/></svg>
     <div class="menu">
       <h1>Meal planner</h1>
-      <p class="lead">Pick a dinner for each evening. The ingredients add up into one shopping list, sorted by aisle.<span class="shared"> Everybody who sees this week can change it.</span><span class="solo"> You see only your own week here.</span></p>
+      <p class="lead">Pick a dinner for each evening. The ingredients add up into one shopping list, sorted by aisle.</p>
     </div>
   </header>
+  <p class="who"><span class="shared">Everybody who sees this week can change it.</span><span class="solo">You see only your own week here.</span></p>
 
   <p class="note" id="note" hidden></p>
   <noscript><p class="note">The meal planner needs JavaScript.</p></noscript>
@@ -673,7 +678,7 @@ function carry() {
 // Each save changes a tick, so totals that differ from the entries read here mean somebody saved: read again.
 const tally = (by) => Object.keys(by || {}).filter((k) => by[k]).sort().map((k) => k + ":" + by[k]).join();
 function known() { const by = {}; for (const t of others.map((o) => o.tick).concat(tick || [])) by[t] = (by[t] || 0) + 1; return tally(by); }
-// A private list gives visitors only their own week: if more people are counted, the page says so. `shared`: others were read once.
+// `shared`: others were read once, everybody can change the week. A private list gives only the own week: then more people are counted than read.
 let shared = null, heads = 0;
 function solo() { $("app").classList.toggle("alone", shared === false && heads > +!!myId); }
 // A browser that blocks cookies refuses locks too: then the page saves without them.
@@ -744,7 +749,7 @@ async function read() {
   const all = docs.map((d) => ({ id: d.id, mine: d.mine === true, c: cellsOf(d.value && d.value.c), tick: d.value && d.value.tick, at: d.updatedAt }));
   others = all.filter((d) => !d.mine);
   ({ id: myId, c: saved, tick, at: savedAt } = all.find((d) => d.mine) || { id: "", c: cellsOf(), tick: "", at: "" });
-  shared = shared || others.length > 0;
+  shared = shared || others.length > 0; $("app").classList.toggle("together", shared);
   const now = merge([...others, { id: myId, c: saved }]);
   for (const k in pending) { const c = pending[k], [n, v] = now[k] || [0]; c[0] = c[2] && RECIPES.has(v) ? 0 : Math.max(c[0], n + 1); }
   if (ready) view();

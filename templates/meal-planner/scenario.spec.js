@@ -3,7 +3,6 @@ import { expect, matrix, test } from '../../tests/fixtures.js';
 const PHONE = { width: 375 };
 const LATER = 'Sharing is not available right now. Reload the page or try again later. Until then your week is kept in this browser.';
 const WAITS = 'Not saved yet. Keep this page open, your changes are sent again soon.';
-const ALONE = 'Pick a dinner for each evening. The ingredients add up into one shopping list, sorted by aisle. You see only your own week here.';
 
 // `page` below is a page or the frame around it: both find elements the same way.
 const button = (page, name) => page.getByRole('button', { name, exact: true });
@@ -12,6 +11,9 @@ const more = (page) => page.getByLabel('Add something else');
 const dinners = (page) => page.locator('.dinner .nm');
 const line = (page, text) => expect(page.locator('#saved'), 'line about saving').toHaveText(text);
 const allSaved = (page) => line(page, 'All saved.');
+// Whose week it is: the page says so only after it has seen that there are others.
+const TOGETHER = 'Everybody who sees this week can change it.', ALONE = 'You see only your own week here.';
+const whose = (page, words) => expect(page.getByText(/Everybody who sees|only your own/).filter({ visible: true }), 'whose week it is').toHaveText(words);
 // Every control stays disabled until the saved week is read, so "enabled" means the page is ready.
 const ready = (page) => expect(button(page, 'One person more'), 'page is ready').toBeEnabled();
 // What is stored per visitor: only their own changes, without the numbers that order them.
@@ -79,12 +81,15 @@ for (const { width, theme, act } of matrix(byTouch, byKeyboard)) {
 }
 
 test('two visitors change one week, the author removes the changes of one', async ({ app }) => {
-    // GIVEN Ada's two dinners, which Ben sees too; from here on his page hears of no change until it saves one
+    // GIVEN Ada's two dinners, no word about others while she is the only one, and Ben, who sees them and reads that the week is everybody's;
+    // from here on his page hears of no change until it saves one
     const ada = await app.visitor('ada'), author = await app.owner({ ...PHONE, now: Date.now() }), rows = author.locator('#owner-list li');
     await picked(ada, 'Monday', 'Tomato pasta');
     await picked(ada, 'Tuesday', 'Lentil soup');
+    await whose(ada, []);
     const ben = await app.visitor('ben');
     await week(ben, ['Tomato pasta', 'Lentil soup']);
+    await whose(ben, [TOGETHER]);
     await expect(ben.getByText('Only you', { exact: true }), 'author view').toBeHidden();
     await app.hold(ben, /_stats/);
 
@@ -295,9 +300,10 @@ test.describe('with the settings of demo.json', () => {
         await ready(planner);
         await app.shot('375-light-framed');
         await picked(planner, 'Sunday', 'Baked potatoes with beans');
+        await whose(planner, []);
         const ben = await app.visitor('ben');
         await week(ben, []);
-        await expect(ben.locator('.lead'), 'intro').toHaveText(ALONE, { useInnerText: true });
+        await whose(ben, [ALONE]);
         expect(saved(app), 'stored changes').toEqual([['d.6 r6']]);
     });
 });

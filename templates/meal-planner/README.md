@@ -74,7 +74,7 @@ State: `week` shared, 1 per visitor, tick: 0-31. Saving works only on a page pub
 | `#recipes` block | the dishes: `items` = name, amount for `serves` people, unit, aisle |
 | third inline script | no page in it: `cellsOf()` checks saved cells, `merge()` picks the winner of each cell, `shopping()` builds the list, `fill()` |
 | `change()`, `view()`, `save()` | shown at once (`view()` paints week and list from `won`), sent 600 ms later in one save; a lost connection is tried again |
-| `read()`, `moved()`, `solo()` | read all entries; again when the totals by `tick` differ; a private list: visitors are told that they see only their own week |
+| `read()`, `moved()`, `solo()` | read all entries; again when the totals by `tick` differ; `.who` says whose week it is once the page knows: others were read, or (a private list) only counted |
 | `ask()`, `meant()` | Remove, × and "Clear ticks" ask "Sure?" for 4 seconds |
 | `local()`, `keep()`, `carry()` | no saving here: the week stays in `localStorage`; once saving is back, it joins the entry, but what others picked stays |
 | `showOwner()`, `follow()`, `ownerRow()` | `#owner-box`: what each visitor changed, 50 at a time; read again with the totals, not under a resting mouse or an open question |

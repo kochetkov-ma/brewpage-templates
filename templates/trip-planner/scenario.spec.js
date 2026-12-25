@@ -367,13 +367,15 @@ test('without Page data the trip stays in this browser, two tabs of it lose noth
     await expect(page.locator('#me-form .err'), 'reason').toHaveText('Leo is part of a cost. Whoever added it can untick Leo, change who paid or remove it.');
 });
 
-// The page as its author changed it: `change` gets its HTML.
-async function edited(app, change) {
+test('a browser that blocks its storage: the page says how long the trip lasts and still takes a person', async ({ app }) => {
     const page = await app.open();
-    await page.route(page.url(), async (route) => route.fulfill({ contentType: 'text/html', body: change(await (await route.fetch()).text()) }));
-    await page.reload();
-    return page;
-}
+    await app.withoutStorage(page);
+    await expect(page.locator('#note'), 'note').toHaveText('Your trip is not saved here: it lasts until you reload.');
+    await join(page, 'Ada', byMouse, '');
+    await button(page, "I'm in: Picnic on the long beach").click();
+    await dayTwo(page, { ...DAY_2, 'Picnic on the long beach': 'Tomás, Priya, Ada (you)' });
+    await notice(page, '');
+});
 
 // Yen have no decimals, dinars three: the example costs are the same whole number of the smallest unit.
 for (const [currency, example, typed, refusal, shown] of [
@@ -381,7 +383,8 @@ for (const [currency, example, typed, refusal, shown] of [
     ['KWD', '13.000 KWD in all', '24.5055', 'Write an amount like 2.450.', '1.500'],
 ]) {
     test(`a trip in ${currency} counts in the smallest unit of that money`, async ({ app }) => {
-        const page = await edited(app, (html) => html.replace('"currency":"EUR"', `"currency":"${currency}"`)), amount = field(page, `Amount in ${currency}`);
+        const page = await app.open(), amount = field(page, `Amount in ${currency}`);
+        await app.edited(page, 'trip', (trip) => trip.replace('"EUR"', `"${currency}"`));
         await expect(page.locator('#total'), 'total of the example').toHaveText(example);
         await join(page, 'Ada');
         await button(page, 'Add a cost').click();
@@ -403,8 +406,8 @@ test('an own plan shows its good stops only and no example people, one that cann
     const plan = JSON.stringify({ title: 'Porto', start: '2027-02-30', days: 2, currency: 'EUR', example: false,
         stops: [{ id: 'a', d: 1, t: '9 am', x: 'Bridge', in: ['p1'] }, { id: 'b', d: 'two', x: 'Cellar' }, { d: 2, x: 'Tram' }, { id: 'c', d: 2, t: '08:00', x: '<b>Market</b>' }],
         people: [{ id: 'p1', name: 'Mia' }], costs: [{ id: 'k', x: 'Fuel', a: 500, by: 'p1', w: ['p1'] }] });
-    const own = (text) => (html) => html.replace(/(<script type="application\/json" id="trip">)[^]*?(?=<\/script>)/, (_, tag) => tag + text);
-    const page = await edited(app, own(plan));
+    const page = await app.open();
+    await app.edited(page, 'trip', () => plan);
     await ready(page);
     await expect(page.locator('h1'), 'trip name').toHaveText('Porto');
     await expect(page.locator('#dates'), 'dates').toHaveText('');
@@ -413,9 +416,9 @@ test('an own plan shows its good stops only and no example people, one that cann
     await expect(page.locator('#settled'), 'costs').toHaveText('No costs yet. Add the first one.');
 
     // WHEN a comma is missing in the settings, THEN the page says that it could not read the plan
-    const broken = await edited(app, own(plan.replace(',', '')));
-    await expect(broken.locator('#note'), 'note').toHaveText('The plan on this page could not be read.');
-    await expect(broken.locator('h1'), 'trip name').toHaveText('Our trip');
+    await app.edited(page, 'trip', () => plan.replace(',', ''));
+    await expect(page.locator('#note'), 'note').toHaveText('The plan on this page could not be read.');
+    await expect(page.locator('h1'), 'trip name').toHaveText('Our trip');
 });
 
 test.describe('with the settings of demo.json', () => {

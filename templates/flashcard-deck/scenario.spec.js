@@ -98,18 +98,24 @@ test('a deck with mistakes in it deals its good cards only, one that cannot be r
     // GIVEN a deck whose author repeated an id, left out a side and an id, and typed markup
     const page = await open(app), good = [{ id: 'c1', front: '<b>uno</b>', back: 'one' }, { id: 'c2', front: 'dos', back: 'two' }];
     const mistakes = [{ id: 'c1', front: 'tres', back: 'three' }, { id: 'c3', front: 'cuatro' }, { front: 'cinco', back: 'five' }];
-    let deckText = JSON.stringify([good[0], ...mistakes, good[1]]);
-    const own = (html) => html.replace(/(<script type="application\/json" id="deck">)[^]*?(?=<\/script>)/, (_, tag) => tag + deckText);
-    await page.route(page.url(), async (route) => route.fulfill({ contentType: 'text/html', body: own(await (await route.fetch()).text()) }));
-    await page.reload();
+    const cards = JSON.stringify([good[0], ...mistakes, good[1]]);
+    await app.edited(page, 'deck', () => cards);
     await table(page, 'New card', '<b>uno</b>', '2', ['2', '0', '0', '0', '0', '0']);
     await grade(page, 'Knew it');
     await table(page, 'New card', 'dos', '1', ['1', '1', '0', '0', '0', '0']);
     // WHEN the last bracket is missing, THEN the page says that there are no cards and offers no button to grade one
-    deckText = deckText.slice(0, -1);
-    await page.reload();
+    await app.edited(page, 'deck', () => cards.slice(0, -1));
     await table(page, 'No cards', 'This deck has no cards yet', '0', ['0', '0', '0', '0', '0', '0']);
     await expect(button(page, 'Show answer'), 'Show answer').toBeHidden();
+});
+
+test('a browser that blocks its storage: the page says how long progress lasts and still counts it', async ({ app }) => {
+    const page = await open(app);
+    await app.withoutStorage(page);
+    await expect(page.locator('#note'), 'note').toHaveText('Progress is not saved here: it lasts until you reload.');
+    await grade(page, 'Knew it');
+    await table(page, 'New card', 'gracias', '11', ['11', '1', '0', '0', '0', '0']);
+    await saved(page, '');
 });
 
 test('two visitors study apart, one inside a frame; the author removes one', async ({ app }) => {

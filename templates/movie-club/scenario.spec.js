@@ -136,10 +136,8 @@ test('no mark and no name is lost: a lost answer, two tabs, a copy that cannot s
     await marked(page, [justSeen('Coco', 'Ada (you)')]);
 
     // WHEN she corrects her name in a second tab that still loads, with a film added since, THEN a reload here does not bring the old one back
-    const tab = await page.context().newPage(), marksArrive = await app.hold(tab, '**/marks?*');
-    const longer = (html) => html.replace('\n]</script>', ',\n{"id":"f9","title":"Past Lives"}\n]</script>');
-    await tab.route(page.url(), async (route) => route.fulfill({ contentType: 'text/html', body: longer(await (await route.fetch()).text()) }));
-    await tab.goto(page.url());
+    const tab = await app.tab(page), marksArrive = await app.hold(tab, '**/marks?*');
+    await app.edited(tab, 'films', (films) => films.replace(/\]$/, ',{"id":"f9","title":"Past Lives"}]'));
     await name(tab).fill('Ada Marsh');
     await name(tab).press('Enter');
     marksArrive();
@@ -173,6 +171,30 @@ test('no mark and no name is lost: a lost answer, two tabs, a copy that cannot s
     }
     await notice(page, 'Saved: the marks kept in this browser.');
     expect(stored(app), 'stored marks').toEqual([['Ada Marsh', { f2: 9, f5: 0, f6: 0, f8: 0, f9: 10 }]]);
+});
+
+test('a film list with mistakes in it shows each good film once, one that cannot be read says so', async ({ app }) => {
+    // GIVEN a list whose author repeated an id, left out a title and an id, and typed markup
+    const page = await app.open(PHONE), titles = page.locator('.film .t');
+    const films = '[{"id":"f1","title":"<b>Heat</b>"},{"id":"f1","title":"Alien"},{"id":"f2","title":" "},{"title":"Up"},{"id":"f3","title":"Her"}]';
+    await app.edited(page, 'films', () => films);
+    await expect(titles, 'films').toHaveText(['<b>Heat</b>', 'Her']);
+    await name(page).fill('Ada');
+    await rate(page, '<b>Heat</b>', '7');
+    await marked(page, [['<b>Heat</b>', '7.0 1 rating', 'Seen by Ada (you) 7/10']]);
+    // WHEN the last bracket is missing, THEN the page says that it could not read the films
+    await app.edited(page, 'films', (text) => text.slice(0, -1));
+    await expect(page.getByText('The film list on this page could not be read.'), 'note').toBeVisible();
+    await expect(titles, 'films').toHaveCount(0);
+});
+
+test('a browser that blocks its storage: the page says how long marks last and still takes them', async ({ app }) => {
+    const page = await app.open(PHONE);
+    await app.withoutStorage(page);
+    await expect(page.locator('#note'), 'note').toHaveText('Your marks are not saved here: they last until you reload.');
+    await seen(page, 'Coco').click();
+    await marked(page, [justSeen('Coco', 'You')]);
+    await notice(page, '');
 });
 
 test.describe('with the settings of demo.json', () => {

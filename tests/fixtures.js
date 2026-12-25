@@ -169,6 +169,23 @@ export const test = base.extend({
                 app.expectError(/status of 404/);
                 await page.reload();
             },
+            // The same copy in a browser that blocks site data: its localStorage and sessionStorage throw too.
+            async withoutStorage(page) {
+                await page.addInitScript(() => {
+                    const get = () => { throw new DOMException('Access is denied for this document.', 'SecurityError'); };
+                    for (const name of ['localStorage', 'sessionStorage']) Object.defineProperty(window, name, { get });
+                });
+                await app.withoutPageData(page);
+            },
+            // Opens `page` again as its author edited it: `change` gets the text of the JSON block `id` and returns the new one.
+            async edited(page, id, change) {
+                const block = new RegExp(`(?<=<script type="application/json" id="${id}">)[^]*?(?=</script>)`);
+                await page.route(page.url(), async (route) => {
+                    const html = await (await route.fetch()).text();
+                    await route.fulfill({ contentType: 'text/html', body: html.replace(block, (text) => change(text)) });
+                });
+                await page.reload();
+            },
             // Another tab of the same visitor, on the same address.
             async tab(page) {
                 const tab = await page.context().newPage();

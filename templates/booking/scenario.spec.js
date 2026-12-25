@@ -211,8 +211,11 @@ test('says why a time is not booked, when it may be booked, and when the author 
     await button(page, 'Book').click();
     await expect(error, 'no time picked').toHaveText('Pick a free time first.');
     await app.shot('375-light-error');
-    await book(page, 'Friday', '10:00', '   ');
-    await expect(error, 'no name').toHaveText('Enter your name, up to 60 characters.');
+    for (const text of ['   ', 'A'.repeat(61)]) {
+        await book(page, 'Friday', '10:00', text);
+        await expect(error, `error for ${text.length} characters`).toHaveText('Enter your name, up to 60 characters.');
+        await expect(name, 'field to correct').toBeFocused();
+    }
 
     // WHEN the page is opened again before Book, THEN the time and the name are still there
     await name.fill('Ada');
@@ -225,6 +228,12 @@ test('says why a time is not booked, when it may be booked, and when the author 
     await book(early, 'Friday', '10:00', 'Ben');
     const wrongWeek = 'These times are not for next week. Check the date on your device, then reload the page.';
     await expect(early.locator('.err'), 'wrong week').toHaveText(wrongWeek);
+
+    // WHEN a visitor sends an order the form would not, THEN the server code turns it down too
+    for (const [slot, by, say] of [['sat-10', 'Ben', 'Pick a time from the list.'], ['mon-10', 'A'.repeat(61), 'Enter your name, up to 60 characters.']]) {
+        const answer = await page.evaluate((order) => bp.lambda('book', order), { slot, week: '2026-12-28', name: by });
+        expect(answer, `answer to ${slot} for ${by}`).toEqual({ ok: false, say });
+    }
 
     // WHEN the server code is paused, THEN the page says so
     const message = 'Not available right now. Try again later.';

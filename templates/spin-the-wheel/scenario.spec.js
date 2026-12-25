@@ -160,6 +160,39 @@ test('chance alone decides, and every option gets the same share of it', async (
     }
 });
 
+test('a wheel that cannot be read is an empty one to fill, an option on it twice is two options', async ({ app }) => {
+    // GIVEN a page whose author lost the last bracket of the wheel
+    const page = await app.open(CALM);
+    await app.edited(page, 'wheel', (wheel) => wheel.slice(0, -1));
+    await expect(page.locator('#pick-t'), 'pick card').toHaveText('Add at least two options.');
+    await expect(page.getByRole('heading', { level: 1 }), 'title').toHaveText('Spin the wheel');
+    await expect(button(page, 'Spin'), 'Spin').toBeDisabled();
+    // WHEN an option is longer than 40 characters, THEN the page names it
+    await edit(page, 'Dinner', ['Soup', 'Pizza with everything we find in the fridge']);
+    await reason(page, '“Pizza with everything we…” is over 40 characters. Make it shorter.');
+    // WHEN Pizza is there twice and one is taken off, THEN the other stays on, also after the next edit
+    await lines(page).fill('Pizza\nSoup\nPizza');
+    await button(page, 'Save options').click();
+    await chance(page, [0]);
+    await button(page, 'Spin').click();
+    await picked(page, ['Pizza']);
+    await button(page, 'Take it off the wheel').click();
+    await options(page, ['Pizza, off the wheel', 'Soup', 'Pizza']);
+    await edit(page, 'Dinner', ['Rice', 'Pizza', 'Soup', 'Pizza']);
+    await options(page, ['Rice', 'Pizza, off the wheel', 'Soup', 'Pizza']);
+});
+
+test('a browser that blocks its storage: the page says how long the wheel lasts and still turns it', async ({ app }) => {
+    const page = await app.open(CALM);
+    await app.withoutStorage(page);
+    const about = page.locator('#note, #keep, #privacy').filter({ visible: true });
+    await expect(about, 'lines about saving').toHaveText(['Your wheel is not saved here: it lasts until you reload.']);
+    await edit(page, 'Who starts?', ['Ana', 'Mia']);
+    await notice(page, 'On the wheel: 2 options.');
+    await button(page, 'Spin').click();
+    await picked(page, ['Ana', 'Mia']);
+});
+
 test('every visitor has a wheel of their own, the author sees only how much it is used', async ({ app }) => {
     // GIVEN Ada, who spins in one tab while a slow save of two names in another is on its way: both are kept
     const tab = await app.visitor('ada', CALM), ada = await app.tab(tab), namesArrive = await app.hold(ada, '**/wheels/me', { method: 'PUT' });

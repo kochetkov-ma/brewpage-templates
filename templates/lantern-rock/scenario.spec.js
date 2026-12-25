@@ -424,13 +424,14 @@ test('a game that cannot be loaded says so, and so does a page that cannot save'
     expect(values(app, 'voyage'), 'stored voyages').toEqual([]);
 });
 
-// By day a finger or the mouse picks a place: each is told its own way. `leave`: with Pause, or with Tab to the links below the game.
+// By day a finger or the mouse picks a place: each is told its own way. `leave`: with Pause, or with Tab to the links below the game. `fire`: Flare.
 const byDay = [
-    { device: 'on a phone', width: 375, last: 'Full screen', line: 'Tap the sea to pick where to build', press: (page, x, y) => page.touchscreen.tap(x, y), leave: (_, game) => button(game, 'Pause').tap() },
-    { device: 'on a computer', width: 1280, last: 'Start a new voyage', line: 'Click the sea to pick where to build', press: (page, x, y) => page.mouse.click(x, y),
+    { device: 'on a phone', width: 375, last: 'Full screen', line: 'Tap the sea to pick where to build', press: (page, x, y) => page.touchscreen.tap(x, y), leave: (_, game) => button(game, 'Pause').tap(),
+        fire: (_, game) => button(game, 'Flare').tap() },
+    { device: 'on a computer', width: 1280, last: 'Start a new voyage', line: 'Click the sea to pick where to build', press: (page, x, y) => page.mouse.click(x, y), fire: (page) => page.keyboard.press('Space'),
         leave: async (page) => { for (const key of ['Tab', 'Tab', 'Tab']) await page.keyboard.press(key); } },
 ];
-for (const { device, width: wide, last, line, press, leave } of byDay) {
+for (const { device, width: wide, last, line, press, leave, fire } of byDay) {
     test(`${device}, in a frame: the first day of a voyage, then a quick game up to the gift of the first sea boss`, async ({ app }) => {
         const page = await open(app, { width: wide, framed: true }), game = page.frameLocator('iframe'), gifts = game.locator('.card');
         await ready(game, 'Be the first keeper');
@@ -487,6 +488,19 @@ for (const { device, width: wide, last, line, press, leave } of byDay) {
         await gifts.first().click().then(() => pass(game, 8));
         await expect(game.locator('#night'), 'level after the boss').toHaveText('Day 5');
         await expect(game.locator('#flames'), 'flames').toHaveAccessibleName('Flames: 4 of 4');
+
+        // WHEN a flame is lost and the full Flare is fired, THEN it burns the fog on the whole sea, and a chain of 20, not of 19, brings the flame back
+        await pass(game, 11);
+        for (const [wisps, lit] of [[19, 3], [20, 4]]) {
+            await stage(game).evaluate((_, count) => {
+                Object.assign(g, { fog: [], chain: 0, charge: 1, wait: 2 });
+                for (let i = 0; i < count; i += 1) addFog(g, 0, (i % 5 / 2 - 1) * g.span, 19 + i);
+                hud();
+            }, wisps);
+            await fire(page, game).then(() => pass(game, 1.4));
+            await expect(game.locator('#streak'), `fog burnt by Flare, ${wisps} on the sea`).toHaveText(`Chain ${wisps}`);
+            await expect(game.locator('#flames'), `flames after a chain of ${wisps}`).toHaveAccessibleName(`Flames: ${lit} of 4`);
+        }
         await pass(game, 120).then(() => status(game, 'Best run saved.'));
         await expect(game.locator('#players'), 'a voyage and a quick game of one player').toHaveText('2 best runs');
         expect(values(app, 'board').map(({ night }) => night), 'stored runs').toEqual([5]);

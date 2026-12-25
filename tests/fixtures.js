@@ -123,6 +123,14 @@ function meet(page, url, { method, times = Infinity }, answer) {
     });
 }
 
+// Runs in the page: what a browser that blocks site data does to localStorage, sessionStorage and navigator.locks.
+function blockSiteData() {
+    const denied = () => new DOMException('Access is denied for this document.', 'SecurityError');
+    for (const name of ['localStorage', 'sessionStorage']) Object.defineProperty(window, name, { get() { throw denied(); } });
+    // Chromium's first refusal comes some milliseconds later. A standing page.clock does not stop this task.
+    LockManager.prototype.request = () => scheduler.postTask(() => { throw denied(); }, { delay: 10 });
+}
+
 const removeButton = (row) => row.getByRole('button', { name: /^(Remove|Sure\?)/ });
 
 // The four rows of width, theme and way of acting: `touch` on a phone, `keys` on a desktop.
@@ -169,13 +177,18 @@ export const test = base.extend({
                 app.expectError(/status of 404/);
                 await page.reload();
             },
-            // The same copy in a browser that blocks site data: its localStorage and sessionStorage throw too.
+            // The same copy in a browser that blocks site data: storage and locks are refused too.
             async withoutStorage(page) {
-                await page.addInitScript(() => {
-                    const get = () => { throw new DOMException('Access is denied for this document.', 'SecurityError'); };
-                    for (const name of ['localStorage', 'sessionStorage']) Object.defineProperty(window, name, { get });
-                });
+                await page.addInitScript(blockSiteData);
                 await app.withoutPageData(page);
+            },
+            // Opens `page` again in a browser that blocks cookies, so all site data: reading works, every write is turned down.
+            async withoutCookies(page) {
+                await page.addInitScript(blockSiteData);
+                await page.route('**/_bp/state/v1/**', (route) => (route.request().method() === 'GET' ? route.fallback()
+                    : route.fulfill({ status: 403, json: { status: 403, code: 'STATE_COOKIE_REQUIRED', message: 'Not available.' } })));
+                app.expectError(/status of 403/);
+                await page.reload();
             },
             // Opens `page` again as its author edited it: `change` gets the text of the JSON block `id` and returns the new one.
             async edited(page, id, change) {

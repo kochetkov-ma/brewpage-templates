@@ -111,6 +111,14 @@ test('visitors dig in caves of their own, the author removes a game, a visitor s
     await expect(rows, 'all games').toHaveText([/^1 m deep, 1 coinvisitor/, /^1 m deep, 1 coinyou/, /^3 m deep/]);
     await expect(rows.last().getByRole('button'), 'Remove of the same game').toBeFocused();
 
+    // WHEN he removes his own game, THEN the page no longer calls it saved, and his next dig saves it again
+    await app.removeRow(author, rows.nth(1));
+    await saved(author, 'Your saved game is removed. Your next dig saves it again.');
+    await numbers(author, '1', '1', '1');
+    await dig(author, 1);
+    await author.clock.fastForward(2000);
+    await saved(author, 'Saved · 2 m deep, 2 coins');
+
     // WHEN Ada presses Start over twice, quickly, THEN it only asks; a press after that takes her saved game as well
     await button(ada, 'Start over').dblclick();
     await expect(button(ada, 'Press again to start over'), 'question after a double press').toBeVisible();
@@ -119,7 +127,7 @@ test('visitors dig in caves of their own, the author removes a game, a visitor s
     await button(ada, 'Press again to start over').click();
     await saved(ada, 'New game started.');
     await numbers(ada, '0', '0', '1');
-    expect(depths(app), 'stored depths').toEqual([1, 1]);
+    expect(depths(app), 'stored depths').toEqual([1, 2]);
 });
 
 test('the game is saved while the digging still goes on and on leaving; an old tab goes on with the newer game', async ({ app }) => {

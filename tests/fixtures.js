@@ -163,10 +163,10 @@ export const test = base.extend({
             notices: () => site.dev.notices(),
             // Console or page error this test causes on purpose; it must come, any other one and any outside request fails the test.
             expectError: (pattern) => { expected.push(pattern); },
-            // Opens `page` again as a copy that cannot save: 404 = published without Page data, 503 = not available right now.
-            async withoutPageData(page, status = 404) {
-                await page.route('**/_bp/state/v1', (route) => route.fulfill({ status, json: { status, message: 'Not available.' } }));
-                app.expectError(new RegExp(`status of ${status}`));
+            // Opens `page` again as a copy that cannot save: 404 = published without Page data.
+            async withoutPageData(page) {
+                await page.route('**/_bp/state/v1', (route) => route.fulfill({ status: 404, json: { status: 404, message: 'Not available.' } }));
+                app.expectError(/status of 404/);
                 await page.reload();
             },
             // Another tab of the same visitor, on the same address.

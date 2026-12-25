@@ -160,7 +160,7 @@ test('chance alone decides, and every option gets the same share of it', async (
     }
 });
 
-test('a wheel that cannot be read is an empty one to fill, an option on it twice is two options', async ({ app }) => {
+test('a wheel that cannot be read is an empty one to fill; a long option is named, one there twice is two options', async ({ app }) => {
     // GIVEN a page whose author lost the last bracket of the wheel
     const page = await app.open(CALM);
     await app.edited(page, 'wheel', (wheel) => wheel.slice(0, -1));

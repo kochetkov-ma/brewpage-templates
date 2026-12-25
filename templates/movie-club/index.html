@@ -402,6 +402,10 @@ const note = $("note"), LATER = "Saving on BrewPage is not available right now. 
 const plain = (e) => (e && e.message) || "Something went wrong and this wasn't saved. Please try again.";
 // One past the tick of the own stored entry, so the counts move with every save; a first save starts anywhere.
 const nextTick = (was) => String(((was ? was.tick | 0 : Math.random() * 32) + 1) & 31);
+// A browser that blocks cookies refuses locks too: then the page saves without them.
+let locks = navigator.locks; locks?.request("probe", () => {}).catch(() => { locks = null; });
+// Two tabs of one person write the same entry: one after the other.
+const inTurn = (action) => (locks ? locks.request(KEY, action) : action());
 // No Page data: the marks stay in this browser (in memory when its storage refuses) and the note says so.
 function local(text, link) {
   $("app").classList.add("off");
@@ -503,6 +507,8 @@ $("who").addEventListener("change", () => {
 async function sync(first) {
   try {
     const docs = await marks.list({ order: "createdAt", limit: 100 });
+    // Not ready: the own entry was refused, only a reload helps and the line says so.
+    if (ready && list.nextSibling === errLine) errLine.remove();
     const mine = docs.find((d) => d.mine === true);
     if (mine || docs.length < 100) adopt(mine && mine.value);
     savedAt = mine && mine.updatedAt;
@@ -535,8 +541,6 @@ function solo() {
   render();
 }
 async function counts() { try { stats(await marks.stats({ countBy: "tick" })); } catch (e) { /* the count stays as it is */ } }
-// Two tabs of one person write the same entry: one after the other.
-const inTurn = (action) => (navigator.locks ? navigator.locks.request(KEY, action) : action());
 // Own change: painted at once, saved in order (the newest marks win). A failed save paints the saved marks back,
 // unless a newer change waits: its save sends both.
 function change(msg, at, edit) {
@@ -634,7 +638,11 @@ async function start() {
   if (!s) return bp.state.reason === "embedded" ? local("Your marks are saved for this browser only. Open this page in its own tab to save them on BrewPage.", true) : local(never ? "Your marks stay in this browser only." : LATER);
   marks = s.col("marks");
   if (marks.onStats) { marks.onStats({ countBy: "tick" }, stats); live = true; } else await counts();
-  try { adopt(await marks.get("me")); } catch (e) { return oops(plain(e), list); }
+  try { adopt(await marks.get("me")); } catch (e) {
+    // Nothing can be marked now: typing a name does not take the reason away.
+    $("who").oninput = (x) => x.stopPropagation(); $("forget").disabled = true;
+    return oops(plain(e) + " Reload the page to try again.", list);
+  }
   await sync(true);
   carry(); go();
   if (s.onRole) s.onRole((r) => { const own = r === "owner"; $("owner-strip").hidden = $("owner-box").hidden = !own; if (own) showOwner(); });

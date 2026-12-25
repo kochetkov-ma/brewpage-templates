@@ -56,6 +56,8 @@ button { font: inherit; color: inherit; }
 .mine-state { display: inline-flex; align-items: center; gap: .4rem; }
 .mine-state.on { color: var(--ok-ink); font-weight: 600; }
 .mine-state:not(.on) .tick { display: none; }
+/* Nothing is called saved beside an error. */
+.desk:has(.err) .mine-state.on { visibility: hidden; }
 .tick { flex: none; display: inline-grid; place-items: center; width: 1.1rem; height: 1.1rem; border-radius: 50%; background: var(--ok-ink); color: var(--ok); }
 .tick::before { content: ""; width: .26rem; height: .52rem; margin-top: -.12rem; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg); }
 /* Board: cards on a felt table, one ordered list; cards keep their box while moving (transform only). */
@@ -129,7 +131,8 @@ button { font: inherit; color: inherit; }
 #recent li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 0 .4rem; align-items: baseline; padding: .4rem 0; border-top: 1px solid var(--line); }
 #recent li.new { animation: slidein .45s ease-out; }
 #recent li.empty { display: block; color: var(--muted); }
-#recent time { color: var(--muted); font-size: .8rem; }
+/* As wide as the longest age: a new one moves nothing. */
+#recent time { min-width: 5.5em; color: var(--muted); font-size: .8rem; text-align: right; }
 .path { white-space: nowrap; font-variant-numeric: tabular-nums; }
 @keyframes slidein { from { opacity: 0; transform: translateY(-.4rem); } to { opacity: 1; transform: none; } }
 /* +n / −n / "changed" float over a number and vanish, taking no layout space. */
@@ -264,7 +267,7 @@ footer p { display: inline; margin: 0; }
   </ol>
   <p class="hint" id="how">Select a task, then use Up, Down or Move to top<span class="keys">, or <kbd>Alt</kbd> + <kbd>↑</kbd> / <kbd>↓</kbd> / <kbd>Home</kbd></span>. <span class="keys">On a handle, <kbd>Space</kbd> picks it up. </span>You change the order; this page's author writes the tasks.</p>
   <section class="recent" aria-labelledby="recent-h" hidden>
-    <h2 class="recent-h" id="recent-h">Each person's latest move</h2>
+    <h2 class="recent-h" id="recent-h">Latest moves</h2>
     <ol id="recent"></ol>
   </section>
   </div>
@@ -420,13 +423,14 @@ function ago(iso) {
   return m < 1 ? "just now" : m < 60 ? m + " min ago" : m < 1440 ? Math.round(m / 60) + " h ago" : m ? new Date(iso).toLocaleDateString() : "";
 }
 const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
+const when = (iso) => Object.assign(el("time", "", ago(iso)), { dateTime: iso });
 function strip(docs, fresh) {
   const rows = docs.slice(0, 4).map((d) => [d, mv(val(d))]).filter((r) => r[1]);
   $("recent").parentElement.hidden = false;
   $("recent").replaceChildren(...(rows.length ? rows.map(([d, m]) => {
     const li = el("li", d === fresh && !still.matches ? "new" : ""), what = el("span", "what", "moved “" + T[m.t] + "” ");
     what.append(el("b", "path", "#" + m.from + " → #" + m.to));
-    li.append(el("b", "", who(d)), " ", what, " ", el("time", "", ago(d.updatedAt))); return li;
+    li.append(el("b", "", who(d)), " ", what, " ", when(d.updatedAt)); return li;
   }) : [el("li", "empty", "No moves yet. Drag a task to start.")]));
 }
 function showMine(on) { $("mine-state").classList.toggle("on", on); $("mine-state").lastChild.textContent = on ? "Your move is saved" : "You haven't moved a task yet"; }
@@ -474,7 +478,7 @@ board.addEventListener("keydown", (e) => {
   const c = e.target.closest(".card"), g = e.target.closest(".grip"), k = e.key, arrow = /^(ArrowUp|ArrowDown|Home)$/.test(k);
   if (!c || drag || !ready) return;
   const id = c.dataset.t;
-  if (e.altKey) { if (!kbd && arrow) { e.preventDefault(); step(id, k === "Home" ? "top" : k === "ArrowUp" ? -1 : 1); } return; }
+  if (e.altKey) { if (!kbd && arrow) { e.preventDefault(); step(id, k === "Home" ? "top" : k === "ArrowUp" ? -1 : 1, c.querySelector(".row")); } return; }
   if (!g) return;
   // A held key picks up or drops once.
   if (e.repeat && (k === " " || k === "Enter")) return e.preventDefault();
@@ -488,15 +492,15 @@ board.addEventListener("keydown", (e) => {
   if (arrow) {
     e.preventDefault();
     const j = k === "Home" ? 0 : Math.max(0, Math.min(N - 1, i + (k === "ArrowUp" ? -1 : 1)));
-    if (j !== i) { flip(put(o, id, j)); g.focus(); say("Place " + (j + 1) + " of " + N + "."); }
+    if (j !== i) { flip(put(o, id, j), c); g.focus(); say("Place " + (j + 1) + " of " + N + "."); }
   } else if (k === " " || k === "Enter" || k === "Escape") {
     e.preventDefault();
     const was = endKbd();
     if (k !== "Escape" && i !== was.indexOf(id)) return dropAt(id);
-    flip(was); g.focus(); say(k === "Escape" ? "Move cancelled." : "Dropped in the same place."); flush();
+    flip(was, c); g.focus(); say(k === "Escape" ? "Move cancelled." : "Dropped in the same place."); flush();
   }
 });
-board.addEventListener("focusout", () => setTimeout(() => { if (kbd && !kbd.c.contains(document.activeElement)) { flip(endKbd()); say("Move cancelled."); flush(); } }));
+board.addEventListener("focusout", () => setTimeout(() => { if (kbd && kbd.g !== document.activeElement) { flip(endKbd(), document.activeElement.closest(".card")); say("Move cancelled."); flush(); } }));
 // Pointer drag on the handle: vertical only.
 board.addEventListener("pointerdown", (e) => {
   const g = e.target.closest(".grip");
@@ -554,6 +558,7 @@ function ownerSay(text, at = $("owner-box")) { at.append(ownerLine); ownerLine.t
 // The author's list follows the others: each reading of the totals reads it too, while it is one page long and nothing is being saved.
 // It is redrawn only if it changed, no question stands and no mouse rests on it; an answer older than the last Remove is dropped.
 let gone;
+function ages(list) { if (matchMedia("(hover: none)").matches || !list.matches(":hover")) list.querySelectorAll("time").forEach((t) => (t.textContent = ago(t.dateTime))); }
 // A row also tells the board that was built up to it.
 const rowKey = (d, i, docs) => d.id + d.updatedAt + built(docs.slice(i));
 function follow() {
@@ -561,7 +566,7 @@ function follow() {
   const busy = () => gone !== was || $("owner-box").hidden || list.children.length > 50 || document.querySelector("button:disabled, [data-sure]") || (matchMedia("(hover: hover)").matches && list.matches(":hover"));
   const same = (docs) => docs.map(rowKey).join() === [...list.children].map((li) => li.dataset.key).join();
   // The rows move: the double-press guard starts again.
-  if (!busy()) showOwner(false, (docs) => busy() || same(docs) || void (gone = performance.now()));
+  ages(list); if (!busy()) showOwner(false, (docs) => busy() || same(docs) || void (gone = performance.now()));
 }
 // Remove asks first: a slip or a row that moved takes nothing away. The question goes after 4 seconds.
 function ask(b, sure = true) {
@@ -572,16 +577,17 @@ function ask(b, sure = true) {
 }
 </script>
 <script>
-// Page data: shared list "moves", one entry per person (key "me"); built() makes the board of them.
+// Page data: shared list "moves", one entry per person (key "me"); built() makes the board.
 const OFF = "Sharing moves is not available right now. Reload the page or try again later.";
 let moves = null, live = false, pend = false, seen = null, people = -1, shownAt = 0, q = Promise.resolve();
 const newest = () => moves.list({ order: "-updatedAt", limit: 20 });
-// Re-read the board: another person's move marks and notices; mid-drag it waits for the drop.
+// Another person's move marks and notices; mid-drag the board waits for the drop.
 async function sync(first) {
   try {
     const docs = await newest(), n = docs[0], at = time(n);
     if (drag || kbd) { pend = true; return; }
     const by = !first && n && at > shownAt && n.mine !== true ? Object.assign({ who: who(n) }, mv(val(n))) : null;
+    if (board.nextSibling === errLine) errLine.remove();
     paint(built(docs), { marks: !first, by }); arrived(val(docs.find((d) => d.mine === true)), last);
     if (!first && !n && shownAt) say("The board is back to its starting order.");
     shownAt = at; strip(docs, by && n);
@@ -593,27 +599,31 @@ async function sync(first) {
   }
 }
 function flush() { if (pend && !drag && !kbd) { pend = false; q = q.then(() => sync()); } }
-// Each save sets a new tick, so counts move on every move; a change not ours re-reads the board.
+// Each save moves the counts by a new tick; a save not ours re-reads the board.
 function stats(st) {
   const by = (st && st.by) || {}, s = Object.keys(by).sort().map((k) => k + ":" + by[k]).join(), n = st && Number.isInteger(st.count) ? st.count : 0, pt = $("people-text");
   pt.replaceChildren("Shared board · "); if (n) pt.append(el("b", "", n), n === 1 ? " person moved tasks" : " people moved tasks"); else pt.append("no moves yet");
   if (people >= 0) bump($("people"), n - people);
   people = n;
   if (seen !== null && s !== seen) { pend = true; flush(); }
-  seen = s; q = q.then(follow);
+  seen = s; ages($("recent")); q = q.then(follow);
 }
+// The ages go on without news too.
+document.addEventListener("visibilitychange", () => ages($("recent")));
 async function counts() { try { stats(await moves.stats({ countBy: "tick" })); } catch (e) { /* the count stays as it is */ } }
+// A browser that blocks cookies refuses locks too: then the page saves without them.
+let locks = navigator.locks; locks?.request("probe", () => {}).catch(() => { locks = null; });
 function commit(id, at, el) {
   if (!ready) return;
   if (!moves) { const o = order(); paint(put(o, id, at(o)), { held: el && card(id) }); return say("Moved here only: moves can't be shared on this page."); }
-  // Two tabs of one person save one after the other, else one of the moves is lost.
+  // Two tabs of one person save in turn, else a move is lost.
   const run = () => save(id, at, el);
-  q = q.then(() => (navigator.locks ? navigator.locks.request("product-backlog:" + location.pathname, run) : run()));
+  q = q.then(() => (locks ? locks.request("product-backlog:" + location.pathname, run) : run()));
 }
-// Own move on the newest board: shown at once, "changed" once saved, board back on failure.
+// Own move on the newest board: shown at once, taken back on failure.
 async function save(id, at, el) {
   pend = false; say("Saving...");
-  const held = el && card(id);
+  const c = card(id), held = el && c;
   let base = last;
   try {
     const [docs, was] = await Promise.all([newest(), moves.get("me")]);
@@ -624,13 +634,13 @@ async function save(id, at, el) {
     paint(o, { held });
     const v = { order: o, t: id, from: from + 1, to: to + 1, after: time(docs[0]), tick: nextTick(was) };
     lost = v;
-    const m = await hold(moves.set("me", v), card(id).querySelector(".rank")), me = { id: m && m.id, mine: true, updatedAt: m && m.updatedAt, value: v };
+    const m = await hold(moves.set("me", v), c.querySelector(".rank")), me = { id: m && m.id, mine: true, updatedAt: m && m.updatedAt, value: v };
     lost = null; shownAt = Date.parse(me.updatedAt) || Date.now(); showMine(true);
     strip([me].concat(docs.filter((d) => d.mine !== true)), me);
     savedAt(id, o);
     if (!live) await counts();
   } catch (e) {
-    seen = "?"; paint(base, { held }); oops(plain(e), el || card(id).querySelector(".row"));
+    seen = "?"; paint(base, { held: c }); oops(plain(e), el || c.querySelector(".row"));
   }
 }
 const all = (cursor) => moves.list({ all: true, order: "-updatedAt", limit: 50, cursor });
@@ -654,9 +664,9 @@ async function showOwner(more, keep) {
 function ownerRow(d, i, docs) {
   const m = mv(val(d)), li = el("li"), sp = el("span"), rm = el("button", "", "Remove");
   sp.append(el("b", "", who(d)),
-    el("small", "", (m ? "Moved “" + T[m.t] + "” #" + m.from + " → #" + m.to : "Changed the order") + ", " + ago(d.updatedAt)),
+    el("small", "", (m ? "Moved “" + T[m.t] + "” #" + m.from + " → #" + m.to : "Changed the order") + ", "),
     el("small", "", "Board after it: " + built(docs.slice(i)).map((x, k) => k + 1 + " " + T[x]).join(" · ")));
-  sp.children[1].append(el("span", "now", " (the board shows this order)"));
+  sp.children[1].append(when(d.updatedAt), el("span", "now", " (the board shows this order)"));
   rm.type = "button"; rm.ariaLabel = rm.dataset.label = "Remove the moves of " + who(d); rm.dataset.id = d.id; li.dataset.key = rowKey(d, i, docs);
   // A held Enter presses once.
   rm.onkeydown = (e) => !(e.repeat && e.key === "Enter");
@@ -692,7 +702,7 @@ $("reset-yes").addEventListener("click", async () => {
 });
 async function start() {
   if (!window.bp) return showNote(OFF);
-  // A short failure is asked once more. `never`: this copy cannot save at all, then the SDK answers without asking.
+  // A short failure is asked once more. `never`: this copy cannot save at all, the SDK answers without asking.
   let s = await bp.state(), never = true;
   if (!s) { setTimeout(() => { never = false; }); s = await bp.state(); }
   if (!s) return bp.state.reason === "embedded" ? showNote("Open this page in its own tab to share your moves.", true) : showNote(never ? "This copy does not share moves." : OFF);

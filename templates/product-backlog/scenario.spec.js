@@ -96,7 +96,22 @@ test('a move on a board that is behind, or made with a task in the hand, keeps t
     await board(ben, [EMAILS, EXPORT, SSO, FASTER, DARK, INVITE, UNDO, ONBOARDING]);
     await ben.keyboard.press('Space');
     await saved(ben, SSO, 4);
-    await board(ben, [UNDO, EMAILS, EXPORT, SSO, FASTER, DARK, INVITE, ONBOARDING]);
+    const three = [UNDO, EMAILS, EXPORT, SSO, FASTER, DARK, INVITE, ONBOARDING], failure = 'Saving is not available on this page right now.';
+    await board(ben, three);
+
+    // WHEN his next move is refused, THEN nothing beside the error calls it saved
+    await app.refuse(ben, '**/moves/me', { method: 'PUT' });
+    await handle(ben, INVITE).press('Alt+Home');
+    await expect(card(ben, INVITE).locator('.err'), 'error in the card').toHaveText(failure);
+    await expect(ben.getByText('Your move is saved'), 'own move').toBeHidden();
+
+    // WHEN his page opens but cannot read the board, THEN the next reading brings the board and takes the error away
+    await app.refuse(ben, '**/moves?*');
+    await ben.reload();
+    await expect(ben.locator('#board + .err'), 'error below the board').toHaveText(failure);
+    await news(ben);
+    await board(ben, three);
+    await expect(ben.locator('.err'), 'error').toBeHidden();
 
     // WHEN Ada's entry holds values no page writes, THEN Ben's board keeps every task once and tells only true moves
     const junk = { t: '__proto__', from: 0, to: 99, order: ['<b>t8</b>', '__proto__', 8, 't5', 't5'] };
@@ -141,10 +156,22 @@ test('two people move tasks at the same moment, every move stays; the author tak
     await news(ben);
     await expect(ben.locator('#mine-state'), 'own move').toHaveText("You haven't moved a task yet");
 
-    // WHEN Ben moves again, THEN the author's list follows by itself; only a yes to the question brings the board back to its start
+    // WHEN Ben moves again, THEN the author's list follows by itself
     await toTop(ben, SSO);
     await news(author);
     await listed([`Moved “${SSO}” #4 → #1, just now${shown}`, adas]);
+
+    // WHEN the author's tab stays open for hours, THEN the ages go on with the next reading, and at once when the tab comes back
+    const aged = (age) => recent(author, Array(2).fill(new RegExp(`^Visitor .* #4 → #1 ${age}$`)));
+    await author.clock.setSystemTime(Date.now() + 3 * 3_600_000);
+    await news(author);
+    await aged('3 h ago');
+    await listed([`Moved “${SSO}” #4 → #1, 3 h ago${shown}`, `Moved “${DARK}” #4 → #1, 3 h ago`]);
+    await author.clock.setSystemTime(Date.now() + 5 * 3_600_000);
+    await author.locator('body').dispatchEvent('visibilitychange');
+    await aged('5 h ago');
+
+    // WHEN the author asks for a reset, THEN only a yes to the question brings the board back to its start
     await button(author, 'Reset to the starting order').click();
     expect(stored(app).length, 'people with moves').toBe(2);
     await button(author, 'Yes, reset').click();
@@ -159,8 +186,9 @@ test('no move is lost or claimed: no connection, a slow save, two tabs, a copy t
     await ready(page);
     app.expectError(/ERR_INTERNET_DISCONNECTED/);
     await page.context().setOffline(true);
-    await drag(page, mouse(page), SSO, FASTER);
-    await expect(card(page, SSO).locator('.err'), 'error in the card').toHaveText("Couldn't reach BrewPage. Check your connection and try again.");
+    for (const key of ['Space', ...Array(7).fill('ArrowDown'), 'Space']) await handle(page, EXPORT).press(key);
+    await expect(card(page, EXPORT).locator('.err'), 'error in the card').toHaveText("Couldn't reach BrewPage. Check your connection and try again.");
+    await expect(card(page, EXPORT).locator('.err'), 'error in the card').toBeInViewport({ ratio: 1 });
     await board(page, START);
     await app.shot('375-light-error');
     await page.context().setOffline(false);
@@ -204,8 +232,19 @@ test('no move is lost or claimed: no connection, a slow save, two tabs, a copy t
     await expect.poll(() => stored(app), 'stored moves').toEqual(['t5 #2 to #1: t5 t6 t8 t2 t3 t1 t4 t7']);
 });
 
+test('a browser that blocks cookies: the card says what saving needs, the task goes back', async ({ app }) => {
+    const page = await app.open(PHONE);
+    await app.withoutCookies(page);
+    for (const task of [SSO, UNDO]) {
+        await ready(page);
+        await handle(page, task).press('Alt+Home');
+        await expect(card(page, task).locator('.err'), 'error in the card').toHaveText('Saving needs cookies. Allow cookies for this page, then reload.');
+        await board(page, START);
+    }
+});
+
 test('works inside a frame on another page, a card leads to a related one', async ({ app }) => {
-    const backlog = (await app.open({ ...PHONE, framed: true })).frameLocator('iframe'), opened = card(backlog, EXPORT).locator('.meta');
+    const page = await app.open({ ...PHONE, framed: true }), backlog = page.frameLocator('iframe'), opened = card(backlog, EXPORT).locator('.meta');
     await ready(backlog);
     await app.shot('375-light-framed');
     await card(backlog, EXPORT).locator('.open').click();
@@ -215,4 +254,23 @@ test('works inside a frame on another page, a card leads to a related one', asyn
     await card(backlog, UNDO).getByRole('button', { name: 'Move to top' }).click();
     await saved(backlog, UNDO, 1);
     expect(stored(app), 'stored moves').toEqual(['t7 #7 to #1: t7 t1 t2 t3 t4 t5 t6 t8']);
+
+    // WHEN the keyboard takes it to the last place and back, in the hand or with Alt, THEN it stays in sight in this low window
+    await handle(backlog, UNDO).focus();
+    for (const [down, back, says] of [
+        [['Space', ...Array(7).fill('ArrowDown')], 'Escape', 'Move cancelled.'],
+        [Array(7).fill('Alt+ArrowDown'), 'Alt+Home', `Saved: “${UNDO}” is now #1.`],
+    ]) {
+        for (const key of down) await page.keyboard.press(key);
+        await expect(number(backlog, UNDO), 'its number').toHaveText('8');
+        await expect(handle(backlog, UNDO), 'the handle in use').toBeInViewport({ ratio: 1 });
+        await page.keyboard.press(back);
+        await notice(backlog, says);
+    }
+
+    // WHEN it is picked up by keyboard, but then its Down is pressed, THEN only that press counts
+    for (const key of ['Space', 'ArrowDown', 'ArrowDown']) await handle(backlog, UNDO).press(key);
+    await button(card(backlog, UNDO), 'Down').press('Enter');
+    await saved(backlog, UNDO, 2);
+    await board(backlog, [EXPORT, UNDO, SSO, DARK, FASTER, EMAILS, INVITE, ONBOARDING]);
 });

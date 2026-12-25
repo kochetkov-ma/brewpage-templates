@@ -15,6 +15,8 @@ const people = (page, text) => expect(page.locator('#people'), 'how many people'
 const stored = (app) => app.entries('marks').map(({ value }) => [value.name, value.seen]);
 // Every control stays disabled until the marks can be saved, so "enabled" means the page is ready.
 const ready = (page) => expect(seen(page, 'Coco'), 'page is ready').toBeEnabled();
+// The page asks for news every 5 seconds: moves its clock on to the next reading and waits for all of it.
+const news = (page) => Promise.all([page.waitForResponse('**/marks/_stats*'), page.clock.runFor(6_000)]).then(([answer]) => answer.finished());
 
 async function rate(page, film, points) {
     await rating(page, film).selectOption(points);
@@ -171,6 +173,28 @@ test('no mark and no name is lost: a lost answer, two tabs, a copy that cannot s
     }
     await notice(page, 'Saved: the marks kept in this browser.');
     expect(stored(app), 'stored marks').toEqual([['Ada Marsh', { f2: 9, f5: 0, f6: 0, f8: 0, f9: 10 }]]);
+
+    // WHEN Ben's page opens but cannot read the marks, THEN the next reading brings them and takes the error away
+    const ben = await app.visitor('ben', { ...PHONE, now: Date.now() }), error = ben.locator('#films-list + .err');
+    const failure = 'Saving is not available on this page right now.', others = ['Parasite', 'Amélie', 'Coco'].map((film) => justSeen(film, 'Ada Marsh'));
+    await ready(ben);
+    await app.refuse(ben, '**/marks?*');
+    await ben.reload();
+    await expect(error, 'error below the films').toHaveText(failure);
+    await news(ben);
+    await marked(ben, [['Arrival', '9.0 1 rating', 'Seen by Ada Marsh 9/10'], ...others]);
+    await expect(error, 'error below the films').toBeHidden();
+
+    // WHEN his own marks cannot be read, THEN he can mark nothing, and the reason stays while he types a name and reads later marks
+    await app.refuse(ben, '**/marks/me');
+    await ben.reload();
+    await expect(error, 'error below the films').toHaveText(`${failure} Reload the page to try again.`);
+    await name(ben).fill('Ben');
+    await rate(page, 'Arrival', '10');
+    await news(ben);
+    await marked(ben, [['Arrival', '10.0 1 rating', 'Seen by Ada Marsh 10/10'], ...others]);
+    await expect(error, 'error below the films').toBeVisible();
+    await expect(seen(ben, 'Coco'), 'his mark').toBeDisabled();
 });
 
 test('a film list with mistakes in it shows each good film once, one that cannot be read says so', async ({ app }) => {
@@ -188,13 +212,21 @@ test('a film list with mistakes in it shows each good film once, one that cannot
     await expect(titles, 'films').toHaveCount(0);
 });
 
-test('a browser that blocks its storage: the page says how long marks last and still takes them', async ({ app }) => {
+test('a browser that blocks its storage: the page says how long marks last and still takes them, or what saving needs', async ({ app }) => {
     const page = await app.open(PHONE);
     await app.withoutStorage(page);
     await expect(page.locator('#note'), 'note').toHaveText('Your marks are not saved here: they last until you reload.');
     await seen(page, 'Coco').click();
     await marked(page, [justSeen('Coco', 'You')]);
     await notice(page, '');
+
+    // WHEN the page could save and only the browser's block is in the way, THEN it says so and takes the mark back
+    const blocked = await app.open(PHONE);
+    await app.withoutCookies(blocked);
+    await name(blocked).fill('Ada');
+    await seen(blocked, 'Coco').click();
+    await expect(blocked.locator('.film', { hasText: 'Coco' }).locator('.err'), 'error under the film').toHaveText('Saving needs cookies. Allow cookies for this page, then reload.');
+    await marked(blocked, []);
 });
 
 test.describe('with the settings of demo.json', () => {

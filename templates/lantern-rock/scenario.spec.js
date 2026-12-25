@@ -97,6 +97,12 @@ const covered = (page) => stage(page).evaluate(() => {
     }).length;
 });
 
+// How many prices lie under the key of their card, which is drawn for a mouse.
+const underKeys = (cards) => cards.evaluateAll((all) => all.filter((el) => {
+    const card = el.getBoundingClientRect(), price = el.querySelector('.coins').getBoundingClientRect(), key = getComputedStyle(el, '::after');
+    return price.right > card.right - el.clientLeft - parseFloat(key.right) - parseFloat(key.width) && price.top < card.top + el.clientTop + parseFloat(key.top) + parseFloat(key.height);
+}).length);
+
 // How many of the lamps and Flare lie over the lighthouse and its rock on a night with every lamp, for either thumb.
 const onRock = (page) => stage(page).evaluate(() => {
     const { shop, night } = g;
@@ -325,7 +331,7 @@ test('guests and signed-in players share a leaderboard, the author removes a run
     // WHEN there are more runs than one page of them, THEN Show more brings the rest
     const { origin } = new URL(author.url());
     for (let i = 1; i <= 55; i += 1) {
-        const headers = { cookie: `bp-dev-v=v:guest${i}`, origin, 'x-bp-state': '1', 'content-type': 'application/json' }, body = JSON.stringify({ best: i, night: 1, tag: 0, by: 1 });
+        const headers = { cookie: `bp-dev-v=v:guest${i}`, origin, 'x-bp-state': '1', 'content-type': 'application/json' }, body = JSON.stringify({ best: 100 * i, night: 1, tag: 0, by: 1 });
         await fetch(`${origin}/_bp/state/v1/board/me`, { method: 'PUT', headers, body });
     }
     await author.reload();
@@ -334,24 +340,54 @@ test('guests and signed-in players share a leaderboard, the author removes a run
     await expect(rows, 'all runs').toHaveCount(56);
     await expect(button(rows.nth(50), 'Remove'), 'the first new row').toBeFocused();
     await expect(button(author, 'Show more'), 'more runs').toBeHidden();
+
+    // WHEN Ben, now below the first ten, opens the name field on a low phone and is refused a name, THEN field and answer stand clear of Back
+    await ben.setViewportSize({ width: 375, height: 553 });
+    await button(ben, 'Back').click().then(() => button(ben, 'Leaderboard').click());
+    await expect(ben.locator('#top0 li'), 'the first ten and his own run').toHaveCount(11);
+    const underBack = async (id) => {
+        const [box, back] = await Promise.all([id, '#back'].map((one) => ben.locator(one).boundingBox()));
+        return box.y + box.height > back.y - 8;
+    };
+    await button(ben, 'Use my own name').click();
+    expect(await underBack('#typed'), 'the name field under Back or its shade').toBe(false);
+    await ben.keyboard.type('!').then(() => button(ben, 'Save').click());
+    await status(ben, '2 to 16 letters or digits, please.');
+    expect(await underBack('#status'), 'the answer under Back or its shade').toBe(false);
+
+    // WHEN the save of a better run is done only after he has opened the leaderboard, THEN he still sees it from its top
+    const release = await app.hold(ben, '**/board/me', { method: 'PUT' });
+    await button(ben, 'Back').click().then(() => start(ben, 'Play again')).then(() => ben.evaluate(() => { g.score = 1_000; }));
+    await lose(ben, '1,310', '').then(() => button(ben, 'Leaderboard').click());
+    await expect(ben.locator('#top0 li'), 'the first ten and his own run').toHaveCount(11);
+    release();
+    await status(ben, 'Best run saved.');
+    await expect(ben.getByRole('heading', { name: 'Leaderboard' }), 'top of the leaderboard after the save').toBeInViewport({ ratio: 1 });
 });
 
 test('a game that cannot be loaded says so, and so does a page that cannot save', async ({ app }) => {
-    // GIVEN the 3D engine does not arrive
-    const page = await open(app, { width: 375 });
-    await page.route('**/vendor/three/**', (route) => route.abort());
+    // GIVEN the 3D engine does not arrive: its server is silent for 20 seconds, the next time there is no connection
+    const page = await open(app, { width: 375 }), engine = '**/vendor/three/**', best = page.locator('#best');
+    app.expectError(/No answer/);
     app.expectError(/ERR_FAILED/);
     app.expectError(/dynamically imported module/);
-    await button(page, 'Quick game').click();
-    await expect(page.getByRole('alert'), 'reason').toHaveText('The game cannot run right now. It needs a browser with WebGL 2 and a connection.');
-    await page.unroute('**/vendor/three/**').then(() => rest(page)).then(() => button(page, 'Try again').click());
-    await ready(page, 'Be the first keeper');
+    for (const [answer, seconds] of [[() => {}, 20], [(route) => route.abort(), 0]]) {
+        await page.route(engine, answer);
+        await button(page, 'Quick game').click().then(() => page.clock.fastForward(seconds * 1_000));
+        await expect(page.getByRole('alert'), `reason after ${seconds} seconds`).toHaveText('The game cannot run right now. It needs a browser with WebGL 2 and a connection.');
+        await rest(page).then(() => button(page, 'Try again').click());
+        await ready(page, 'Be the first keeper');
+    }
+    await page.unroute(engine);
 
-    // WHEN a copy cannot save at all, THEN it can be played and says so
+    // WHEN a copy cannot save at all, THEN it can be played, says so and still knows the best run after a reload
     await app.withoutPageData(page);
     await ready(page, NEVER);
     await expect(page.locator('#privacy'), 'line about saving').toBeHidden();
     await start(page, 'Quick game').then(() => lose(page, '140', NEVER));
+    await page.reload();
+    await ready(page, NEVER);
+    await expect(best, 'best run of a copy after a reload').toHaveText('Your best: quick game 140');
 
     // WHEN saving fails for a moment, THEN the page asks once more: a second failure is told, else the run that waited is saved
     await page.clock.resume();
@@ -362,6 +398,30 @@ test('a game that cannot be loaded says so, and so does a page that cannot save'
         await page.reload();
         await ready(page, line);
     }
+
+    // GIVEN Cleo, signed in, begins a voyage over a broken saved one, loses a flame and pauses while nothing can be saved
+    const become = (name, signedIn) => page.evaluate((visitor) => fetch('/_bp/dev/api/as', { method: 'POST', body: JSON.stringify({ visitor }) }), { name, signedIn });
+    await page.clock.pauseAt(600_000);
+    await become('cleo', true).then(() => page.evaluate(() => localStorage.setItem('lantern-voyage', '{broken'))).then(() => page.reload());
+    await ready(page, '1 best run');
+    await page.route('**/voyage/me', (route) => (route.request().method() === 'GET' ? route.fallback() : route.fulfill({ status: 503 })));
+    await start(page, 'Play').then(() => pass(page, 15));
+    await expect(page.locator('#flames'), 'flames').toHaveAccessibleName('Flames: 2 of 3');
+    await button(page, 'Pause').tap();
+    await expect(best, 'best runs of Cleo').toHaveText('Your best: voyage 315');
+    await status(page, 'Your best run was not saved. Saving is not available on this page right now. The next game tries again.');
+
+    // WHEN she signs out and the next guest plays before saving is back, THEN the reload the page asks for saves the guest's run;
+    // her voyage is neither shown to the guest nor saved for the guest
+    await page.route('**/_bp/state/v1', (route) => route.fulfill({ status: 503 }));
+    await become('dan', false).then(() => page.clock.resume()).then(() => page.reload());
+    await ready(page, LATER);
+    await expect(best, 'best runs shown to the next guest').toHaveText('');
+    await page.clock.pauseAt(1_200_000).then(() => start(page, 'Quick game')).then(() => page.clock.resume()).then(() => lose(page, '140', LATER));
+    await page.unroute('**/_bp/state/v1').then(() => page.unroute('**/voyage/me')).then(() => page.reload());
+    await ready(page, '2 best runs');
+    await expect(best, 'best runs of the guest').toHaveText('Your best: quick game 140');
+    expect(values(app, 'voyage'), 'stored voyages').toEqual([]);
 });
 
 // By day a finger or the mouse picks a place: each is told its own way. `leave`: with Pause, or with Tab to the links below the game.
@@ -379,7 +439,7 @@ for (const { device, width: wide, last, line, press, leave } of byDay) {
 
         // WHEN the first shop opens, without full screen as on an iPhone, with a fourth card as on later days, and the game is paused while the phone is turned,
         // THEN each card says in letters one can read what it does, coins and the way on are in sight, no place to build on lies under the shop,
-        // a press near the lower edge of a card buys that card, and at night no lamp lies over the rock of a phone on its side
+        // no key covers a price, a press near the lower edge of a card buys that card, and at night no lamp lies over the rock of a phone on its side
         const deal = () => stage(game).evaluate(() => {
             $('say-tap').said = $('say-click').said = false;
             Object.assign(g, { coins: 999, shop: [...g.shop.slice(0, 3).map((card) => ({ ...card, sold: false })), { key: 'mend', price: 40, sold: false }] });
@@ -389,7 +449,7 @@ for (const { device, width: wide, last, line, press, leave } of byDay) {
         await stage(game).evaluate(() => Object.defineProperty(document, 'fullscreenEnabled', { value: false })).then(() => start(game, 'Play')).then(() => keep(game, 1)).then(() => rest(game));
         const [name] = await deal(), lamps = [], lying = { width: 844, height: 390, frame: 307 };
         const turn = ({ frame = 640, ...size }) => page.setViewportSize(size).then(() => page.locator('iframe').evaluate((el, height) => { el.style.height = `${height}px`; }, frame));
-        for (const size of [lying, { width: 667, height: 375 }, page.viewportSize()]) {
+        for (const size of [lying, { width: 667, height: 375 }, { width: 430, height: 812 }, page.viewportSize()]) {
             await button(game, 'Pause').click().then(() => turn(size));
             await start(game, 'Continue');
             const letters = await gifts.locator('small').evaluateAll((all) => all.map((el) => Math.min(el.offsetHeight, parseFloat(getComputedStyle(el).fontSize)) >= 11));
@@ -397,6 +457,7 @@ for (const { device, width: wide, last, line, press, leave } of byDay) {
             await expect(game.locator('#purse'), `coins above the cards on ${size.width} px`).toBeInViewport({ ratio: 1 });
             await expect(button(game, 'Start the night'), `the button below the cards on ${size.width} px`).toBeInViewport({ ratio: 1 });
             expect(await covered(game), `places to build on under the shop on ${size.width} px`).toBe(0);
+            expect(await underKeys(gifts), `prices under a key on ${size.width} px`).toBe(0);
             const card = await gifts.first().boundingBox();
             await press(page, card.x + card.width / 2, card.y + card.height - 3).then(() => pass(game, 0));
             await expect(game.locator('.sold b'), `bought by a press near the lower edge of the first card on ${size.width} px`).toHaveText([name]);

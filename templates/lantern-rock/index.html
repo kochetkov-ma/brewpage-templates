@@ -141,7 +141,7 @@ button { font: inherit; cursor: pointer; }
 @container (orientation: portrait) and (max-height: 34rem) {
   #shop { gap: .35rem; }
   [data-shop] .card { grid-template: "name price" "does does" / 1fr auto; align-content: center; gap: .1rem .25rem; min-height: 2.6rem; padding: .25rem .4rem; }
-  .card svg, [data-shop="day"] #score { display: none; }
+  .card svg, [data-shop="day"] .card::after, [data-shop="day"] #score { display: none; }
   .card b { font-size: .8rem; letter-spacing: -.02em; }
   .card .coins { gap: .25em; font-size: .8rem; }
   .card small { font-size: .7rem; }
@@ -271,7 +271,7 @@ kbd { padding: .05rem .4rem; border-radius: 5px; background: #ffffff2e; font: in
   [data-mode="over"][data-view=""] #me { display: none; } /* Play again is in sight; the name waits in the leaderboard */
   [data-mode="start"] .picks { grid-template: none / 1fr 1fr; width: min(32rem, 100%); }
   [data-mode="start"] #menu .picks :is(#play, #other) { align-content: start; min-width: 0; padding: .4rem 1rem; }
-  [data-shop="day"] #score { display: none; }
+  [data-shop="day"] .card::after, [data-shop="day"] #score { display: none; }
   #sail { min-height: 36px; }
   #shop { width: min(17.5rem, 57%); gap: .2rem; }
   #shop :is(#day, #purse) { font-size: 1.1rem; }
@@ -1702,6 +1702,10 @@ function finish() {
   store();
 }
 
+function report(text, name = wish || !$("typed").hidden) {
+  put("status", text);
+  if (name && stage.dataset.view === "board") $("menu").scrollTop = 1e4; // what is said about the name stands clear of Back
+}
 function openView(name) {
   const from = stage.dataset.view;
   stage.dataset.view = name;
@@ -1709,6 +1713,10 @@ function openView(name) {
   $("menu").scrollTop = 0;
   stage.scrollIntoView({ block: "nearest" });
   $(name ? "back" : "open-" + from).focus(steady);
+}
+function tab(i) {
+  $("boards").dataset.show = i;
+  list(".tabs button").forEach((el) => { el.ariaPressed = +el.value === i; });
 }
 function back() {
   if (stage.dataset.view) openView("");
@@ -1760,25 +1768,31 @@ function tidy(text) { // 2 to 16 letters with their marks, digits, spaces, ' or 
 }
 </script>
 <!-- Two leaderboards, one for each game, and the player's name. An entry: best score, its night, a tag that is two words, by = 1 phone, 2 computer.
-Anybody can write any number: only whole ones within limits are shown. A typed name counts only in the lists of signed-in players. -->
+Anybody can write any number: only whole ones within limits are shown. A typed name counts only in the lists of signed-in players. Best runs not saved yet wait in this browser, shared by its tabs: a reload in the middle of a game loses none. An account's wait apart, unseen until it is known who plays: a guest who comes next never gets them. -->
 <script>
 const GAMES = ["quick game", "voyage"];
 const clean = (v, named) => ({
   best: whole(v?.best, 9999999), night: whole(v?.night, 999) || 1, tag: whole(v?.tag, 1e9) % 1024, by: whole(v?.by, 9), name: named ? tidy(v?.name) : "",
 });
 let s, cols, joining, wants; // Page data, its lists by mode; on the way; sign-in asked for
-// Best runs not saved yet wait in this browser: a reload in the middle of a game loses none.
-function waiting(runs) {
+const signedIn = () => s?.identity === "account";
+function waiting(runs, account = signedIn()) {
+  const key = "lantern-best" + (account ? "-account" : "");
   try {
-    if (runs) localStorage.setItem("lantern-best", JSON.stringify([...runs, s?.identity]));
-    return JSON.parse(localStorage.getItem("lantern-best"));
+    if (runs) localStorage.setItem(key, JSON.stringify(runs));
+    return JSON.parse(localStorage.getItem(key));
   } catch (e) { return null; }
 }
-let who = { tag: newTag(), name: "" }, mine = [0, 1].map((i) => clean(waiting()?.[i]));
+if (waiting()?.[2] === "account") { // from an older version
+  waiting(waiting(), true);
+  waiting([]);
+}
+// Ours or a better one that waits. An account takes a guest's along.
+const better = (run, i) => least([run, clean(waiting()?.[i]), clean(waiting(null, false)?.[i])], (r) => -r.best);
+let who = { tag: newTag(), name: "" }, mine = [clean(), clean()].map(better);
 let wish = null, sure = [0, 0]; // a name not yet saved, the scores that are
 const counts = []; // entries by cols.flat()
 let visit = 0, queue = Promise.resolve(); // an older read is dropped; one write after the other
-const report = (text) => put("status", text);
 const lost = (e) => report(`Your ${wish ? "name" : "best run"} was not saved. ${e.message} The next game tries again.`);
 
 function greet() {
@@ -1789,11 +1803,7 @@ function greet() {
   const [a, b, c, d] = counts, n = Math.max(a + b + c + d, sure.filter(Boolean).length);
   if (n >= 0) put("players", n ? num(n) + (n > 1 ? " best runs" : " best run") : "Be the first keeper");
 }
-// The runs that still wait, the better of ours and another tab's.
-const hold = (runs = mine) => waiting(runs.map((run, i) => {
-  const other = clean(waiting()?.[i]), best = other.best > run.best ? other : run;
-  return best.best > sure[i] && best;
-}));
+const hold = (runs = mine) => waiting(runs.map(better).map((run, i) => run.best > sure[i] && run));
 function played() {
   const { mode: i, score, night } = g, [phone, desk] = steered;
   return score > mine[i].best ? mine.with(i, { best: whole(score, 9999999), night: night + !isShopping(), by: 1 + (phone + desk ? desk > phone : !touch) }) : mine;
@@ -1829,20 +1839,21 @@ async function rename(tag, name) {
 function faces(typing = false) {
   $("own").hidden = typing || !s?.identity || (mode === "pause" && !g.mode);
   $("dice").hidden = typing;
-  if (typing || !$("typed").hidden) report(""); // it was about the field
+  if (!$("typed").hidden) report(""); // it was about the field
   $("typed").hidden = !typing;
   if (!typing) return;
+  report("");
   wants = false;
   $("mine").value = who.name;
   $("mine").focus(steady);
 }
 async function own() {
-  if (s.identity === "account") return faces(true);
+  if (signedIn()) return faces(true);
   wants = true;
   try {
     const { blocked } = await s.signIn();
-    report(blocked ? "The sign-in tab was blocked. Allow it and press again." : "Sign in there, then come back.");
-  } catch (e) { report(e.message); }
+    report(blocked ? "The sign-in tab was blocked. Allow it and press again." : "Sign in there, then come back.", true);
+  } catch (e) { report(e.message, true); }
 }
 function saveName() {
   const name = tidy($("mine").value);
@@ -1872,25 +1883,26 @@ async function refresh() {
     });
     put("about-board", all.flat(2).length ? "The best run of each keeper" : "Be the first keeper");
   } catch (e) { put("about-board", e.message); }
-}
-function tab(i) {
-  $("boards").dataset.show = i;
-  list(".tabs button").forEach((el) => { el.ariaPressed = +el.value === i; });
+  if (!$("typed").hidden) report($("status").textContent); // the list pushed the field down
 }
 
 const paint = (i) => ({ count }) => { counts[i] = count; greet(); };
 const tally = () => [0, 1, 3].forEach((i) => cols.flat()[i].stats().then(paint(i), () => {})); // join() follows the voyages
 // The better of both own entries; a typed name stays, whatever its score.
 async function stored(i) {
-  const [open, named] = cols[i], a = clean(await open.get("me")), b = clean(s.identity === "account" && await named.get("me"), true);
+  const [open, named] = cols[i], a = clean(await open.get("me")), b = clean(signedIn() && await named.get("me"), true);
   return { ...(b.best > a.best ? b : a), name: b.name };
 }
 function take(i, old) {
   if (old.best && !wish) who = { tag: old.tag, name: old.name || who.name };
   if (old.best >= mine[i].best) mine[i] = old;
   sure[i] = old.best;
+  $("me").hidden = false; // now the name is known
 }
 async function read() {
+  mine = mine.map(better);
+  hold();
+  waiting([], !signedIn());
   const now = ++visit, olds = [await stored(0), await stored(1)];
   if (now !== visit) return;
   olds.forEach((old, i) => take(i, old));
@@ -1899,7 +1911,7 @@ async function read() {
 }
 // Another person. Only a guest who signs in takes the runs along.
 function meet() {
-  const named = s.identity === "account";
+  const named = signedIn();
   if (!named) who = { tag: newTag(), name: "" }, waiting(mine = [clean(), clean()]);
   wish = null;
   sure = [0, 0];
@@ -1913,14 +1925,14 @@ async function join() {
   if (never && !s) { setTimeout(() => { never = false; }); s = await bp.state(); }
   $("privacy").hidden = !s;
   if (!s) {
+    greet();
     put("players", never ? "This copy does not collect best runs." : "Saving best runs is not available right now. Reload the page or try again later.");
     if (mode !== "start") report($("players").textContent); // full screen hides the line below the game
     return;
   }
   cols = ["board", "voyage"].map((name) => [s.col(name), s.col(name + "-named")]);
-  $("me").hidden = $("open-board").hidden = false;
+  $("open-board").hidden = false;
   let was = s.identity;
-  if (was !== "account" && waiting()?.[2] === "account") waiting(mine = [clean(), clean()]); // left by a player who signed out
   s.onIdentity?.((now) => {
     if (was !== (was = now)) meet();
     faces();
@@ -1934,6 +1946,7 @@ async function join() {
 async function enter() {
   joining = true;
   try { await join(); } catch (e) {
+    greet();
     if (!cols && mine.some((run) => run.best)) lost(e);
     else put("players", "Your best run could not be loaded. " + e.message);
   }

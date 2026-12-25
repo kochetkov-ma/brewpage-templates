@@ -62,7 +62,7 @@ State: `board` shared, 1 per visitor, index best; `voyage` shared, 1 per visitor
 |---|---|---|---|
 | `board`, `voyage` | `me` | `{ best, night, tag, by }`: `tag` 0-1023 = two words of `#words`, `by` 1 phone, 2 computer | everybody |
 | `board-named`, `voyage-named` | `me` | the same and `name`, 2-16 characters | signed-in players |
-| `localStorage` | `lantern-voyage`, `lantern-best`, `lantern-mute` | the voyage as of its last dawn; best runs not saved yet, also kept at every dawn; sound off | this browser |
+| `localStorage` | `lantern-voyage`, `lantern-best`, `lantern-best-account`, `lantern-mute` | the voyage as of its last dawn; best runs not saved yet, also kept at every dawn; those of a signed-in player; sound off | this browser |
 
 | Code | What it does |
 |---|---|

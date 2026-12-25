@@ -7,6 +7,7 @@ const SENT = [ADA.name, ADA.email, 'Product designer', '1–2 years', 'ada-marsh
 const CHANGED = 'Your saved application changed meanwhile. Your answers are still here: review them and send them again.';
 const NOT_ARRIVED = (first) => `Your application may not have arrived. ${first}, then press Retry application.`;
 const STILL_THERE = (first) => `Your application may still be stored. ${first}, then press Remove my application again.`;
+const LOST_PDF = (name) => `Please choose "${name}" again or press "Remove file": a reload does not keep the file.`;
 const pdf = (name) => ({ name, mimeType: 'application/pdf', buffer: Buffer.from(`%PDF-1.4 ${name}`) });
 
 // `page` below is a page or the frame around it: both find elements the same way.
@@ -125,6 +126,13 @@ test('an application is private and can be changed; the author reads and removes
     await byTouch(ben, { name: 'Ben Okoro', email: 'ben@example.com' }, { file: 'refused.pdf' });
     await expect(ben.locator('#e-file'), 'refusal').toHaveText("This file can't be attached. Try another PDF or add a link instead.");
     await fill(ben, { 'Link to your résumé': 'ben.example.com/cv' });
+
+    // WHEN a reload takes the PDF he chose beside the link, THEN Send stops there until he removes it
+    await choosePdf(ben, 'lost.pdf');
+    await ben.reload();
+    await done(ben, 'Send application', 'Please check 1 answer.');
+    await expect(ben.locator('#e-file'), 'lost file').toHaveText(LOST_PDF('lost.pdf'));
+    await press(ben, 'Remove file');
     await done(ben, 'Send application', 'Your application is sent.');
     await expect(ben.getByText('Only you', { exact: true }), 'author view').toBeHidden();
     expect(await read(ben, first), 'her file').toBe(404);
@@ -199,12 +207,33 @@ test('answers stay in the form when the stored application changed elsewhere or 
     await expect(author.locator('#owner-status'), 'empty list').toHaveText(/^No applications yet/);
     await page.reload();
     await fails(page, 'Retry application', CHANGED);
+    // Nobody knows yet whether the PDF is still there: nothing is sent without it.
+    await app.refuse(page, '**/_files/*');
+    await fails(page, 'Send application', "Couldn't reach BrewPage. Check your connection and try again.");
     await press(page, 'Send application');
-    await expect(page.locator('#e-file'), 'deleted file').toHaveText('Please choose your PDF again: it is no longer stored.');
+    const deleted = () => expect(page.locator('#e-file'), 'deleted file').toHaveText('Please choose your PDF again: it is no longer stored.');
+    await deleted();
+    // A link beside it does not send the answers without the PDF either.
+    await fill(page, { 'Link to your résumé': 'https://example.com/cv' });
+    await press(page, 'Send application');
+    await deleted();
     await choosePdf(page, 'last.pdf');
     await done(page, 'Send application', 'Your application is sent.');
     expect(applications(app).map((entry) => [entry.note, entry.resume.name]), 'stored').toEqual([['Fifth note.', 'last.pdf']]);
     expect(await read(page, await pathOf(attached(page))), 'stored file').toBe('%PDF-1.4 last.pdf');
+
+    // WHEN the author changes an own application while another tab removes it, THEN Remove at its old row leaves what was typed
+    const own = author.locator('#owner-list li', { hasText: 'Grace Hall' });
+    await byTouch(author, { ...ADA, name: 'Grace Hall' }, { link: 'https://example.com/cv' });
+    const tab = await app.tab(author);
+    await change(author, { note: 'Typed here.' });
+    await takeBack(tab);
+    await says(tab, 'Your application was removed.');
+    await app.removeRow(author, own);
+    await failed(author, CHANGED);
+    await expect(own, 'old row').toHaveCount(0);
+    await done(author, 'Send application', 'Your application is sent.');
+    expect(applications(app).map((entry) => entry.note), 'stored').toEqual(['Fifth note.', 'Typed here.']);
 });
 
 test('missing answers are named, typed ones survive a reload and a failed send; taking it back asks once', async ({ app }) => {
@@ -228,7 +257,7 @@ test('missing answers are named, typed ones survive a reload and a failed send; 
     await press(page, 'Back');
     await fillIn(page, ADA, { file: 'ada-marsh.pdf' });
     await page.reload();
-    await expect(errors, 'lost file').toHaveText(['Please choose "ada-marsh.pdf" again: a reload does not keep the file.']);
+    await expect(errors, 'lost file').toHaveText([LOST_PDF('ada-marsh.pdf')]);
 
     // WHEN the PDF is uploaded but the application is not saved, THEN the reason stands below; after a reload one press sends the same
     await app.refuse(page, ME, { method: 'PUT', times: Infinity });
@@ -277,6 +306,12 @@ test('missing answers are named, typed ones survive a reload and a failed send; 
     await expect(page.getByRole('heading', { name: 'Step 1 of 2: About you' }), 'empty form').toBeFocused();
     await expect.poll(() => read(page, file), 'her file').toBe(404);
     expect(names(app), 'stored').toEqual([]);
+
+    // WHEN a browser blocks cookies, THEN Send says what is missing
+    const ben = await app.visitor('ben', PHONE);
+    await app.withoutCookies(ben);
+    await byTouch(ben, ADA, { link: 'https://example.com/cv' });
+    await failed(ben, 'Saving needs cookies. Allow cookies for this page, then reload.');
 
     // WHEN saving fails once, THEN the page works; for longer, it says when to come back; on a copy that never saves, only that
     const reason = (text) => expect(page.locator('#note, #form, #steps, .lead, #privacy').filter({ visible: true }), 'only the reason').toHaveText([text]);

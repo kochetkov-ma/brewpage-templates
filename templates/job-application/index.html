@@ -378,7 +378,8 @@ function make(tag, attrs, ...kids) {
   return e;
 }
 
-let step = 1, filesOn = false, filePick = null, fileMeta = null, kept = null;
+// `lost`: name of a chosen PDF that a reload took or that is no longer stored. It is asked for until another one is chosen or "Remove file" is pressed.
+let step = 1, filesOn = false, filePick = null, fileMeta = null, kept = null, lost = "";
 const shown = new Set();
 const CHECKS = {
   name: [1, "name", () => { const v = $("name").value.trim(); return !v ? "Enter your full name." : [...v].length < 2 ? "The name needs at least 2 characters." : ""; }],
@@ -401,12 +402,12 @@ function show(k, msg = CHECKS[k][2]()) {
   return msg;
 }
 const recheck = (k) => { if (shown.has(k)) show(k); };
-const check = (n) => Object.keys(CHECKS).filter((k) => CHECKS[k][0] === n && show(k));
+const check = (n) => Object.keys(CHECKS).filter((k) => CHECKS[k][0] === n && (show(k) || (k === "resume" && filesOn && lost)));
 function focusFirst(bad) {
   const k = bad[0];
   say(bad.length === 1 ? "Please check 1 answer." : "Please check " + bad.length + " answers.");
   const el = k === "years" || k === "start" ? radios(k).find((r) => r.checked) || radios(k)[0]
-    : k === "resume" && filesOn && !$("link").value.trim() ? $("file") : fieldOf(k);
+    : k === "resume" && filesOn && (lost || !$("link").value.trim()) ? $("file") : fieldOf(k);
   el.focus({ preventScroll: true });
   bring(el.closest(".f"));
 }
@@ -428,7 +429,7 @@ form.addEventListener("input", (e) => {
   if (t.id === "email") $("h-email").hidden = true;
   if (t.id === "role") $("other-box").hidden = t.value !== "other";
   // A valid link stands in for the file that was refused.
-  if (t.id === "link" && webLink(t.value.trim())) fileError("");
+  if (t.id === "link" && !lost && webLink(t.value.trim())) fileError("");
   if (t.maxLength > 0 && t.value.length >= t.maxLength) { full.textContent = "This field is full: " + t.maxLength + " characters fit."; t.after(full); }
   else if (full.previousSibling === t) full.remove();
 });
@@ -458,11 +459,11 @@ function entryOf() {
 // ---- Résumé file control and the sent view (text only, never markup)
 function paintFile() {
   const f = filePick || fileMeta || kept;
-  $("file-name").textContent = f ? f.name + (filePick || fileMeta ? " · " + size(f.size) : " · attached") : "No file chosen";
+  $("file-name").textContent = lost ? lost + " · not attached" : f ? f.name + (filePick || fileMeta ? " · " + size(f.size) : " · attached") : "No file chosen";
   $("pick-t").textContent = f ? "Choose another PDF" : "Choose a PDF";
-  $("file-clear").hidden = !f;
+  $("file-clear").hidden = !f && !lost;
   // Attached = saved with the application: green box and a tick.
-  $("file-name").closest(".file").classList.toggle("in", !!kept && !filePick && !fileMeta);
+  $("file-name").closest(".file").classList.toggle("in", !!kept && !filePick && !fileMeta && !lost);
   $("file").disabled = $("file-clear").disabled = !!pending?.entry?.resume;
 }
 function fileError(msg) {
@@ -483,8 +484,9 @@ $("file").addEventListener("change", () => {
   const f = $("file").files[0];
   $("file").value = "";
   if (!f) return;
+  lost = "";
   const msg = !(f.type === "application/pdf" || /\.pdf$/i.test(f.name)) ? TYPE : f.size > MAX_FILE ? BIG : !f.size ? "That file is empty. Choose another PDF." : "";
-  if (msg) return fileError(msg);
+  if (msg) { paintFile(); return fileError(msg); }
   if (kept || filePick) fly($("file-name").closest(".file"));
   filePick = f;
   fileMeta = null;
@@ -492,7 +494,8 @@ $("file").addEventListener("change", () => {
   fileError("");
 });
 $("file-clear").addEventListener("click", () => {
-  filePick = fileMeta = kept = null;
+  // A PDF attached before the lost one stays.
+  if (lost) lost = ""; else filePick = fileMeta = kept = null;
   fileError("");
   paintFile();
   keepDraft();
@@ -516,7 +519,8 @@ function fill(v) {
   count();
   kept = fileOf(v.resume);
   filePick = fileMeta = null;
-  fileError("");
+  lost = v.file || "";
+  fileError(lost && 'Please choose "' + lost + '" again or press "Remove file": a reload does not keep the file.');
   paintFile();
 }
 function sentRows(v) {
@@ -665,11 +669,13 @@ $("owner-more").addEventListener("click", async ({ target }) => {
 // ---- Send bookkeeping: one action at a time, receipts, this tab's unsent answers, file journal and cleanup list (writes no Page data)
 let pending = null, cleanupIds = [];
 const journal = "job-application:files:" + location.pathname;
+// A browser that blocks cookies refuses locks too: then the page saves without them.
+let locks = navigator.locks; locks?.request("probe", () => {}).catch(() => { locks = null; });
 async function change(action) {
   if (busy) return;
   busy = true;
   try {
-    if (navigator.locks) await navigator.locks.request("job-application:applications/me", action);
+    if (locks) await locks.request("job-application:applications/me", action);
     else await action();
   } finally { busy = false; follow(); }
 }
@@ -679,6 +685,10 @@ function sameReceipt(a, b) {
   return JSON.stringify(a, ordered) === JSON.stringify(b, ordered);
 }
 function showCurrent(current, focus) {
+  // A draft = unsent answers in this tab: they stay in the form.
+  let draft;
+  try { draft = sessionStorage.getItem(draftKey); } catch { /* No storage: no draft. */ }
+  if (draft) return rebase(current);
   mine = current;
   if (current) showSent(current, focus);
   else forget(focus);
@@ -687,7 +697,7 @@ function showCurrent(current, focus) {
 // Unsent answers stay in this tab until they are sent or dropped. A chosen PDF can't be kept, only its name.
 const draftKey = "job-application:draft:" + location.pathname;
 function keepDraft() {
-  const draft = { ...entryOf(), email: $("email").value, link: $("link").value, step, base: mine?.submissionId, kept: !!kept, file: filePick && !fileMeta ? filePick.name : "" };
+  const draft = { ...entryOf(), email: $("email").value, link: $("link").value, step, base: mine?.submissionId, kept: !!kept, file: filePick && !fileMeta ? filePick.name : lost };
   try { sessionStorage.setItem(draftKey, JSON.stringify(draft)); } catch { /* No storage: a reload empties the form. */ }
 }
 function dropDraft() {
@@ -698,7 +708,6 @@ function openDraft() {
   try { draft = JSON.parse(sessionStorage.getItem(draftKey)); } catch { /* Start empty. */ }
   if (!draft) return null;
   fill(draft);
-  if (draft.file) fileError('Please choose "' + draft.file + '" again: a reload does not keep the file.');
   go(draft.step, false);
   return draft;
 }
@@ -718,8 +727,14 @@ function restoreJournal() {
   } catch { /* No recoverable upload in this tab. */ }
 }
 // The author's Remove or another tab deletes the PDF of a send whose answer was lost: the chosen one goes up again, or it is asked for.
-const missing = (file) => fetch(file.url).then((answer) => answer.status === 404, () => { throw new Error("Couldn't reach BrewPage. Check your connection and try again."); });
+async function missing(file) {
+  const answer = await fetch(file.url, { signal: AbortSignal.timeout(15000) }).catch(() => ({}));
+  answer.body?.cancel();
+  if (answer.status === 404) return true;
+  if (!answer.ok) throw new Error("Couldn't reach BrewPage. Check your connection and try again.");
+}
 function askAgain() {
+  if (!filePick) lost = pending.entry.resume.name;
   fileMeta = null;
   delete pending.entry.resume;
   paintFile();
@@ -747,7 +762,7 @@ function commit(entry, focus, saved = entry) {
   say(was ? "Your application is updated." : "Your application is sent.");
 }
 // Do the typed answers differ from those of [entry]? An address that came back masked (in `mine`) counts as the same.
-const edited = (entry) => !!filePick && !fileMeta || !sameReceipt({ ...entryOf(), ...(entry === mine && /•/.test(entry.email) && { email: entry.email }), resume: entry.resume, submissionId: entry.submissionId }, entry);
+const edited = (entry) => !!filePick && !fileMeta || !!lost && filesOn && !entry.resume || !sameReceipt({ ...entryOf(), ...(entry === mine && /•/.test(entry.email) && { email: entry.email }), resume: entry.resume, submissionId: entry.submissionId }, entry);
 // A hidden address goes with its application: the field asks for a full one.
 function askAddress() { if (/•/.test($("email").value) && show("email")) $("h-email").hidden = true; }
 // Another tab or the author changed what is stored: the typed answers stay, the next press replaces it.
@@ -786,7 +801,7 @@ function offerRetry(draft) {
   fileMeta = fileOf(pending.entry.resume);
   kept = null;
   // The uploaded PDF is kept: nothing to choose again.
-  if (fileMeta) fileError("");
+  if (fileMeta) { lost = ""; fileError(""); }
   paintFile();
   go(2, false);
   $("send").textContent = "Retry application";
@@ -862,7 +877,7 @@ async function send(entry) {
       mine = pending.base = current;
     }
     if (!sameReceipt(previous ? pending.base : mine, current)) return rebase(current);
-    if (previous?.resume && current?.submissionId !== previous.submissionId && await missing(previous.resume) && askAgain()) { at = $("file"); return; }
+    if (previous?.resume && previous.resume.id !== fileOf(current?.resume)?.id && await missing(previous.resume) && askAgain()) { at = $("file"); return; }
     if (filesOn && filePick && !fileMeta) {
       say("Uploading your résumé...");
       try {

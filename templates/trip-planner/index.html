@@ -940,10 +940,12 @@ const nextTick = (was) => String(((was ? was.tick | 0 : Math.random() * 32) + 1)
 let trip = null, live = false, mem = false, sig = null, saved = me, stored = null, called = "", waiting = [], queued = null, chain = Promise.resolve();
 // A change is a function of the entry: it runs on the shown one at once and again on the stored one, which another tab may have saved.
 const replay = (entry, changes) => changes.reduce((e, change) => change(e), entry);
+// A browser that blocks cookies refuses locks too: then the page saves without them.
+let locks = navigator.locks; locks?.request("probe", () => {}).catch(() => { locks = null; });
 // Two tabs of one visitor write the same entry: one after the other.
 function put(change) {
   waiting.push(change); me = change(me);
-  if (!queued) { queued = chain.then(() => (trip && navigator.locks ? navigator.locks.request(KEY, write) : write())); chain = queued.catch(() => {}); }
+  if (!queued) { queued = chain.then(() => (trip && locks ? locks.request(KEY, write) : write())); chain = queued.catch(() => {}); }
   return queued;
 }
 // Changes made before a save starts go out together, on top of everybody's entries read right then; a failed save takes back only these.

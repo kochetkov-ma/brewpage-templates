@@ -64,10 +64,12 @@ for (const { width, theme, act } of matrix(byTouch, byKeyboard)) {
         await expect(page.locator('.fly'), 'marks over the counts').toHaveCount(0);
         await app.shot(`${width}-${theme}-done`);
 
-        // WHEN two more people come and oil is missing, THEN the amounts double, the ticked onions are open again, also after a reload
+        // WHEN two more people come and oil is added by a double press, THEN the amounts double, the ticked onions are open again, also after a reload
         for (let i = 0; i < 2; i += 1) await act.press(button(page, 'One person more'));
         await add(page, 'Olive oil', act);
+        await page.keyboard.press('Enter');
         await allSaved(page);
+        await expect(page.locator('#status'), 'notice').toHaveText('Saved: Olive oil.');
         await page.reload();
         await week(page, ['Tomato pasta', 'Lentil soup']);
         const forFour = 'FRUIT AND VEGETABLES Basil 2 bunches Carrots 6 Onions 3 more of 6 Tomatoes 1.2 kg';
@@ -161,9 +163,10 @@ test('no change is lost: leaving too early, a word not added yet, no connection 
     await page.reload();
     await expect(more(page), 'word that was not added').toHaveValue('Bin bags');
 
-    // WHEN it is added twice, THEN the page says that it is there; its Remove asks first
+    // WHEN it is added twice, THEN the page says that it is there, also after the first one is saved; its Remove asks first
     await button(page, 'Add').click();
     await add(page, 'bin bags');
+    await allSaved(page);
     await expect(error, 'error under the field').toHaveText('Already in the list: Bin bags.');
     await app.removeRow(page, page.locator('.row', { hasText: 'Bin bags' }));
     await allSaved(page);
@@ -239,6 +242,50 @@ test('without Page data the page keeps the week in this browser and saves it onc
     await allSaved(page);
     await week(page, ['Pick a dinner', 'Pancake supper', 'Pick a dinner', 'Fish with greens', 'Bean tacos']);
     expect(saved(app), 'stored changes').toEqual([['d.1 r8', 'd.4 r4', 'p 3'], ['d.1 ', 'd.3 r7']]);
+});
+
+test("an author's own dishes: only the sums are rounded, a dish taken out frees its evening, a list that cannot be read says so", async ({ app }) => {
+    // GIVEN a dinner saved before the author put one dish for three people in place of all others
+    const page = await app.open();
+    await picked(page, 'Monday', 'Tomato pasta');
+    const items = [['Dill', 1, 'Bund'], ['Eggs', 2], ['Flour', 750, 'g'], ['Milk', 101, 'ml'], ['Oil', 1, 'tbsp'],
+        ['Rice', 1.4, 'kg'], ['Sage', 1, 'leaf'], ['Stock', 0.06, 'l'], ['Yeast', 2, 'g']];
+    const own = JSON.stringify([{ id: 'stew', name: 'Stew', serves: 3, items }]);
+    await app.edited(page, 'recipes', () => own);
+    await ready(page);
+    await week(page, []);
+    await list(page, [], []);
+    // WHEN two people eat it once and then twice, THEN g and ml go to the nearest 5, kg and l to one decimal, what is counted to the next whole one
+    for (const [day, amounts] of [
+        ['Tuesday', 'Dill 1 Bund Eggs 2 Flour 500 g Milk 65 ml Oil 1 tbsp Rice 0.9 kg Sage 1 leaf Stock 0.1 l Yeast 5 g'],
+        ['Friday', 'Dill 2 Bund Eggs 3 Flour 1 kg Milk 135 ml Oil 2 tbsp Rice 1.9 kg Sage 2 leaves Stock 0.1 l Yeast 5 g'],
+    ]) {
+        await picked(page, day, 'Stew');
+        await list(page, [`OTHER ${amounts}`], []);
+    }
+    // WHEN the last bracket is missing, THEN the page says that it could not read the dishes and has none to pick
+    await app.edited(page, 'recipes', () => own.slice(0, -1));
+    await expect(page.locator('#note'), 'note').toHaveText('The dishes on this page could not be read.');
+    await ready(page);
+    await week(page, []);
+    await expect(button(page, 'Fill the week'), 'Fill the week').toBeDisabled();
+});
+
+test('a browser that blocks its storage: the page says how long the week lasts and still takes a dinner, or what saving needs', async ({ app }) => {
+    const page = await app.open();
+    await app.withoutStorage(page);
+    await expect(page.locator('#note'), 'note').toHaveText('Your week is not saved here: it lasts until you reload.');
+    await pick(page, 'Monday', 'Egg fried rice');
+    await list(page, ['FRUIT AND VEGETABLES Carrots 1', 'CUPBOARD Rice 200 g', 'FRIDGE Eggs 3 Peas 150 g'], []);
+    await expect(page.locator('#status'), 'notice').toHaveText('');
+
+    // WHEN the page could save and only the browser's block is in the way, THEN it says so and takes the dinner back
+    const blocked = await app.open();
+    await app.withoutCookies(blocked);
+    await pick(blocked, 'Monday', 'Egg fried rice');
+    await line(blocked, 'Not saved.');
+    await expect(blocked.locator('.err'), 'reason').toHaveText('Saving needs cookies. Allow cookies for this page, then reload.');
+    await week(blocked, []);
 });
 
 test.describe('with the settings of demo.json', () => {

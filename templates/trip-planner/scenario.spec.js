@@ -367,7 +367,7 @@ test('without Page data the trip stays in this browser, two tabs of it lose noth
     await expect(page.locator('#me-form .err'), 'reason').toHaveText('Leo is part of a cost. Whoever added it can untick Leo, change who paid or remove it.');
 });
 
-test('a browser that blocks its storage: the page says how long the trip lasts and still takes a person', async ({ app }) => {
+test('a browser that blocks its storage: the page says how long the trip lasts, or what saving needs, and still takes a person', async ({ app }) => {
     const page = await app.open();
     await app.withoutStorage(page);
     await expect(page.locator('#note'), 'note').toHaveText('Your trip is not saved here: it lasts until you reload.');
@@ -375,6 +375,13 @@ test('a browser that blocks its storage: the page says how long the trip lasts a
     await button(page, "I'm in: Picnic on the long beach").click();
     await dayTwo(page, { ...DAY_2, 'Picnic on the long beach': 'Tomás, Priya, Ada (you)' });
     await notice(page, '');
+
+    // WHEN the page could save and only the browser's block is in the way, THEN it says so, and the name stays typed for another try
+    const blocked = await app.open();
+    await app.withoutCookies(blocked);
+    await join(blocked, 'Ada', byMouse, 'Saving needs cookies. Allow cookies for this page, then reload.');
+    await expect(blocked.locator('#join').getByLabel('Your name'), 'typed name').toHaveValue('Ada');
+    await expect(button(blocked, 'Join'), 'Join').toBeEnabled();
 });
 
 // Yen have no decimals, dinars three: the example costs are the same whole number of the smallest unit.

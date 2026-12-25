@@ -253,7 +253,7 @@ footer p { margin: 0; }
 
   <div class="cols">
     <section id="week-box" aria-labelledby="week-h">
-      <div class="week-top"><h2 id="week-h" tabindex="-1">This week</h2><button class="ghost" id="again" type="button" hidden>New week</button><button id="fill" type="button" disabled>Fill the week</button></div>
+      <div class="week-top"><h2 id="week-h" tabindex="-1">Dinners</h2><button class="ghost" id="again" type="button" hidden>New week</button><button id="fill" type="button" disabled>Fill the week</button></div>
       <ol class="days" id="days"></ol>
     </section>
     <section class="pad" id="list-box" aria-labelledby="list-h">
@@ -572,9 +572,10 @@ tabs.forEach((b) => b.addEventListener("click", () => { $("app").dataset.tab = b
 on("more-form", (e) => {
   const text = txt($("more").value, 40), twin = list.find((r) => r.name.toLowerCase() === text.toLowerCase()), id = Array.from({ length: 6 }, () => Math.floor(Math.random() * 36).toString(36)).join("");
   e.preventDefault(); $("more").focus();
-  if (!text) return oops("Write what you need first.", $("more-form"));
+  // The second half of a double press asks for nothing.
+  if (!text) return performance.now() - gone < 500 || oops("Write what you need first.", $("more-form"));
   if (twin) return oops("Already in the list: " + twin.name + ".", $("more-form"));
-  $("more").value = ""; change({ ["x." + id]: text }, "Saved: " + text + ".", $("more-form"));
+  $("more").value = ""; gone = performance.now(); change({ ["x." + id]: text }, "Saved: " + text + ".", $("more-form"));
 }, "submit");
 // Remove asks first: a slip or a row that moved takes nothing away. The question goes after 4 seconds.
 let gone;
@@ -675,6 +676,8 @@ function known() { const by = {}; for (const t of others.map((o) => o.tick).conc
 // A private list gives visitors only their own week: if more people are counted, the page says so. `shared`: others were read once.
 let shared = null, heads = 0;
 function solo() { $("app").classList.toggle("alone", shared === false && heads > +!!myId); }
+// A browser that blocks cookies refuses locks too: then the page saves without them.
+let locks = navigator.locks; locks?.request("probe", () => {}).catch(() => { locks = null; });
 </script>
 <script>
 // Page data: shared list "week", one entry per visitor (key "me") with only their own changes, a new tick per save.
@@ -688,13 +691,13 @@ function change(cells, msg, at, idea) {
   spot = at;
   if (!free) hold(new Promise((done) => (free = done)));
   view();
-  if (!failing) line("Saving...");
+  if (!failing) { line("Saving..."); errLine.remove(); }
   send(600);
 }
 // Changes of 600 ms go out together, one save at a time, at most 30 a minute.
 function send(ms) { if (!timer) timer = setTimeout(push, Math.max(ms, sent + 2100 - Date.now())); }
 // Two tabs of one visitor write the same entry: one after the other.
-function push() { clearTimeout(timer); timer = 0; chain = chain.then(() => (navigator.locks ? navigator.locks.request(KEY, save) : save())); }
+function push() { clearTimeout(timer); timer = 0; chain = chain.then(() => (locks ? locks.request(KEY, save) : save())); }
 // Phone locked right after a tick: save now.
 document.addEventListener("visibilitychange", () => { if (document.hidden && timer) push(); });
 // The browser asks before a page with an unsaved change is left.
@@ -713,7 +716,8 @@ async function save() {
     const own = mine([saved, batch], others, myId), t = nextTick(myId && { tick });
     const d = await week.set("me", { v: 1, c: own, tick: t });
     myId = d.id; saved = own; tick = t;
-    if (msg || failing) status.textContent = msg || "Saved.";
+    // An error that came up since the change stays in sight.
+    if (failing || (msg && !errLine.isConnected)) status.textContent = msg || "Saved.";
     failing = false; settle(batch); if (!Object.keys(pending).length) line("All saved.");
     if (carried) { carried = false; localStorage.removeItem(KEY); }
     if (!live) await counts();

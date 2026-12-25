@@ -1,12 +1,12 @@
 import { expect, matrix, test } from '../../tests/fixtures.js';
 
 // `page` below is a page or the frame around it: both find elements the same way.
-const NEVER = 'This copy does not collect best runs.', LATER = 'Saving best runs is not available right now. Reload the page or try again later.';
+const NEVER = 'Best runs stay in this browser only.', LATER = 'Saving best runs is not available right now. Reload the page or try again later.';
 const REFUSED = 'Your best run was not saved. Too many requests. The next game tries again.';
 const button = (page, name) => page.getByRole('button', { name });
 const stage = (page) => page.locator('#stage');
 const values = (app, list) => app.entries(list).map((entry) => entry.value);
-const board = (page, rows) => expect(page.locator('#top0 li'), 'leaderboard of the quick game').toHaveText(rows, { useInnerText: true });
+const board = (page, rows, game = 0) => expect(page.locator(`#top${game} li`), `leaderboard of the ${game ? 'voyage' : 'quick game'}`).toHaveText(rows, { useInnerText: true });
 const status = (page, text) => expect(page.locator('#status'), 'notice in the menu').toHaveText(text);
 
 // The clock stands still and the dice always fall the same way: a run is the same on every machine, however slow.
@@ -58,7 +58,7 @@ async function lose(page, points, notice = 'Best run saved.') {
     await rest(page);
 }
 
-// A careful keeper on the page's own rules, without the picture: the most pressing fog first, each by its best lamp.
+// A careful player on the page's own rules, without the picture: the most pressing fog first, each by its best lamp.
 // Plays `game` (seed, width of the sea, first level), without it the one on the screen; gives the level it reached.
 const keep = (page, to, game) => stage(page).evaluate((_, [goal, given]) => {
     const run = given ? newGame(...given) : g, kind = (f) => run.cast[f.kind];
@@ -81,7 +81,13 @@ const keep = (page, to, game) => stage(page).evaluate((_, [goal, given]) => {
     return run.night;
 }, [to, game]);
 
-const thumbs = (page) => page.context().newCDPSession(page).then((browser) => (type, ...points) => browser.send('Input.dispatchTouchEvent', { type, touchPoints: points.map(([x, y], id) => ({ x, y, id })) }));
+const thumbs = (page) => page.context().newCDPSession(page).then((browser) => (type, ...points) => browser.send('Input.dispatchTouchEvent', { type, touchPoints: points.map(([x, y, id = 0]) => ({ x, y, id })) }));
+// One thumb lies on the sea and stays there until the other one has tapped: no browser makes a click of that.
+const beside = async (control, sea) => {
+    const touch = await thumbs(control.page()), at = await sea.boundingBox(), { x, y, width, height } = await control.boundingBox();
+    const still = [at.x + at.width * 0.4, at.y + at.height * 0.3], tap = [x + width / 2, y + height / 2, 1];
+    await touch('touchStart', still).then(() => touch('touchStart', still, tap)).then(() => touch('touchEnd', tap)).then(() => touch('touchEnd'));
+};
 
 // How much brighter than what is lost the eye sees what is left, as drawn: first the flames, then the bar. 1 = no difference.
 const contrasts = async (page) => page.evaluate(async (png) => {
@@ -140,7 +146,7 @@ for (const { width, theme, act } of matrix(byTouch, byKeyboard)) {
         // GIVEN a page nobody has played on, which has not loaded the 3D engine
         const page = await open(app, { width, theme }), engine = [];
         page.on('request', (request) => { if (request.url().includes('/three/')) engine.push(request.url()); });
-        await ready(page, 'Be the first keeper');
+        await ready(page, 'Be the first player');
         expect(engine, 'the engine before a game').toEqual([]);
         await app.shot(`${width}-${theme}-start`);
 
@@ -151,6 +157,7 @@ for (const { width, theme, act } of matrix(byTouch, byKeyboard)) {
         await act.turn(page, await thumbs(page));
         await lose(page, act.points);
         await expect(page.locator('#sum'), 'line below the points').toHaveText(`New best! Night 1, longest chain ${act.chain}.`);
+        await expect(page.locator('#sum'), 'line below the points in sight').toBeVisible();
         await app.shot(`${width}-${theme}-done`);
         expect(values(app, 'board'), 'stored runs').toEqual([{ best: Number(act.points), night: 1, tag: 512, by: act.by }]);
 
@@ -166,12 +173,14 @@ for (const { width, theme, act } of matrix(byTouch, byKeyboard)) {
         await expect(page.getByRole('heading', { name: 'Leaderboard' }), 'top of the leaderboard').toBeInViewport({ ratio: 1 });
         await board(page, [`1 Lucky Otter Night 1 ${act.points}`]);
         await expect(page.locator('#top0 [aria-current=true]').getByRole('img'), 'where it was played').toHaveAccessibleName(act.device);
+        await act.press(button(page, 'Back')).then(() => act.press(button(page, 'Help')));
+        await expect(page.getByRole('heading', { name: 'How to play' }), 'top of Help').toBeInViewport({ ratio: 1 });
     });
 }
 
 test('no level is impossible', async ({ app }) => {
     const page = await open(app), impossible = [];
-    // WHEN a careful keeper has five tries at each level, on a phone and on a wide screen, THEN one of them holds until sunrise
+    // WHEN a careful player has five tries at each level, on a phone and on a wide screen, THEN one of them holds until sunrise
     for (const span of [0.5, 0.95]) for (const level of [...Array(60).keys(), 500, 5000, 50_000]) {
         let seed = 1;
         while (seed <= 5 && await keep(page, level + 1, [seed, span, level]) <= level) seed += 1;
@@ -180,21 +189,184 @@ test('no level is impossible', async ({ app }) => {
     expect(impossible, 'levels nobody holds').toEqual([]);
 });
 
+// What the page tells its player, played on its own rules without the picture: [what it says, the scene, how it ends].
+// Cards, creatures and weather are played twice, without and with. "burst 21" or "hit 247": how fog ended, after how many steps.
+const rules = () => {
+    const bought = new Set(), flames = (game) => `${game.flames} of ${game.most}`;
+    // Third level: three lamps, two of three flames, the light in the middle, no fog comes by itself. Mode 1 is a voyage.
+    const calm = (mode, more) => Object.assign(newGame(1, 1, 2, mode), { fog: [], wait: 1e9, cast: SIX, plan: plan(1, 0, mode), aim: 0, beam: 0, flames: 2 }, more);
+    const take = (game, key, price = 0) => { bought.add(key); game.shop = [{ key, price, sold: false }]; return buy(game, 0); };
+    const point = (game, a) => { game.aim = game.beam = a; };
+    const coin = (game, r, worth) => game.loot.push({ a: 0, r, worth, age: 0 });
+    const fog = (game, kind, a, r) => { addFog(game, kind, a, r); return game.fog.at(-1); };
+    const run = (game, seconds, hand = () => {}) => Array.from({ length: Math.round(seconds * 60) }, () => { hand(); return step(game, TICK).map((news) => news.k); }).flat();
+    const fate = (game, f, hand = () => {}) => {
+        const before = game.flames;
+        let steps = 0;
+        for (; !f.dead && steps < 3600; steps += 1) { hand(steps); step(game, TICK); }
+        return `${game.flames < before ? 'hit' : 'burst'} ${steps}`;
+    };
+    const lit = (game, kind, r, i = 0, off = 0) => { const f = fog(game, kind, 0, r); game.lamp = i; return fate(game, f, () => point(game, f.a + off)); };
+    const dark = (game, kind, r, a = 0) => { point(game, 1); return fate(game, fog(game, kind, a, r)); };
+    const twice = (make, scene) => [false, true].map((has) => scene(make(has)));
+    const card = (key, scene, mode = 1) => twice((has) => { const game = calm(mode); if (has) take(game, key); return game; }, scene);
+    const sky = (n, scene) => twice((has) => calm(0, { plan: { ...plan(1, 0), ...(has && SKIES[n]) } }), scene);
+    const beast = (trait, night, scene) => twice((has) => calm(1, { cast: [SIX[0], { ...creature(1, night), ...(!has && { [trait]: false }) }] }), scene);
+    const boss = (night, safe = 0) => { const game = calm(0, { night, safe, plan: plan(1, night) }); rise(game); return game; };
+    // Ten seconds with a boss, the light so far from its heart: the life it has left, and its lunges. Without `i` by the matching lamp.
+    const duel = (off, i) => {
+        const game = boss(3, 1e9), heart = game.boss, news = run(game, 10, () => { game.fog = []; game.lamp = i ?? heart.weak ?? 0; point(game, heart.a + off); });
+        return [heart.life.toFixed(1), news.filter((k) => k === 'lunge').length];
+    };
+    const rows = [
+        ['Burns fog faster (Hotter light, both games)', () => [0, 1].map((mode) => card('heat', (game) => lit(game, 2, 20), mode)), [['burst 256', 'burst 241'], ['burst 165', 'burst 124']]],
+        ['Lights more sea (Wider beam)', () => card('wide', (game) => lit(game, 0, 20, 0, 0.12)), ['burst 80', 'burst 38']],
+        ['Burns fog far away (Far light)', () => card('far', (game) => lit(game, 0, 40)), ['burst 40', 'burst 28']],
+        ['Turns faster (Quick gears)', () => card('swift', (game) => { game.aim = 0.9; run(game, 0.2); return game.beam.toFixed(2); }), ['0.68', '0.85']],
+        ['Two beams at once (Twin beams)', () => card('twin', (game) => { point(game, 0.5); return fate(game, fog(game, 0, -0.5, 12)); }), ['hit 120', 'burst 17']],
+        ['Strong beats of light (Pulse)', () => card('pulse', (game) => lit(game, 2, 20)), ['burst 165', 'burst 75']],
+        ['Fog keeps burning (Embers)', () => card('ember', (game) => { const f = fog(game, 0, 0, 12); return fate(game, f, (steps) => point(game, steps < 12 ? f.a : 1)); }), ['hit 125', 'burst 23']],
+        ['Jumps fog to fog (Chain light)', () => card('chain', (game) => { fog(game, 2, 0, 12); return fate(game, fog(game, 0, 0.5, 12)); }), ['hit 120', 'burst 16']],
+        ['Shoots by itself (Spark tower)', () => card('gun', (game) => dark(game, 0, 12)), ['hit 120', 'burst 1']],
+        ['Shines by itself (Lantern tower)', () => card('lantern', (game) => dark(game, 0, 12, -0.3)), ['hit 120', 'burst 46']],
+        ['Holds fog back (Breakwater)', () => card('wall', (game) => dark(game, 0, 20)), ['hit 233', 'hit 1033']],
+        ['One flame back (Repair)', () => card('mend', flames), ['2 of 3', '3 of 3']],
+        ['One more flame (Build higher, both games)', () => [0, 1].map((mode) => card('stage', flames, mode)), [['2 of 3', '3 of 4'], ['2 of 3', '3 of 4']]],
+        ['Room for more towers (Build higher), else the tower grows: levels',
+            () => [['gun', 'gun'], ['gun', 'stage', 'gun']].map((keys) => { const game = calm(1); for (const key of keys) take(game, key); return game.towers.map((tower) => tower.level); }), [[2], [1, 1]]],
+        ['Stronger (Quick flare)', () => card('flare', (game) => { game.charge = 1; flare(game); return dark(game, 2, 40); }), ['burst 82', 'burst 72']],
+        ['Fills sooner (Quick flare, both games)', () => [0, 1].map((mode) => card('flare', (game) => { lit(game, 0, 12); return game.charge.toFixed(3); }, mode)), [['0.020', '0.023'], ['0.020', '0.030']]],
+        ['Brings coins by itself, each worth more (Coin boat)', () => card('boat', (game) => { coin(game, 9, 10); point(game, 1); run(game, 6); return game.coins; }), [0, 13]],
+        ['cards of the shop that are not played above', () => UPGRADES.map(({ key }) => key).filter((key) => !bought.has(key)), []],
+        ['a card is paid and sold once: sold, sold again, coins left of 25', () => { const game = calm(1, { coins: 25 }); return [take(game, 'heat', 10), buy(game, 0), game.coins]; }, [true, false, 15]],
+        ['The ring shows where a tower goes: nearest to the light', () => { const game = calm(1, { beam: 0.55 }); take(game, 'gun'); take(game, 'wall'); return [game.towers[0].a, game.walls[0].a]; }, [0.6, 0.4]],
+        ['a new lamp on the second and on the third level', () => [0, 1, 2, 3].map((night) => lamps(newGame(1, 1, night))), [1, 2, 3, 3]],
+        ['every fourth level has a boss, each lives longer', () => [...Array(20).keys()].filter((n) => plan(1, n).boss).map((n) => [n + 1, BOSSES[boss(n).boss.kind].name, +boss(n).boss.life.toFixed(1)].join(' ')),
+            ['4 Kraken 8.5', '8 Ghost ship 10.9', '12 Nautilus 12.2', '16 Medusa 13.2', '20 Serpent 14']],
+        ['the level after a boss runs by day', () => [...Array(20).keys()].filter((n) => plan(1, n).day).map((n) => title(n + 1, 0)), ['Day 5', 'Day 9', 'Day 13', 'Day 17']],
+        ['the sky runs on from dusk over midnight and sunrise to the next dusk: its hour every ten seconds',
+            () => { const game = calm(0, { night: 0 }), hours = []; run(game, 62, () => hours.push(game.hour.toFixed(2))); return hours.filter((_, i) => i % 600 === 0).join(' '); }, '0.78 0.87 0.96 0.05 0.14 0.23 0.63'],
+        ['Warm lamp: wisps and open hoods. Wide lamp: quick wings and divers. Needle lamp: thick swarms and tough ones',
+            () => SIX.map((_, kind) => { const steps = LAMPS.map((_lamp, i) => +(lit(calm(0), kind, 12, i).split('burst ')[1] ?? 1e9)); return steps.indexOf(Math.min(...steps)); }), [0, 1, 2, 0, 1, 2]],
+        ['When one of them comes, that lamp pulses', () => SIX.map((_, kind) => {
+            const was = g;
+            pads.forEach((el) => el.classList.remove('hint'));
+            g = calm(0);
+            hint({ kind });
+            g = was;
+            return pads.filter((el) => el.classList.contains('hint')).map((el) => el.ariaLabel).join();
+        }), ['Warm lamp', 'Wide lamp', 'Needle lamp', 'Warm lamp', 'Wide lamp', 'Needle lamp']],
+        ['Tough ones need the needle, whatever their body: how well the lamps burn all with plates in 40 nights',
+            () => [...new Set([...Array(40).keys()].map((n) => creature(1, n)).filter((c) => c.armour).map((c) => c.burn.join(' ')))], ['0.25 0.1 1.4']],
+        ['quick wings are told their lamp; with plates each of the six is told the needle, once: its lines, its name by day', () => [[SIX[1], {}], ...SIX.map((c) => [c, { armour: true }]), [SIX[3], { armour: true, weaves: true }]].map(([c, more]) => {
+            const was = g, who = { ...c, ...more }, lines = linesOf(who).map((li) => li.textContent);
+            g = calm(1, { cast: [who], shop: [], tomorrow: plan(1, 0) });
+            const name = tonight();
+            g = was;
+            return [...lines, name];
+        }), [
+            ['Wings weave: use the wide lamp', 'Tonight: quick wings'],
+            ['Tough ones need the needle', 'Tonight: tough ones'],
+            ['Tough ones need the needle', 'Tonight: tough ones'],
+            ['Swarms are thick: use the needle', 'Tough ones need the needle', 'Tonight: tough ones'],
+            ['Burn the hood when it opens', 'Tough ones need the needle', 'Tonight: tough ones'],
+            ['Divers slip aside: follow the bubbles', 'Tough ones need the needle', 'Tonight: tough ones'],
+            ['Tough ones need the needle', 'Tonight: tough ones'],
+            ['Burn the hood when it opens', 'Tough ones need the needle', 'Tonight: tough ones'],
+        ]],
+        ['Wings weave, wisps do not', () => [0, 1].map((kind) => { const game = calm(0), f = fog(game, kind, 0, 40), at = []; run(game, 3, () => at.push(f.a)); return Math.max(...at).toFixed(2); }), ['0.04', '0.15']],
+        ['Swarms are thick: three wisps are left', () => { const game = calm(0); return [lit(game, 2, 20, 2), game.fog.map((f) => f.kind)]; }, ['burst 63', [0, 0, 0]]],
+        ['Burn the hood when it opens: steps in the light while it is open, while it is shut',
+            () => { const game = calm(0), f = fog(game, 3, 0, 40), on = [0, 0]; fate(game, f, () => { on[f.shut ? 1 : 0] += f.lit ? 1 : 0; point(game, f.a); }); return on; }, [64, 0]],
+        ['Divers slip aside once, no light follows them under water: news, how far, steps in the light there', () => {
+            const game = calm(0, { lamp: 1 }), f = fog(game, 4, 0, 40), wet = [], news = run(game, 6, () => { wet.push(f.under > 0 && f.under < 0.9 && f.lit); point(game, f.a); });
+            return [news, Math.abs(f.base), wet.filter(Boolean).length];
+        }, [['dive', 'burst'], 0.25, 0]],
+        ['Rushers race in the dark', () => beast('rushes', 3, (game) => dark(game, 1, 30)), ['hit 404', 'hit 225']],
+        ['A thief swallows coins: burst it: coins in the sea before, their worth after', () => beast('steals', 5, (game) => {
+            const thief = fog(game, 1, 0, 20);
+            coin(game, 20, 80);
+            point(game, 1);
+            run(game, 0.5);
+            const left = game.loot.length;
+            thief.heat = 2;
+            run(game, 0.1);
+            return [left, Math.round(game.loot.reduce((sum, { worth }) => sum + worth, 0))];
+        }), [[1, 83], [0, 83]]],
+        ['It calls wisps', () => beast('calls', 6, (game) => { point(game, 1); fog(game, 1, 0, 40); run(game, 5); return game.fog.length; }), [1, 2]],
+        ['It shades the others', () => beast('wards', 8, (game) => { fog(game, 1, 0, 23); return lit(game, 0, 20); }), ['burst 20', 'burst 48']],
+        ['Wind pushes the fog aside', () => sky(1, (game) => { const f = fog(game, 0, 0, 40); run(game, 1); return f.base.toFixed(2); }), ['0.00', '0.03']],
+        ['Rain cools the fog', () => sky(2, (game) => { const f = fog(game, 2, 0, 40); f.heat = 0.9; point(game, 1); run(game, 0.4); return f.heat.toFixed(2); }), ['0.70', '0.10']],
+        ['Snow: a new lamp wakes slowly', () => sky(3, (game) => { lamp(game, 2); return lit(game, 2, 20, 2); }), ['burst 70', 'burst 87']],
+        ['Murk swallows the light', () => sky(4, (game) => lit(game, 0, 40)), ['burst 62', 'burst 87']],
+        ['Match the lamp to its heart, light it to stop it: in the dark, by the warm lamp, by the matching one', () => [duel(1), duel(0, 0), duel(0)], [['8.5', 1], ['5.8', 0], ['0.8', 0]]],
+        ['a boss and two wisps at the rock at once take one flame',
+            () => { const game = boss(3); Object.assign(game.boss, { r: 5, near: 9 }); for (const a of [0, 0.9]) fog(game, 0, a, ROCK); run(game, 0.1); return flames(game); }, '1 of 3'],
+        ['Choose a gift: the sea waits for it', () => { const game = boss(3); game.boss.life = 0; run(game, 0.1); return [game.shop?.length, run(game, 20), buy(game, 0), run(game, 5)]; }, [2, [], true, ['buy', 'night', 'meet']]],
+        ['Only a full flare burns the fog on the whole sea, a chain counts up to eight times, on a voyage it is none: fog, points, chain, flames', () => [[0, 0.99], [0, 1], [1, 1]].map(([mode, charge]) => {
+            const game = calm(mode, { charge, aim: 1, beam: 1 });
+            for (let n = 0; n < 20; n += 1) fog(game, 0, -0.5, 40);
+            flare(game);
+            run(game, 1.5);
+            return [game.fog.length, game.score, game.longest, flames(game)];
+        }), [[20, 0, 0, '2 of 3'], [0, 1320, 20, '3 of 3'], [0, 200, 0, '2 of 3']]],
+        ['A chain of 20 brings a lost flame back, on a voyage each next one takes 10 more: flames after 20, 20, 30, 40',
+            () => { const game = calm(1, { flames: 1 }); return [19, 19, 29, 39].map((chain) => { Object.assign(game, { chain, hold: 9 }); lit(game, 0, 12); return game.flames; }); }, [2, 2, 3, 3]],
+        ['Light a crystal: it burns on with that lamp, and fog that burns in its light counts double: a shell, points', () => [0, 1, 2].map((i) => {
+            const game = calm(0, { clock: 26, lamp: i });
+            run(game, 0.5, () => point(game, game.gems[0]?.a ?? 0));
+            const [gem = { a: 0, r: 15 }] = game.gems;
+            game.lamp = 1;
+            return [dark(game, 5, gem.r + 6, gem.a), game.score];
+        }), [['hit 420', 0], ['hit 420', 0], ['burst 48', 100]]],
+        ['Voyage: the middle of the beam burns hottest. Quick game: all of it: edge, middle', () => [0, 1].map((mode) => [0.07, 0].map((off) => lit(calm(mode), 0, 12, 0, off))), [['burst 26', 'burst 26'], ['burst 32', 'burst 16']]],
+        ['the weather changes: in a quick game after the first boss, on a voyage every third night', () => [0, 1].map((mode) => [...Array(12).keys()].map((n) => plan(1, n, mode).sky).join('')), ['000042410101', '000111444222']],
+        ['a card costs more each time, another lens goes on from the level of the first: prices in the shop, its level', () => {
+            const game = calm(1, { coins: 1e4, flames: 3 }), asks = (key) => [...Array(60).keys()].flatMap((night) => cards({ ...game, night })).find((card) => card.key === key).price;
+            return [...['heat', 'heat', 'flare', 'flare', 'pulse', 'twin'].map((key) => { const cost = asks(key); take(game, key, cost); return cost; }), game.own.twin];
+        }, [40, 62, 40, 64, 55, 96, 2]],
+        ['A breakwater has given way: by day it stands again', () => { const game = calm(1); take(game, 'wall'); game.walls[0].life = 0; dawn(game); return game.walls[0].life; }, 18],
+        ['All flames are lit: Repair takes no coins', () => { const game = calm(1, { flames: 3, coins: 50 }); return [take(game, 'mend', 40), game.coins]; }, [false, 50]],
+        ['one large creature and one giant in any five nights of a voyage: 2 is large, 3 a giant', () => [...Array(15).keys()].map((n) => creature(1, n).rank).join(''), '102030020300203'],
+        ['the gifts change from boss to boss, with five flames none brings a sixth', () => [...[3, 7, 11, 15].map((night) => calm(0, { night })), calm(0, { flames: 5 })].map((game) => cards(game).map(({ key }) => key).join(' ')), ['stage heat', 'flare stage', 'flare stage', 'flare stage', 'heat flare']],
+        ['Wider beam goes from the shop at its third level', () => [2, 3].map((wide) => { const game = calm(1); game.own.wide = wide; return offered(game, row('wide')); }), [true, false]],
+        ['Coins sink, catch them in the light: coins, still in the sea', () => [1, 0].map((a) => { const game = calm(1); coin(game, 9, 1); point(game, a); run(game, 8); return [game.coins, game.loot.length]; }), [[0, 0], [1, 0]]],
+    ];
+    return { got: Object.fromEntries(rows.map(([name, scene]) => [name, scene()])), want: Object.fromEntries(rows.map(([name, , end]) => [name, end])) };
+};
+
+test('the game does what it tells its player', async ({ app }) => {
+    const page = await open(app), { got, want } = await page.evaluate(rules);
+    expect(got, 'how each scene ends').toEqual(want);
+});
+
 test('a voyage: one night, the shop by day, and it goes on after the player has left', async ({ app }) => {
-    test.slow(); // The 3D engine starts three times and draws without a graphics card: on a busy machine that takes its time.
+    test.slow(); // The 3D engine starts three times: slow on a busy machine or one without a graphics card.
     const page = await open(app, { width: 375 });
     page.context().setDefaultTimeout(15_000);
     const tower = button(page, 'Lantern tower'), flames = page.locator('#flames'), tonight = (tab) => expect(tab.locator('#tonight'), 'line above the cards');
 
     // GIVEN a first night held, WHEN a second tab is opened, THEN the best run is there: dawn has kept it, not the end of a tab
     await start(page, 'Play');
+    await page.evaluate(() => { g.flames = 2; }); // a chain of 20 brings it back, the next one takes 30
     await keep(page, 1).then(() => rest(page));
     const second = await page.context().newPage();
     await second.goto(page.url());
     await expect(second.locator('#best'), 'best runs').toHaveText('Your best: voyage 7,105');
+    await expect.poll(() => values(app, 'voyage').map(({ best, night }) => [best, night]), 'stored after the first dawn: points, night').toEqual([[7105, 1]]);
+
+    // WHEN the first tab gives the voyage up or leaves one with a single thing wrong in it, THEN the second offers a new one, and a whole one again to go on
+    const kept = await page.evaluate(() => localStorage.getItem('lantern-voyage')), offer = second.locator('#play b');
+    const wrong = ['', '{broken', { v: 2 }, { flames: 0 }, { own: {} }, { lens: 'x' }, { boat: {} }, { gems: [{}] }, { shop: null }, { towers: [{}] }, { walls: [{}] }];
+    for (const part of wrong) for (const [text, word] of [[typeof part === 'string' ? part : JSON.stringify({ ...JSON.parse(kept), ...part }), 'Play'], [kept, 'Continue voyage']]) {
+        await page.evaluate((it) => localStorage.setItem('lantern-voyage', it), text);
+        await expect(offer, `offer in the menu, wrong before or now: ${JSON.stringify(part)}`).toHaveText(word);
+    }
 
     // WHEN the voyage goes on there and a card gets a double press, THEN it is bought once, the day goes on, and the first tab lets go
+    // The flare, the chain that brings the next flame and the longest chain are those of the voyage never left.
     await start(second, 'Continue voyage').then(() => rest(second)).then(() => pass(second, 1)); // in its first moments no press ends a day
+    for (const tab of [page, second]) expect(await tab.evaluate(() => [g.charge, g.goal, g.longest]), 'flare, goal and longest chain').toEqual([1, 30, 62]);
     for (const _ of ['once', 'twice']) await button(second, 'Lantern tower').press('Enter').then(() => second.clock.runFor(100));
     await tonight(second).toBeVisible();
     await tonight(second).toHaveText('Lantern tower bought, 31 coins left');
@@ -217,7 +389,7 @@ test('a voyage: one night, the shop by day, and it goes on after the player has 
     await pass(page, 5);
     await expect(tower, 'the shop at night').toBeHidden();
     const touch = await thumbs(page), wide = button(page, 'Wide lamp'), light = [150, 300], { x, y } = await wide.boundingBox();
-    await touch('touchStart', light).then(() => touch('touchStart', light, [x + 20, y + 20]));
+    await touch('touchStart', light).then(() => touch('touchStart', light, [x + 20, y + 20, 1]));
     await pass(page, 0.1);
     await expect(wide, 'the lamp under the second thumb').toHaveAttribute('aria-pressed', 'true');
     await touch('touchEnd');
@@ -232,36 +404,59 @@ test('a voyage: one night, the shop by day, and it goes on after the player has 
         await page.clock.runFor(100);
         expect((await contrasts(page)).filter((ratio) => ratio < 3), `flames or bar under 3:1 after ${scene}`).toEqual([]);
     }
+    expect(await page.evaluate(() => { g.boss.life = g.boss.full / 4; hud(); return $('dawn').value; }), 'bar of a boss with a quarter of its life left').toBe(0.25);
 
-    // WHEN the tab is left, THEN the game waits and says so, and starting that day again brings no flame back
+    // WHEN Flare is fired and the tab is left, THEN the game waits and says so, and starting that day again brings neither flame nor Flare back
+    await button(page, 'Flare').tap().then(() => pass(page, 0.1));
     await page.evaluate(() => { Object.defineProperty(document, 'hidden', { value: true }); document.dispatchEvent(new Event('visibilitychange')); });
-    await expect(page.locator('#waits'), 'price of leaving').toHaveText('Leave when you like: the voyage goes on from its last dawn. Lost flames stay lost.');
+    await expect(page.getByText('Leave when you like: the voyage goes on from its last dawn. Lost flames stay lost.'), 'price of leaving').toBeVisible();
     await page.reload().then(() => start(page, 'Continue voyage'));
     await expect(flames, 'flames').toHaveAccessibleName('Flames: 2 of 3');
+    await expect(page.locator('#flare'), 'how full the fired Flare is').toHaveCSS('--full', '0');
 
-    // WHEN the light goes out, THEN the run is saved on the leaderboard of voyages, and the next voyage is a new one
-    await pass(page, 1).then(() => button(page, 'Start the night').tap());
+    // WHEN the night is started by the second thumb and the light goes out, THEN the run is saved on the leaderboard of voyages, and the next voyage is a new one
+    await pass(page, 1).then(() => rest(page)).then(() => beside(button(page, 'Start the night'), stage(page))).then(() => pass(page, 0));
+    await expect(page.locator('#sail'), 'the shop after the tap of the second thumb').toBeHidden();
     await lose(page, '7,980');
     expect(values(app, 'voyage').map(({ best, night, by }) => [best, night, by]), 'stored voyages, on a phone though nobody touched the light since Continue').toEqual([[7980, 2, 1]]);
-    await button(page, 'Menu').tap();
+    await button(page, 'Leaderboard').tap().then(() => board(page, [/^1\s\w+ \w+\sNight 2\s7,980$/], 1));
+    await expect(page.locator('#top1'), 'the leaderboard of the game just played').toBeVisible();
+    await button(page, 'Quick game').tap().then(() => board(page, ['No runs yet']));
+    await expect(page.locator('#top0'), 'the leaderboard of the other tab').toBeVisible().then(() => button(page, 'Back').tap());
+    await beside(button(page, 'Menu'), stage(page));
     await expect(button(page, 'Play'), 'the next voyage').toHaveText('PlayA voyage: collect coins, build up your light');
 
-    // WHEN the storage of the browser is full and the server takes no run either, THEN the page promises the next try only for as long as it stays open
+    // WHEN the storage of the browser is full, THEN the next voyage is played all the same, the pause says what leaving costs now, and it goes on from the menu
     await page.evaluate(() => { for (let n = 2 ** 23; n >= 1; n /= 2) try { localStorage.setItem(n, 'x'.repeat(n)); } catch { /* full for this length */ } });
+    await start(page, 'Play').then(() => keep(page, 1)).then(() => button(page, 'Pause').tap()).then(() => rest(page));
+    await expect(page.getByText('This browser could not save the voyage: keep this page open to go on from its last dawn. Lost flames stay lost.'), 'price of leaving without room').toBeVisible();
+    await button(page, 'Menu').tap();
+    await expect(button(page, 'Continue voyage'), 'the voyage that found no room').toContainText('Day 1, 61 coins');
+
+    // WHEN the server takes no run either, THEN the page promises the next try only for as long as it stays open: a reload has neither
     app.expectError(/status of 429/);
     await refuse(page).then(() => start(page, 'Quick game')).then(() => lose(page, '140', `${REFUSED.slice(0, -1)} while this page stays open.`));
+    await page.reload().then(() => ready(page, '1 best run'));
+    await expect(page.locator('#best, #play b'), 'best runs and offer after a reload').toHaveText(['Your best: voyage 7,980', 'Play']);
 });
 
 test('guests and signed-in players share a leaderboard, the author removes a run', async ({ app }) => {
+    test.slow(); // A dozen games in one browser.
     // GIVEN Ada plays as a guest and the save of her run is refused, THEN the page says why, and the end of the next run saves the better one
     const phone = { width: 375, theme: 'light' };
     const ada = await open(app, { ...phone, visitor: 'ada', luck: 0.1 });
-    await ready(ada, 'Be the first keeper');
+    await ready(ada, 'Be the first player');
     app.expectError(/status of 429/);
     await refuse(ada);
+    const older = await app.tab(ada);
+    await refuse(older).then(() => ready(older, 'Be the first player'));
     await start(ada, 'Quick game');
     await lose(ada, '240', REFUSED);
     await app.shot('375-light-error');
+    // WHEN she signs in and turns to a tab older than her run, THEN the run of the guest has come along
+    await comeBack(older, { name: 'ada', signedIn: true });
+    await expect(older.locator('#best'), 'best runs of Ada, signed in').toHaveText('Your best: quick game 240');
+    await status(older, REFUSED).then(() => older.close()); // a tab closed earlier would still send its save
     await ada.unroute('**/board/me').then(() => start(ada, 'Play again')).then(() => lose(ada, '240'));
     await expect(ada.locator('#sum'), 'this run first, then the best').toHaveText(/^Night 1, longest chain \d+\.\sYour best: 240\.$/);
 
@@ -270,8 +465,7 @@ test('guests and signed-in players share a leaderboard, the author removes a run
     const sign = (signedIn) => become(ben, { name: 'ben', signedIn }).then(() => ben.reload()).then(() => ready(ben, '1 best run'));
     await sign(true).then(() => noName(ben));
     await expect(ben.getByText('Only you', { exact: true }), 'author view').toBeHidden();
-    await refuse(ben);
-    await second.goto(ben.url());
+    await refuse(ben).then(() => second.goto(ben.url()));
     await start(ben, 'Quick game').then(() => pass(ben, 12)).then(() => button(ben, 'Pause').tap());
     await status(ben, REFUSED);
     // WHEN he leaves full screen, scrolls down and goes on, THEN the stage is back from its top
@@ -296,14 +490,19 @@ test('guests and signed-in players share a leaderboard, the author removes a run
         const [name, field, save] = await Promise.all(['#name', '#mine', '#save'].map((id) => ben.locator(id).boundingBox()));
         expect([name.y + name.height > field.y - 6, field.x + field.width + 6 > save.x], `name and Save under the ring at ${width} px`).toEqual([false, false]);
     }
-    await ben.keyboard.type('!').then(() => button(ben, 'Save').click());
-    await status(ben, '2 to 16 letters or digits, please.');
-    await button(ben, 'Leaderboard').click();
-    await status(ben, '');
+    await ben.keyboard.type('!').then(() => button(ben, 'Save').click()).then(() => status(ben, '2 to 16 letters or digits, please.'));
+    await button(ben, 'Leaderboard').click().then(() => status(ben, ''));
     await button(ben, 'Use my own name').click();
-    await ben.getByLabel('Your name on the leaderboard').fill('Ben of the Rock').then(() => ben.keyboard.press('Enter'));
+    await ben.getByLabel('Your name on the leaderboard').fill('Ben of the Rock!').then(() => ben.keyboard.press('Enter'));
     await status(ben, 'Name saved.');
     await board(ben, ['1 Ben of the Rock Night 1 370', '2 Clever Lobster Night 1 240']);
+
+    // WHEN he signs out in another tab and a guest comes back to this one, THEN name and points of Ben are gone from it, until he signs in again
+    for (const [visitor, lines] of [[{ name: 'eve', signedIn: false }, ['', 'Quick Seahorse']], [{ name: 'ben', signedIn: true }, ['Your best: quick game 370', 'Ben of the Rock']]]) {
+        await comeBack(ben, visitor);
+        await expect(ben.locator('#best, #name'), `best runs and name of ${visitor.name}`).toHaveText(lines);
+        await ben.clock.fastForward(31_000); // the page asks who it is once in 30 seconds
+    }
 
     // WHEN the author opens the page, THEN both runs are listed, the newest first
     const author = await app.owner({ ...phone, now: Date.now() }), rows = author.locator('#owner-list li');
@@ -327,13 +526,15 @@ test('guests and signed-in players share a leaderboard, the author removes a run
     await author.context().setOffline(true);
     await removeLast();
     await expect(rows.last(), 'reason in the row').toHaveText(/Night 1RemoveCouldn't reach BrewPage. Check your connection and try again.$/);
-    await author.context().setOffline(false);
-    await removeLast();
+    await author.context().setOffline(false).then(removeLast);
     await expect(rows, 'runs left').toHaveText([/^Ben of the Rock/]);
     await expect(author.locator('#owner-status'), 'answer to Remove').toHaveText('Removed.');
     await expect(button(rows.last(), 'Remove'), 'the next Remove').toBeFocused();
     await expect(author.locator('#players'), 'best runs left').toHaveText('1 best run');
     expect(['board', 'board-named'].map((list) => values(app, list).length), 'stored runs of guests, of players').toEqual([0, 1]);
+    await author.clock.fastForward(500).then(removeLast);
+    await expect(rows, 'runs left after the one of a signed-in player').toHaveCount(0);
+    expect(values(app, 'board-named'), 'stored runs of players').toEqual([]);
 
     // WHEN Ben takes another name, THEN the author's list follows
     await button(ben, 'New name').click();
@@ -343,8 +544,8 @@ test('guests and signed-in players share a leaderboard, the author removes a run
 
     // WHEN there are more runs than one page of them, THEN Show more brings the rest
     const { origin } = new URL(author.url());
-    for (let i = 1; i <= 55; i += 1) {
-        const headers = { cookie: `bp-dev-v=v:guest${i}`, origin, 'x-bp-state': '1', 'content-type': 'application/json' }, body = JSON.stringify({ best: 100 * i, night: 1, tag: 0, by: 1 });
+    for (let i = 1; i <= 55; i += 1) { // the first with points no game gives, all with a name only a signed-in player can have
+        const headers = { cookie: `bp-dev-v=v:guest${i}`, origin, 'x-bp-state': '1', 'content-type': 'application/json' }, body = JSON.stringify({ best: i > 1 ? 100 * i : 9_999.5, night: 1, tag: 0, by: 1, name: 'Ben of the Rock' });
         await fetch(`${origin}/_bp/state/v1/board/me`, { method: 'PUT', headers, body });
     }
     await author.reload();
@@ -357,25 +558,50 @@ test('guests and signed-in players share a leaderboard, the author removes a run
     // WHEN Ben, now below the first ten, opens the name field on a low phone and is refused a name, THEN field and answer stand clear of Back
     await ben.setViewportSize({ width: 375, height: 553 });
     await button(ben, 'Back').click().then(() => button(ben, 'Leaderboard').click());
-    await expect(ben.locator('#top0 li'), 'the first ten and his own run').toHaveCount(11);
-    const underBack = async (id) => {
-        const [box, back] = await Promise.all([id, '#back'].map((one) => ben.locator(one).boundingBox()));
-        return box.y + box.height > back.y - 8;
-    };
+    await board(ben, [...Array.from({ length: 10 }, (_, i) => `${i + 1} Amber Otter Night 1 ${(5_500 - 100 * i).toLocaleString('en')}`), '53 Quick Seahorse Night 1 370']);
+    const underBack = (id) => Promise.all([id, '#back'].map((one) => ben.locator(one).boundingBox())).then(([box, back]) => box.y + box.height > back.y - 8);
     await button(ben, 'Use my own name').click();
     expect(await underBack('#typed'), 'the name field under Back or its shade').toBe(false);
-    await ben.keyboard.type('!').then(() => button(ben, 'Save').click());
-    await status(ben, '2 to 16 letters or digits, please.');
+    await ben.keyboard.type('!').then(() => button(ben, 'Save').click()).then(() => status(ben, '2 to 16 letters or digits, please.'));
     expect(await underBack('#status'), 'the answer under Back or its shade').toBe(false);
 
     // WHEN the save of a better run is done only after he has opened the leaderboard, THEN he still sees it from its top
-    const release = await app.hold(ben, '**/board/me', { method: 'PUT' });
-    await button(ben, 'Back').click().then(() => start(ben, 'Play again')).then(() => ben.evaluate(() => { g.score = 1_000; }));
-    await lose(ben, '1,310', '').then(() => button(ben, 'Leaderboard').click());
+    const play = (game, score) => start(ben, game).then(() => ben.evaluate((it) => { g.score = it; }, score)), quick = '**/board/me';
+    const release = await app.hold(ben, quick, { method: 'PUT' });
+    await button(ben, 'Back').click().then(() => play('Play again', 1_000)).then(() => lose(ben, '1,310', '')).then(() => button(ben, 'Leaderboard').click());
     await expect(ben.locator('#top0 li'), 'the first ten and his own run').toHaveCount(11);
     release();
     await status(ben, 'Best run saved.');
     await expect(ben.getByRole('heading', { name: 'Leaderboard' }), 'top of the leaderboard after the save').toBeInViewport({ ratio: 1 });
+
+    // WHEN he plays on while his other device saves a better run, THEN that one stays on the leaderboard, and nothing calls this run the best or saved
+    const device = (mode, best) => second.evaluate(([i, value]) => cols[i][0].set('me', value), [mode, { best, night: 3, tag: 0, by: 2 }]);
+    const says = (...lines) => ben.evaluate(() => queue).then(() => expect(ben.locator('#sum, #status'), 'line below the points, notice').toHaveText(lines));
+    await device(0, 2_050).then(() => button(ben, 'Back').click()).then(() => play('Play again', 1_500)).then(() => lose(ben, '1,810', ''));
+    await says(/^Night 1, longest chain \d+\.\sYour best: 2,050\.$/, '').then(() => button(ben, 'Leaderboard').click());
+    await expect(ben.locator('#top0 [aria-current=true]'), 'his own run').toHaveText('36 Amber Otter Night 3 2,050', { useInnerText: true }).then(() => button(ben, 'Back').click());
+
+    // WHEN his run grows while the first reading or writing of its save hangs, THEN it stays the best and is called saved only once all of it is
+    for (const [method, score, points] of [['GET', 3_000, '3,310'], ['PUT', 4_000, '4,310']]) {
+        const last = await app.hold(ben, quick, { method: 'PUT' }), first = await app.hold(ben, quick, { method, times: 1, answer: true });
+        await play('Play again', score).then(() => button(ben, 'Pause').tap()).then(() => start(ben, 'Continue')).then(() => lose(ben, points, ''));
+        await Promise.all([ben.waitForRequest((request) => request.method() === 'PUT'), first()]);
+        await status(ben, '').then(last).then(() => says(/^New best! /, 'Best run saved.'));
+    }
+
+    // WHEN a voyage that was not saved is beaten on the other device, THEN the best quick game after it is praised all the same
+    const no = { status: 429, method: 'PUT', json: { message: 'Too many requests.' } };
+    await app.refuse(ben, '**/voyage/me', no).then(() => button(ben, 'Menu').tap()).then(() => play('Play', 1_000)).then(() => lose(ben, '1,320', REFUSED));
+    await device(1, 9_000).then(() => button(ben, 'Menu').tap()).then(() => play('Quick game', 5_000)).then(() => lose(ben, '5,310')).then(() => says(/^New best! /, 'Best run saved.'));
+
+    // WHEN a new name was not saved either and the other device has the best quick game too, THEN the next one is neither the best nor saved
+    await app.refuse(ben, quick, no).then(() => button(ben, 'New name').click());
+    await status(ben, 'Your name was not saved. Too many requests. The next game tries again.');
+    await device(0, 9_000).then(() => play('Play again', 6_000)).then(() => lose(ben, '6,310', '')).then(() => says(/\sYour best: 9,000\.$/, ''));
+
+    // WHEN he signs out in another tab and comes back as a guest whose best run is lower than this one, THEN this one is still not praised
+    await comeBack(ben, { name: 'guest2', signedIn: false }).then(() => expect(best, 'best runs of the guest').toHaveText('Your best: quick game 200'));
+    await says(/\sYour best: 9,000\.$/, '');
 });
 
 // The local server has no sign-in of its own: the tab BrewPage opens is answered here, and what ends in it is a visitor who is signed in.
@@ -389,7 +615,7 @@ const signInTab = async (page) => {
 test('a guest signs in: every tab asks for a name once, and a name typed before the first run waits for it', async ({ app }) => {
     // GIVEN a guest on a phone, WHEN she signs in from the leaderboard, THEN the tab that ends the sign-in as the game asks for her name, and so does the one she left
     const first = await open(app, { width: 375, visitor: 'fay' });
-    await ready(first, 'Be the first keeper');
+    await ready(first, 'Be the first player');
     await answerSignIn(first).then(() => button(first, 'Leaderboard').click());
     const second = await signInTab(first);
     await become(second, { name: 'fay', signedIn: true }).then(() => second.goto(first.url()));
@@ -400,7 +626,7 @@ test('a guest signs in: every tab asks for a name once, and a name typed before 
     // WHEN she types a name and has no run yet, THEN the page says when it counts, and a reload keeps it and asks no more
     await field(second).fill('Early Bird').then(() => second.keyboard.press('Enter'));
     await status(second, 'Your name goes on the leaderboard with your first run.');
-    await second.reload().then(() => ready(second, 'Be the first keeper'));
+    await second.reload().then(() => ready(second, 'Be the first player'));
     await expect(second.locator('#name'), 'her name after a reload').toHaveText('Early Bird');
     await expect(field(second), 'name field after an answer').toBeHidden();
 
@@ -427,7 +653,7 @@ test('the question for a name keeps out of a game and of a page in a frame, a bl
         const response = await route.fetch();
         await route.fulfill({ response, json: { ...await response.json(), accountOffer: false } });
     });
-    await page.reload().then(() => ready(page, 'Be the first keeper')).then(() => button(page, 'Leaderboard').click());
+    await page.reload().then(() => ready(page, 'Be the first player')).then(() => button(page, 'Leaderboard').click());
     await answerSignIn(page);
     await page.evaluate(() => { window.unblock = ((real) => () => { window.open = real; })(window.open); window.open = () => null; });
     await button(page, 'Sign in to use my own name').click();
@@ -473,7 +699,7 @@ for (const [guest, first, rows] of [
     test(`a guest with ${guest} signs in as somebody who has a name: one row under that name, in the leaderboard that stays open`, async ({ app }) => {
         // GIVEN Ann has a name and a run from another device, and a guest plays here, whose run BrewPage hands over to her at the sign-in
         const best = Math.max(first, 500) + 140, ann = await open(app, { width: 375, visitor: 'ann' });
-        await ready(ann, 'Be the first keeper').then(() => score(ann, 'Quick game', first)).then(() => lose(ann, (first + 140).toLocaleString('en')));
+        await ready(ann, 'Be the first player').then(() => score(ann, 'Quick game', first)).then(() => lose(ann, (first + 140).toLocaleString('en')));
         const named = { best: first ? 140 : 640, name: 'Ann Stone' };
         await give(ann, 'ann', named);
         expect(runs(app), 'runs before the sign-in').toEqual([[[first + 140, undefined]], [[named.best, 'Ann Stone']]]);
@@ -537,7 +763,7 @@ for (const [kind, view, leave] of [
         // GIVEN a page with that line and the second night of a voyage
         const page = await open(app, { width: 375, visitor: 'lea' }), line = page.getByLabel('BrewPage', { exact: true }), shown = (what) => expect.poll(() => numbers(page, line), what);
         await page.addScriptTag({ url: 'https://brewpage.app/js/state-account.js' }).then(() => showLine(page, view));
-        await ready(page, 'Be the first keeper').then(() => start(page, 'Play')).then(() => keep(page, 1)).then(() => rest(page));
+        await ready(page, 'Be the first player').then(() => start(page, 'Play')).then(() => keep(page, 1)).then(() => rest(page));
         await button(page, 'Start the night').click().then(() => pass(page, 5));
         await expect(page.locator('#night'), 'night').toHaveText('Night 2');
         await shown('the running game').toEqual({ lines: 0, gap: 12, under: [] });
@@ -564,7 +790,7 @@ for (const [next, answer, saved, rows] of [
         // GIVEN Kim is signed in to BrewPage but not yet on this page
         const page = await open(app, { width: 375, visitor: 'kim' }), it = await ownSignIn(app, page);
         app.expectError(/status of 403/);
-        await ready(page, 'Be the first keeper').then(() => become(page, { name: 'kim', signedIn: true })).then(() => page.reload()).then(() => ready(page, 'Be the first keeper'));
+        await ready(page, 'Be the first player').then(() => become(page, { name: 'kim', signedIn: true })).then(() => page.reload()).then(() => ready(page, 'Be the first player'));
         await expect(field(page), 'question for a name after a sign-in').toBeFocused();
         await field(page).fill('Kim').then(() => page.keyboard.press('Enter'));
         await status(page, 'Your name goes on the leaderboard with your first run.');
@@ -598,7 +824,7 @@ test('a copy with a sign-in of its own: who has a name there already is not aske
     const page = await open(app, { width: 375, visitor: 'alice' }), it = await ownSignIn(app, page);
     app.expectError(/status of 403/);
     it.user = person('alice');
-    await ready(page, 'Be the first keeper').then(() => become(page, { name: 'alice', signedIn: true })).then(() => page.reload()).then(() => ready(page, 'Be the first keeper'));
+    await ready(page, 'Be the first player').then(() => become(page, { name: 'alice', signedIn: true })).then(() => page.reload()).then(() => ready(page, 'Be the first player'));
     await field(page).fill('Alice').then(() => field(page).dispatchEvent('keydown', { key: 'Enter', isComposing: true }));
     await expect(field(page), 'name field after the Enter that ends a word of an input method').toBeVisible();
     await page.keyboard.press('Enter');
@@ -691,7 +917,7 @@ for (const [where, own] of [['in another tab, where Alice has signed out', false
         // GIVEN Alice has a run under her own name, and her tab stays open
         const page = await open(app, { width: 375, visitor: 'alice' }), it = own ? await ownSignIn(app, page) : {};
         it.user = person('alice');
-        await ready(page, 'Be the first keeper').then(() => become(page, { name: 'alice', signedIn: true })).then(() => page.reload()).then(() => ready(page, 'Be the first keeper'));
+        await ready(page, 'Be the first player').then(() => become(page, { name: 'alice', signedIn: true })).then(() => page.reload()).then(() => ready(page, 'Be the first player'));
         await field(page).fill('Alice').then(() => page.keyboard.press('Enter'));
         await button(page, 'Back').click().then(() => start(page, 'Quick game')).then(() => lose(page, '140'));
 
@@ -718,7 +944,7 @@ for (const [place, enter, leave] of [
     test(`the question for a name waits while ${place}`, async ({ app }) => {
         // GIVEN a guest, WHEN she signs in meanwhile, THEN nothing opens
         const page = await open(app, { width: 375, visitor: 'eve' });
-        await ready(page, 'Be the first keeper').then(() => enter(page));
+        await ready(page, 'Be the first player').then(() => enter(page));
         const view = await stage(page).getAttribute('data-view');
         await comeBack(page, { name: 'eve', signedIn: true });
         await expect.poll(() => page.evaluate(() => hasRead && s.identity), 'the page knows who plays').toBe('account');
@@ -732,6 +958,7 @@ for (const [place, enter, leave] of [
 }
 
 test('a game that cannot be loaded says so, and so does a page that cannot save', async ({ app }) => {
+    test.slow(); // The page is loaded about ten times.
     // GIVEN the 3D engine does not arrive: its server is silent for 20 seconds, the next time there is no connection
     const page = await open(app, { width: 375 }), engine = '**/vendor/three/**', best = page.locator('#best');
     app.expectError(/No answer/);
@@ -742,7 +969,7 @@ test('a game that cannot be loaded says so, and so does a page that cannot save'
         await button(page, 'Quick game').click().then(() => page.clock.fastForward(seconds * 1_000));
         await expect(page.getByRole('alert'), `reason after ${seconds} seconds`).toHaveText('The game cannot run right now. It needs a browser with WebGL 2 and a connection.');
         await rest(page).then(() => button(page, 'Try again').click());
-        await ready(page, 'Be the first keeper');
+        await ready(page, 'Be the first player');
     }
     await page.unroute(engine);
 
@@ -750,10 +977,21 @@ test('a game that cannot be loaded says so, and so does a page that cannot save'
     await app.withoutPageData(page);
     await ready(page, NEVER);
     await expect(page.locator('#privacy'), 'line about saving').toBeHidden();
-    await start(page, 'Quick game').then(() => lose(page, '140', NEVER));
+    // WHEN the visitor turns to something else while the game loads, THEN it waits for him, and only while it runs BrewPage keeps its offers back
+    const arrive = await app.hold(page, engine), playing = expect(page.locator('html'), 'the page says that it is being played');
+    await button(page, 'Quick game').click().then(() => page.evaluate(() => dispatchEvent(new Event('blur')))).then(arrive);
+    await expect(button(page, 'Continue'), 'the game waits').toBeVisible({ timeout: 15_000 });
+    await playing.not.toHaveAttribute('data-bp-playing');
+    await rest(page).then(() => start(page, 'Continue'));
+    await playing.toHaveAttribute('data-bp-playing');
+    await lose(page, '140', NEVER);
     await page.reload();
     await ready(page, NEVER);
     await expect(best, 'best run of a copy after a reload').toHaveText('Your best: quick game 140');
+    // WHEN the browser keeps nothing either, THEN the page does not say it does
+    const closed = await open(app, { visitor: 'eli' });
+    await app.withoutStorage(closed);
+    await ready(closed, 'This copy does not collect best runs.');
 
     // WHEN saving fails for a moment, THEN the page asks once more: a second failure is told, else the run that waited is saved
     await page.clock.resume();
@@ -789,17 +1027,40 @@ test('a game that cannot be loaded says so, and so does a page that cannot save'
     expect(values(app, 'voyage'), 'stored voyages').toEqual([]);
 });
 
-// By day a finger or the mouse picks a place: each is told its own way. `leave`: with Pause, or with Tab to the links below the game. `fire`: Flare.
+// What Help promises for mouse and keys, from a day on: `card` is the second one of the shop.
+const byMouseAndKeys = async (page, game, card) => {
+    const { x, y, width, height } = await stage(game).boundingBox(), key = (name) => () => page.keyboard.press(name);
+    await rest(game).then(key('2')).then(() => pass(game, 1));
+    await expect(game.locator('.sold b'), 'bought with key 2').toHaveText([card]);
+    await key('Space')().then(() => pass(game, 1));
+    await expect(game.locator('#sail'), 'the shop after Space').toBeHidden();
+    await stage(game).evaluate(() => { g.night = 2; }); // a night with three lamps
+    for (const [part, side] of [[0.3, -1], [0.7, 1]]) {
+        await page.mouse.move(x + width * part, y + height * 0.4).then(() => pass(game, 1));
+        expect(await stage(game).evaluate(() => Math.sign(g.beam)), `side of the light, the mouse at ${part} of the width`).toBe(side);
+    }
+    const lamp = () => pass(game, 0).then(() => game.locator('.pad[aria-pressed=true]').getAttribute('aria-label'));
+    for (const [how, act, name] of [['key 3', key('3'), 'Needle lamp'], ['key 2', key('2'), 'Wide lamp'], ['key 1', key('1'), 'Warm lamp'], ['the wheel', () => page.mouse.wheel(0, 100), 'Wide lamp']]) {
+        await act().then(() => expect.poll(lamp, `lamp after ${how}`).toBe(name));
+    }
+    for (const [how, act] of [['P', key('p')], ['Escape', key('Escape')], ['a click beside the frame', () => page.mouse.click(4, 4)]]) {
+        await act().then(() => expect(button(game, 'Continue'), `the game waits after ${how}`).toBeVisible());
+        await start(game, 'Continue');
+    }
+};
+
+// By day a finger or the mouse picks a place: each is told its own way. `leave`: with Pause, or with Tab to the links below the game. `fire`: Flare. `take`: a gift, on a phone by the second thumb. `night`: by mouse and keys, thumbs have theirs in the test of the voyage.
 const byDay = [
     { device: 'on a phone', width: 375, last: 'Full screen', line: 'Tap the sea to pick where to build', press: (page, x, y) => page.touchscreen.tap(x, y), leave: (_, game) => button(game, 'Pause').tap(),
-        fire: (_, game) => button(game, 'Flare').tap() },
-    { device: 'on a computer', width: 1280, last: 'Start a new voyage', line: 'Click the sea to pick where to build', press: (page, x, y) => page.mouse.click(x, y), fire: (page) => page.keyboard.press('Space'),
+        fire: (_, game) => button(game, 'Flare').tap(),
+        take: beside, night: async () => {} },
+    { device: 'on a computer', width: 1280, last: 'Start a new voyage', line: 'Click the sea to pick where to build', press: (page, x, y) => page.mouse.click(x, y), fire: (page) => page.keyboard.press('Space'), take: (card) => card.click(), night: byMouseAndKeys,
         leave: async (page) => { for (const key of ['Tab', 'Tab', 'Tab']) await page.keyboard.press(key); } },
 ];
-for (const { device, width: wide, last, line, press, leave, fire } of byDay) {
+for (const { device, width: wide, last, line, press, leave, fire, take, night } of byDay) {
     test(`${device}, in a frame: the first day of a voyage, then a quick game up to the gift of the first sea boss`, async ({ app }) => {
         const page = await open(app, { width: wide, framed: true }), game = page.frameLocator('iframe'), gifts = game.locator('.card');
-        await ready(game, 'Be the first keeper');
+        await ready(game, 'Be the first player');
         if (wide === 375) await app.shot('375-light-framed');
         expect((await button(game, 'Play').boundingBox()).height, 'both start buttons are of one height').toBe((await button(game, 'Quick game').boundingBox()).height);
 
@@ -813,11 +1074,12 @@ for (const { device, width: wide, last, line, press, leave, fire } of byDay) {
             return g.shop.map(({ key }) => wordOf(key));
         });
         await stage(game).evaluate(() => Object.defineProperty(document, 'fullscreenEnabled', { value: false })).then(() => start(game, 'Play')).then(() => keep(game, 1)).then(() => rest(game));
-        const [name] = await deal(), lamps = [], lying = { width: 844, height: 390, frame: 307 };
+        const [name, next] = await deal(), lamps = [], lying = { width: 844, height: 390, frame: 307 };
         const turn = ({ frame = 640, ...size }) => page.setViewportSize(size).then(() => page.locator('iframe').evaluate((el, height) => { el.style.height = `${height}px`; }, frame));
         for (const size of [lying, { width: 667, height: 375 }, { width: 430, height: 812 }, page.viewportSize()]) {
             await button(game, 'Pause').click().then(() => turn(size));
             await start(game, 'Continue');
+            expect(await stage(game).evaluate(() => g.span / V.span), `how far the light turns, as a share of the sea in sight on ${size.width} px`).toBe(1);
             const letters = await gifts.locator('small').evaluateAll((all) => all.map((el) => Math.min(el.offsetHeight, parseFloat(getComputedStyle(el).fontSize)) >= 11));
             expect(letters, `what the four cards do, at least 11 px high on ${size.width} px`).toEqual([true, true, true, true]);
             await expect(game.locator('#purse'), `coins above the cards on ${size.width} px`).toBeInViewport({ ratio: 1 });
@@ -837,6 +1099,7 @@ for (const { device, width: wide, last, line, press, leave, fire } of byDay) {
         const { x, y, width, height } = await stage(game).boundingBox();
         await press(page, x + width * 0.7, y + height * 0.4).then(() => pass(game, 0.1));
         expect(await stage(game).evaluate(() => Math.sign(g.aim)), 'side the light points to').toBe(1);
+        await night(page, game, next);
 
         // WHEN the player comes back later, THEN all of the start menu is in sight, on a phone on its side too
         await page.reload();
@@ -847,27 +1110,34 @@ for (const { device, width: wide, last, line, press, leave, fire } of byDay) {
         }
 
         // WHEN the player turns to something else, THEN the game waits; WHEN the first boss is beaten, THEN one of two gifts goes along
-        await start(game, 'Quick game').then(() => leave(page, game)).then(() => start(game, 'Continue'));
+        await start(game, 'Quick game').then(() => leave(page, game)).then(() => button(game, 'Menu').click());
+        await expect(button(game, 'End this game?'), 'a quick game does not go on later: Menu asks').toBeVisible().then(() => start(game, 'Continue'));
         expect(await keep(game, 4).finally(() => rest(game)), 'levels held').toBe(4);
         await expect(gifts.locator('b'), 'gifts').toHaveText(['Build higher', 'Hotter light']);
-        await gifts.first().click().then(() => pass(game, 8));
+        await expect(game.locator('#dawn'), 'bar of the next level before it begins').toHaveJSProperty('value', 0);
+        await take(gifts.first(), stage(game)).then(() => pass(game, 0));
+        await expect(gifts, 'gifts after one is taken').toHaveCount(0);
+        await pass(game, 8);
         await expect(game.locator('#night'), 'level after the boss').toHaveText('Day 5');
         await expect(game.locator('#flames'), 'flames').toHaveAccessibleName('Flames: 4 of 4');
 
-        // WHEN a flame is lost and the full Flare is fired, THEN it burns the fog on the whole sea, and a chain of 20, not of 19, brings the flame back
+        // WHEN a flame is lost and the full Flare is fired, THEN it burns the fog on the whole sea, and the chain of 20 brings the flame back
         await pass(game, 11);
-        for (const [wisps, lit] of [[19, 3], [20, 4]]) {
-            await stage(game).evaluate((_, count) => {
-                Object.assign(g, { fog: [], chain: 0, charge: 1, wait: 2 });
-                for (let i = 0; i < count; i += 1) addFog(g, 0, (i % 5 / 2 - 1) * g.span, 19 + i);
-                hud();
-            }, wisps);
-            await fire(page, game).then(() => pass(game, 1.4));
-            await expect(game.locator('#streak'), `fog burnt by Flare, ${wisps} on the sea`).toHaveText(`Chain ${wisps}`);
-            await expect(game.locator('#flames'), `flames after a chain of ${wisps}`).toHaveAccessibleName(`Flames: ${lit} of 4`);
-        }
+        await stage(game).evaluate(() => {
+            Object.assign(g, { fog: [], chain: 0, charge: 1, wait: 2 });
+            for (let i = 0; i < 20; i += 1) addFog(g, 0, (i % 5 / 2 - 1) * g.span, 19 + i);
+        }).then(() => pass(game, 0));
+        await expect(game.locator('#flames'), 'flames before').toHaveAccessibleName('Flames: 3 of 4');
+        await fire(page, game).then(() => pass(game, 1.4));
+        await expect(game.locator('#streak'), 'fog burnt by Flare').toHaveText('Chain 20');
+        await expect(game.locator('#flames'), 'flames after a chain of 20').toHaveAccessibleName('Flames: 4 of 4');
         await pass(game, 120).then(() => status(game, 'Best run saved.'));
         await expect(game.locator('#players'), 'a voyage and a quick game of one player').toHaveText('2 best runs');
         expect(values(app, 'board').map(({ night }) => night), 'stored runs').toEqual([5]);
+
+        // WHEN the voyage left behind is given up, THEN a new one begins
+        await rest(game).then(() => button(game, 'Menu').click()).then(() => button(game, 'Start a new voyage').click()).then(() => rest(game));
+        await start(game, 'Give up day 1?');
+        await expect(game.locator('#night, #coins'), 'night and coins of the new voyage').toHaveText(['Night 1', '0']);
     });
 }

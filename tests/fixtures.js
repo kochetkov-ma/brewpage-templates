@@ -15,6 +15,8 @@ export { expect };
 const COOKIE = 'bp-dev-v';
 // Second wall behind the routes, for sockets too: no name but localhost resolves.
 const LOCAL_ONLY = '--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE localhost, EXCLUDE 127.0.0.1';
+// A Mac draws WebGL with its graphics card: in software a busy one needs a second for a frame. No usable card: Chromium goes back to software.
+const ARGS = [LOCAL_ONLY, ...(process.platform === 'darwin' ? ['--use-angle=metal'] : [])];
 // A request to an outside host, stopped by the routes or, for a socket, by the second wall.
 const OUTSIDE = /^outside request|ERR_NAME_NOT_RESOLVED/;
 const PUBLIC = /^https:\/\/brewpage\.app\/(js\/state[\w-]*\.js|vendor\/three\/[\w./-]+\.js)$/;
@@ -147,7 +149,7 @@ export const covered = (page, selector) => page.locator('#status.show').evaluate
 }, selector);
 
 export const test = base.extend({
-    launchOptions: [{ args: [LOCAL_ONLY] }, { option: true, scope: 'worker' }],
+    launchOptions: [{ args: ARGS }, { option: true, scope: 'worker' }],
     // test.use({ demo: true }) serves the page with the settings of demo.json.
     demo: [false, { option: true }],
     app: async ({ browser, demo }, use, testInfo) => {
@@ -286,7 +288,7 @@ if (import.meta.main) {
     const site = await serve(slug);
     const profile = mkdtempSync(join(tmpdir(), 'brewpage-templates-'));
     const context = await chromium.launchPersistentContext(profile, {
-        args: [LOCAL_ONLY, '--remote-debugging-port=0'], handleSIGINT: false, handleSIGTERM: false, handleSIGHUP: false,
+        args: [...ARGS, '--remote-debugging-port=0'], handleSIGINT: false, handleSIGTERM: false, handleSIGHUP: false,
     });
     const stop = async () => {
         await leave(context);

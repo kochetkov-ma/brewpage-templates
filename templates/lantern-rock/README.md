@@ -12,7 +12,7 @@ Tags: 3d, leaderboard, shared
 
 ## What it does
 
-A 3D lighthouse game with two modes: swing the light and burst the fog before it reaches the rock.
+A 3D lighthouse game with two modes: swing the light and burst the creatures of the fog before they reach the rock.
 A quick game is one short run with a sea boss every fourth night. In a voyage you catch coins, buy a stronger light, towers and walls by day, and can come back later.
 Your best run of each game goes on a leaderboard, under two words the page picks or a name you type once signed in.
 The page's author also gets a list of all saved runs and can remove any of them.
@@ -68,6 +68,7 @@ State: `board` shared, 1 per visitor, index best; `voyage` shared, 1 per visitor
 |---|---|
 | `loop()`, `step(g, dt)` | 60 steps a second; `step` changes the game `g` without touching the page and returns news like `{ k: "burst" }`, `happen(e)` shows and sounds it |
 | `SIX`, `creature()`, `spawn()`, `swim()` | fog: the six kinds, the new one of each night, the next group, its way to the rock |
+| `lookOf()`, `formOf()`, `beast()` | how a creature looks: colors, form, painting; `fly()` paints wings, `adrift()` rafts |
 | `plan()`, `voyage()` | how hard, long and windy a level of each game is |
 | `LAMPS`, `inBeam()`, `shine()`, `flare()` | the three lamps and what their light does; `steer()` turns it by finger, mouse, keys |
 | `UPGRADES`, `cards()`, `buy()` | the shop; a card's words are in `#buy-<key>` |

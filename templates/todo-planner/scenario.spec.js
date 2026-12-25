@@ -222,3 +222,29 @@ test('a copy that cannot save keeps the list in this browser, until saving is ba
     await turnTo(page);
     await plan(page, ...kept);
 });
+
+test('a plan with the weekdays written out shows its good tasks, one that cannot be read says so and still takes own ones', async ({ app }) => {
+    // GIVEN a plan whose author wrote the days in words, repeated an id, left out a text and an id, and typed markup
+    const page = await app.open(PHONE);
+    const mistakes = '{"id":"a","text":"Swim","day":"wed"},{"id":"b","text":" ","day":"wed"},{"text":"Row","day":"wed"}';
+    const own = `[{"id":"a","text":"<b>Run</b>","day":"Wednesday"},${mistakes},{"id":"c","text":"Rest","day":" FRI "},{"id":"d","text":"Read","day":"someday"}]`;
+    await app.edited(page, 'plan', () => own);
+    await plan(page, 'Today: 0 of 2 done', ['<b>Run</b>', 'Read'], []);
+    await button(page, 'All').click();
+    await expect(page.locator('#list label'), 'tasks and their days').toHaveText(['<b>Run</b>Wed', 'RestFri', 'ReadAny']);
+    // WHEN the last bracket is missing, THEN the page says that it could not read the plan and keeps a task of the visitor's own
+    await app.edited(page, 'plan', () => own.slice(0, -1));
+    await expect(page.locator('#note'), 'note').toHaveText("This page's plan couldn't be read, so only your own tasks show.");
+    await add(page, 'Buy oat milk');
+    await plan(page, 'Today: 0 of 1 done', ['Buy oat milk'], []);
+    await stored(app, [{ v: 1, w: WEEK, t: [[1, 'Buy oat milk', 'wed', 0]], x: [] }]);
+});
+
+test('a browser that blocks its storage: the page says how long the list lasts and still takes tasks and ticks', async ({ app }) => {
+    const page = await app.open(PHONE);
+    await app.withoutStorage(page);
+    await expect(page.locator('#note, #saved'), 'lines about saving').toHaveText(['Your changes last until you close this page.', '']);
+    await add(page, 'Buy oat milk');
+    await tick(page, 'Laundry');
+    await plan(page, 'Today: 1 of 6 done', ['Pay the bills', 'Laundry', 'Buy oat milk', ...ANYTIME], ['Laundry']);
+});

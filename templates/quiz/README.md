@@ -12,7 +12,7 @@ Tags: learning, private
 
 ## What it does
 
-Five questions about the planets, three answers each. A little rocket flies along as you answer.
+Five questions about the planets, three answers each.
 Send your answers and you see your score, with the right answer under every question you missed.
 Come back in the same browser, change an answer and send again: the new result replaces the old one.
 Visitors see how many people took the quiz; only the page's author sees names and scores.

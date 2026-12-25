@@ -74,7 +74,7 @@ State: `moves` shared, 1 per visitor, tick: 0-31. Saving works only on a page pu
 | second script | notice, error line `oops()`, marks `bump()` and `hold()`; keep as is |
 
 Traps:
-- An entry is a person's latest move, not a history: Remove on the top row takes back all they moved since the row below. A single undo does not exist.
+- An entry is a person's latest move, not a history: Remove on the top row takes back all they moved since the row below.
 - A new task needs a new `data-t`. Saved orders drop unknown ids and get missing ones at the end.
 - At most 64 tasks (`clean()`), and an entry over 1,024 bytes is refused (`maxDocBytes`): keep the ids short.
 - Leave out `after` and two moves made at the same moment cost one of them.

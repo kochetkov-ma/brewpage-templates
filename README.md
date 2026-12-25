@@ -153,7 +153,8 @@ Saving works only on a page published on BrewPage. The tags say who sees what:
 Every template has a browser test. You need the Node version in [.node-version](.node-version).
 
 ```bash
-npm ci && npx playwright install chromium
+npm ci
+npx playwright install chromium
 npm test
 ```
 
@@ -172,16 +173,14 @@ Only one: `npm test -- poll`. To try it by hand, `node tests/fixtures.js poll` s
   </picture>
 </p>
 
-| Stage | What happens | Try it with |
-|---|---|---|
-| Idea | One sentence: what the page does for a visitor | "A game about a lighthouse, playable with one thumb" |
-| Spec | Agents write down how it works; a second reader checks it | [`/task-spec`](https://doc-claude.brewcode.app/brewtools/skills/task-board-setup/) "design it, ask nothing" |
-| Team | One agent per job; nobody checks their own work | [`/brewcode:teams-setup`](https://doc-claude.brewcode.app/brewcode/skills/teams-setup/) "set up a team for this repository" |
-| Build | The author writes one HTML file and its test | [Page data](https://brewpage.app/page-data) "build it, keep it one file" |
-| Play | A tester walks a [written scenario](templates/poll/scenario.md) in a real browser, phone and desktop size | "walk the scenario, write what you see" |
-| Score | A judge who did not build it scores the look; too low goes back to Build | "score it, do not fix it" |
-| Review | Another agent simplifies the code and looks for bugs; a fixed page is played and scored again | [`/superreview`](https://doc-claude.brewcode.app/brewcode/skills/superreview-setup/), or [`++r`](https://doc-claude.brewcode.app/mods/placeholders/) typed before your prompt |
-| Live | The page goes to BrewPage, the code is here | [BrewPage templates](https://brewpage.app/templates) |
+1. **Idea.** One sentence: what the page does for a visitor.<br>Try: "A game about a lighthouse, playable with one thumb"
+2. **Spec.** Agents write down how it works; a second reader checks it.<br>Try: [`/task-spec`](https://doc-claude.brewcode.app/brewtools/skills/task-board-setup/) "design it, ask nothing"
+3. **Team.** One agent per job; nobody checks their own work.<br>Try: [`/brewcode:teams-setup`](https://doc-claude.brewcode.app/brewcode/skills/teams-setup/) "set up a team for this repository"
+4. **Build.** The author writes one HTML file and its test; saving comes from [Page data](https://brewpage.app/page-data).<br>Try: "build it, keep it one file"
+5. **Play.** A tester walks a [written scenario](templates/poll/scenario.md) in a real browser, phone and desktop size.<br>Try: "walk the scenario, write what you see"
+6. **Score.** A judge who did not build it scores the look; too low goes back to Build.<br>Try: "score it, do not fix it"
+7. **Review.** Another agent simplifies the code and looks for bugs; a fixed page is played and scored again.<br>Try: [`/superreview`](https://doc-claude.brewcode.app/brewcode/skills/superreview-setup/), or [`++r`](https://doc-claude.brewcode.app/mods/placeholders/) typed before your prompt
+8. **Live.** The page goes to [BrewPage templates](https://brewpage.app/templates), the code is here.
 
 The commands come from [claude-brewcode](https://github.com/kochetkov-ma/claude-brewcode), our free plugins for Claude Code ([documentation](https://doc-claude.brewcode.app/)). No setup at hand? [Tell Yasna](#make-it-with-yasna) what you want.
 

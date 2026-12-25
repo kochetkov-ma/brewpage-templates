@@ -80,7 +80,6 @@ State: `answers` private, type: bakery/grocer/coffee/books/flowers/hardware. Sav
 Traps:
 - New question = a row in `FIELDS` and a `data-field="<key>"` box with a control of that `id` or `name`. The charts are written by hand in `paintCharts()`.
 - The options of `type` also stand in the settings block (`choices`); any other id is counted as `other`. So "Another kind" has the id `other`, a reserved word that never goes into `choices`. Rename the label, not the id.
-- "Something else" (`buys`, id `other`) stays in sight whatever is searched.
 - A `text` field needs an element `<key>-n` for its limit, with `count: true` also `<key>-left`.
 - The slider counts as an answer only once it was touched (`data-set`); its `<key>-x` button clears it.
 - Enter never sends or changes the step, so `#next` and `#send` are plain buttons: it picks a choice or the one match of a search, else it only closes a phone's keyboard.

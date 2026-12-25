@@ -13,7 +13,6 @@ Tags: comments, no-data
 ## What it does
 
 A short post about growing tomatoes on a balcony: title, author, a drawing with a caption, a quote.
-Everything is in one file, the drawing too. It reads well on a phone, on a wide screen and in the dark.
 Readers write nothing into the page. Comments are a BrewPage setting: when they are on, a round button in the corner opens them.
 On your own copy they start switched off.
 

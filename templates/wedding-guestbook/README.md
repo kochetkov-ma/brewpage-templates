@@ -13,7 +13,7 @@ Tags: event, wall, shared
 ## What it does
 
 A guest book for a wedding: guests type their name and a wish and press Sign the book.
-Each wish becomes a card, signed with the guest's name, and everybody can read it. A few fireworks say thank you.
+Each wish becomes a card, signed with the guest's name, and everybody can read it.
 The page shows the newest 20 wishes; Show more brings the older ones. A guest can leave up to five.
 The page's author also gets a list of all wishes and can remove any of them.
 

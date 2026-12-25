@@ -195,7 +195,7 @@ The commands come from [claude-brewcode](https://github.com/kochetkov-ma/claude-
 | [brewpage-browser-extension](https://github.com/kochetkov-ma/brewpage-browser-extension) | publish the open tab, a selection or an image |
 | [brewpage-cookbook](https://github.com/kochetkov-ma/brewpage-cookbook) | guides and recipes |
 
-Also for: [CircleCI](https://github.com/kochetkov-ma/brewpage-circleci-orb), [Buildkite](https://github.com/kochetkov-ma/brewpage-buildkite-plugin), [Azure Pipelines](https://github.com/kochetkov-ma/brewpage-azure-devops), [Codex](https://github.com/kochetkov-ma/brewpage-codex-plugin), [Neovim](https://github.com/kochetkov-ma/brewpage-nvim), [Emacs](https://github.com/kochetkov-ma/brewpage-emacs), [Obsidian](https://github.com/kochetkov-ma/brewpage-obsidian), [n8n](https://github.com/kochetkov-ma/n8n-nodes-brewpage), [LangChain](https://github.com/kochetkov-ma/langchain-brewpage), [LlamaIndex](https://github.com/kochetkov-ma/llama-index-tools-brewpage).
+Also for: [Homebrew](https://github.com/kochetkov-ma/homebrew-brew), [CircleCI](https://github.com/kochetkov-ma/brewpage-circleci-orb), [Buildkite](https://github.com/kochetkov-ma/brewpage-buildkite-plugin), [Azure Pipelines](https://github.com/kochetkov-ma/brewpage-azure-devops), [Codex](https://github.com/kochetkov-ma/brewpage-codex-plugin), [Neovim](https://github.com/kochetkov-ma/brewpage-nvim), [Emacs](https://github.com/kochetkov-ma/brewpage-emacs), [Obsidian](https://github.com/kochetkov-ma/brewpage-obsidian), [n8n](https://github.com/kochetkov-ma/n8n-nodes-brewpage), [LangChain](https://github.com/kochetkov-ma/langchain-brewpage), [LlamaIndex](https://github.com/kochetkov-ma/llama-index-tools-brewpage).
 
 ## Licence
 

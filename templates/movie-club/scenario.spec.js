@@ -119,7 +119,7 @@ test('two visitors rate one film, one takes everything back, the author removes 
     const junk = '{"name":["Ben"],"seen":{"__proto__":9,"<b>f1</b>":9,"f2":"9","f3":[9],"f8":99}}';
     await ben.evaluate(async (entry) => (await bp.state()).col('marks').set('me', JSON.parse(entry)), junk);
     await author.reload();
-    await expect(rows, 'everybody').toHaveText([row('Cy', '1 film'), /^Someonevisitor \w{6} · 0 films marked, 0 rated/]);
+    await expect(rows, 'everybody').toHaveText([/^Cyyou · 1 film marked, 1 rated · just nowRemove$/, /^Someonevisitor \w{6} · 0 films marked, 0 rated/]);
     await marked(author, [['Coco', '9.0 1 rating', 'Seen by Cy (you) 9/10']]);
     await app.removeRow(author, rows.first());
     await expect(author.locator('#owner-status'), 'answer to Remove').toHaveText('Removed.');

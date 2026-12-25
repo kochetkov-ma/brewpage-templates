@@ -311,6 +311,11 @@ function paint(st) {
 }
 // The own tries, and after the first one the line on how answers are checked.
 function paintTries() { $("tries").textContent = mem.t ? "Your tries: " + mem.t : ""; $("proof").hidden = !mem.t; }
+// An error in words; a wait of more than a minute is named in minutes, of more than 90 minutes in hours.
+const plain = (e) => {
+  const min = e?.status === 429 ? Math.ceil(e.retryAfter / 60) : 0;
+  return min > 1 ? "Too much at once. Try again in " + (min > 90 ? Math.ceil(min / 60) + " hours." : min + " minutes.") : e?.message || "Something went wrong. Please try again.";
+};
 // The line under the field; text only, never markup. kind: "" wrong, "close", "err", "calm".
 function say(text, kind = "") {
   const line = document.createElement("span"), hint = document.createElement("span");
@@ -338,7 +343,6 @@ function ask(b, sure = true) {
 <script>
 const OFF = "Answers can't be checked right now. Reload the page or try again later.";
 const NO_CODE = "Answers can't be checked on this page yet: it has no server code.";
-const plain = (e) => (e && e.message) || "Something went wrong. Please try again.";
 // Only a 404 means this copy has no server code; 503 (paused, busy) and 403 (cookies) say why in place.
 const noServerCode = (err) => !!err && err.status === 404;
 let solves = null, live = false, noCode = false;

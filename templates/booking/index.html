@@ -226,7 +226,11 @@ const $ = (id) => document.getElementById(id);
 const status = $("status"), form = $("book-form"), btn = $("book"), radios = [...document.querySelectorAll('input[name="slot"]')];
 const OFF = "Booking is not available right now. Reload the page or try again later.";
 const NO_CODE = "Times can't be booked on this page yet: its server code is missing or turned off.";
-const plain = (e) => (e && e.message) || "Something went wrong. Please try again.";
+// An error in words; a wait of more than a minute is named in minutes, of more than 90 minutes in hours.
+const plain = (e) => {
+  const min = e?.status === 429 ? Math.ceil(e.retryAfter / 60) : 0;
+  return min > 1 ? "Too much at once. Try again in " + (min > 90 ? Math.ceil(min / 60) + " hours." : min + " minutes.") : e?.message || "Something went wrong. Please try again.";
+};
 // Only a 404 means no server code here, or its owner turned it off; 503 (paused, busy) and 403 (cookies) say why in place.
 const noServerCode = (err) => !!err && err.status === 404;
 // `week`: the Monday the times are for, "2026-12-28". `unsure`: the key whose answer has not come or got lost on the way; it may be booked.

@@ -235,11 +235,15 @@ test('says why a time is not booked, when it may be booked, and when the author 
         expect(answer, `answer to ${slot} for ${by}`).toEqual({ ok: false, say });
     }
 
-    // WHEN the server code is paused, THEN the page says so
-    const message = 'Not available right now. Try again later.';
-    await app.refuse(page, SERVER_CODE, { json: { message } });
-    await button(page, 'Book').click();
-    await expect(error, 'server code is paused').toHaveText(message);
+    // WHEN the server code is paused or asked too often, THEN the page says so, and how long a longer wait is
+    const message = 'Not available right now. Try again later.', often = 'Too much at once. Try again in a moment.';
+    const within = (time) => `Too much at once. Try again in ${time}.`;
+    const waits = [['60', often], ['61', within('2 minutes')], ['5400', within('90 minutes')], ['5401', within('2 hours')]];
+    for (const [status, wait, reason, says] of [[503, '300', message, message], ...waits.map(([wait, says]) => [429, wait, often, says])]) {
+        await app.refuse(page, SERVER_CODE, { status, headers: { 'Retry-After': wait }, json: { message: reason } });
+        await button(page, 'Book').click();
+        await expect(error, `reply to ${status}, wait ${wait}`).toHaveText(says);
+    }
     expect(booked(app), 'stored times').toEqual([]);
 
     // WHEN a time is booked but the connection breaks for a while, and Book is pressed again, THEN nobody else is blamed

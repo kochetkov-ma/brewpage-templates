@@ -1,3 +1,5 @@
+import { createDev } from 'brewpage-data/dev';
+import { read, settings } from '../../scripts/docs.mjs';
 import { expect, matrix, test } from '../../tests/fixtures.js';
 
 const PHONE = { width: 375, reducedMotion: true };
@@ -139,11 +141,13 @@ test('without an answer, server code or Page data the page says why and counts n
     await expect(reply, 'error under the field').toHaveText('Type an answer first.');
     await app.shot('375-light-error');
 
-    // WHEN the server refuses, THEN the visitor reads why; without server code no sentence promises a check
-    for (const [status, says, promised] of [[429, 'Too many tries. Wait a minute.', 2], [404, NO_CODE, 0]]) {
-        await app.refuse(page, '**/_bp/lambda/v1/guess', { status, json: { message: 'Too many tries. Wait a minute.' } });
+    // WHEN the server refuses, THEN the visitor reads why, and how long a longer wait is; without server code no sentence promises a check
+    const message = 'Too much at once. Try again in a moment.', within = (time) => `Too much at once. Try again in ${time}.`;
+    const waits = [['60', message], ['61', within('2 minutes')], ['5400', within('90 minutes')], ['5401', within('2 hours')]];
+    for (const [status, wait, says, promised] of [...waits.map((row) => [429, ...row, 2]), [404, '0', NO_CODE, 0]]) {
+        await app.refuse(page, '**/_bp/lambda/v1/guess', { status, headers: { 'Retry-After': wait }, json: { message } });
         await guess(page, 'keyboard');
-        await expect(reply, `reply to ${status}`).toHaveText(says);
+        await expect(reply, `reply to ${status}, wait ${wait}`).toHaveText(says);
         await expect(promises(page), 'sentences about checking and saving').toHaveCount(promised);
     }
     await expect(page.locator('#tries'), 'tries').toHaveText('');
@@ -168,3 +172,21 @@ test('without an answer, server code or Page data the page says why and counts n
     await expect(answer(page), 'answer field').toBeHidden();
     await expect(promises(page), 'sentences about checking and saving').toHaveCount(0);
 });
+
+// Answer as its author writes it into lambda.js, a guess one letter off, a right one. The second word is Greek: yogurt.
+for (const [name, written, close, right] of [
+    ['accents and a space', 'Crème brûlée', 'creme brule', 'A CREME-BRULEE!'],
+    ['another alphabet', '\u0393\u03b9\u03b1\u03bf\u03cd\u03c1\u03c4\u03b9', '\u03b3\u03b9\u03b1\u03bf\u03c5\u03c1\u03c4\u03b1', '\u0393\u0399\u0391\u039f\u03a5\u03a1\u03a4\u0399'],
+]) {
+    test(`an author's own answer with ${name} opens the lock`, async ({ app }) => {
+        const code = read('templates/riddle-lock/lambda.js').replace(/(?<=answers: )\[.*\]/, JSON.stringify([written]));
+        const own = await createDev({ kind: 'html', state: settings('riddle-lock'), source: code });
+        const page = await app.open(PHONE);
+        await page.route('**/_bp/lambda/v1/guess', async (route) => route.fulfill({ json: await own.call('guess', route.request().postDataJSON()) }));
+        await guess(page, close);
+        await expect(page.locator('#reply'), 'reply to a near miss').toHaveText('So close! Check the spelling.');
+        await guess(page, right);
+        await expect(page.getByRole('heading', { name: 'Unlocked!' }), 'open lock').toBeVisible();
+        await own.close();
+    });
+}

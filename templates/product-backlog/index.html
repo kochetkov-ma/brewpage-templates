@@ -431,10 +431,10 @@ function strip(docs, fresh) {
 }
 function showMine(on) { $("mine-state").classList.toggle("on", on); $("mine-state").lastChild.textContent = on ? "Your move is saved" : "You haven't moved a task yet"; }
 const savedAt = (id, o) => say("Saved: “" + T[id] + "” is now #" + (o.indexOf(id) + 1) + ".");
-// `lost`: a move without an answer. It arrived after all: the page says so, and the same press again does not count twice.
+// `lost`: a move without an answer. The very same move is stored after all: the page says so, and the same press again does not count twice.
 let lost = null;
 function arrived(was, o) {
-  if (!lost || !was || was.tick !== lost.tick) return "";
+  if (!lost || !was || ["tick", "t", "to", "after"].some((k) => was[k] !== lost[k])) return "";
   const id = lost.t;
   lost = null; showMine(true); savedAt(id, o);
   return id;
@@ -618,7 +618,7 @@ async function save(id, at, el) {
   try {
     const [docs, was] = await Promise.all([newest(), moves.get("me")]);
     base = built(docs);
-    if (arrived(was, base) === id) return paint(base, { held });
+    if (arrived(was, base) === id && at(last) + 1 === was.to) return paint(base, { held });
     const from = base.indexOf(id), o = put(base, id, at(base)), to = o.indexOf(id);
     if (to === from) { paint(base, { held }); return say("“" + T[id] + "” is already #" + (to + 1) + "."); }
     paint(o, { held });

@@ -24,22 +24,22 @@ Copy one into your AI agent.
 
 **Take it as it is**
 ```text
-Publish this page on BrewPage without changing it: https://raw.githubusercontent.com/kochetkov-ma/brewpage-templates/main/templates/pocket-pairs/index.html. Read https://brewpage.app/llms.txt to learn how to publish. Send the HTML as the page content. Also send the JSON inside its <script id="bp-template-state"> block as "state". Give me the link, and give the owner token to me only.
+Take the page https://raw.githubusercontent.com/kochetkov-ma/brewpage-templates/main/templates/pocket-pairs/index.html without changing it. Read https://brewpage.app/llms.txt and then publish the page on BrewPage: send the HTML as "content" and the JSON of its <script id="bp-template-state"> block as "state". Give me the link, and give the private manage link to me only.
 ```
 
 **Make my copy**
 ```text
-Make my own page starting from this file: https://raw.githubusercontent.com/kochetkov-ma/brewpage-templates/main/templates/pocket-pairs/index.html. Ask me for my content first, then put it into the page. Keep the list names, keys and the owner block. Read https://brewpage.app/llms.txt to learn how to publish. Send the HTML as the page content. Also send the JSON inside its <script id="bp-template-state"> block as "state". Give me the link, and give the owner token to me only.
+Use https://raw.githubusercontent.com/kochetkov-ma/brewpage-templates/main/templates/pocket-pairs/index.html as the start of my own page. Ask me for my content first. Keep the list names, keys and the owner block. Read https://brewpage.app/llms.txt and then publish the page on BrewPage: send the HTML as "content" and the JSON of its <script id="bp-template-state"> block as "state". Give me the link, and give the private manage link to me only.
 ```
 
 **Improve it**
 ```text
-Make one change to this page: https://raw.githubusercontent.com/kochetkov-ma/brewpage-templates/main/templates/pocket-pairs/index.html. The change I want: [describe it]. Change nothing else. Keep the list names, keys and the owner block. Read https://brewpage.app/llms.txt to learn how to publish. Send the HTML as the page content. Also send the JSON inside its <script id="bp-template-state"> block as "state". Give me the link, and give the owner token to me only.
+Take the page https://raw.githubusercontent.com/kochetkov-ma/brewpage-templates/main/templates/pocket-pairs/index.html and make one change: [describe it]. Change nothing else. Keep the list names, keys and the owner block. Read https://brewpage.app/llms.txt and then publish the page on BrewPage: send the HTML as "content" and the JSON of its <script id="bp-template-state"> block as "state". Give me the link, and give the private manage link to me only.
 ```
 
 **Work with my page**
 ```text
-Update my published BrewPage page in place: [paste its link]. It was made from https://raw.githubusercontent.com/kochetkov-ma/brewpage-templates/main/templates/pocket-pairs/index.html. The change I want: [describe it]. Start from the page as it is published now. Ask me for its owner token or manage link. Read https://brewpage.app/llms.txt to learn how to publish. Update that same page, do not publish a new one. Keep the list names, keys and the owner block. Do not delete saved entries.
+Update my published BrewPage page [paste its link] in place: [describe the change]. The file https://raw.githubusercontent.com/kochetkov-ma/brewpage-templates/main/templates/pocket-pairs/index.html is its template. Read https://brewpage.app/llms.txt and ask me for the page's private manage link. Start from the page as it is published now. Keep the list names, keys and the owner block. Do not delete saved entries. Do not publish a new page.
 ```
 
 ## Make it with Yasna
@@ -47,7 +47,8 @@ Update my published BrewPage page in place: [paste its link]. It was made from h
 Copy this prompt and send it to [Yasna](https://yasna.bot/en/), a personal cloud AI agent.
 
 ```text
-Make me a page like this BrewPage template: https://brewpage.app/templates/pocket-pairs. Ask me what to change, then publish it and give me the link.
+Make me a page like this BrewPage template: https://brewpage.app/templates/pocket-pairs
+Ask me what to change, then publish it and give me the link.
 ```
 <!-- /gen:use -->
 
@@ -65,15 +66,16 @@ State: `saves` private, 1 per visitor. Saving works only on a page published on 
 |---|---|
 | `faces`, symbols `#f0` to `#f5`, colours `--f0` to `--f5` | names, drawings and inks of the six faces, same order |
 | `newRound(previous)` | shuffles, keeps `best`, never deals the same deck twice in a row |
-| `press()` | a finger acts as it lifts, because two thumbs at once give no `click`; the `click` right after it is skipped by time, since Safari calls it a mouse |
+| `press()` | a finger acts as it lifts, because two thumbs at once give no `click`; the `click` right after it is skipped |
 | `flip(i)` | the whole game; two different tiles close after a moment (`closing`) or at the next tap |
 | `render()` | tiles, counters and win line from `game` and `open` |
 | `valid(v)` | a saved game that fails it is neither loaded nor overwritten |
-| `save()` | one write at a time, also across tabs, `dirty` = once more; waits at 30 moves a minute; a failure shows Retry; leaving with an unsaved move asks first |
-| `tabs` | sends every change to the visitor's other tabs, which go on with it |
+| `join()` | before each write reads the stored game: the round saved last stays, the lower `best` of two devices too |
+| `save()` | one write at a time, also across tabs, `dirty` = once more; after too many moves in a minute it waits; a failure shows Retry; leaving with an unsaved move asks first |
+| `tabs` | hands every change to the visitor's other tabs, which go on with it |
 | `start()` | loads the game; without Page data the page plays on and says so |
-| `showOwner()`, `ownerRow()`, `ask()` | `#owner-box`: 50 games at a time, read when the page opens and after an own save; Remove asks once |
-| second script | the marks "+1" and "−1": watches the counters, knows no rules |
+| `showOwner()`, `ask()` | `#owner-box`: 50 games at a time, read when the page opens and after an own save; Remove asks "Sure?" for 4 seconds |
+| script after the game | the marks "+1" and "−1": watches the counters, knows no rules |
 | `.calm`, `.deal` | restored tiles stand still; a new round turns them one after another |
 
 Traps:
@@ -83,5 +85,5 @@ Traps:
 - The rain after a win is CSS alone (`:has()`): it starts when every tile has `.match`.
 
 <!-- gen:foot -->
-[BrewPage](https://brewpage.app) · [Signal Grid](../signal-grid/README.md) · [Riddle lock](../riddle-lock/README.md) · [Yasna, a personal cloud AI agent](https://yasna.bot/en/) · [Licence](../../LICENSE)
+[BrewPage](https://brewpage.app) · [Signal Grid](../signal-grid/README.md) · [Riddle lock](../riddle-lock/README.md) · [Yasna, a personal cloud AI agent](https://yasna.bot/en/) · [Licence](../../README.md#licence)
 <!-- /gen:foot -->

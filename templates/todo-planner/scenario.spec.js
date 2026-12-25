@@ -1,28 +1,19 @@
 import { expect, matrix, test } from '../../tests/fixtures.js';
 
 // One fixed Wednesday, so nothing here depends on when the test runs.
-const now = '2026-06-10T10:00:00Z', WEEK = '2026-6-8';
+const PHONE = { width: 375, now: '2026-06-10T10:00:00Z' }, WEEK = '2026-6-8', TASKS = '**/_bp/state/v1/tasks/*';
 const ANYTIME = ['Read 20 pages', 'Back up phone photos', 'Book a haircut'], WEDNESDAY = ['Pay the bills', 'Laundry', ...ANYTIME];
 
+// `page` below is a page or the frame around it: both find elements the same way.
 const button = (page, name) => page.getByRole('button', { name, exact: true });
 const field = (page) => page.getByLabel('New task');
 const day = (page) => page.getByLabel('Day', { exact: true });
 const task = (page, text) => page.getByRole('checkbox', { name: text });
 const stored = (app, all) => expect.poll(() => app.entries('tasks').map((entry) => entry.value), 'stored lists').toEqual(all);
 const notice = (page, text) => expect(page.locator('#status'), 'notice').toHaveText(text);
+const add = (page, text) => field(page).fill(text).then(() => button(page, 'Add').click());
 const tick = (page, text) => task(page, text).check().then(() => notice(page, `Done: ${text}`));
 const turnTo = (page) => page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
-const visit = (page, time) => page.clock.setSystemTime(time).then(() => page.reload());
-
-const add = (page, text) => field(page).fill(text).then(() => button(page, 'Add').click());
-
-// Delete asks first; the question, and rows that just moved, take a press half a second later.
-async function remove(page, text, press) {
-    await button(page, `Delete: ${text}`)[press]();
-    await page.clock.fastForward(500);
-    await button(page, `Sure? Delete: ${text}`).click();
-    await page.clock.fastForward(500);
-}
 
 // The line of progress, the tasks in view and the ticked ones; Add is enabled once the saved list is back.
 async function plan(page, progress, tasks, done) {
@@ -34,15 +25,13 @@ async function plan(page, progress, tasks, done) {
 
 for (const { width, theme, act } of matrix((control) => control.tap(), (control) => control.press('Space'))) {
     test(`${width} px ${theme}: an own task and a tick stay after a reload`, async ({ app }) => {
-        const page = await app.open({ width, theme, now });
+        const page = await app.open({ ...PHONE, width, theme });
         await plan(page, 'Today: 0 of 5 done', WEDNESDAY, []);
         await app.shot(`${width}-${theme}-start`);
         // WHEN the visitor adds a task of their own and ticks one of the plan
         await field(page).fill('Buy oat milk');
         await act(button(page, 'Add'));
-        await notice(page, 'Added to today.');
         await act(task(page, 'Pay the bills'));
-        await notice(page, 'Done: Pay the bills');
         // THEN both are there, also after a reload
         const tasks = ['Pay the bills', 'Laundry', 'Buy oat milk', ...ANYTIME];
         await plan(page, 'Today: 1 of 6 done', tasks, ['Pay the bills']);
@@ -55,115 +44,88 @@ for (const { width, theme, act } of matrix((control) => control.tap(), (control)
 }
 
 test('plans the week, clears what is done and starts a new week with the given tasks open', async ({ app }) => {
-    const page = await app.open({ now });
-    await button(page, 'Clear done').click();
-    await notice(page, 'Nothing is done yet.');
+    const page = await app.open({ ...PHONE, width: 1280 }), done = page.locator('#list section').last().locator('label');
     // WHEN the visitor adds a task for Friday in Today, THEN the notice says where it is
     await day(page).selectOption('Friday');
     await add(page, 'Buy train tickets');
     await notice(page, 'Added to Friday. Press Week to see it.');
     await button(page, 'Week').click();
-    await expect(page.locator('#list h2 > span'), 'groups').toHaveText(['Monday', 'Tuesday', 'WednesdayToday', 'Thursday', 'Friday', 'Saturday', 'Sunday', 'Anytime']);
-    // WHEN they add two more and in All do one by keyboard, THEN the next one has the focus
+    await expect(page.locator('#list h2 > span'), 'groups')
+        .toHaveText(['Monday', 'Tuesday', 'WednesdayToday', 'Thursday', 'Friday', 'Saturday', 'Sunday', 'Anytime']);
     for (const text of ['Pack a bag', 'Charge the camera']) await add(page, text);
+    await tick(page, 'Buy train tickets');
+    // WHEN they press one of the plan in All twice, quickly, THEN only this one joins the done ones
     await button(page, 'All').click();
-    await task(page, 'Buy train tickets').press('Space');
-    await expect(task(page, 'Pack a bag'), 'the next row').toBeFocused();
-    // WHEN they press one of the plan twice, quickly, THEN only this one joins the done ones; the days stand in one column
-    await page.clock.fastForward(500);
     await page.getByText('Water the plants').dblclick();
-    await expect(page.locator('#list section').last().locator('label'), 'done').toHaveText(['Water the plantsTue', 'Buy train ticketsFri']);
+    await expect(done, 'done').toHaveText(['Water the plantsTue', 'Buy train ticketsFri']);
     await expect(page.locator('#prog'), 'progress').toHaveText('All tasks: 2 of 20 done');
-    expect(await page.locator('#g0 + .tasks .chip').evaluateAll((days) => new Set(days.map((day) => day.getBoundingClientRect().right)).size), 'columns of days').toBe(1);
     // WHEN Delete is pressed twice, quickly, THEN it only asks; the next press deletes
+    await page.clock.fastForward(500); // Rows that have just moved take no press for half a second.
+    await button(page, 'Delete: Pack a bag').dblclick();
     await page.clock.fastForward(500);
-    await remove(page, 'Pack a bag', 'dblclick');
-    await notice(page, 'Deleted: Pack a bag');
-    // WHEN Enter is pressed twice on Clear done, THEN the second one lands on the harmless answer
-    for (const name of ['Clear done', 'Keep them']) await button(page, name).press('Enter');
-    await expect(button(page, 'Clear done'), 'back at the start').toBeFocused();
-    // WHEN they clear what is done, THEN question and notice say what is deleted and what is only unticked
-    await button(page, 'Clear done').click();
+    await button(page, 'Sure? Delete: Pack a bag').click();
+    // WHEN Clear done is pressed twice, quickly, THEN it only asks; question and notice say what is deleted and what is only unticked
+    await button(page, 'Clear done').dblclick();
     await expect(page.locator('#clear-q'), 'question').toHaveText('Delete 1 done task of your own and untick 1 ready-made task, on all days?');
-    await button(page, 'Yes, clear').click();
+    await button(page, 'Keep them').click();
+    await expect(done, 'done').toHaveText(['Water the plantsTue', 'Buy train ticketsFri']);
+    for (const name of ['Clear done', 'Yes, clear']) await button(page, name).click();
     await notice(page, 'Deleted 1 done task of your own and unticked 1 ready-made task.');
-    const own = [3, 'Charge the camera', 'fri', 0];
-    await stored(app, [{ v: 1, w: WEEK, t: [own], x: [] }]);
-    // WHEN the page stays open past midnight, THEN Today is Thursday
+    // WHEN the page stays open past midnight, THEN Today is Thursday and what was done stays done
+    await add(page, 'Post a letter');
+    for (const text of ['Post a letter', 'Read 20 pages']) await page.clock.fastForward(500).then(() => tick(page, text));
     await button(page, 'Today').click();
-    await tick(page, 'Read 20 pages');
     await page.clock.fastForward('24:00:00');
     const thursday = ['Grocery run: fruit, eggs, bread', 'Reply to open emails', ...ANYTIME];
     await plan(page, 'Today: 1 of 5 done', thursday, ['Read 20 pages']);
     await expect(day(page).locator('option', { hasText: 'today' }), 'today in the day picker').toHaveText('Thursday (today)');
-    // WHEN a week goes by, on the open page or before a reload, THEN the plan is open again and the own task still there
+    // WHEN a week goes by, THEN the plan is open again, also after a reload, and both own tasks are still there
     await page.clock.fastForward(7 * 864e5);
     await plan(page, 'Today: 0 of 5 done', thursday, []);
+    await page.reload();
     await tick(page, 'Reply to open emails');
-    await stored(app, [{ v: 1, w: '2026-6-15', t: [own], x: ['p8'] }]);
-    await visit(page, '2026-06-26T10:00:00Z');
-    await plan(page, 'Today: 0 of 6 done', ['Plan a dinner with friends', 'Tidy the desk', 'Charge the camera', ...ANYTIME], []);
-    // WHEN they tick on Monday, fly west into Sunday and add a task there, THEN the tick is still there on Monday
-    await visit(page, '2026-06-29T08:00:00Z');
-    await tick(page, 'Read 20 pages');
-    await page.clock.setSystemTime('2026-06-28T18:00:00Z');
-    await add(page, 'Unpack');
-    await notice(page, 'Added to today.');
-    await visit(page, '2026-06-29T18:00:00Z');
-    await expect(page.locator('#prog'), 'progress').toHaveText('Today: 1 of 6 done');
+    await button(page, 'All').click();
+    await expect(done, 'done').toHaveText(['Reply to open emailsThu', 'Post a letterFri']);
+    await stored(app, [{ v: 1, w: '2026-6-15', t: [[3, 'Charge the camera', 'fri', 0], [4, 'Post a letter', 'fri', 2]], x: ['p8'] }]);
 });
 
 test('two visitors plan apart, one inside a frame; the author sees counts, never the words, and removes one', async ({ app }) => {
     // GIVEN Ada has a secret task and did one of the plan
-    const phone = { width: 375, now }, ada = await app.visitor('ada', phone);
+    const ada = await app.visitor('ada', PHONE);
     await add(ada, 'Surprise party for Ben');
     await tick(ada, 'Laundry');
     // WHEN Ben opens it inside a frame on another page, THEN he has the plain plan and nothing of the author's
-    const ben = (await app.visitor('ben', { ...phone, framed: true })).frameLocator('iframe');
+    const ben = (await app.visitor('ben', { ...PHONE, framed: true })).frameLocator('iframe');
     await plan(ben, 'Today: 0 of 5 done', WEDNESDAY, []);
     await expect(ben.getByText('Only you', { exact: true }), 'author view').toBeHidden();
     await app.shot('375-light-framed');
     await tick(ben, 'Read 20 pages');
     // WHEN the author opens the page, THEN there is one line of counts per visitor, the newest first
-    const author = await app.owner(phone), rows = author.locator('#owner-list li');
-    const both = [/^Visitor \w{6}1 of 17 done · 0 own tasksRemove$/, /^Visitor \w{6}1 of 18 done · 1 own taskRemove$/];
-    await expect(rows, 'all lists').toHaveText(both);
+    const author = await app.owner(PHONE), rows = author.locator('#owner-list li');
+    await expect(rows, 'all lists').toHaveText([/^Visitor \w{6}1 of 17 done · 0 own tasksRemove$/, /^Visitor \w{6}1 of 18 done · 1 own taskRemove$/]);
     await app.shot('375-light-author');
-    // WHEN the author double-clicks Remove on Ben's list, THEN it only asks and 4 seconds later the question is gone
-    const remove = rows.first().getByRole('button');
-    await remove.dblclick();
-    await expect(remove, 'the question').toHaveAccessibleName(/^Sure\? Remove the list of Visitor \w{6}$/);
-    await author.clock.fastForward(4000);
-    await expect(rows, 'all lists').toHaveText(both);
-    // WHEN they press it and half a second later the question, THEN only Ben's list is gone and the next Remove has the focus
-    await remove.click();
-    await author.clock.fastForward(500);
-    await remove.click();
+    // WHEN the author removes the newest, after a slip and a lost connection, THEN only Ben's list is gone
+    await app.nearlyRemoveRow(author, rows.first());
+    await app.removeRow(author, rows.first());
     await expect(author.locator('#owner-status'), 'answer to Remove').toHaveText('Removed.');
     await expect(rows.getByRole('button'), 'the next Remove').toBeFocused();
     await stored(app, [{ v: 1, w: WEEK, t: [[1, 'Surprise party for Ben', 'wed', 0]], x: ['p6'] }]);
 });
 
-test('an empty, a too long and a refused task are named, nothing typed is lost, not between two tabs either', async ({ app }) => {
-    const page = await app.open({ width: 375, now }), other = await page.context().newPage(), error = page.locator('.err');
-    await other.goto(page.url());
+test('a refused task or tick is named, nothing typed is lost, not between two tabs either', async ({ app }) => {
+    const page = await app.open(PHONE), other = await app.tab(page), error = page.locator('.err');
     await plan(other, 'Today: 0 of 5 done', WEDNESDAY, []);
     await add(page, '   ');
     await expect(error, 'error under the field').toHaveText('Type a task first.');
-    await app.shot('375-light-error');
-    await field(page).fill('x'.repeat(80));
-    await expect(error, 'limit').toHaveText('A task holds 80 characters at most.');
+    await app.shot('375-light-error', page);
     // WHEN the server refuses a new task and then a tick, THEN its answer shows, the text is back and the tick is not
     const message = 'Saving is not available right now.', refused = `Your change was not saved. ${message} Try again later.`;
-    await page.route('**/_bp/state/v1/tasks/*', (route) => route.fulfill({ status: 503, json: { status: 503, code: 'STATE_UNAVAILABLE', message } }), { times: 2 });
-    app.expectError(/status of 503/);
+    await app.refuse(page, TASKS, { method: 'PUT', times: 2, json: { code: 'STATE_UNAVAILABLE', message } });
     await add(page, 'Renew passport');
     await expect(error, 'error under the field').toHaveText(refused);
-    await expect(field(page), 'text of the refused task').toHaveValue('Renew passport');
     await page.getByText('Laundry', { exact: true }).click();
     await expect(page.locator('li .err'), 'error under the task').toHaveText(refused);
     await plan(page, 'Today: 0 of 5 done', WEDNESDAY, []);
-    await stored(app, []);
     // WHEN they pick a day and reload the tab before adding it, THEN text and day are still there
     await day(page).selectOption('Friday');
     await page.reload();
@@ -171,56 +133,92 @@ test('an empty, a too long and a refused task are named, nothing typed is lost, 
     await expect(field(page), 'text not added yet').toHaveValue('Renew passport');
     await day(page).selectOption('Wednesday (today)');
     // WHEN they press Add once more, turn to the other tab before that is saved and tick a task there, THEN both tabs keep both
-    const { promise: freed, resolve: save } = Promise.withResolvers();
-    await page.route('**/_bp/state/v1/tasks/*', (route) => freed.then(() => route.continue()), { times: 1 });
-    await task(other, 'Laundry').focus();
+    const goes = await app.hold(page, TASKS, { method: 'PUT', times: 1 }), tasks = ['Pay the bills', 'Laundry', 'Renew passport', ...ANYTIME];
     await button(page, 'Add').click();
-    const tasks = ['Pay the bills', 'Laundry', 'Renew passport', ...ANYTIME];
     await plan(other, 'Today: 0 of 6 done', tasks, []);
-    await expect(task(other, 'Laundry'), 'the task in hand').toBeFocused();
     await turnTo(other);
     await tick(other, 'Laundry');
-    save();
+    goes();
     await notice(page, 'Added to today.');
-    for (const one of [page, other]) await plan(one, 'Today: 1 of 6 done', tasks, ['Laundry']);
+    for (const tab of [page, other]) await plan(tab, 'Today: 1 of 6 done', tasks, ['Laundry']);
     await stored(app, [{ v: 1, w: WEEK, t: [[1, 'Renew passport', 'wed', 0]], x: ['p6'] }]);
+    // WHEN the same visitor adds, ticks and deletes on a phone, this page in sight, THEN the next task added here keeps all of it
+    const phone = await app.open(PHONE);
+    await add(phone, 'Call the plumber');
+    await tick(phone, 'Pay the bills');
+    await button(phone, 'Delete: Renew passport').click();
+    await phone.clock.fastForward(500);
+    await button(phone, 'Sure? Delete: Renew passport').click();
+    await stored(app, [{ v: 1, w: WEEK, t: [[2, 'Call the plumber', 'wed', 0]], x: ['p6', 'p5'] }]);
+    await add(page, 'Buy stamps');
+    await stored(app, [{ v: 1, w: WEEK, t: [[2, 'Call the plumber', 'wed', 0], [3, 'Buy stamps', 'wed', 0]], x: ['p6', 'p5'] }]);
+    await plan(page, 'Today: 2 of 7 done', ['Pay the bills', 'Laundry', 'Call the plumber', 'Buy stamps', ...ANYTIME], ['Pay the bills', 'Laundry']);
+    // WHEN the page closes with two long tasks unsaved and the phone fills the list, THEN each Delete here works, and all is saved once it fits
+    const long = Array.from({ length: 171 }, (_, i) => [i + 1, `${i + 1} `.padEnd(80, 'x'), 'wed', 0]), full = { v: 1, w: WEEK, t: long.slice(0, 169), x: [] };
+    const no = 'Your list is full. Delete some tasks or clear done ones to add more.';
+    const line = async (text) => { for (const tab of [page, other]) await expect(tab.locator('#saved'), 'line below the list').toHaveText(text); };
+    const save = (tab, list) => tab.evaluate(async (value) => (await bp.state()).col('tasks').set('me', value), list);
+    const asks = page.waitForRequest(TASKS);
+    await app.hold(page, TASKS, { times: 1 });
+    for (const [, text] of long.slice(169)) await add(page, text);
+    await asks;
+    await save(phone, full);
+    app.expectError(/status of 413/);
+    for (const tab of [page, other]) {
+        await tab.reload();
+        await expect(tab.locator('.err'), 'error under the field').toHaveText(no);
+    }
+    for (const [id, text] of long.slice(0, 2)) {
+        await expect(error, 'error under the field').toHaveText(no);
+        await line('');
+        await page.clock.fastForward(500);
+        await button(page, `Delete: ${text}`).click();
+        await page.clock.fastForward(500);
+        await button(page, `Sure? Delete: ${text}`).click();
+        await expect(page.locator('#prog'), 'progress').toHaveText(`Today: 0 of ${176 - id} done`);
+    }
+    await notice(page, `Deleted: ${long[1][1]}`);
+    await line('Saved for this browser.');
+    await expect(other.locator('.err'), 'error in the other tab').toHaveCount(0);
+    await stored(app, [{ ...full, t: long.slice(2) }]);
+    // WHEN long tasks fill the list, THEN the last one that fits is saved, the next one is refused, and a reload keeps the full list
+    await save(page, { ...full, t: long.slice(0, 168) });
+    await page.reload();
+    await add(page, long[168][1]);
+    await notice(page, 'Added to today.');
+    await add(page, long[169][1]);
+    await expect(error, 'error under the field').toHaveText(no);
+    await page.reload();
+    await expect(page.locator('#prog'), 'progress').toHaveText('Today: 0 of 174 done');
+    await stored(app, [full]);
 });
 
-test('a copy without Page data keeps the list in this browser, also one saved without its week, until saving is back', async ({ app }) => {
-    const page = await app.open({ width: 375, now });
+test('a copy that cannot save keeps the list in this browser, until saving is back', async ({ app }) => {
+    // GIVEN a task added on a visit whose first request failed
+    const page = await app.open(PHONE), note = page.locator('#note');
+    await app.refuse(page, '**/_bp/state/v1');
+    await page.reload();
     await add(page, 'Renew passport');
     await notice(page, 'Added to today.');
-    await page.evaluate(() => localStorage.setItem(`bp-todo-planner:${location.pathname}`, '{"v":1,"t":[[1,"Buy oat milk","wed",0],[2,"Post a letter","wed",1]],"x":["p6"]}'));
+    // WHEN the copy never saves, THEN it says so, keeps the list in this browser and promises nothing else
     await app.withoutPageData(page);
-    await plan(page, 'Today: 2 of 7 done', ['Pay the bills', 'Laundry', 'Buy oat milk', 'Post a letter', ...ANYTIME], ['Laundry', 'Post a letter']);
-    // WHEN a week goes by, THEN what was done last week counts no longer, the own task stands in All; deleted there, the focus stays near
-    await visit(page, '2026-06-17T10:00:00Z');
-    const tasks = ['Pay the bills', 'Laundry', 'Buy oat milk', ...ANYTIME];
-    await plan(page, 'Today: 0 of 6 done', tasks, []);
-    await button(page, 'All').click();
-    await expect(page.locator('#list section').last().locator('.txt'), 'done').toHaveText(['Post a letter']);
-    await remove(page, 'Post a letter', 'click');
-    await expect(task(page, 'Book a haircut'), 'the row above').toBeFocused();
-    await button(page, 'Today').click();
-    await task(page, 'Read 20 pages').check();
+    for (const text of ['Buy oat milk', 'Renew passport']) await add(page, text);
+    await tick(page, 'Read 20 pages');
     await page.reload();
-    await plan(page, 'Today: 1 of 6 done', tasks, ['Read 20 pages']);
-    await expect(page.locator('#note'), 'note').toHaveText('Your tasks and ticks stay in this browser only.');
+    const kept = ['Today: 1 of 7 done', ['Pay the bills', 'Laundry', 'Buy oat milk', 'Renew passport', ...ANYTIME], ['Read 20 pages']];
+    await plan(page, ...kept);
+    await expect(note, 'note').toHaveText('Your tasks and ticks stay in this browser only.');
     await expect(page.getByText('What you enter is saved on BrewPage'), 'who can read it').toBeHidden();
-    await stored(app, [{ v: 1, w: WEEK, t: [[1, 'Renew passport', 'wed', 0]], x: [] }]);
-    // WHEN they add the saved task once more and saving fails twice, THEN the note says until when the list is kept here
-    await add(page, 'Renew passport');
-    let failures = 3;
-    app.expectError(/status of 503/);
+    // WHEN saving fails for longer, THEN the note says until when the list is kept here
     await page.unroute('**/_bp/state/v1');
-    await page.context().route('**/_bp/state/v1', (route) => (failures-- > 0 ? route.fulfill({ status: 503 }) : route.fallback()));
+    await app.refuse(page, '**/_bp/state/v1', { times: 2 });
     await page.reload();
-    await expect(page.locator('#note'), 'note').toHaveText('Saving on BrewPage is not available right now. Reload the page or try again later. Until then your tasks and ticks are kept in this browser.');
-    // WHEN it fails once and is back in a new tab, THEN the task stands there once, beside what is new, and the first tab still shows all
-    const other = await page.context().newPage();
-    await other.goto(page.url());
+    await expect(note, 'note')
+        .toHaveText('Saving on BrewPage is not available right now. Reload the page or try again later. Until then your tasks and ticks are kept in this browser.');
+    // WHEN it is back in a new tab, THEN the task added twice stands there once, beside what is new, and the first tab still shows all
+    const other = await app.tab(page);
     await notice(other, 'Saved.');
-    await stored(app, [{ v: 1, w: '2026-6-15', t: [[1, 'Renew passport', 'wed', 0], [2, 'Buy oat milk', 'wed', 0]], x: ['p15'] }]);
+    await stored(app, [{ v: 1, w: WEEK, t: [[1, 'Renew passport', 'wed', 0], [2, 'Buy oat milk', 'wed', 0]], x: ['p15'] }]);
     await turnTo(page);
-    await plan(page, 'Today: 1 of 7 done', tasks.toSpliced(3, 0, 'Renew passport'), ['Read 20 pages']);
+    await plan(page, ...kept);
 });

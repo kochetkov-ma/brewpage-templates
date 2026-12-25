@@ -335,6 +335,20 @@ tabs.onmessage = ({ data }) => {
 };
 // Two tabs write the same entry: one after the other, each with the game as it is then.
 const inTurn = (action) => (navigator.locks ? navigator.locks.request("pocket-pairs", action) : action());
+let reading = false; // from the press until the stored game has been read
+async function send() { await saves.set("slot1", { ...game, deck: game.deck.slice(), matched: game.matched.slice() }); }
+// The round saved last stays, but the best score of another device joins it first: the lower one counts.
+async function join() {
+  const was = await saves.get("slot1").finally(() => { reading = false; });
+  if (valid(was) && was.best && was.best < (game.best ?? Infinity)) {
+    game.best = was.best; tabs.postMessage(game);
+    $("outcome").textContent = $("outcome").textContent.replace(/(score: )\d+/, "$1" + game.best); render();
+  }
+  await send();
+}
+// A page that goes while it still reads sends at once: it may not live to hear the answer.
+const leave = () => { if (reading) send().catch(() => {}); };
+document.addEventListener("visibilitychange", () => { if (document.hidden) leave(); });
 async function save() {
   if (!saves) return;
   dirty = true; tabs.postMessage(game);
@@ -345,7 +359,7 @@ async function save() {
   try {
     while (dirty) {
       dirty = false;
-      try { await inTurn(async () => { await saves.set("slot1", { ...game, deck: game.deck.slice(), matched: game.matched.slice() }); }); }
+      try { reading = true; await inTurn(join); }
       catch (err) {
         // Too many moves in a minute (a failed human check is a 429 too): the game goes out when the server says so.
         if (err.code !== "rate_limited" || err.retryAfter > 9) throw err;
@@ -360,7 +374,7 @@ async function save() {
   } finally { writing = false; }
 }
 // Leaving would lose moves the server has not confirmed or has refused: the browser asks first.
-addEventListener("beforeunload", (e) => { if (writing || !$("retry").hidden) e.preventDefault(); });
+addEventListener("beforeunload", (e) => { leave(); if (writing || !$("retry").hidden) e.preventDefault(); });
 // The pressed button goes, so the keyboard goes on with the game.
 $("retry").addEventListener("click", () => { save(); (buttons.find((b) => !b.classList.contains("face")) || $("replay")).focus({ preventScroll: true }); });
 // The status line: below the list, after a failed Remove in its row (`at`).
@@ -377,7 +391,7 @@ function ownerRow(d) {
   const li = document.createElement("li"), text = document.createElement("span"), info = document.createElement("small"), rm = document.createElement("button");
   const v = d.value;
   info.textContent = valid(v) ? v.matched.length + " of 6 pairs · " + v.moves + (v.moves === 1 ? " move" : " moves") : "Saved game";
-  text.append(d.visitor ? "Visitor " + d.visitor : "Author", info);
+  text.append(d.mine === true ? "You" : d.visitor ? "Visitor " + d.visitor : "Author", info);
   rm.type = "button"; rm.className = "action"; rm.textContent = "Remove";
   // A held Enter presses once.
   rm.onkeydown = (e) => !(e.repeat && e.key === "Enter");

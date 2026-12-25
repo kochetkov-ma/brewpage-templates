@@ -81,7 +81,7 @@ fieldset { margin: 0; padding: 0; border: 0; min-width: 0; }
 .ticks { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .4rem; }
 .check { display: inline-flex; align-items: center; justify-self: start; gap: .5rem; min-height: 36px; padding: .2rem .75rem; border: 1px solid var(--line); border-radius: 10px; font-weight: 500; cursor: pointer; }
 .check:has(:checked) { border-color: var(--accent); background: var(--soft); }
-.check input { width: 1.05rem; height: 1.05rem; min-height: 0; margin: 0; accent-color: var(--accent); }
+.check input { flex: none; width: 1.05rem; height: 1.05rem; min-height: 0; margin: 0; accent-color: var(--accent); }
 summary { width: max-content; min-height: 32px; padding: .3rem 0; color: var(--owe); cursor: pointer; }
 details p { margin-bottom: .5rem; font-size: .9rem; }
 /* Two tabs on a phone, two columns from 900 px. */
@@ -121,7 +121,7 @@ main:has(.sheet:not([hidden])) .head button { background: var(--card); color: va
 .count { color: var(--ink); white-space: nowrap; }
 .names { flex: 1 1 11rem; }
 .avs { display: inline-flex; padding-left: .35rem; }
-.avs:empty { display: none; }
+.avs:empty, #dates:empty { display: none; }
 .avs .av { width: 1.4rem; height: 1.4rem; margin-left: -.35rem; border: 2px solid var(--card); box-sizing: content-box; font-size: .65rem; }
 .in { grid-area: in; align-self: center; display: inline-flex; align-items: center; gap: .4rem; min-height: 36px; padding: .3rem .75rem; background: var(--card); color: var(--ink); border-color: var(--line); font-size: .9rem; white-space: nowrap; }
 .in i { display: inline-grid; place-items: center; width: 1.05rem; height: 1.05rem; border: 2px solid currentColor; border-radius: 50%; }
@@ -179,7 +179,7 @@ li > .sheet, .stop > .err, .cost > .err { grid-column: 1 / -1; position: relativ
 .loading { position: absolute; left: 1.75rem; top: 1.75rem; font-weight: 600; opacity: 0; animation: late .2s .7s forwards; }
 main:not(.wait) .loading { display: none; }
 @keyframes late { to { opacity: 1; } }
-.off #privacy, .off #shown, .alone .shared, main:not(.alone) .solo { display: none; }
+.off #privacy, .off #shown, .off .shared, .alone .shared, main:not(.alone) .solo { display: none; }
 #owner-box h2 { font-size: 1.1rem; margin: .5rem 0 .75rem; display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .5rem; }
 #owner-box h2 small { font-weight: 400; color: var(--muted); font-size: .85rem; }
 #owner-box button { background: transparent; color: var(--ink); border: 1px solid var(--line); }
@@ -275,7 +275,7 @@ footer { margin-top: 2rem; font-size: .75rem; line-height: 1.4; color: var(--mut
     <form class="sheet" id="trip-form" novalidate hidden>
       <div class="field"><label for="trip-title">Trip name</label><input id="trip-title" type="text" maxlength="60" autocomplete="off"></div>
       <div class="pair">
-        <div class="field"><label for="trip-start">First day</label><input id="trip-start" type="date"></div>
+        <div class="field"><label for="trip-start">First day</label><input id="trip-start" type="date" min="2000-01-01"></div>
         <div class="field"><label for="trip-days">Number of days</label><select id="trip-days"></select></div>
       </div>
       <div id="trip-clear-box"><label class="check"><input id="trip-clear" type="checkbox">Hide the example plan</label></div>
@@ -334,7 +334,8 @@ footer { margin-top: 2rem; font-size: .75rem; line-height: 1.4; color: var(--mut
         <div class="field"><label for="cost-text">What was it for?</label><input id="cost-text" type="text" maxlength="60" autocomplete="off"></div>
         <div class="field"><label for="cost-sum">Amount in <span id="currency"></span></label><input id="cost-sum" type="text" inputmode="decimal" maxlength="20" autocomplete="off"></div>
         <div class="field"><label for="cost-by">Who paid</label><select id="cost-by"></select></div>
-        <fieldset><legend>Split between</legend><div class="ticks" id="cost-with"></div><p class="small" id="solo">Only you can be ticked so far. Add who is missing at the top of the page. Then open this form again: what you typed is kept.</p></fieldset>
+        <p class="small" id="cost-own">Paid by you.</p>
+        <fieldset><legend>Split between</legend><div class="ticks" id="cost-with"></div><p class="small" id="solo"><span class="shared">Friends with a phone open this page and join. </span>Add others at the top: your text stays.</p></fieldset>
         <div class="acts"><button type="submit">Save cost</button><button class="ghost cancel" type="button">Cancel</button></div>
       </form>
       <p class="small hint" id="sample-costs" hidden>Example costs, gone once you add a real one.</p>
@@ -535,7 +536,7 @@ const money = figures(), signed = figures({ signDisplay: "exceptZero" }), typed 
 // The visitor's own entry `me` sits at `myAt` among the others, so order and colours are the same for everybody.
 let me = entryOf(null), myId = "", myAt = 0, others = [], view = {}, calm = true, ready = false;
 // Somebody whose entry is gone keeps a place in the old bills.
-const nameOf = (id) => { const p = view.names.get(id); return p ? p.name + (p.mine ? " (you)" : "") : "Left the trip"; };
+const nameOf = (id) => { const p = view.names.get(id); return p ? p.name + (p.mine ? " (you)" : "") : "Someone who left"; };
 const day = (n, more) => (view.start ? new Intl.DateTimeFormat(LANG, { weekday: "short", month: "short", day: "numeric", timeZone: "UTC", ...more }).format(Date.parse(view.start) + (n - 1) * 864e5) : "");
 function face(e, id) {
   const p = view.names.get(id);
@@ -592,10 +593,12 @@ function paintCosts() {
   // What one person paid for just one other, a payback for example, is no cost of the trip.
   const [all, given] = [false, true].map((one) => view.costs.filter((c) => one === (c.w.length === 1 && c.w[0] !== c.by)).reduce((a, c) => a + c.a, 0));
   $("total").textContent = any ? money(all) + " " + PLAN.currency + " in all" + (given ? ", plus " + money(given) + " from one person to another" : "") : "Amounts in " + PLAN.currency;
-  $("settled").textContent = !any ? "No costs yet. Add the first one and the split appears here." : shared ? "All settled. Nobody owes anything." : "Nobody shares a cost yet. Add who is missing at the top of the page. Then press Edit at a cost you added and tick their name.";
+  // Edit stands only at the visitor's own costs.
+  const advise = !shared && view.costs.some((c) => c.mine);
+  $("settled").textContent = !any ? "No costs yet. Add the first one." : shared ? "All settled. Nobody owes anything." : advise ? "Add others at the top, then edit your cost." : "Nobody shares a cost yet.";
+  if (advise) $("settled").prepend(el("span", "shared", "Friends open this page and join. "));
   // The form offers only the visitor and the people they added as payers.
-  $("payback").textContent = "Money paid back? " + (!me.plus.some(Boolean) ? "Whoever paid adds a cost and ticks only the person who got it."
-    : "Add a cost, choose who paid and tick only the person who got it." + (others.length ? " Others add what they paid themselves." : ""));
+  $("payback").textContent = "Money paid back? " + (me.plus.some(Boolean) ? "Add a cost, choose who paid" : "If you paid, add a cost") + " and tick only the person who got it." + (others.length ? " Others add theirs." : "");
   $("settled").hidden = open;$("settled").classList.toggle("done", shared);
   $("sample-costs").hidden = $("pays-tag").hidden = !view.sample || !any; $("payback").hidden = !open || view.sample; $("bars-box").hidden = $("bills-box").hidden = !any;
   rows($("pays"), "pay-row", view.pays.map((p) => ({ ...p, key: p.from + " " + p.to })), (q, p, e, fresh) => {
@@ -636,6 +639,11 @@ function render() {
 const TABS = [$("tab-plan"), $("tab-costs")];
 function tab(i) { TABS.forEach((b, j) => { b.setAttribute("aria-selected", i === j); b.tabIndex = i === j ? 0 : -1; }); $("cols").dataset.tab = i; return TABS[i]; }
 TABS.forEach((b, i) => { b.addEventListener("click", () => tab(i).focus()); b.addEventListener("keydown", (e) => { if (/^Arrow(Left|Right)$/.test(e.key)) tab(1 - i).focus(); }); });
+// A held Enter presses once. One that comes within half a second after the page put the cursor into a form, nothing typed yet,
+// is the second half of a double press: it does not send that form.
+let since;
+function into(form) { form.querySelector("input").focus(); since = performance.now(); }
+document.addEventListener("keydown", (e) => { if (e.key === "Enter" && (e.repeat || (e.target.matches("input") && e.timeStamp - since < 500))) e.preventDefault(); });
 </script>
 <script>
 // Remove asks first: a slip or a row that moved takes nothing away. The question goes after 4 seconds.
@@ -650,21 +658,20 @@ function meant(b) {
   if (performance.now() - gone < 500) return false;
   const sure = "sure" in b.dataset; ask(b, !sure); return sure;
 }
-// A held Enter presses once.
-document.addEventListener("keydown", (e) => { if (e.repeat && e.key === "Enter") e.preventDefault(); });
 // Forms: a new stop or cost opens under its button, an edit inside its row; act() in the last script saves.
 const FORMS = ["trip-form", "me-form", "stop-form", "cost-form"].map($), HOME = FORMS.map((f) => f.previousElementSibling), SLOTS = [...$("slots").children];
 const uid = () => "k" + Math.random().toString(36).slice(2, 9), swap = (all, x) => (all.some((y) => y.id === x.id) ? all.map((y) => (y.id === x.id ? x : y)) : all.concat(x)), including = (all, id) => [...new Set(all).add(id)];
-let editing = null, opener = null, fresh = "", filled = {}, strokes = 0, begun = 0, drafts = {};
-// What stands in a form, kept per form and edited row: ticks go by person, other fields by position.
+let editing = null, opener = null, fresh = "", filled = {}, strokes = 0, begun = 0, drafts = {}, paused = [];
+// What stands in a form, kept per form and edited row: ticks go by person, other fields by position. Half-typed dates stay out.
 const place = (f) => f.id + " " + (editing ? editing.id : ""), boxes = (f) => [...f.querySelectorAll("input, select")].map((b, i) => (b.type === "checkbox" ? [b.value, b, "checked"] : [i, b, "value"]));
-const draft = (f) => ({ [place(f)]: { fresh, filled, v: Object.fromEntries(boxes(f).map(([k, b, is]) => [k, b[is]])) } });
+const draft = (f) => ({ [place(f)]: { fresh, filled, strokes, v: Object.fromEntries(boxes(f).filter(([, b]) => !b.validity.badInput).map(([k, b, is]) => [k, b[is]])) } });
 // Focus goes back to the opener, unless the visitor has moved on while the save ran. Not named close(), like unfold() not open(): the sign-in needs those of the window.
 function fold() {
   const to = opener && !opener.hidden ? opener : $(myId ? "me-edit" : "who"), at = document.activeElement, move = at === document.body || at.closest("form");
   errLine.remove(); FORMS.forEach((f, i) => { f.hidden = true; HOME[i].after(f); });
-  if (move) to.focus({ preventScroll: true });
+  if (move) to.focus({ preventScroll: to.id !== "who" }); // off the trip: the name field comes into sight
   editing = opener = null; if (!myId) drafts = {};
+  return move;
 }
 function options(select, n, label, value) { select.replaceChildren(...Array.from({ length: n }, (_, i) => new Option(label(i + 1), i + 1))); select.value = value; }
 // Everybody is ticked for a new cost; an edit keeps the people it had, also one who left.
@@ -678,7 +685,7 @@ function paintTicks() {
   const by = $("cost-by"), was = by.value;
   rows(by, "payer-row", [0, 1, 2, 3].filter((p) => !p || me.plus[p - 1]).map((key) => ({ key })), (q, { key }, e) => { e.value = key; e.textContent = nameOf(myId + (key ? "+" + (key - 1) : "")); });
   by.value = was; if (!by.value) by.value = 0;
-  by.parentElement.hidden = by.length < 2;
+  $("cost-own").hidden = !(by.parentElement.hidden = by.length < 2);
 }
 const meForm = () => ({ name: txt($("my-name").value, 40), plus: SLOTS.map((s) => txt(s.value, 40)) });
 const tripForm = () => ({ title: $("trip-title").value.trim(), start: $("trip-start").value, days: Number($("trip-days").value), clear: $("trip-clear").checked });
@@ -693,14 +700,15 @@ const FILL = {
 };
 // Everything but reading needs a name; one that is typed already joins on the way.
 const named = async (from) => !!myId || SAVE.join($("join"), from);
-async function unfold(form, from, row) {
+async function unfold(form, from, row, move = true) {
   if (!(await named(from))) return;
   // Its own button pressed again: the open form keeps what was typed.
-  if (opener === from) return form.querySelector("input").focus();
+  if (opener === from) return into(form);
   // Another form was open: what was typed there waits for its next opening.
   const open = FORMS.find((f) => !f.hidden);
   if (open && strokes !== begun) Object.assign(drafts, draft(open));
-  fold(); opener = from; fresh = uid(); begun = strokes; // one id per opened form: a repeated save never adds a row twice
+  paused = form.id === "me-form" && open && open.id !== "trip-form" ? [place(open), drafts[place(open)]] : [];
+  fold(); landed(); opener = from; fresh = uid(); begun = strokes; // one id per opened form: a repeated save never adds a row twice
   if (row) { editing = row.item; row.append(form); }
   FILL[form.id](editing || {});
   const at = place(form), kept = drafts[at];
@@ -708,11 +716,10 @@ async function unfold(form, from, row) {
     delete drafts[at]; begun = -1; ({ fresh, filled } = kept);
     for (const [k, b, is] of boxes(form)) if (k in kept.v) b[is] = kept.v[k];
   }
-  form.hidden = false; form.querySelector("input").focus();
+  form.hidden = false; if (move) into(form);
 }
-const under = (e) => e.closest(".line, .slots") || e.closest(".field");
-function fault(id, text) { oops(text, under($(id))); $(id).focus(); }
-document.addEventListener("input", ({ target: t }) => { strokes++; if (t.maxLength > 0 && t.value.length >= t.maxLength) oops("This field is full: " + t.maxLength + " characters fit.", under(t)); });
+// After a reload or a failed save nobody knows if the row was saved under its id: a name typed from then on starts another row, any other field corrects this one.
+document.addEventListener("input", ({ target: t }) => { strokes++; since = NaN; if (begun < 0 && !editing && /-text$/.test(t.id) && !t.form.querySelector("[type=submit]").disabled) { fresh = uid(); begun = 0; } if (t.maxLength > 0 && t.value.length >= t.maxLength) oops("This field is full: " + t.maxLength + " characters fit.", under(t)); });
 // The form closes and the saved row tints only once the change is saved, so a failed save keeps what was typed;
 // a form opened meanwhile (another `fresh`) stays open.
 async function submit(form, change, text, id, b = form.querySelector("[type=submit]")) {
@@ -720,14 +727,19 @@ async function submit(form, change, text, id, b = form.querySelector("[type=subm
   b.disabled = true;
   const ok = await act(change, text, b.parentElement);
   b.disabled = false;
-  if (!ok) { if (document.activeElement === document.body) b.focus(); return ok; }
-  // Saved while another form was opened: nothing is left to wait for.
-  for (const at in drafts) if (drafts[at].fresh === opened) delete drafts[at];
+  if (!ok) { if (fresh === opened && !hasRow(fresh)) begun = -1; if (document.activeElement === document.body) b.focus(); return ok; }
+  // Saved while another form was opened: nothing is left to wait for, but a correction made meanwhile goes to the form of the saved row.
+  for (const at of Object.keys(drafts)) if (drafts[at].fresh === opened) {
+    const d = drafts[at]; delete drafts[at];
+    if (d.strokes !== was) drafts[form.id + " " + (id || "")] = { ...d, filled: sent };
+  }
   if (fresh === opened) {
-    if (strokes === was || !myId) fold();
+    // Joined again after the author removed the entry: a form that is still open goes on.
+    const left = form.id === "join" && FORMS.find((f) => !f.hidden);
+    if (strokes === was || !myId) left ? into(left) : done();
     else {
       // Corrected while it was being saved: the form stays, a name goes on in its own form, and the next save compares with this one.
-      filled = sent;
+      filled = sent; begun = 0;
       if (form.id === "join") { await unfold($("me-form"), $("me-edit")); $("my-name").value = $("who").value; }
       oops("Saved, but without your last change. Save again to keep it.", document.querySelector(".sheet:not([hidden]) .acts"));
     }
@@ -740,6 +752,8 @@ async function submit(form, change, text, id, b = form.querySelector("[type=subm
 // What each form and each button of a row changes in the own entry.
 // `later`: a button that was pressed before there was a name; Join carries that press out.
 let later = null;
+const under = (e) => e.closest(".line, .slots") || e.closest(".field");
+function fault(id, text) { oops(text, under($(id))); $(id).focus(); }
 // The trip itself: the newest change of anybody, else the author's block.
 const BASE = { title: "", start: PLAN.start, days: PLAN.days, clear: false, at: 0 }, newest = (e) => latest([...others, { id: myId, ...e }]) || BASE;
 const SAVE = {
@@ -754,30 +768,35 @@ const SAVE = {
   // Only the fields changed in the form, over the newest trip: somebody may have saved another one since it was opened.
   "trip-form"(form) {
     if (!tripForm().title) return fault("trip-title", "Write a name for the trip.");
+    if (!$("trip-start").validity.valid) return fault("trip-start", "Write a full date that exists, or clear the field.");
     const changed = Object.fromEntries(Object.entries(tripForm()).filter(([k, v]) => v !== filled[k]));
     submit(form, (e) => {
       const now = newest(e);
       return { ...e, about: { ...now, ...changed, at: Math.max(Date.now(), now.at + 1) } };
     }, "Saved: the trip.");
   },
-  // A bill names "<entry id>+<slot>", so slots never shift and one that a bill names stays taken.
+  // A bill names "<entry id>+<slot>", so a person keeps the slot in whatever field the name stands; only `added` names take one.
+  // `left`: who stood in this field and now stands in none. A new name in that field is the same person renamed.
   "me-form"(form) {
-    const was = filled, { name, plus } = meForm(), kept = plus.findIndex((p, i) => !p && was.plus[i] && view.costs.some((c) => [c.by, ...c.w].includes(myId + "+" + i)));
+    const was = filled, { name, plus } = meForm(), typed = plus.map((p, i) => (p === was.plus[i] ? "" : p)), added = typed.map((p) => (was.plus.includes(p) ? "" : p)), left = was.plus.map((p, i) => (p === plus[i] || typed.includes(p) ? "" : p));
+    // After a correction during a save the fields may stand in another order than the slots: the name finds its slot.
+    const slot = (all, i) => (all[i] !== left[i] && all.includes(left[i]) ? all.indexOf(left[i]) : i);
+    const kept = left.findIndex((p, i) => p && !added[i] && view.costs.some((c) => [c.by, ...c.w].includes(myId + "+" + slot(me.plus, i)))), twin = plus.findIndex((p, i) => p && (p === name || plus.indexOf(p) < i));
     if (!name) return fault("my-name", "Write your name.");
-    if (kept >= 0) { SLOTS[kept].focus(); return oops(was.plus[kept] + " is part of a cost, so this name can change but not go.", $("slots")); }
-    // Only what was changed here: another tab may have added somebody since, then a new name takes the next free slot.
+    if (kept >= 0) { SLOTS[kept].focus(); return oops(left[kept] + " is part of a cost. Whoever added it can untick " + left[kept] + ", change who paid or remove it.", $("slots")); }
+    if (twin >= 0) { SLOTS[twin].focus(); return oops(plus[twin] + " is already here. Tell the two apart, for example " + plus[twin] + " B.", $("slots")); }
+    // Only what was changed here: another tab may have added somebody since, then a new name takes the next free slot, never a taken one.
     submit(form, (e) => {
       const all = SLOTS.map((_, i) => e.plus[i] || "");
-      plus.forEach((p, i) => {
-        const old = was.plus[i] || "";
-        if (p !== old && (old || !all.includes(p))) all[!old && all[i] && all.includes("") ? all.indexOf("") : i] = p;
-      });
+      left.forEach((p, i) => { if (p) all[slot(all, i)] = added[i]; });
+      added.forEach((p, i) => { if (p && !all.includes(p) && all.includes("")) all[all[i] ? all.indexOf("") : i] = p; });
       return { ...e, name: name === was.name ? e.name : name, plus: all };
-    }, "Saved: " + [name, ...plus].filter(Boolean).join(", ") + ".");
+    }, () => "Saved: " + [saved.name, ...saved.plus].filter(Boolean).join(", ") + ".");
   },
   "stop-form"(form) {
     const isNew = !editing, s = stopOf({ id: isNew ? fresh : editing.id, d: Number($("stop-day").value), t: $("stop-time").value, x: $("stop-text").value });
     if (!s) return fault("stop-text", "Write what you want to do.");
+    if ($("stop-time").validity.badInput) return fault("stop-time", "Write the full time, or clear the field.");
     if (isNew && me.stops.length >= MAX.stops) return fault("stop-text", "One person can add up to " + MAX.stops + " stops.");
     submit(form, (e) => ({ ...e, stops: swap(e.stops, s), in: isNew ? including(e.in, s.id) : e.in }), "Saved: " + s.x + ".", s.id);
   },
@@ -792,7 +811,7 @@ const SAVE = {
 };
 Object.keys(SAVE).forEach((id) => $(id).addEventListener("submit", (e) => { e.preventDefault(); SAVE[id](e.target); }));
 document.querySelectorAll("[data-open]").forEach((b) => b.addEventListener("click", () => unfold($(b.dataset.open), b)));
-document.querySelectorAll(".cancel").forEach((b) => b.addEventListener("click", fold));
+document.querySelectorAll(".cancel").forEach((b) => b.addEventListener("click", () => done()));
 $("leave").addEventListener("click", (e) => submit($("me-form"), () => entryOf(null), "You are off the trip.", "", e.currentTarget));
 // One listener for the stops and the bills: "I'm in" paints at once, Remove waits for its answer.
 $("cols").addEventListener("click", async (e) => {
@@ -890,11 +909,28 @@ async function resume() {
   if (!d) return;
   tab(d.tab);
   if (!myId) $("who").value = d.who;
-  const row = d.row && document.querySelector('li[data-id="' + d.row + '"]'), b = d.row ? row && row.querySelector(".edit") : document.querySelector('[data-open="' + d.form + '"]');
-  if (!myId) return;
-  // A draft keeps its id: a save that was under way at the reload adds no second row.
+  // A draft keeps its id: a save that was under way at the reload adds no second row. Without an entry the drafts wait for Join.
   drafts = d.drafts || {};
-  if (b) await unfold($(d.form), b, row);
+  if (myId) await reopen(d.form + " " + (d.row || ""));
+}
+// Opens a form again at its place(), an edit in its row: not if the row is gone, nor if what stood in it is saved by now or on its way.
+function reopen(at, move, kept = drafts[at]) {
+  const [id, row] = at.split(" "), li = row && document.querySelector('li[data-id="' + row + '"]'), b = row ? li && li.querySelector(".edit") : document.querySelector('[data-open="' + id + '"]');
+  landed();
+  if (b && drafts[at] === kept && !$(id).querySelector("[type=submit]").disabled) return unfold($(id), b, li, move);
+}
+// Save and Cancel end here. `paused`: the stop or cost that the people form interrupted, it comes back.
+function done() {
+  const [at, kept] = paused, move = fold();
+  paused = []; if (at && myId) reopen(at, move, kept);
+}
+const hasRow = (id) => [...me.stops, ...me.paid].some((x) => x.id === id);
+// A new-row form whose row turns out to be saved is no new one: it closes, and what stood in it waits in that row's own form.
+function landed() {
+  if (waiting.length) return;
+  const f = FORMS.find((x) => !x.hidden);
+  if (f && begun < 0 && !editing && hasRow(fresh)) { Object.assign(drafts, draft(f)); fold(); }
+  for (const at of Object.keys(drafts)) if (at.endsWith(" ") && hasRow(drafts[at].fresh)) { drafts[at + drafts[at].fresh] = drafts[at]; delete drafts[at]; }
 }
 </script>
 <script>
@@ -929,11 +965,12 @@ async function write() {
   } finally { waiting.splice(0, changes.length); me = replay(saved, waiting); render(); }
 }
 // Own change; `now` paints it before the answer. A failed save paints the saved state back and says why at `at`.
+// `text` as a function is read after the save: it names what was saved, not what was typed.
 async function act(change, text, at, now) {
   const p = hold(put(change));
   if (now) render();
   status.textContent = "Saving...";
-  try { await p; status.textContent = mem ? "" : text; return true; }
+  try { await p; status.textContent = mem ? "" : (text.call ? text() : text).replace(/\.\.$/, "."); return true; }
   catch (e) { oops(e && e.code === "too_large" ? "Your part of the trip is full. Remove a stop or a cost to add more." : plain(e), at); return false; }
 }
 // Everybody's entries; changes of the own one that still wait stay on top.
@@ -944,7 +981,7 @@ async function sync() {
   const mine = docs.find((d) => d.mine === true);
   others = docs.filter((d) => d !== mine).map((d) => ({ id: d.id, ...entryOf(d.value) })); myAt = mine ? docs.indexOf(mine) : others.length;
   called = saved.name || called; stored = mine; saved = entryOf(mine && mine.value); me = replay(saved, waiting); myId = mine ? mine.id : ""; shared = shared || others.length > 0;
-  render();
+  render(); landed();
 }
 // A private list gives visitors only their own entry: if more people are counted, the page says so. `shared`: others were read once.
 let shared = null, heads = 0;

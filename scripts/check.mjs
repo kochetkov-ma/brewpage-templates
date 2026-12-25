@@ -4,11 +4,7 @@ import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { dirname, join, normalize } from 'node:path';
 import { Script } from 'node:vm';
-import { GROUPS, REPO, ROOT, has, hasFooter, read, rows, stale } from './docs.mjs';
-
-// TEMPORARY: true skips the status rule without scenario.md, the README, footer and llms.txt rules without the new footer,
-// and links to a README not written yet.
-const TRANSITION = true;
+import { GROUPS, REPO, ROOT, has, read, rows, stale } from './docs.mjs';
 
 export function sourceHash(dir) {
     const hash = createHash('sha256');
@@ -51,7 +47,7 @@ function scenarioErrors(slug) {
 }
 
 const ALLOWED_PATHS = [
-    /^(README\.md|LICENSE|NOTICE|llms\.txt|templates\.json|package\.json|package-lock\.json|\.node-version|\.gitignore|playwright\.config\.js)$/,
+    /^(README\.md|LICENSE|NOTICE|llms\.txt|templates\.json|package\.json|package-lock\.json|\.node-version|\.gitignore|\.gitattributes|playwright\.config\.js)$/,
     /^(\.github\/workflows\/check\.yml|scripts\/(check|docs|fresh)\.mjs|tests\/(fixtures|run)\.js)$/,
     /^media\/[a-z0-9-]+\.(gif|webp)$/,
     /^templates\/[a-z0-9-]+\/(index\.html|lambda\.js|demo\.json|README\.md|scenario\.md|scenario\.spec\.js)$/,
@@ -76,7 +72,7 @@ const FORBIDDEN_TEXT = [
 
 function textErrors(file) {
     const text = read(file);
-    const rules = file.endsWith('.spec.js') ? [...FORBIDDEN_TEXT, ['skipped or "only" test', /[.'"](skip|only|fixme)['"\]]*\s*\(/]] : FORBIDDEN_TEXT;
+    const rules = file.endsWith('.spec.js') ? [...FORBIDDEN_TEXT, ['skipped, "only" or expected-to-fail test', /[.'"](skip|only|fixme|fail)['"\]]*\s*\(/]] : FORBIDDEN_TEXT;
     return rules.map(([what, rule]) => [what, text.search(rule)]).filter(([, at]) => at >= 0)
         .map(([what, at]) => `${file}:${text.slice(0, at).split('\n').length}: ${what}`);
 }
@@ -95,9 +91,9 @@ const nameErrors = (code) => BROWSER_NAMES.filter((name) => !compiles(`let ${nam
     .map((name) => `the page replaces the browser's own "${name}", which BrewPage needs for saving and signing in: give yours another name`);
 
 // One file, nothing loaded from elsewhere: only known addresses, no relative link, one external script.
-function sourceErrors(slug, file) {
+function sourceErrors(file) {
     const text = read(file);
-    const folder = `${REPO}/tree/main/templates/${slug}`;
+    const folder = `${REPO}/tree/main/${dirname(file)}`;
     const known = ['https://brewpage.app', 'https://yasna.bot/en/', folder, `${folder}#make-it-with-yasna`, 'http://www.w3.org/2000/svg'];
     const placeholder = /^https?:\/\/([\w-]+\.)*(example\.com|invalid|test)(\/|$)/;
     const addresses = text.match(/((https?|wss?):|(?<=["'(=]))\/\/[^\s"'<>)`\\]+/gi) ?? [];
@@ -166,7 +162,12 @@ function versionErrors() {
     for (const [name, version] of Object.entries({ ...dependencies, ...devDependencies })) {
         if (!/^\d+\.\d+\.\d+$/.test(version)) errors.push(`package.json: ${name} needs an exact version`);
     }
-    for (const [name, { resolved }] of Object.entries(JSON.parse(read('package-lock.json')).packages)) {
+    const { packages } = JSON.parse(read('package-lock.json'));
+    for (const [name, version] of Object.entries({ ...dependencies, ...devDependencies })) {
+        const locked = packages[`node_modules/${name}`]?.version;
+        if (locked !== version) errors.push(`package-lock.json: ${name} is ${locked ?? 'missing'}, package.json says ${version}`);
+    }
+    for (const [name, { resolved }] of Object.entries(packages)) {
         if (resolved && !resolved.startsWith('https://registry.npmjs.org/')) errors.push(`package-lock.json: ${name} is not from the npm registry`);
     }
     if (!/^\d+\.\d+\.\d+\n$/.test(read('.node-version'))) errors.push('.node-version: needs an exact version');
@@ -188,7 +189,6 @@ function linkErrors(file) {
         const [path, anchor] = link.split('#');
         const target = path ? normalize(path[0] === '/' ? path.slice(1) : join(dirname(file), path)) : file;
         const page = target.endsWith('.md') ? target : `${target}/README.md`;
-        if (TRANSITION && !has(target) && target.endsWith('/README.md')) continue;
         if (!has(target)) errors.push(`${file}: broken link ${link}`);
         else if (anchor && !(has(page) && anchors(page).includes(anchor))) errors.push(`${file}: no heading for #${anchor}`);
     }
@@ -211,9 +211,7 @@ function catalogueErrors(folders) {
     return errors.map((error) => `templates.json: ${error}`);
 }
 
-function readmeErrors(slug) {
-    const file = `templates/${slug}/README.md`;
-    if (!has(file)) return [];
+function readmeErrors(file) {
     const text = read(file);
     const count = (part) => part.trim().split('\n').filter((line) => !line.startsWith('<!--')).length;
     const what = text.match(/^## What it does\n[^]*?(?=^<!-- gen:use)/m)?.[0];
@@ -226,22 +224,21 @@ function readmeErrors(slug) {
 
 function checkAll(folders) {
     const tree = git('ls-files', '--cached', '--others', '--exclude-standard');
-    const files = tree.filter(has);
-    const inMedia = (file) => file.startsWith('media/');
+    const files = (rule) => tree.filter((file) => rule.test(file) && has(file));
     const catalogue = catalogueErrors(folders);
-    const done = folders.filter((slug) => !TRANSITION || (has(`templates/${slug}/index.html`) && hasFooter(slug)));
     return [
         ...pathErrors(tree),
-        ...files.filter((file) => !inMedia(file)).flatMap(textErrors),
-        ...mediaErrors(files.filter(inMedia)),
+        ...files(/^(?!media\/)/).flatMap(textErrors),
+        ...mediaErrors(files(/^media\//)),
         ...versionErrors(),
         ...catalogue,
-        ...folders.flatMap((slug) => ['index.html', 'lambda.js'].map((name) => `templates/${slug}/${name}`).filter(has).flatMap((file) => sourceErrors(slug, file))),
-        ...folders.filter((slug) => !TRANSITION || has(`templates/${slug}/scenario.md`))
-            .flatMap((slug) => scenarioErrors(slug).map((error) => `templates/${slug}: ${error}`)),
-        ...(catalogue.length ? [] : stale(done, done.length === folders.length)).map(([path]) => `${path}: generated part is stale, run node scripts/docs.mjs`),
-        ...done.flatMap(readmeErrors),
-        ...files.filter((file) => file.endsWith('README.md')).flatMap(linkErrors),
+        // Apart from `catalogue`: a missing picture must not hide stale generated parts.
+        ...rows().filter(({ slug }) => !has(`media/${slug}.webp`)).map(({ slug }) => `templates.json: ${slug} has no media/${slug}.webp`),
+        ...files(/\/(index\.html|lambda\.js)$/).flatMap(sourceErrors),
+        ...folders.flatMap((slug) => scenarioErrors(slug).map((error) => `templates/${slug}: ${error}`)),
+        ...(catalogue.length ? [] : stale()).map(([path]) => `${path}: generated part is stale, run node scripts/docs.mjs`),
+        ...files(/^templates\/.*\/README\.md$/).flatMap(readmeErrors),
+        ...files(/README\.md$/).flatMap(linkErrors),
     ];
 }
 

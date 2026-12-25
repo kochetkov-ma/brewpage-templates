@@ -159,7 +159,7 @@ footer p { margin: 0; }
   <p id="owner-strip" hidden><b>Author view:</b> you also see the highlighted part below. Visitors never see it.</p>
   <header>
     <h1>Spanish flashcards</h1>
-    <p class="lead">Say the answer to yourself, then check. A card you know moves up a box and rests longer, a missed one rests in box 1 once you know it.</p>
+    <p class="lead">Say the answer to yourself, then check. Known cards move up a box and rest longer. Missed ones return today, then rest in box 1.</p>
   </header>
 
   <p class="note" id="note" hidden></p>
@@ -332,6 +332,16 @@ function merge(v, c) {
   }
   return pack(out, IDS);
 }
+// Two devices: grades given here since the entry was `b` join the entry `v`. A card graded on both sides keeps the later day,
+// within one day the lower box: a miss counts, so no repetition is skipped.
+function newer(v, c, b) {
+  const out = clean(v, IDS), was = clean(b, IDS), at = (q) => q[1] - DAYS[q[0]] - q[0] / 10;
+  for (const [id, q] of clean(c, IDS)) {
+    const p = out.get(id), w = String(was.get(id));
+    if ((String(q) !== w || b?.m?.[id]) && (!p || String(p) === w || at(q) > at(p))) out.set(id, q);
+  }
+  return pack(out, IDS);
+}
 // Today's queue: reviews due (oldest first), then new cards, both in deck order.
 function queueOf(prog, deck, day) {
   const old = deck.filter((c) => prog.has(c.id) && prog.get(c.id)[1] <= day).sort((a, b) => prog.get(a.id)[1] - prog.get(b.id)[1]);
@@ -427,15 +437,17 @@ function answer(knew) {
   if (!ready || !shown || !queue.length) return;
   const id = queue.shift(), now = today();
   prog = new Map(prog).set(id, step(prog.get(id), knew, now));
-  if (!knew) queue.push(id);
+  // Missed once more, the card looks the same: `base` marks it, so this counts as a grade too.
+  if (!knew) { queue.push(id); if (base) (base.m ??= {})[id] = 1; }
   if (!queue.length) queue = queueOf(prog, DECK, now);
   shown = false;
   hold(persist()).catch((err) => oops(err.message, $("grade-row")));
   paint(); deal();
   onward();
 }
+// Why nothing is saved on BrewPage: the footer's saving line goes with it.
 function note(text, link) {
-  $("note").textContent = text;
+  $("privacy").hidden = true; $("note").textContent = text;
   if (link) { const a = document.createElement("a"); a.href = location.href; a.target = "_blank"; a.rel = "noopener"; a.textContent = "Open it"; $("note").append(" ", a); }
   $("note").hidden = false;
 }
@@ -445,6 +457,9 @@ function ask(b, sure = true) {
   b.toggleAttribute("data-sure", sure); b.textContent = sure ? "Sure?" : "Remove";
   if (sure) { gone = performance.now(); b.wait = setTimeout(ask, 4000, b, false); }
 }
+// The status line: below the list, after a failed Remove in its row (`at`).
+const ownerLine = $("owner-status");
+function ownerSay(text, at = $("owner-box")) { at.append(ownerLine); ownerLine.textContent = text; }
 $("show").addEventListener("click", reveal);
 $("answer").addEventListener("click", reveal);
 // A second Space or Enter right after Show answer must not grade the card (a second tap: CSS wake).
@@ -473,17 +488,19 @@ restart(null);
 </script>
 <script>
 // Tabs of one browser share the entry: each change goes to the others at once, so every save holds them all. A message is
-// [value, saved, where it is kept]; `away`: another tab is still saving, a read brings old data; `moves`: changes so far.
-let tabs = { postMessage() {} }, away = false, moves = 0;
+// [value, saved, where it is kept]; `away`: another tab still saves; `moves`: changes so far; `base`: the entry last read or saved.
+let tabs = { postMessage() {} }, away = false, moves = 0, base = null;
 try { tabs = new BroadcastChannel("bp-tabs:" + location.pathname); } catch (e) { /* blocked like the storage: each tab for itself */ }
-const share = (done) => { moves++; tabs.postMessage([value(), done, kept()]); };
+const value = () => pack(prog, IDS), kept = () => mode, busy = () => timer || inflight || full || mode === "mem";
+const share = (done) => { moves++; if (done) base = value(); tabs.postMessage([value(), done, kept()]); };
 tabs.onmessage = ({ data: [v, done, where] }) => {
   if (where !== kept()) return;
   moves++; away = !done; take(v, done);
   if (done && !$("owner-box").hidden) showOwner();
 };
-// Progress of another tab; a write on its way now goes out once more, with it.
-function take(v) {
+// Progress from elsewhere (`done`: as saved); a write on its way now goes out once more, with it.
+function take(v, done) {
+  if (done) base = v;
   const f = document.activeElement;
   if (JSON.stringify(pack(clean(v, IDS), IDS)) === JSON.stringify(value())) return;
   restart(v);
@@ -499,7 +516,8 @@ async function reread() {
 document.addEventListener("visibilitychange", reread);
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden" && timer) { clearTimeout(timer); flush(); } });
 // Kept in this browser while saving was away: the copy joins the entry and goes with the first save that holds it.
-const copy = () => JSON.stringify(value());
+// It goes with its `base`. A page that goes may take its last save with it: until it is saved, all stands here too.
+const late = () => { try { localStorage.setItem(LATE_KEY, JSON.stringify({ ...value(), b: base })); } catch (e) { /* blocked */ } };
 let drop = () => {};
 function carry(key, join, save) {
   let raw = null, c = null;
@@ -507,25 +525,25 @@ function carry(key, join, save) {
   if (!c) return;
   // A tab still without saving may have kept more since: that copy stays.
   drop = () => { if (localStorage.getItem(key) === raw) localStorage.removeItem(key); };
-  take(join(value(), c), true);
+  take(join(value(), c, c.b));
   save().catch(() => {});
 }
 const forget = (key) => { try { localStorage.removeItem(key); } catch (e) { /* blocked */ } };
 </script>
 <script>
 // Page data: the progress map is one private entry "me" in the list "progress"; without Page data it stays in this browser's storage.
-let store = null, mode = "wait", timer = 0, lastAt = 0, inflight = null, waiters = [], retry = false, ownerNext = null, ownerRead = 0, gone;
+let store = null, mode = "wait", timer = 0, lastAt = 0, inflight = null, waiters = [], retry = false, synced = 0, ownerNext = null, ownerRead = 0, gone;
+// The saved progress, for reread().
+const read = async () => (mode === "pd" ? store.get("me") : JSON.parse(localStorage.getItem(LOCAL_KEY)) ?? value());
 // Saves the whole map, at most one write per GAP ms (visitors write up to 30 times a minute); resolves once this grade is stored.
 function persist() {
   // A refused write (storage full) goes on in memory, as a refused read does: the grade stays, the note says so.
   if (mode === "ls") {
-    try { localStorage.setItem(LOCAL_KEY, copy()); share(true); } catch (e) { mode = "mem"; note(MEM); $("saved").textContent = IDLE.mem; }
+    try { localStorage.setItem(LOCAL_KEY, JSON.stringify(value())); share(true); } catch (e) { mode = "mem"; note(MEM); $("saved").textContent = IDLE.mem; }
     return Promise.resolve();
   }
   if (mode !== "pd" || full) return Promise.resolve();
-  share(false);
-  // A page that goes may take its last save with it: until it is saved, all stands here too and wins on the next visit.
-  try { localStorage.setItem(LATE_KEY, copy()); } catch (e) { /* blocked */ }
+  share(false); late();
   // A new grade does not wait for the next try of a refused save.
   if (retry) { clearTimeout(timer); timer = 0; }
   return new Promise((ok, no) => { waiters.push([ok, no]); later(); });
@@ -534,16 +552,24 @@ function later(ms) {
   if (!timer && !inflight) timer = setTimeout(flush, ms ?? Math.max(0, lastAt + GAP - Date.now()));
 }
 async function flush() {
+  const batch = waiters.splice(0);
   timer = 0; retry = false;
-  const batch = waiters.splice(0), v = pack(prog, IDS);
   if (!batch.length) return;
   lastAt = Date.now();
   try {
-    if (new TextEncoder().encode(JSON.stringify(v)).length > MAX_BYTES) throw Object.assign(new Error(FULL), { code: "too_large" });
-    await (inflight = store.set("me", v));
+    // What another device saved joins first. Only a page left right after a save sends at once: it may hear no answer.
+    let v, b = base;
+    if (!document.hidden || lastAt - synced > GAP) { v = await (inflight = store.get("me")); inflight = null; if (b === base) { take(newer(v, value(), b)); base = v; } }
+    // A save or reset in another tab wins.
+    do {
+      b = base; v = value();
+      if (new TextEncoder().encode(JSON.stringify(v)).length > MAX_BYTES) throw Object.assign(new Error(FULL), { code: "too_large" });
+      await (inflight = store.set("me", v));
+    } while (b !== base);
+    base = v; synced = Date.now();
     $("saved").textContent = "Progress saved for this browser."; errLine.remove();
     batch.forEach((w) => w[0](true));
-    if (!waiters.length) { share(true); drop(); forget(LATE_KEY); }
+    if (waiters.length) late(); else { share(true); drop(); forget(LATE_KEY); }
   } catch (err) {
     if (err.code === "rate_limited") { waiters.unshift(...batch); inflight = null; later((err.retryAfter || 5) * 1000); return; }
     // Refused: the error is named once, the grades go out again in ten seconds or when the visitor leaves.
@@ -560,26 +586,21 @@ async function flush() {
     if (waiters.length) later();
   }
 }
-// Drops pending writes and waits for the one in flight, so nothing lands after a reset or removal.
+// No write, pending or in flight, lands after a removal; a refused one leaves the copies kept here.
 async function settle() {
-  clearTimeout(timer); timer = 0; forget(LATE_KEY);
+  clearTimeout(timer); timer = 0;
   waiters.splice(0).forEach((w) => w[0]());
-  if (inflight) await inflight.catch(() => null);
+  if (inflight) { await inflight.catch(() => null); return settle(); }
 }
-async function wipe() {
+async function wipe(id) {
   await settle();
-  if (mode === "pd") await store.remove("me");
-  forget(LOCAL_KEY);
+  await (id ? store.removeById(id) : store?.remove("me"));
+  forget(LATE_KEY); forget(LOCAL_KEY);
 }
-const value = () => pack(prog, IDS), kept = () => mode, busy = () => timer || inflight || full || mode === "mem";
-const read = async () => (mode === "pd" ? store.get("me") : JSON.parse(localStorage.getItem(LOCAL_KEY)) ?? value());
 // Author view: counts per visitor only (no entry text), each row removable.
-// The status line: below the list, after a failed Remove in its row (`at`).
-const ownerLine = $("owner-status");
-function ownerSay(text, at = $("owner-box")) { at.append(ownerLine); ownerLine.textContent = text; }
 function ownerRow(d) {
   const n = counts(clean(d.value, IDS), DECK, today()), li = document.createElement("li"), main = document.createElement("span"), meta = document.createElement("small"), rm = document.createElement("button");
-  main.textContent = (d.visitor ? "Visitor " + d.visitor : "Author") + " · " + n.seen + " of " + DECK.length + " cards studied · " + n.learned + " learned";
+  main.textContent = (d.mine ? "You" : d.visitor ? "Visitor " + d.visitor : "Author") + " · " + n.seen + " of " + DECK.length + " cards studied · " + n.learned + " learned";
   meta.textContent = new Date(d.updatedAt).toLocaleString([], { dateStyle: "medium", timeStyle: "short" });
   main.append(meta);
   rm.type = "button"; rm.id = "rm-" + d.id; rm.textContent = "Remove";
@@ -591,8 +612,7 @@ function ownerRow(d) {
     if (!("sure" in rm.dataset)) return ask(rm);
     ask(rm, false); rm.disabled = true;
     try {
-      if (d.mine) await settle();
-      await store.removeById(d.id);
+      await (d.mine ? wipe(d.id) : store.removeById(d.id));
       if (d.mine) { restart(null); share(true); $("saved").textContent = IDLE[mode]; }
       ownerSay("Removed.");
       const next = li.nextElementSibling || li.previousElementSibling;
@@ -621,12 +641,11 @@ $("owner-more").addEventListener("click", async ({ target }) => {
   if (document.activeElement === document.body) target.focus();
 });
 $("owner-refresh").addEventListener("click", () => showOwner());
-// Without Page data: this browser's storage, else nothing kept; the saving line goes, the note says why.
+// Without Page data: this browser's storage, else nothing kept; the note says why.
 function local(never) {
   let raw = null, v = null;
   try { raw = localStorage.getItem(LOCAL_KEY); mode = "ls"; } catch (e) { mode = "mem"; }
   try { v = JSON.parse(raw); } catch (e) { v = null; }
-  $("privacy").hidden = true;
   restart(v);
   if (mode === "mem") note(MEM);
   else if (never && bp.state.reason === "embedded") note("Inside this frame your progress is kept in this browser's storage. Open the page in its own tab to save it on BrewPage.", true);
@@ -643,8 +662,8 @@ async function start() {
     try {
       mode = "pd";
       const at = moves, v = await store.get("me");
-      if (moves === at) restart(v);
-      carry(LATE_KEY, (v, c) => c, persist); carry(LOCAL_KEY, merge, persist);
+      if (moves === at) take(v, true);
+      carry(LATE_KEY, newer, persist); carry(LOCAL_KEY, merge, persist);
       $("saved").textContent = prog.size ? "Progress restored for this browser." : IDLE.pd;
     } catch (err) {
       mode = "mem";

@@ -3,14 +3,14 @@
 import { chromium, expect, test as base } from '@playwright/test';
 import { createDev } from 'brewpage-data/dev';
 import { randomBytes } from 'node:crypto';
-import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { tmpdir } from 'node:os';
 import { basename, dirname, join, resolve } from 'node:path';
+import { ROOT, has, read, settings } from '../scripts/docs.mjs';
 
 export { expect };
 
-const TEMPLATES = join(import.meta.dirname, '..', 'templates');
 // Says who the visitor is on the local server: `v:<name>` or `owner`.
 const COOKIE = 'bp-dev-v';
 // Second wall behind the routes, for sockets too: no name but localhost resolves.
@@ -32,12 +32,10 @@ async function publicScript(url) {
 
 // Settings come from the page's own bp-template-state block, with `demo` from demo.json (the page as BrewPage demonstrates it).
 async function serve(slug, demo) {
-    const dir = join(TEMPLATES, slug);
-    const block = readFileSync(join(dir, 'index.html'), 'utf8').match(/<script type="application\/json" id="bp-template-state">(.*?)<\/script>/s);
-    const state = JSON.parse(demo ? readFileSync(join(dir, 'demo.json'), 'utf8') : block?.[1] ?? '{}');
+    const state = demo ? JSON.parse(read(`templates/${slug}/demo.json`)) : settings(slug);
     // The local server insists on server code: a page without any gets an endpoint nobody calls.
-    const stub = existsSync(join(dir, 'lambda.js')) ? {} : { source: 'export const endpoints = { none() {} };' };
-    const dev = await createDev({ dir, kind: 'html', state, ...stub });
+    const stub = has(`templates/${slug}/lambda.js`) ? {} : { source: 'export const endpoints = { none() {} };' };
+    const dev = await createDev({ dir: join(ROOT, 'templates', slug), kind: 'html', state, ...stub });
     const { url } = await dev.listen();
     const wrapper = createServer((_, res) => res.setHeader('content-type', 'text/html; charset=utf-8').end(wrapperPage(slug, url)));
     await new Promise((done) => { wrapper.listen(0, '127.0.0.1', done); });
@@ -242,7 +240,7 @@ export const test = base.extend({
 
 if (import.meta.main) {
     const slug = process.argv[2];
-    if (!slug || !existsSync(join(TEMPLATES, slug, 'index.html'))) {
+    if (!slug || !has(`templates/${slug}/index.html`)) {
         console.error('usage: node tests/fixtures.js <slug>');
         process.exit(2);
     }

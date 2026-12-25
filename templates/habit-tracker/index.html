@@ -36,8 +36,8 @@ button:focus-visible, select:focus-visible, a:focus-visible { outline: 2px solid
 header { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 1.25rem; margin-bottom: 1.25rem; }
 h1 { align-self: end; font-size: clamp(1.6rem, 4.5vw, 2rem); line-height: 1.15; letter-spacing: -.02em; margin: 0 0 .4rem; }
 .lead { margin: 0; color: var(--muted); }
-/* Today as a bracelet: one bead per habit on a string, filled once that habit is done. */
-.today { --d: 7.5rem; --bead: min(1.25rem, 15rem / var(--n, 1)); position: relative; grid-column: 2; grid-row: 1 / span 2; align-self: center; display: grid; place-items: center; width: var(--d); height: var(--d); }
+/* Today as a bracelet: one bead per habit on a string, filled once that habit is done; the turning box widens no page. */
+.today { overflow: hidden; --d: 7.5rem; --bead: min(1.25rem, 15rem / var(--n, 1)); position: relative; grid-column: 2; grid-row: 1 / span 2; align-self: center; display: grid; place-items: center; width: var(--d); height: var(--d); }
 .beads { position: absolute; inset: 0; }
 .beads::before { content: ""; position: absolute; inset: .625rem; border: 2px solid var(--line); border-radius: 50%; transition: border-color .4s; }
 .beads i { position: absolute; left: 50%; top: 50%; width: var(--bead); height: var(--bead); margin: calc(var(--bead) / -2); border: 2px solid var(--c); border-radius: 50%; background: var(--card); transform: rotate(calc(1turn * var(--i) / var(--n))) translateY(calc(.6875rem - var(--d) / 2)); transition: background-color .3s; }
@@ -99,10 +99,10 @@ select { width: 100%; min-height: 40px; font: inherit; color: var(--ink); border
 .facts dd { margin: 0; font-size: .85rem; color: var(--muted); }
 .facts b { position: relative; display: inline-block; font-size: 1.5rem; line-height: 1.2; font-variant-numeric: tabular-nums; color: var(--c); }
 .small { margin: 0; font-size: .85rem; color: var(--muted); }
-#saved-line { margin-top: .875rem; }
+#saved-line { margin-top: .875rem; min-height: 1.5em; }
 .note { margin: 0 0 1rem; padding: .6rem .8rem; border-radius: 10px; background: var(--note-bg); color: var(--note); font-size: .9rem; }
 .note a { color: inherit; padding-block: .6rem; }
-#retry { margin: .5rem 0; }
+#retry { display: block; margin-top: .5rem; }
 /* From 760 px one line per habit: name, seven beads under their dates, streak; today's column is tinted. */
 @media (min-width: 760px) {
   .today { grid-row: 1 / span 3; }
@@ -134,7 +134,10 @@ select { width: 100%; min-height: 40px; font: inherit; color: var(--ink); border
 #owner-box h2 small { font-weight: 400; color: var(--muted); font-size: .85rem; }
 #owner-list { list-style: none; margin: 0; padding: 0; display: grid; gap: .5rem; }
 #owner-list li { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem .75rem; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: .5rem .5rem .5rem 1rem; overflow-wrap: anywhere; }
-#owner-list .body { flex: 1; min-width: 0; font-size: .9rem; }
+/* Each part wraps as a whole with its dot in front; at the start of a line the dot is cut off. */
+#owner-list .body { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; margin-left: -1em; clip-path: inset(0 0 0 1em); font-size: .9rem; }
+#owner-list .body span { position: relative; padding-left: 1em; }
+#owner-list .body span::before { content: "·"; position: absolute; left: .4em; }
 #owner-list [data-sure] { background: var(--accent); color: var(--accent-ink); }
 /* A failed Remove shows its reason in its own row. */
 #owner-list #owner-status { flex-basis: 100%; margin: 0; color: inherit; }
@@ -171,7 +174,8 @@ footer p { margin: 0; }
     <p class="lead">Tap a day when you've done it. Every day in a row adds to your streak.</p>
     <div class="today" id="today">
       <div class="beads" id="beads" aria-hidden="true"></div>
-      <p class="sum"><b id="done">0</b> of <span id="total">0</span> done <br>today</p>
+      <p class="sum" id="wait" hidden>Loading <br>your <br>checks...</p>
+      <p class="sum" id="sum"><b id="done">0</b> of <span id="total">0</span> done <br>today</p>
     </div>
     <div class="seg" role="group" aria-label="View">
       <button type="button" id="v-week" aria-pressed="true">Week</button>
@@ -180,7 +184,7 @@ footer p { margin: 0; }
   </header>
   <noscript><p class="note">Turn on JavaScript to check off your habits.</p></noscript>
 
-  <p class="note" id="note" hidden></p>
+  <p class="note" id="note" hidden><span id="why"></span><button type="button" class="ghost" id="retry">Try again</button></p>
   <p class="toast" id="status" role="status" aria-live="polite"></p>
 
   <section id="week" class="sheet" aria-labelledby="week-h">
@@ -217,8 +221,7 @@ footer p { margin: 0; }
     </dl>
   </section>
 
-  <p class="small" id="saved-line">Loading your checks...</p>
-  <button type="button" class="ghost" id="retry" hidden>Try again</button>
+  <p class="small" id="saved-line"></p>
   <p class="small">Days follow this device's date and time zone.</p>
 
   <section id="owner-box" aria-labelledby="owner-h" hidden>
@@ -351,12 +354,13 @@ function setDay(m, id, d, on) {
   h[id] = s.slice(0, at) + (on ? n | b : n & ~b).toString(16) + s.slice(at + 1);
   return pack({ start, h });
 }
-// Days checked in a copy made without the saved ones join them.
-function merge(v, c) {
-  let m = clean(v);
-  const { start, h } = clean(c);
-  for (const id of Object.keys(h)) for (let i = 0; i < h[id].length * 4; i++) if (bit(h[id], i)) m = setDay(m, id, start + i, true);
-  return entry(m);
+// Two devices: a day changed here since the entry was `was` goes over the stored checks `now`, all other days stay as they are there.
+function over(now, was, m) {
+  for (const x of [was, m]) for (const id of Object.keys(x.h)) for (let d = x.start; d < x.start + x.h[id].length * 4; d++) {
+    const on = done(m, id, d);
+    if (on !== done(was, id, d) && on !== done(now, id, d)) now = setDay(now, id, d, on);
+  }
+  return now;
 }
 // Current streak: days in a row up to today, or up to yesterday while today is still open; best: the longest run.
 function streaks(m, id, today) {
@@ -379,7 +383,7 @@ const plural = (n, w) => n + " " + w + (n === 1 ? "" : "s");
 const nameOf = (id) => (HABITS.find((x) => x.id === id) || { name: "" }).name;
 // First weekday of the visitor's locale (0 = Sunday); Monday where the browser cannot tell.
 const FIRST = (() => { try { const l = new Intl.Locale(navigator.language), w = l.getWeekInfo ? l.getWeekInfo() : l.weekInfo; return w && w.firstDay ? w.firstDay % 7 : 1; } catch (e) { return 1; } })();
-let model = empty(), saved = model, ready = false, mem = false, today = dayOf(new Date()), month = first(today), pick = HABITS.length ? HABITS[0].id : "", spot = $("list"), cal = [];
+let model = empty(), saved = model, base = model, ready = false, mem = false, today = dayOf(new Date()), month = first(today), pick = HABITS.length ? HABITS[0].id : "", spot = $("list"), cal = [];
 const WEEK = [0, 1, 2, 3, 4, 5, 6];
 // The k-th habit's colour, for its row, its bead on the bracelet and its month.
 const tint = (el, k) => el.style.setProperty("--c", "var(--c" + (k % 5 + 1) + ")");
@@ -424,7 +428,8 @@ function paint() {
     n.textContent = date(d).getUTCDate(); h.className = d === today ? "now" : ""; h.replaceChildren(WD.format(date(d)), n);
   });
   let n = 0;
-  // No number is told before the saved checks are read.
+  // No number is told before the saved checks are read: the ring says that they load, the note why they did not.
+  $("wait").hidden = !($("sum").hidden = !ready && note.hidden);
   const put = (b, v) => { b.textContent = ready ? v : "–"; };
   for (const r of rows) {
     const s = streaks(model, r.x.id, today), on = done(model, r.x.id, today);
@@ -451,12 +456,12 @@ function buildMonth() {
 }
 function tap(id, d, b) {
   if (!ready || !id || d > today) return;
-  const on = !done(model, id, d), t = $("today");
+  const on = !done(model, id, d), t = $("today"), was = model;
   model = setDay(model, id, d, on);
   spot = b.parentElement;
   paint();
   b.classList.toggle("hit", on); t.classList.toggle("spin", on && d === today && t.classList.contains("all"));
-  save();
+  save(was);
 }
 // After a save: the streaks in view and the today count fly their net move (an own write marks only once it is saved).
 function marks(a, b) {
@@ -491,24 +496,24 @@ paint();
 function line() {
   $("saved-line").textContent = mem ? "Your checks last until you reload." : checks ? "Your checks are saved for this browser." : "Your checks are kept in this browser's storage.";
 }
-function begin() {
-  ready = true; saved = model; line(); paint();
-}
+const begin = () => { ready = true; line(); paint(); };
+// The note has just moved the table: its days stay off a little longer, so no press on its way ticks another one.
+const rest = () => new Promise((ok) => setTimeout(ok, 500));
 // No Page data here: the checks stay in this browser's localStorage (in memory once it refuses a read or a write), and the note says why.
 let framed = false, never = !!window.bp;
 function say() {
   note.textContent = never && !framed ? (mem ? "Your checks last until you reload." : "Your checks stay in this browser only.")
     : (framed ? "Saving on BrewPage needs this page in its own tab, so here " : "Saving on BrewPage is not available right now. Reload the page or try again later. Until then ")
-      + (mem ? "your checks are gone after a reload." : "your checks are kept in this browser" + (framed ? "'s storage." : "."));
+      + (mem ? "your checks are gone after a reload." : "your checks are kept in this browser" + (framed ? "'s storage." : ".")) + (framed ? "" : " Checks you saved earlier are not lost.");
   if (framed) { const a = document.createElement("a"); a.href = location.href; a.target = "_blank"; a.rel = "noopener"; a.textContent = "Open it"; note.append(" ", a); }
 }
-function local(inFrame) {
+async function local(inFrame) {
   let raw = null;
   framed = inFrame;
   try { raw = localStorage.getItem(KEY); } catch (e) { mem = true; }
   say(); note.hidden = false; $("privacy").hidden = true;
-  try { model = clean(JSON.parse(raw)); } catch (e) { model = empty(); }
-  begin();
+  try { join(JSON.parse(raw)); } catch (e) { /* unreadable: no checks */ }
+  await rest(); begin();
 }
 function keep(m) {
   if (size(m) > CAP) throw Object.assign(new Error(FULL), { code: "too_large" });
@@ -519,37 +524,49 @@ function ago(iso) {
   const m = Math.round((Date.now() - Date.parse(iso)) / 60000);
   return m < 1 ? "just now" : m < 60 ? m + " min ago" : new Date(iso).toLocaleString([], { dateStyle: "medium", timeStyle: "short" });
 }
-const summary = (m) => plural(Object.keys(m.h).length, "habit") + " · " + plural(total(m), "check");
+const summary = (m) => [plural(Object.keys(m.h).length, "habit"), plural(total(m), "check")];
 </script>
 <script>
 // Tabs of one browser share the entry: each change goes to the others at once, so every save holds them all. A message is
-// [value, saved, where it is kept]; `away`: another tab is still saving, a read brings old data; `moves`: changes so far.
-let tabs = { postMessage() {} }, away = false, moves = 0;
+// [value, saved, where it is kept, value before the change or `base`]; `base`: the entry last read or saved, all else waits for a save.
+let tabs = { postMessage() {} };
 try { tabs = new BroadcastChannel("bp-tabs:" + location.pathname); } catch (e) { /* blocked like the storage: each tab for itself */ }
-const share = (done) => { moves++; tabs.postMessage([value(), done, kept()]); };
-tabs.onmessage = ({ data: [v, done, where] }) => {
+const share = (done, was = base) => tabs.postMessage([value(), done, kept(), entry(was)]);
+tabs.onmessage = ({ data: [v, done, where, b] }) => {
   if (where !== kept()) return;
-  moves++; away = !done; take(v, done);
+  const m = clean(v), k = clean(b);
+  // A change there counts as one made here. A save on its way here may still land on theirs: it goes out once more, with their checks.
+  if (!done) { base = over(base, m, k); put(over(model, k, m)); } else if (saving) put(over(k, base, model)); else { saved = m; base = k; put(m); }
+  again = saving;
   if (done && !$("owner-box").hidden) showOwner();
 };
-// Shown again, a tab reads the entry too; an answer that comes after a change, or none, says nothing new.
+// Shown again, a tab reads the entry too; an answer that comes after a save, or none, says nothing new.
 async function reread() {
-  const at = moves;
-  if (document.hidden || !ready || away || busy()) return;
-  try { const v = await read(); if (moves === at) take(v, true); } catch (e) { /* not read: the page goes on with its own */ }
+  const b = base;
+  if (document.hidden || !ready || busy()) return;
+  try { const v = await read(); if (base === b) join(v); } catch (e) { /* not read: the page goes on with its own */ }
 }
 document.addEventListener("visibilitychange", reread);
-// Kept in this browser while saving was away: the copy joins the entry and goes with the first save that holds it.
-const copy = () => JSON.stringify(value());
+// Until a change is saved it waits in this browser too, with its `base`: the page may close first.
+const copy = () => JSON.stringify(value()), LATE = KEY + ":late";
+function late() {
+  if (checks) try {
+    if (model === base) localStorage.removeItem(LATE); else localStorage.setItem(LATE, JSON.stringify({ ...value(), b: entry(base) }));
+  } catch (e) { /* blocked */ }
+}
+// Such a copy, or one kept while saving was away, joins the entry and goes with the first save that holds it.
 let drop = () => {};
-function carry(key, join, save) {
+function carry(key) {
   let raw = null, c = null;
   try { raw = localStorage.getItem(key); c = JSON.parse(raw); } catch (e) { /* no copy */ }
   if (!c) return;
   // A tab still without saving may have kept more since: that copy stays.
   drop = () => { if (localStorage.getItem(key) === raw) localStorage.removeItem(key); };
-  take(join(value(), c), true);
-  save().catch(() => {});
+  const was = model, m = over(was, clean(c.b), clean(c));
+  if (m === was) return drop();
+  model = saved = m;
+  // Refused, the joined checks stay in view: no line calls them saved.
+  save(was).then((ok) => { if (!ok) $("saved-line").textContent = ""; });
 }
 </script>
 <script>
@@ -557,52 +574,54 @@ let checks = null, saving = false, again = false, ownerNext = null, ownerRead = 
 const plain = (e) => (e && e.message) || "Something went wrong. Please try again.";
 const unsaved = (t) => "Your change was not saved. " + t + (/again/.test(t) ? "" : " Try again later.");
 // One writer: taps during a save go out with the next one; a failed save puts the last saved checks back.
-async function save() {
-  again = true; share(false);
+async function save(was) {
+  again = true; share(false, was); late();
   if (saving) return;
   saving = true; status.textContent = "Saving...";
   try {
     while (again) {
-      again = false;
-      const m = model;
-      try { if (checks) await checks.set("me", entry(m)); else keep(m); }
-      catch (e) {
+      try {
+        // Another device may have saved since: only what changed here goes over it.
+        if (checks) join(await checks.get("me"));
+        again = false;
+        const m = model;
+        if (m === base) continue;
+        if (checks) await checks.set("me", entry(m)); else keep(m);
+        marks(saved, m); base = saved = m;
+      } catch (e) {
         // Too many writes in a minute: the taps stay and go out when the server says so.
         if (e.code !== "rate_limited") throw e;
         again = true; await new Promise((ok) => setTimeout(ok, (e.retryAfter || 5) * 1000)); continue;
       }
-      marks(saved, m); saved = m;
     }
-    share(true); drop(); line();
+    share(true); late(); drop(); line();
     status.textContent = mem ? "" : "Saved.";
     if (!$("owner-box").hidden) showOwner();
     return true;
   } catch (e) {
-    again = false; model = saved; share(true); paint();
+    again = false; model = saved; share(true); late(); paint();
     oops(e && (e.code === "too_large" || e.code === "quota") ? FULL : unsaved(plain(e)), spot);
   } finally { saving = false; }
 }
 // Own checks first: the days stay off until they are read, so a tap never writes over saved checks.
 async function load() {
-  ready = false; $("retry").hidden = true; $("saved-line").textContent = "Loading your checks...";
-  const at = moves;
+  const r = $("retry");
+  ready = false; r.disabled = true; r.textContent = "Loading...";
+  let v, b;
   try {
-    const v = await checks.get("me");
-    if (moves === at) model = clean(v);
-    // Refused, the joined checks stay in view: no line calls them saved.
-    carry(KEY, merge, () => save().then((ok) => { if (!ok) $("saved-line").textContent = ""; }));
-    begin();
+    // Another tab told more meanwhile: read again.
+    do { b = base; v = await checks.get("me"); } while (base !== b);
+    join(v);
+    if (!note.hidden) { note.hidden = true; await rest(); }
+    carry(LATE); carry(KEY); begin();
   }
-  catch (e) { $("saved-line").textContent = "Your checks couldn't load. " + plain(e); $("retry").hidden = false; paint(); }
+  catch (e) { $("why").textContent = "Your checks couldn't load. " + plain(e); r.textContent = "Try again"; note.hidden = r.disabled = false; paint(); }
 }
 const value = () => entry(model), kept = () => (mem ? "mem" : checks ? "pd" : "ls"), busy = () => saving || mem;
 const read = async () => (checks ? checks.get("me") : JSON.parse(localStorage.getItem(KEY)) ?? value());
-// Checks of another tab; a save on its way now goes out once more, with them.
-function take(v, done) {
-  const m = clean(v), moved = JSON.stringify(entry(m)) !== JSON.stringify(value());
-  if (done) saved = m;
-  if (moved) { model = m; again = saving; paint(); }
-}
+function put(m) { const old = copy(); model = m; if (copy() !== old) paint(); }
+// The entry as stored now: what changed here since `base` stays on top.
+function join(v) { const now = clean(v), m = over(now, base, model); saved = over(now, base, saved); base = now; put(m); }
 // Owner block: counts per visitor (habits with a check, checks, last change), never more; each row with Remove.
 // The status line: below the list, after a failed Remove in its row (`at`).
 const ownerLine = $("owner-status");
@@ -629,9 +648,10 @@ function ask(b, sure = true) {
   if (sure) { gone = performance.now(); b.wait = setTimeout(ask, 4000, b, false); }
 }
 function ownerRow(d) {
-  const li = document.createElement("li"), t = document.createElement("span"), rm = document.createElement("button"), who = d.visitor ? "Visitor " + d.visitor : "Author";
-  t.className = "body"; t.textContent = who + " · " + summary(clean(d.value)) + " · " + ago(d.updatedAt || d.createdAt);
-  rm.type = "button"; rm.id = "rm-" + d.id; rm.className = "ghost"; rm.dataset.label = "Remove the checks of " + who; ask(rm, false);
+  const li = document.createElement("li"), t = document.createElement("span"), rm = document.createElement("button"), who = d.mine ? "You" : d.visitor ? "Visitor " + d.visitor : "Author";
+  t.className = "body";
+  for (const part of [who, ...summary(clean(d.value)), ago(d.updatedAt || d.createdAt)]) t.append(Object.assign(document.createElement("span"), { textContent: part }), " ");
+  rm.type = "button"; rm.id = "rm-" + d.id; rm.className = "ghost"; rm.dataset.label = d.mine ? "Remove your checks" : "Remove the checks of " + who; ask(rm, false);
   // A held Enter presses once.
   rm.onkeydown = (e) => !(e.repeat && e.key === "Enter");
   rm.addEventListener("click", async () => {
@@ -641,7 +661,7 @@ function ownerRow(d) {
     ask(rm, false); rm.disabled = true;
     try {
       await checks.removeById(d.id);
-      if (d.mine) { model = saved = empty(); share(true); paint(); }
+      if (d.mine) { model = saved = empty(); if (saving) again = true; else base = model; share(true); late(); paint(); }
       ownerSay("Removed.");
       const next = li.nextElementSibling || li.previousElementSibling;
       li.remove(); gone = performance.now(); (next ? next.lastChild : ownerLine).focus();
@@ -659,8 +679,8 @@ async function start() {
   if (s.onRole) s.onRole((r) => { const own = r === "owner"; $("owner-strip").hidden = $("owner-box").hidden = !own; if (own) showOwner(); });
   await load();
 }
-// Read at last, the keyboard goes on from the day right above.
-$("retry").addEventListener("click", async () => { await load(); ($("retry").hidden ? rows.at(-1)?.cells[6].b : $("retry"))?.focus({ preventScroll: true }); });
+// Read at last, the keyboard goes on at today in the first row.
+$("retry").addEventListener("click", async () => { await load(); (ready ? rows[0]?.cells[6].b : $("retry"))?.focus({ preventScroll: true }); });
 $("owner-more").addEventListener("click", async ({ target }) => {
   target.disabled = true; await showOwner(true); target.disabled = false;
   if (document.activeElement === document.body) target.focus();

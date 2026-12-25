@@ -24,22 +24,22 @@ Copy one into your AI agent.
 
 **Take it as it is**
 ```text
-Publish this page on BrewPage without changing it: https://raw.githubusercontent.com/kochetkov-ma/brewpage-templates/main/templates/movie-club/index.html. Read https://brewpage.app/llms.txt to learn how to publish. Send the HTML as the page content. Also send the JSON inside its <script id="bp-template-state"> block as "state". Give me the link, and give the owner token to me only.
+Take the page https://raw.githubusercontent.com/kochetkov-ma/brewpage-templates/main/templates/movie-club/index.html without changing it. Read https://brewpage.app/llms.txt and then publish the page on BrewPage: send the HTML as "content" and the JSON of its <script id="bp-template-state"> block as "state". Give me the link, and give the private manage link to me only.
 ```
 
 **Make my copy**
 ```text
-Make my own page starting from this file: https://raw.githubusercontent.com/kochetkov-ma/brewpage-templates/main/templates/movie-club/index.html. Ask me for my content first, then put it into the page. Keep the list names, keys and the owner block. Read https://brewpage.app/llms.txt to learn how to publish. Send the HTML as the page content. Also send the JSON inside its <script id="bp-template-state"> block as "state". Give me the link, and give the owner token to me only.
+Use https://raw.githubusercontent.com/kochetkov-ma/brewpage-templates/main/templates/movie-club/index.html as the start of my own page. Ask me for my content first. Keep the list names, keys and the owner block. Read https://brewpage.app/llms.txt and then publish the page on BrewPage: send the HTML as "content" and the JSON of its <script id="bp-template-state"> block as "state". Give me the link, and give the private manage link to me only.
 ```
 
 **Improve it**
 ```text
-Make one change to this page: https://raw.githubusercontent.com/kochetkov-ma/brewpage-templates/main/templates/movie-club/index.html. The change I want: [describe it]. Change nothing else. Keep the list names, keys and the owner block. Read https://brewpage.app/llms.txt to learn how to publish. Send the HTML as the page content. Also send the JSON inside its <script id="bp-template-state"> block as "state". Give me the link, and give the owner token to me only.
+Take the page https://raw.githubusercontent.com/kochetkov-ma/brewpage-templates/main/templates/movie-club/index.html and make one change: [describe it]. Change nothing else. Keep the list names, keys and the owner block. Read https://brewpage.app/llms.txt and then publish the page on BrewPage: send the HTML as "content" and the JSON of its <script id="bp-template-state"> block as "state". Give me the link, and give the private manage link to me only.
 ```
 
 **Work with my page**
 ```text
-Update my published BrewPage page in place: [paste its link]. It was made from https://raw.githubusercontent.com/kochetkov-ma/brewpage-templates/main/templates/movie-club/index.html. The change I want: [describe it]. Start from the page as it is published now. Ask me for its owner token or manage link. Read https://brewpage.app/llms.txt to learn how to publish. Update that same page, do not publish a new one. Keep the list names, keys and the owner block. Do not delete saved entries.
+Update my published BrewPage page [paste its link] in place: [describe the change]. The file https://raw.githubusercontent.com/kochetkov-ma/brewpage-templates/main/templates/movie-club/index.html is its template. Read https://brewpage.app/llms.txt and ask me for the page's private manage link. Start from the page as it is published now. Keep the list names, keys and the owner block. Do not delete saved entries. Do not publish a new page.
 ```
 
 ## Make it with Yasna
@@ -47,14 +47,15 @@ Update my published BrewPage page in place: [paste its link]. It was made from h
 Copy this prompt and send it to [Yasna](https://yasna.bot/en/), a personal cloud AI agent.
 
 ```text
-Make me a page like this BrewPage template: https://brewpage.app/templates/movie-club. Ask me what to change, then publish it and give me the link.
+Make me a page like this BrewPage template: https://brewpage.app/templates/movie-club
+Ask me what to change, then publish it and give me the link.
 ```
 <!-- /gen:use -->
 
 ## For LLMs
 
 <!-- gen:state -->
-State: `marks` shared, 1 per visitor, tick: 0/1/2/3/4/5/6/7/8/9/10/11/12/13/14/15/16/17/18/19/20/21/22/23/24/25/26/27/28/29/30/31. Saving works only on a page published on BrewPage.
+State: `marks` shared, 1 per visitor, tick: 0-31. Saving works only on a page published on BrewPage.
 <!-- /gen:state -->
 
 | List | Key | Value | Who reads it |
@@ -65,17 +66,17 @@ State: `marks` shared, 1 per visitor, tick: 0/1/2/3/4/5/6/7/8/9/10/11/12/13/14/1
 |---|---|
 | `#films` | the film list, the only part to edit: `id`, `title`, `year`, `genre`, `note`, `recommendedBy` |
 | `member()`, `marksOf()` | clean an entry: name up to 40 characters, whole ratings of known films; the own entry keeps films this list no longer has |
-| `render()`, `arrange()`, `tell()` | fill the cards; sort and filter, only when asked, so no card jumps away while it is used; "By rating" shows ↻ when a new rating breaks the order |
-| `change()` -> `save()` | paint at once, then read the own entry, `adopt()` it, write, one open tab after the other (`inTurn()`); marks made meanwhile go out together; without any mark left the entry is removed |
+| `render()`, `arrange()`, `tell()` | fill the cards; sort and filter only when asked, so no card jumps away while it is used; "By rating" shows ↻ when a new rating breaks the order |
+| `change()` -> `save()` | paint at once, then read the own entry, `adopt()` it, write; marks made meanwhile go out together; without any mark left the entry is removed |
 | `adopt()` | puts the changes of this page on top of what the same person saved elsewhere |
-| `named()`, `waiting`, `settled()` | a mark made before the name is kept and saved once the name is entered and the press that left the field has ended |
-| `unsent()` | a typed name that is not saved yet survives a reload of the tab |
-| `solo()` | a private list: the count, the name hint and the stubs say that only the own marks show |
-| `stats()` -> `sync()` | every save changes `tick`, so new totals mean: read the marks again, those of the first 100 people; after a failed reading any totals do |
-| `local()`, `keep()`, `kept()` | no saving here: marks stay in `localStorage`, shared by the open tabs, the name field is hidden |
-| `carry()` | saving is back: those marks go to the own entry, never over a newer rating, then the copy goes |
-| `showOwner()`, `ownerSay()` | `#owner-box`: a row per person with name and Remove, its status line; `ask()`: Remove asks first; `follow()` keeps the rows up to date, never under a resting mouse or an open question |
-| second script | notice, error line `oops()`, marks `bump()` and `hold()`; knows nothing about films, keep as is |
+| `named()`, `waiting`, `settled()` | a mark made before the name is kept and saved once the name is entered |
+| `unsent()` | a typed name not saved yet, in `sessionStorage` |
+| `solo()` | a private list: the texts say that only the own marks show |
+| `stats()` -> `sync()` | every save changes `tick`, so new totals mean: read the marks again, those of the first 100 people |
+| `local()`, `keep()`, `kept()` | no saving here: marks stay in `localStorage`, the name field is hidden |
+| `carry()` | saving is back: those marks go to the own entry, never over a newer rating |
+| `showOwner()`, `follow()`, `ask()` | `#owner-box`: a row per person; read again with the totals, not under a resting mouse or an open question; Remove asks "Sure?" for 4 seconds |
+| second script | notice, error line `oops()`, marks `bump()` and `hold()`; keep as is |
 
 Traps:
 - Never reuse or change a film's `id`: saved marks hang on it.
@@ -84,5 +85,5 @@ Traps:
 - Without Page data nobody else's marks are there, so no text may promise them.
 
 <!-- gen:foot -->
-[BrewPage](https://brewpage.app) · [Event RSVP](../rsvp/README.md) · [Potluck sign up sheet](../bring-list/README.md) · [Yasna, a personal cloud AI agent](https://yasna.bot/en/) · [Licence](../../LICENSE)
+[BrewPage](https://brewpage.app) · [Event RSVP](../rsvp/README.md) · [Potluck sign up sheet](../bring-list/README.md) · [Yasna, a personal cloud AI agent](https://yasna.bot/en/) · [Licence](../../README.md#licence)
 <!-- /gen:foot -->

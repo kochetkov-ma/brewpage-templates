@@ -2,10 +2,14 @@
 
 > Single-file HTML pages (games, forms, polls, planners) that can save what visitors enter on BrewPage.
 
-Read these first:
-- https://brewpage.app/llms.txt
-- https://brewpage.app/llms-page-data.txt
-- https://brewpage.app/llms-lambda.txt
+Read first:
+- How to publish: https://brewpage.app/llms.txt
+- How a page saves what visitors enter: https://brewpage.app/llms-page-data.txt
+- Server code, only for templates with a "Server code" address below: https://brewpage.app/llms-lambda.txt
+
+To publish a template, send its source as "content" and the JSON of its <script id="bp-template-state"> block, if it has one, as "state".
+
+Licence: Use, change and publish the templates freely, also for business; do not offer them as a template set or a service like BrewPage. Full terms in https://github.com/kochetkov-ma/brewpage-templates/blob/main/LICENSE and our extra permission in https://github.com/kochetkov-ma/brewpage-templates/blob/main/NOTICE
 
 ## Templates
 
@@ -13,7 +17,7 @@ Read these first:
 - Clicker game with save: Tap the rock to dig, spend coins on upgrades and find your progress again later. Page: https://brewpage.app/templates/coin-cave Source: https://raw.githubusercontent.com/kochetkov-ma/brewpage-templates/main/templates/coin-cave/index.html README: https://raw.githubusercontent.com/kochetkov-ma/brewpage-templates/main/templates/coin-cave/README.md
 - Memory game: Flip two tiles at a time and find all six pairs in as few moves as you can. Page: https://brewpage.app/templates/pocket-pairs Source: https://raw.githubusercontent.com/kochetkov-ma/brewpage-templates/main/templates/pocket-pairs/index.html README: https://raw.githubusercontent.com/kochetkov-ma/brewpage-templates/main/templates/pocket-pairs/README.md
 - Signal Grid: Light all nine tiles together: every tap changes the board for everyone on the page. Page: https://brewpage.app/templates/signal-grid Source: https://raw.githubusercontent.com/kochetkov-ma/brewpage-templates/main/templates/signal-grid/index.html README: https://raw.githubusercontent.com/kochetkov-ma/brewpage-templates/main/templates/signal-grid/README.md
-- Riddle lock: Read one riddle, type your answer and see whether the lock opens. Page: https://brewpage.app/templates/riddle-lock Source: https://raw.githubusercontent.com/kochetkov-ma/brewpage-templates/main/templates/riddle-lock/index.html README: https://raw.githubusercontent.com/kochetkov-ma/brewpage-templates/main/templates/riddle-lock/README.md
+- Riddle lock: Read one riddle, type your answer and see whether the lock opens. Page: https://brewpage.app/templates/riddle-lock Source: https://raw.githubusercontent.com/kochetkov-ma/brewpage-templates/main/templates/riddle-lock/index.html README: https://raw.githubusercontent.com/kochetkov-ma/brewpage-templates/main/templates/riddle-lock/README.md Server code: https://raw.githubusercontent.com/kochetkov-ma/brewpage-templates/main/templates/riddle-lock/lambda.js
 - Quiz with answers: Answer five questions about the planets and see your score. Page: https://brewpage.app/templates/quiz Source: https://raw.githubusercontent.com/kochetkov-ma/brewpage-templates/main/templates/quiz/index.html README: https://raw.githubusercontent.com/kochetkov-ma/brewpage-templates/main/templates/quiz/README.md
 - Flashcards: Show the answer, then mark it Knew it or Again; missed cards come back sooner. Page: https://brewpage.app/templates/flashcard-deck Source: https://raw.githubusercontent.com/kochetkov-ma/brewpage-templates/main/templates/flashcard-deck/index.html README: https://raw.githubusercontent.com/kochetkov-ma/brewpage-templates/main/templates/flashcard-deck/README.md
 - Spin the wheel: Type your options, spin and let the wheel decide. Page: https://brewpage.app/templates/spin-the-wheel Source: https://raw.githubusercontent.com/kochetkov-ma/brewpage-templates/main/templates/spin-the-wheel/index.html README: https://raw.githubusercontent.com/kochetkov-ma/brewpage-templates/main/templates/spin-the-wheel/README.md
@@ -34,5 +38,5 @@ Read these first:
 - Product backlog: Drag task cards into one shared order for the whole team. Page: https://brewpage.app/templates/product-backlog Source: https://raw.githubusercontent.com/kochetkov-ma/brewpage-templates/main/templates/product-backlog/index.html README: https://raw.githubusercontent.com/kochetkov-ma/brewpage-templates/main/templates/product-backlog/README.md
 - Expense Sheet: Import a CSV, edit expense rows, see the total and export it. Page: https://brewpage.app/templates/file-drop Source: https://raw.githubusercontent.com/kochetkov-ma/brewpage-templates/main/templates/file-drop/index.html README: https://raw.githubusercontent.com/kochetkov-ma/brewpage-templates/main/templates/file-drop/README.md
 - Link page on your domain: Open someone's links from one page and sign up for their newsletter. Page: https://brewpage.app/templates/link-page Source: https://raw.githubusercontent.com/kochetkov-ma/brewpage-templates/main/templates/link-page/index.html README: https://raw.githubusercontent.com/kochetkov-ma/brewpage-templates/main/templates/link-page/README.md
-- Book a time: Pick a free time and leave your name. Page: https://brewpage.app/templates/booking Source: https://raw.githubusercontent.com/kochetkov-ma/brewpage-templates/main/templates/booking/index.html README: https://raw.githubusercontent.com/kochetkov-ma/brewpage-templates/main/templates/booking/README.md
+- Book a time: Pick a free time and leave your name. Page: https://brewpage.app/templates/booking Source: https://raw.githubusercontent.com/kochetkov-ma/brewpage-templates/main/templates/booking/index.html README: https://raw.githubusercontent.com/kochetkov-ma/brewpage-templates/main/templates/booking/README.md Server code: https://raw.githubusercontent.com/kochetkov-ma/brewpage-templates/main/templates/booking/lambda.js
 - Blog post: Read a short illustrated post, with comments where they are switched on. Page: https://brewpage.app/templates/blog-post Source: https://raw.githubusercontent.com/kochetkov-ma/brewpage-templates/main/templates/blog-post/index.html README: https://raw.githubusercontent.com/kochetkov-ma/brewpage-templates/main/templates/blog-post/README.md

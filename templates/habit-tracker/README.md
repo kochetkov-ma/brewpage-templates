@@ -14,8 +14,8 @@ Tags: planner, private
 
 Five daily habits with a circle for every day: tap the day when you have done it. Days in a row make a streak, and a ring at the top fills up with today's habits.
 Week shows the last seven days of all habits, Month one habit in a calendar, back to any month.
-The checks are kept for each visitor, so they find them again in the same browser.
-This page's author sees numbers only, never which habit was done on which day, and can remove a visitor's checks.
+Each visitor's checks are kept, so they find them again in the same browser.
+The page's author sees numbers only, never which habit was done on which day, and can remove a visitor's checks.
 
 <!-- gen:use -->
 ## Prompts
@@ -24,22 +24,22 @@ Copy one into your AI agent.
 
 **Take it as it is**
 ```text
-Publish this page on BrewPage without changing it: https://raw.githubusercontent.com/kochetkov-ma/brewpage-templates/main/templates/habit-tracker/index.html. Read https://brewpage.app/llms.txt to learn how to publish. Send the HTML as the page content. Also send the JSON inside its <script id="bp-template-state"> block as "state". Give me the link, and give the owner token to me only.
+Take the page https://raw.githubusercontent.com/kochetkov-ma/brewpage-templates/main/templates/habit-tracker/index.html without changing it. Read https://brewpage.app/llms.txt and then publish the page on BrewPage: send the HTML as "content" and the JSON of its <script id="bp-template-state"> block as "state". Give me the link, and give the private manage link to me only.
 ```
 
 **Make my copy**
 ```text
-Make my own page starting from this file: https://raw.githubusercontent.com/kochetkov-ma/brewpage-templates/main/templates/habit-tracker/index.html. Ask me for my content first, then put it into the page. Keep the list names, keys and the owner block. Read https://brewpage.app/llms.txt to learn how to publish. Send the HTML as the page content. Also send the JSON inside its <script id="bp-template-state"> block as "state". Give me the link, and give the owner token to me only.
+Use https://raw.githubusercontent.com/kochetkov-ma/brewpage-templates/main/templates/habit-tracker/index.html as the start of my own page. Ask me for my content first. Keep the list names, keys and the owner block. Read https://brewpage.app/llms.txt and then publish the page on BrewPage: send the HTML as "content" and the JSON of its <script id="bp-template-state"> block as "state". Give me the link, and give the private manage link to me only.
 ```
 
 **Improve it**
 ```text
-Make one change to this page: https://raw.githubusercontent.com/kochetkov-ma/brewpage-templates/main/templates/habit-tracker/index.html. The change I want: [describe it]. Change nothing else. Keep the list names, keys and the owner block. Read https://brewpage.app/llms.txt to learn how to publish. Send the HTML as the page content. Also send the JSON inside its <script id="bp-template-state"> block as "state". Give me the link, and give the owner token to me only.
+Take the page https://raw.githubusercontent.com/kochetkov-ma/brewpage-templates/main/templates/habit-tracker/index.html and make one change: [describe it]. Change nothing else. Keep the list names, keys and the owner block. Read https://brewpage.app/llms.txt and then publish the page on BrewPage: send the HTML as "content" and the JSON of its <script id="bp-template-state"> block as "state". Give me the link, and give the private manage link to me only.
 ```
 
 **Work with my page**
 ```text
-Update my published BrewPage page in place: [paste its link]. It was made from https://raw.githubusercontent.com/kochetkov-ma/brewpage-templates/main/templates/habit-tracker/index.html. The change I want: [describe it]. Start from the page as it is published now. Ask me for its owner token or manage link. Read https://brewpage.app/llms.txt to learn how to publish. Update that same page, do not publish a new one. Keep the list names, keys and the owner block. Do not delete saved entries.
+Update my published BrewPage page [paste its link] in place: [describe the change]. The file https://raw.githubusercontent.com/kochetkov-ma/brewpage-templates/main/templates/habit-tracker/index.html is its template. Read https://brewpage.app/llms.txt and ask me for the page's private manage link. Start from the page as it is published now. Keep the list names, keys and the owner block. Do not delete saved entries. Do not publish a new page.
 ```
 
 ## Make it with Yasna
@@ -47,7 +47,8 @@ Update my published BrewPage page in place: [paste its link]. It was made from h
 Copy this prompt and send it to [Yasna](https://yasna.bot/en/), a personal cloud AI agent.
 
 ```text
-Make me a page like this BrewPage template: https://brewpage.app/templates/habit-tracker. Ask me what to change, then publish it and give me the link.
+Make me a page like this BrewPage template: https://brewpage.app/templates/habit-tracker
+Ask me what to change, then publish it and give me the link.
 ```
 <!-- /gen:use -->
 
@@ -60,7 +61,7 @@ State: `checks` private, 1 per visitor. Saving works only on a page published on
 | Where | Key | Value |
 |---|---|---|
 | list `checks` | `me`, one per visitor | `{ start: "YYYY-MM-DD", h: { <habit id>: hex } }`; bit i = day `start` + i, four days per digit, lowest bit first |
-| `localStorage` | `bp-habit-tracker:checks:<path>` | the same value, only when Page data does not answer |
+| `localStorage` | `bp-habit-tracker:checks:<path>` | the same value, only without Page data; with `:late`, a change not saved yet and `b`, the entry before it |
 
 | Code | What it does |
 |---|---|
@@ -70,13 +71,14 @@ State: `checks` private, 1 per visitor. Saving works only on a page published on
 | `streaks()` | current run (today may still be open) and best run |
 | `cell()`, `draw()` | a day button; it reads its habit and day when painted, so midnight needs no rebuild |
 | `paint()`, `buildMonth()`, `view()` | all numbers and days, the calendar, Week or Month |
-| `tap()`, `save()` | paint at once, one write at a time; a refused one takes the check back, after too many in a minute it waits |
+| `tap()`, `save()` | paint at once, one write at a time, each after a reading; a refused one takes the check back, after too many in a minute it waits |
 | `marks()` | "+1" and "−1", only after the save |
-| `roll()`, `reread()` | a new day on a page left open; back in this tab, the saved entry once more |
-| `share()`, `take()` | two tabs of one browser: each change goes to the other one at once, also before it is saved |
-| `local()`, `keep()`, `carry()`, `merge()` | no Page data: browser storage, else memory, and a note (`never`: this copy cannot save, else a short failure); once saving is back, the copy joins the entry |
-| `showOwner()`, `ownerRow()`, `ask()` | `#owner-box`: counts per visitor, 50 at a time, Remove at the second press |
-| second script | notice, error line `oops()`, `bump()`; knows nothing about habits, keep as is |
+| `roll()`, `reread()` | a new day on a page left open; the saved entry again when the tab is back |
+| `share()` | each change goes to the visitor's other tabs at once |
+| `over()`, `join()`, `base` | two devices: only days changed here since `base`, the entry last read or saved, go over the stored ones |
+| `local()`, `keep()`, `carry()` | no Page data: browser storage, else memory, and a note; once saving is back, the copy joins the entry |
+| `showOwner()`, `ask()` | `#owner-box`: counts per visitor, 50 at a time; Remove asks "Sure?" for 4 seconds |
+| second script | notice, error line `oops()`, marks `bump()`; keep as is |
 
 Traps:
 - Checks hang on the habit id: keep it when you rename a habit. Checks of a habit taken out stay saved and count in the author's row.
@@ -84,5 +86,5 @@ Traps:
 - Colours `--c1` to `--c5` go round: the sixth habit wears the first colour.
 
 <!-- gen:foot -->
-[BrewPage](https://brewpage.app) · [To-do planner](../todo-planner/README.md) · [Product backlog](../product-backlog/README.md) · [Yasna, a personal cloud AI agent](https://yasna.bot/en/) · [Licence](../../LICENSE)
+[BrewPage](https://brewpage.app) · [To-do planner](../todo-planner/README.md) · [Product backlog](../product-backlog/README.md) · [Yasna, a personal cloud AI agent](https://yasna.bot/en/) · [Licence](../../README.md#licence)
 <!-- /gen:foot -->

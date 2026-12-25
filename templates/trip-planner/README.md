@@ -14,7 +14,7 @@ Tags: travel, money, shared
 
 A page for planning a trip together: write your name, press Join, then say "I'm in" at a stop or add your own.
 Write down what you paid and for whom, also for people you added who have no phone: the page works out who pays whom, to the cent.
-It opens with an example weekend. The example people and costs go away with the first real cost, the example stops when you hide them in Edit trip.
+It opens with an example weekend. Its people and costs go away with the first real cost, its stops when you hide them in Edit trip.
 On your copy everybody with the link shares one trip. The page's author can remove any entry.
 
 <!-- gen:use -->
@@ -24,22 +24,22 @@ Copy one into your AI agent.
 
 **Take it as it is**
 ```text
-Publish this page on BrewPage without changing it: https://raw.githubusercontent.com/kochetkov-ma/brewpage-templates/main/templates/trip-planner/index.html. Read https://brewpage.app/llms.txt to learn how to publish. Send the HTML as the page content. Also send the JSON inside its <script id="bp-template-state"> block as "state". Give me the link, and give the owner token to me only.
+Take the page https://raw.githubusercontent.com/kochetkov-ma/brewpage-templates/main/templates/trip-planner/index.html without changing it. Read https://brewpage.app/llms.txt and then publish the page on BrewPage: send the HTML as "content" and the JSON of its <script id="bp-template-state"> block as "state". Give me the link, and give the private manage link to me only.
 ```
 
 **Make my copy**
 ```text
-Make my own page starting from this file: https://raw.githubusercontent.com/kochetkov-ma/brewpage-templates/main/templates/trip-planner/index.html. Ask me for my content first, then put it into the page. Keep the list names, keys and the owner block. Read https://brewpage.app/llms.txt to learn how to publish. Send the HTML as the page content. Also send the JSON inside its <script id="bp-template-state"> block as "state". Give me the link, and give the owner token to me only.
+Use https://raw.githubusercontent.com/kochetkov-ma/brewpage-templates/main/templates/trip-planner/index.html as the start of my own page. Ask me for my content first. Keep the list names, keys and the owner block. Read https://brewpage.app/llms.txt and then publish the page on BrewPage: send the HTML as "content" and the JSON of its <script id="bp-template-state"> block as "state". Give me the link, and give the private manage link to me only.
 ```
 
 **Improve it**
 ```text
-Make one change to this page: https://raw.githubusercontent.com/kochetkov-ma/brewpage-templates/main/templates/trip-planner/index.html. The change I want: [describe it]. Change nothing else. Keep the list names, keys and the owner block. Read https://brewpage.app/llms.txt to learn how to publish. Send the HTML as the page content. Also send the JSON inside its <script id="bp-template-state"> block as "state". Give me the link, and give the owner token to me only.
+Take the page https://raw.githubusercontent.com/kochetkov-ma/brewpage-templates/main/templates/trip-planner/index.html and make one change: [describe it]. Change nothing else. Keep the list names, keys and the owner block. Read https://brewpage.app/llms.txt and then publish the page on BrewPage: send the HTML as "content" and the JSON of its <script id="bp-template-state"> block as "state". Give me the link, and give the private manage link to me only.
 ```
 
 **Work with my page**
 ```text
-Update my published BrewPage page in place: [paste its link]. It was made from https://raw.githubusercontent.com/kochetkov-ma/brewpage-templates/main/templates/trip-planner/index.html. The change I want: [describe it]. Start from the page as it is published now. Ask me for its owner token or manage link. Read https://brewpage.app/llms.txt to learn how to publish. Update that same page, do not publish a new one. Keep the list names, keys and the owner block. Do not delete saved entries.
+Update my published BrewPage page [paste its link] in place: [describe the change]. The file https://raw.githubusercontent.com/kochetkov-ma/brewpage-templates/main/templates/trip-planner/index.html is its template. Read https://brewpage.app/llms.txt and ask me for the page's private manage link. Start from the page as it is published now. Keep the list names, keys and the owner block. Do not delete saved entries. Do not publish a new page.
 ```
 
 ## Make it with Yasna
@@ -47,14 +47,15 @@ Update my published BrewPage page in place: [paste its link]. It was made from h
 Copy this prompt and send it to [Yasna](https://yasna.bot/en/), a personal cloud AI agent.
 
 ```text
-Make me a page like this BrewPage template: https://brewpage.app/templates/trip-planner. Ask me what to change, then publish it and give me the link.
+Make me a page like this BrewPage template: https://brewpage.app/templates/trip-planner
+Ask me what to change, then publish it and give me the link.
 ```
 <!-- /gen:use -->
 
 ## For LLMs
 
 <!-- gen:state -->
-State: `trip` shared, 1 per visitor, tick: 0/1/2/3/4/5/6/7/8/9/10/11/12/13/14/15/16/17/18/19/20/21/22/23/24/25/26/27/28/29/30/31. Saving works only on a page published on BrewPage.
+State: `trip` shared, 1 per visitor, tick: 0-31. Saving works only on a page published on BrewPage.
 <!-- /gen:state -->
 
 | List | Key | Value | Who reads it |
@@ -68,14 +69,14 @@ State: `trip` shared, 1 per visitor, tick: 0/1/2/3/4/5/6/7/8/9/10/11/12/13/14/15
 | `#trip` block | the author's plan: title, first day, days, currency, stops; `people`, `costs`, `in` are example only |
 | third inline script | no page in it: readers of saved values, `balances()`, `settle()`, `amountOf()`, `tripOf(plan, entries)` = everything on screen |
 | `render()`, `rows()` | paint `tripOf()`; a row keeps its element by `key`, so focus and an open form survive |
-| `FILL`, `SAVE`, `submit()` | one function per form; `act()` saves and says so; a form corrected during its save stays open |
+| `FILL`, `SAVE`, `submit()` | one function per form; `act()` saves and says so |
 | `put()`, `write()` | a change is a function of the entry: shown at once, then run again on the entries read right before the save |
-| `sync()`, `moved()` | read all entries; again when the totals by `tick` differ |
-| `ask()`, `meant()` | every Remove asks "Sure?"; only a second press after half a second counts |
-| `local()`, `carry()`, `merge()` | no saving here: keeps the trip in `localStorage`; once saving is back, the copy joins the entry and goes when that is saved |
-| `drafts`, `resume()` | a form closed by another one keeps what was typed; after a reload the tab, the open form and these drafts come back |
+| `sync()`, `moved()` | read all entries; again when the totals by `tick` differ, so every save must change it |
+| `ask()`, `meant()` | every Remove asks "Sure?" for 4 seconds |
+| `local()`, `carry()`, `merge()` | no saving here: keeps the trip in `localStorage`; once saving is back, the copy joins the entry |
+| `drafts`, `resume()`, `landed()` | what was typed in a closed form; after a reload the tab, the open form and these drafts come back; a new row whose save arrives late closes its form and takes the draft over; a name typed after a reload or a failed save starts another row, any other field corrects the same one |
 | `solo()` | a private list: tells visitors that they see only their own entries |
-| `showOwner()`, `follow()`, `ownerRow()` | `#owner-box`: one row per person; the first 50 follow the others by themselves, never under a resting mouse |
+| `showOwner()`, `follow()` | `#owner-box`: one row per person; the first 50 follow the others by themselves, not under a resting mouse or an open question |
 
 Traps:
 - For a real plan set `"example": false`. Never reuse a stop id: `in` points to it.
@@ -83,8 +84,7 @@ Traps:
 - Edit trip and Change my name save only the fields that were changed: another person or tab may have saved meanwhile.
 - A cost for just one other person than its payer is money paid back: it moves the debts but is not in the total. A person who paid or shares a cost cannot be taken off.
 - Never use floats for money. The first people of a split take the odd cents.
-- `tick` must change with every save, else open pages do not notice it.
 
 <!-- gen:foot -->
-[BrewPage](https://brewpage.app) · [Movie club](../movie-club/README.md) · [Event RSVP](../rsvp/README.md) · [Yasna, a personal cloud AI agent](https://yasna.bot/en/) · [Licence](../../LICENSE)
+[BrewPage](https://brewpage.app) · [Movie club](../movie-club/README.md) · [Event RSVP](../rsvp/README.md) · [Yasna, a personal cloud AI agent](https://yasna.bot/en/) · [Licence](../../README.md#licence)
 <!-- /gen:foot -->

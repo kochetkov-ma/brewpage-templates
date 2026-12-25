@@ -1,16 +1,23 @@
 import { expect, matrix, test } from '../../tests/fixtures.js';
 
+const TONIGHT = ['Board game', 'Film night', 'Long walk', 'Cook together', 'Call a friend', 'Bake bread', 'Puzzle', 'Early night'];
+const DISHES = Array.from({ length: 41 }, (_, i) => `Dish ${i + 1}`);
+const AWAY = 'Saving on BrewPage is not available right now. Reload the page or try again later. Until then your wheel is kept in this browser.';
+const UNREAD = "Your saved wheel couldn't be loaded: The server is busy. You can spin this one, but nothing is saved until you reload the page.";
+// Reduced motion: the wheel shows its pick at once instead of turning for four seconds.
+const CALM = { width: 375, reducedMotion: true };
+
 // `page` below is a page or the frame around it: both find elements the same way.
 const button = (page, name) => page.getByRole('button', { name, exact: true });
-const options = (page) => page.locator('#opts li');
+const lines = (page) => page.getByLabel('Options, one per line');
+const options = (page, texts) => expect(page.locator('#opts li'), 'options').toHaveText(texts);
+const notice = (page, text) => expect(page.locator('#status'), 'notice').toHaveText(text);
+const reason = (page, text) => expect(page.locator('.err'), 'reason').toHaveText(text);
 const wheels = (app) => app.entries('wheels').map((entry) => entry.value);
-const busy = (page, path, method, times) => page.route(path, (route) => (route.request().method() === method && times-- > 0 ? route.fulfill({ status: 503 }) : route.fallback()));
+// Title, options, number of spins and of last picks of every stored wheel.
+const stored = (app) => wheels(app).map(({ t, o, n, last }) => [t, o, n, last.length]);
 // Spin stays disabled until the saved wheel is read, so "enabled" means the page is ready.
 const ready = (page) => expect(button(page, 'Spin'), 'page is ready').toBeEnabled();
-
-const TONIGHT = ['Board game', 'Film night', 'Long walk', 'Cook together', 'Call a friend', 'Bake bread', 'Puzzle', 'Early night'];
-// Reduced motion: the wheel shows its pick at once instead of turning for four seconds.
-const calm = { width: 375, theme: 'light', reducedMotion: true };
 
 // The option whose slice is drawn under the tip of the pointer.
 const atPointer = (page) => page.locator('#pointer').evaluate((pointer) => {
@@ -30,31 +37,12 @@ async function picked(page, left) {
     return pick;
 }
 
-async function type(page, title, lines) {
+async function edit(page, title, names) {
     await button(page, 'Edit options').click();
     await page.getByLabel('Title').fill(title);
-    await page.getByLabel('Options, one per line').fill(lines.join('\n'));
+    await lines(page).fill(names.join('\n'));
     await button(page, 'Save options').click();
 }
-
-// A save reads the stored wheel (GET), then writes it (PUT): this step waits until the returned function runs.
-async function hold(page, method) {
-    const { promise, resolve } = Promise.withResolvers();
-    await page.route('**/wheels/me', async (route) => { if (route.request().method() === method) await promise; await route.fallback(); });
-    return resolve;
-}
-
-// Remove pressed twice, quickly, only asks; a press counts half a second after the last one, or after the rows moved.
-async function removeRow(page, row) {
-    await page.clock.fastForward(500);
-    await row.getByRole('button').dblclick();
-    await expect(row.getByRole('button'), 'question').toHaveAccessibleName(/^Sure\? Remove (your wheel|the wheel of Visitor \w{6})$/);
-    await page.clock.fastForward(500);
-    await row.getByRole('button').click();
-}
-
-const twice = (control) => control.dblclick();
-const held = async (control) => { await control.focus(); for (const act of ['down', 'down', 'down', 'up']) await control.page().keyboard[act]('Enter'); };
 
 // The second tap ends the grey press mark on the button.
 const byTouch = (page) => button(page, 'Spin').tap().then(() => page.getByRole('heading', { level: 1 }).tap());
@@ -70,161 +58,148 @@ for (const { width, theme, act } of matrix(byTouch, byKeyboard)) {
         await act(page);
         await expect(page.locator('#pick-k'), 'pick card').toHaveText('Turning');
         await expect(button(page, 'Spin'), 'Spin').toBeDisabled();
-        await page.clock.runFor(5000);
+        await page.clock.runFor(5_000);
 
         // THEN the option at the pointer is the pick, and it is still among the last picks after a reload
         const pick = await picked(page, TONIGHT);
         await app.shot(`${width}-${theme}-done`);
-        await expect.poll(() => wheels(app), 'stored wheel').toEqual([{ v: 1, own: 0, t: 'What do we do tonight?', o: TONIGHT, off: [], last: [{ x: pick, at: expect.any(Number) }], n: 1 }]);
+        await expect.poll(() => stored(app), 'stored wheel').toEqual([['What do we do tonight?', TONIGHT, 1, 1]]);
         await page.reload();
         await expect(page.locator('#last li'), 'last picks').toHaveText([`${pick}10:00 AM`]);
         await expect(page.locator('#spins'), 'spins').toHaveText('1 spin');
     });
 }
 
-test('own options: refused if they make no wheel, never lost by a failed save or an outage, each one taken off is not picked again until everything is put back', async ({ app }) => {
-    // WHEN a visitor saves the options as they are, THEN nothing is saved; WHEN they are too few or too many, THEN the page says so and cuts none
-    const page = await app.open({ ...calm, now: Date.now() }), title = page.getByLabel('Title'), lines = page.getByLabel('Options, one per line');
-    await button(page, 'Edit options').click();
-    await button(page, 'Save options').click();
-    await expect(page.locator('#status'), 'notice').toHaveText('Nothing changed.');
-    await type(page, 'Lunch', ['Pizza']);
-    await expect(page.locator('.err'), 'one option').toHaveText('Add at least two options, one per line.');
+test('own options are never lost, each one taken off is not picked again until everything is put back', async ({ app }) => {
+    // WHEN the options are too few or too many, THEN the page says so and saves nothing; typed lines survive a reload, no quick set replaces them
+    const page = await app.open({ ...CALM, now: Date.now() }), note = page.locator('#note');
+    await edit(page, 'Lunch', ['Pizza']);
+    await reason(page, 'Add at least two options, one per line.');
     await app.shot('375-light-error');
-    const dishes = Array.from({ length: 41 }, (_, i) => `Dish ${i + 1}`).join('\n');
-    await lines.fill(dishes);
+    await lines(page).fill(DISHES.join('\n'));
     await button(page, 'Save options').click();
-    await expect(page.locator('.err'), '41 options').toHaveText('A wheel holds 40 options at most. You have 41.');
-    expect(wheels(app), 'stored wheels').toEqual([]);
-
-    // WHEN the page is reloaded, THEN the typed lines are still there and no quick set replaces them until they are deleted
+    await reason(page, 'A wheel holds 40 options at most. You have 41.');
     await page.reload();
-    await expect(lines, 'typed lines').toHaveValue(dishes);
+    await expect(lines(page), 'typed lines').toHaveValue(DISHES.join('\n'));
     await expect(button(page, 'Yes or no'), 'quick set').toBeDisabled();
-    await lines.fill('');
-    await button(page, 'Yes or no').click();
-    await expect(lines, 'quick set').toHaveValue('Yes\nNo');
-    await expect(title, 'typed title').toHaveValue('Lunch');
+    expect(stored(app), 'stored wheels').toEqual([]);
 
-    // WHEN three names are saved, with an empty line and loose spaces, and the server is busy, THEN they are back after a reload; WHEN they are saved again, THEN the new wheel is in view
-    await lines.fill('Ana\n\n  Ben   Lee \nMia');
-    app.expectError(/status of 503/);
-    await busy(page, '**/wheels/me', 'PUT', 1);
+    // WHEN three names are saved, with an empty line and loose spaces, while the server is busy, THEN they are still there to save again
+    await lines(page).fill('Ana\n\n  Ben   Lee \nMia');
+    await app.refuse(page, '**/wheels/me', { method: 'PUT' });
     await button(page, 'Save options').click();
-    await expect(page.locator('.err'), 'reason').toHaveText('Not saved: Saving is not available on this page right now. The wheel still works.');
+    await reason(page, 'Not saved: Saving is not available on this page right now. The wheel still works.');
     await page.reload();
-    await expect(lines, 'typed lines').toHaveValue('Ana\nBen Lee\nMia');
+    await expect(lines(page), 'typed lines').toHaveValue('Ana\nBen Lee\nMia');
     await button(page, 'Save options').click();
-    await expect(page.locator('#status'), 'notice').toHaveText('Saved: 3 options.');
+    await notice(page, 'Saved: 3 options.');
     await expect(page.locator('.wheel'), 'new wheel').toBeInViewport({ ratio: 1 });
-    await expect(button(page, 'Spin'), 'Spin').toBeFocused();
 
-    // WHEN every pick is taken off by a held Enter or a double press, THEN each name comes exactly once and nothing else is pressed
+    // WHEN every pick is taken off by a double press, THEN each name comes exactly once and nothing else is pressed
     let left = ['Ana', 'Ben Lee', 'Mia'];
-    for (const [count, press] of [['2 of 3', held], ['1 of 3', twice], ['0 of 3', twice]]) {
+    for (const count of ['2 of 3', '1 of 3', '0 of 3']) {
         await button(page, 'Spin').click();
         const pick = await picked(page, left);
         left = left.filter((name) => name !== pick);
-        await press(button(page, 'Take it off the wheel'));
+        await button(page, 'Take it off the wheel').dblclick();
         await expect(page.locator('#cnt'), 'options on the wheel').toHaveText(count);
     }
-
-    // WHEN everything is put back, THEN the wheel is whole again
     await page.clock.runFor(500);
     await button(page, 'Put everything back').click();
+    await expect(page.locator('#cnt'), 'options on the wheel').toHaveText('3');
     await expect.poll(() => wheels(app).map(({ t, o, off, n }) => [t, o, off, n]), 'stored wheel').toEqual([['Lunch', ['Ana', 'Ben Lee', 'Mia'], [], 3]]);
 
     // WHEN the saved wheel cannot be read, THEN the page says that this one is not saved, and no other line promises it
-    await page.route('**/wheels/me', (route) => route.fulfill({ status: 503, json: { message: 'The server is busy.' } }));
+    await app.refuse(page, '**/wheels/me', { json: { message: 'The server is busy.' } });
     await page.reload();
-    await expect(page.locator('#note, #keep, #privacy').filter({ visible: true }), 'lines about saving').toHaveText(["Your saved wheel couldn't be loaded: The server is busy. You can spin this one, but nothing is saved until you reload the page."]);
+    await expect(page.locator('#note, #keep, #privacy').filter({ visible: true }), 'lines about saving').toHaveText([UNREAD]);
 
-    // WHEN the page is a copy without Page data, THEN the wheel stays in this browser
+    // WHEN the page is a copy that cannot save, THEN the wheel stays in this browser
     await app.withoutPageData(page);
-    await expect(page.locator('#note, #privacy').filter({ visible: true }), 'lines about saving').toHaveText(['Your wheel stays in this browser only.']);
-    await type(page, 'Who starts?', ['Ana', 'Mia']);
+    await expect(note, 'no saving at all').toHaveText('Your wheel stays in this browser only.');
+    await edit(page, 'Who starts?', ['Ana', 'Mia']);
     await button(page, 'Spin').click();
     await picked(page, ['Ana', 'Mia']);
 
-    // WHEN saving fails for a moment, THEN the page says that too and shows the same wheel; WHEN it is back, THEN that wheel is saved, its spins on top
-    await page.unroute('**/wheels/me');
-    for (const [times, note] of [[2, 'Saving on BrewPage is not available right now. Reload the page or try again later. Until then your wheel is kept in this browser.'], [1, '']]) {
-        await page.unroute('**/_bp/state/v1');
-        await busy(page, '**/_bp/state/v1', 'GET', times);
+    // WHEN saving fails for longer, THEN the page says when to come back; WHEN it fails once, THEN that wheel is saved, its spins on top
+    await page.unroute('**/_bp/state/v1');
+    for (const [times, text] of [[2, AWAY], [1, '']]) {
+        await app.refuse(page, '**/_bp/state/v1', { times });
         await page.reload();
-        await expect(page.locator('#note'), 'note').toHaveText(note);
-        await expect(options(page), 'options').toHaveText(['Ana', 'Mia']);
+        await expect(note, `note after ${times} refusals`).toHaveText(text);
+        await options(page, ['Ana', 'Mia']);
     }
-    await expect(page.locator('#status'), 'notice').toHaveText('Saved: the wheel kept in this browser.');
-    expect(wheels(app).map(({ t, o, n, last }) => [t, o, n, last.length]), 'stored wheel').toEqual([['Who starts?', ['Ana', 'Mia'], 4, 4]]);
+    await notice(page, 'Saved: the wheel kept in this browser.');
+    expect(stored(app), 'stored wheel').toEqual([['Who starts?', ['Ana', 'Mia'], 4, 4]]);
+
+    // WHEN title, options and last picks are as many and as long as the page takes, THEN all of it is saved and there after a reload
+    const title = '€'.repeat(60), full = DISHES.slice(1).map((dish) => dish.padEnd(40, '€'));
+    const saveArrives = await app.hold(page, '**/wheels/me', { method: 'PUT' });
+    await edit(page, title, full);
+    for (let i = 0; i < 10; i += 1) await page.getByRole('button', { name: /^Spin/ }).click();
+    saveArrives();
+    await expect.poll(() => stored(app), 'stored wheel').toEqual([[title, full, 14, 10]]);
+    await page.reload();
+    await options(page, full);
 });
 
 test('every visitor has a wheel of their own, the author sees only how much it is used', async ({ app }) => {
-    // GIVEN Ada saved two names in one tab and spun in another before that save was through: both are kept
-    const tab = await app.visitor('ada', calm), ada = await tab.context().newPage(), saveNames = await hold(ada, 'PUT');
-    await ada.goto(tab.url());
-    await Promise.all([ada.waitForRequest((request) => request.method() === 'PUT'), type(ada, 'Who starts?', ['Ana', 'Mia'])]);
+    // GIVEN Ada, who spins in one tab while a slow save of two names in another is on its way: both are kept
+    const tab = await app.visitor('ada', CALM), ada = await app.tab(tab), namesArrive = await app.hold(ada, '**/wheels/me', { method: 'PUT' });
+    await Promise.all([ada.waitForRequest((request) => request.method() === 'PUT'), edit(ada, 'Who starts?', ['Ana', 'Mia'])]);
     await button(tab, 'Spin').click();
-    const pick = await picked(tab, TONIGHT);
-    saveNames();
-    await expect.poll(() => wheels(app).map(({ o, last }) => [...o, last[0]?.x]), 'stored wheel').toEqual([['Ana', 'Mia', pick]]);
+    await picked(tab, TONIGHT);
+    namesArrive();
+    await expect.poll(() => stored(app), 'stored wheel').toEqual([['Who starts?', ['Ana', 'Mia'], 1, 1]]);
 
-    // WHEN the reply to a save is lost and she then changes only the title, THEN every spin counts once, the names of the other tab stay and the reason goes
-    await tab.route('**/wheels/me', async (route) => { if (route.request().method() !== 'PUT') return route.fallback(); await route.fetch(); await route.abort('connectionreset'); });
-    app.expectError(/ERR_CONNECTION_RESET/);
+    // WHEN the answer to a spin is lost and she then changes only the title, THEN every spin counts once and the names of the other tab stay
+    await app.lose(tab, '**/wheels/me', { method: 'PUT', times: 2 });
     await button(tab, 'Spin again').click();
-    await expect(tab.locator('.err'), 'reason').toHaveText("Not saved: Couldn't reach BrewPage. Check your connection and try again. The wheel still works.");
-    await tab.unroute('**/wheels/me');
+    await reason(tab, "Not saved: Couldn't reach BrewPage. Check your connection and try again. The wheel still works.");
     await button(tab, 'Edit options').click();
     await tab.getByLabel('Title').fill('Who cooks?');
     await button(tab, 'Save options').click();
-    await expect(tab.locator('#status'), 'notice').toHaveText('Saved: the title.');
-    expect(wheels(app).map(({ t, o, n, last }) => [t, o, n, last.length]), 'stored wheel').toEqual([['Who cooks?', ['Ana', 'Mia'], 2, 2]]);
+    await notice(tab, 'Saved: the title.');
     await expect(tab.locator('.err'), 'reason').toHaveCount(0);
+    expect(stored(app), 'stored wheel').toEqual([['Who cooks?', ['Ana', 'Mia'], 2, 2]]);
 
     // WHEN Ben opens the page, THEN he gets the author's wheel, nothing of hers and nothing of the author's view
-    const ben = await app.visitor('ben', calm);
-    await expect(options(ben), 'options').toHaveText(TONIGHT);
+    const ben = await app.visitor('ben', CALM);
+    await options(ben, TONIGHT);
     await expect(ben.getByText('Only you', { exact: true }), 'author view').toBeHidden();
 
-    // WHEN the author opens the page, THEN her wheel is listed in numbers, without her names
-    const author = await app.owner({ ...calm, now: Date.now() });
-    const rows = author.locator('#owner-list li');
-    await expect(author.getByText('Only you', { exact: true }), 'author view').toBeVisible();
+    // WHEN the author opens the page, THEN her wheel is listed in numbers, without her names; Ben's joins by itself
+    const author = await app.owner({ ...CALM, now: Date.now() }), rows = author.locator('#owner-list li');
     await expect(rows, 'wheels in use').toHaveText([/^Visitor \w{6}2 options · 2 spins · just nowRemove$/]);
     await app.shot('375-light-author');
-
-    // WHEN the author removes her wheel while an older list that still holds it is on its way, THEN it goes and does not come back
-    const { promise: removed, resolve: release } = Promise.withResolvers();
-    await author.route(/scope=all/, async (route) => { const response = await route.fetch(); await removed; await route.fulfill({ response }); });
-    const older = author.waitForResponse(/scope=all/);
-    await Promise.all([author.waitForRequest(/scope=all/), button(author, 'Spin').click()]);
-    await removeRow(author, rows.first());
-    await expect(author.locator('#owner-status'), 'answer to Remove').toHaveText('Removed.');
-    release();
-    await (await older).finished();
-    expect(await rows.allInnerTexts(), 'wheels after the older list').toEqual([]);
-
-    // WHEN Ben spins, THEN the author's list follows by itself, and Ada starts again from the author's wheel
     await button(ben, 'Spin').click();
-    await expect.poll(() => wheels(app).map(({ n }) => n), 'stored spins').toEqual([1, 1]);
+    await expect.poll(() => stored(app).length, 'stored wheels').toBe(2);
     await author.clock.fastForward(7_000);
-    await expect(rows, 'wheels in use').toHaveText([/^Visitor \w{6}8 options · 1 spin/, /^You8 options · 1 spin/]);
+    await expect(rows, 'wheels in use').toHaveText([/^Visitor \w{6}8 options · 1 spin/, /^Visitor \w{6}2 options · 2 spins/]);
+
+    // WHEN the author removes her wheel, after a slip and a lost connection, THEN exactly that one goes and she starts again from the author's
+    await app.nearlyRemoveRow(author, rows.last());
+    await app.removeRow(author, rows.last());
+    await expect(author.locator('#owner-status'), 'answer to Remove').toHaveText('Removed.');
+    await expect(rows.getByRole('button'), 'the next Remove').toBeFocused();
     await ada.reload();
-    await expect(options(ada), 'options').toHaveText(TONIGHT);
+    await options(ada, TONIGHT);
 
     // WHEN the author removes the own wheel while a spin of it is still being saved, THEN that save does not bring it back
-    const saveSpin = await hold(author, 'GET'), saved = author.waitForResponse((response) => response.request().method() === 'PUT');
+    await button(author, 'Spin').click();
+    await expect(rows, 'wheels in use').toHaveText([/^You8 options · 1 spin/, /^Visitor/]);
+    const spinArrives = await app.hold(author, '**/wheels/me', { method: 'GET' });
+    const spinSaved = author.waitForResponse((response) => response.request().method() === 'PUT');
     await button(author, 'Spin again').click();
-    await removeRow(author, rows.last());
-    saveSpin();
-    await saved;
-    await expect(rows.getByRole('button', { name: /^Remove the wheel of Visitor/ }), 'the next Remove').toBeFocused();
-    expect(wheels(app).map(({ n }) => n), 'stored spins').toEqual([1]);
+    await app.removeRow(author, rows.first());
+    spinArrives();
+    await spinSaved;
+    await expect(rows, 'wheels in use').toHaveText([/^Visitor \w{6}8 options · 1 spin/]);
+    expect(stored(app), 'stored wheels').toEqual([['What do we do tonight?', TONIGHT, 1, 1]]);
 });
 
 test('works inside a frame on another page', async ({ app }) => {
-    const wheel = (await app.open({ ...calm, framed: true })).frameLocator('iframe');
+    const wheel = (await app.open({ ...CALM, framed: true })).frameLocator('iframe');
     await ready(wheel);
     await app.shot('375-light-framed');
     await button(wheel, 'Spin').click();

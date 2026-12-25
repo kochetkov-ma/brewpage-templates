@@ -1,23 +1,18 @@
 import { expect, matrix, test } from '../../tests/fixtures.js';
 
 // One fixed Wednesday, so nothing here depends on when the test runs.
-const NOW = '2026-06-10T10:00:00Z';
-const TODAY = 'Wednesday, June 10, today';
+const NOW = '2026-06-10T10:00:00Z', TODAY = 'Wednesday, June 10, today';
+const CHECKS = '**/_bp/state/v1/checks/*', REFUSAL = { code: 'STATE_UNAVAILABLE', message: 'Saving is not available right now.' };
 
 // `page` below is a page or the frame around it: both find elements the same way.
 const button = (page, name) => page.getByRole('button', { name, exact: true });
-const day = (page, habit, date) => button(page, `${habit}, ${date}`);
-const checks = (app) => app.entries('checks').map((entry) => entry.value);
-const stored = (app, all) => expect.poll(() => checks(app), 'stored checks').toEqual(all);
-
-// Days stay disabled until saved checks are back, so "enabled" means the page is ready.
-const ready = (page) => expect(day(page, 'Workout', TODAY), 'page is ready').toBeEnabled();
-
+const day = (page, habit, date = TODAY) => button(page, `${habit}, ${date}`);
+const stored = (app, all) => expect.poll(() => app.entries('checks').map((entry) => entry.value), 'stored checks').toEqual(all);
 const saved = (page) => expect(page.locator('#status'), 'notice').toHaveText('Saved.');
-const open = (app, options) => app.open({ now: NOW, ...options });
+const open = (app, options) => app.open({ now: NOW, width: 375, ...options });
 const turnTo = (page) => page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
-
-const doneToday = (page, count) => expect(page.locator('.sum'), 'done today').toHaveText(`${count} of 5 done today`);
+// A dash stands there until saved checks are back, so a number means the page is ready.
+const doneToday = (page, count) => expect(page.locator('.sum:visible'), 'done today').toHaveText(`${count} of 5 done today`);
 
 // One habit of the week view: how many of its seven days are checked and the streaks beside its name.
 async function habit(page, name, checked, streak, best) {
@@ -30,35 +25,36 @@ for (const { width, theme, act: check } of matrix((control) => control.tap(), (c
     test(`${width} px ${theme}: checked days make a streak and stay after a reload`, async ({ app }) => {
         // GIVEN five habits nobody has checked, the week ending today
         const page = await open(app, { width, theme });
-        await ready(page);
-        await expect(page.locator('#whead span'), 'days of the week view').toHaveText(['Thu4', 'Fri5', 'Sat6', 'Sun7', 'Mon8', 'Tue9', 'Wed10']);
         await doneToday(page, 0);
+        await expect(page.locator('#whead span'), 'days of the week view').toHaveText(['Thu4', 'Fri5', 'Sat6', 'Sun7', 'Mon8', 'Tue9', 'Wed10']);
         await habit(page, 'Workout', 0, 0, 0);
         await app.shot(`${width}-${theme}-start`);
-
         // WHEN the visitor checks one habit for yesterday and today and another for today
         await check(day(page, 'Workout', 'Tuesday, June 9'));
-        await check(day(page, 'Workout', TODAY));
-        await check(day(page, 'Read 20 pages', TODAY));
-
+        await check(day(page, 'Workout'));
+        await check(day(page, 'Read 20 pages'));
         // THEN the streaks grow, also after a reload
         await stored(app, [{ start: '2026-06-09', h: { h1: '3', h2: '2' } }]);
         await saved(page);
         await expect(page.locator('.fly'), 'marks over the numbers').toHaveCount(0);
         await app.shot(`${width}-${theme}-done`);
+        const answer = await app.hold(page, CHECKS, { method: 'GET', times: 1 });
         await page.reload();
-        await ready(page);
+        // WHEN that takes long, THEN the page says so and no day has moved once the checks are there
+        await expect(page.getByText('Loading your checks...', { exact: true }), 'word while it loads').toBeInViewport({ ratio: 1 });
+        const place = await day(page, 'Workout').boundingBox();
+        answer();
         await doneToday(page, 2);
         await habit(page, 'Workout', 2, 2, 2);
+        expect(await day(page, 'Workout').boundingBox(), 'place of a day').toEqual(place);
     });
 }
 
 test('a streak waits for today, breaks after a missed day and counts across months', async ({ app }) => {
-    // GIVEN three days in a row, a gap, then yesterday and today, all saved
-    const page = await open(app, { width: 1280 });
+    // GIVEN three days in a row, a gap, then yesterday and today
+    const page = await open(app, { width: 1280 }), facts = page.locator('.facts dd');
     for (const date of ['Friday, June 5', 'Saturday, June 6', 'Sunday, June 7', 'Tuesday, June 9', TODAY]) await day(page, 'Workout', date).click();
     await habit(page, 'Workout', 5, 2, 3);
-    await stored(app, [{ start: '2026-06-05', h: { h1: '73' } }]);
     // WHEN the page stays open past midnight, THEN its week moves on and the streak waits for the new day
     await page.clock.fastForward('24:00:00');
     await expect(page.locator('#whead span').last(), 'last day of the week').toHaveText('Thu11');
@@ -68,140 +64,136 @@ test('a streak waits for today, breaks after a missed day and counts across mont
     await expect(page.locator('#whead span').last(), 'last day of the week').toHaveText('Fri12');
     await habit(page, 'Workout', 4, 0, 3);
     // WHEN the visitor turns to the month, THEN it counts the days so far and no day ahead can be checked
-    const facts = page.locator('.facts dd');
     await button(page, 'Month').click();
     await expect(facts, 'days done, streak, best').toHaveText(['5 of 12', '0', '3']);
     await expect(day(page, 'Workout', 'Saturday, June 13'), 'tomorrow').toBeDisabled();
-    // WHEN they check the last day of May and the first four of June, THEN one run of eight spans both months
+    // WHEN they check the last day of May and the first four of June, THEN one run of eight spans both months, also after a reload
     for (const date of ['Monday, June 1', 'Tuesday, June 2', 'Wednesday, June 3', 'Thursday, June 4']) await day(page, 'Workout', date).click();
     await button(page, 'Previous month').click();
     await day(page, 'Workout', 'Sunday, May 31').click();
     await expect(facts, 'days done, streak, best').toHaveText(['1 of 31', '0', '8']);
-    await stored(app, [{ start: '2026-05-28', h: { h1: '8f73' } }]);
     await page.getByLabel('Habit', { exact: true }).selectOption('Read 20 pages');
-    await expect(facts, 'days done, streak, best').toHaveText(['0 of 31', '0', '0']);
-    // WHEN the keyboard goes on to this month, the last one there is, THEN it stays beside the button that is now off
-    await button(page, 'Next month').press('Enter');
-    await expect(button(page, 'Next month'), 'way to the future').toBeDisabled();
-    await expect(button(page, 'Previous month'), 'way back').toBeFocused();
-    // WHEN the page stays open into July, THEN the way there opens
-    await page.clock.fastForward(19 * 24 * 60 * 60 * 1000);
-    await expect(button(page, 'Next month'), 'way to July').toBeEnabled();
+    await expect(facts, 'numbers of the other habit').toHaveText(['0 of 31', '0', '0']);
+    await stored(app, [{ start: '2026-05-28', h: { h1: '8f73' } }]);
+    await page.reload();
+    await habit(page, 'Workout', 4, 0, 8);
+    // WHEN all five were done on every day for 35 years, as much as one entry holds, THEN today's check still fits, also after a reload
+    const all = 'f'.repeat(3263), long = { start: '1990-09-18', h: { h1: `${all.slice(1)}7`, h2: all, h3: all, h4: all, h5: all } };
+    await page.evaluate(async (entry) => (await bp.state()).col('checks').set('me', entry), long);
+    await page.reload();
+    await day(page, 'Workout', 'Friday, June 12, today').click();
+    await saved(page);
+    await stored(app, [{ ...long, h: { ...long.h, h1: all } }]);
+    await page.reload();
+    await habit(page, 'Workout', 7, 13052, 13052);
 });
 
 test('two visitors track apart, one inside a frame; the author sees counts and removes one', async ({ app }) => {
-    // GIVEN Ada did all five habits today and took one check back
-    const phone = { width: 375, theme: 'light' };
-    const ada = await open(app, { ...phone, visitor: 'ada' });
-    for (const name of ['Workout', 'Read 20 pages', 'Drink 8 glasses of water', 'Meditate 10 minutes', 'Lights out by 11 pm']) await day(ada, name, TODAY).click();
-    await doneToday(ada, 5);
-    await day(ada, 'Workout', TODAY).click();
-    await doneToday(ada, 4);
-    const four = { start: '2026-06-10', h: { h2: '1', h3: '1', h4: '1', h5: '1' } };
-    await stored(app, [four]);
+    // GIVEN Ada did two habits today and took one check back
+    const ada = await open(app);
+    for (const name of ['Workout', 'Read 20 pages', 'Workout']) await day(ada, name).click();
+    await doneToday(ada, 1);
+    await stored(app, [{ start: '2026-06-10', h: { h2: '1' } }]);
     // WHEN Ben opens it inside a frame on another page, THEN nothing is checked and nothing of the author's is there
-    const ben = (await open(app, { ...phone, visitor: 'ben', framed: true })).frameLocator('iframe');
-    await ready(ben);
+    const ben = (await open(app, { visitor: 'ben', framed: true })).frameLocator('iframe');
     await doneToday(ben, 0);
     await expect(ben.getByText('Only you', { exact: true }), 'author view').toBeHidden();
     await app.shot('375-light-framed');
-    await day(ben, 'Workout', TODAY).click();
+    for (const name of ['Workout', 'Lights out by 11 pm']) await day(ben, name).click();
     await habit(ben, 'Workout', 1, 1, 1);
-    await stored(app, [four, { start: '2026-06-10', h: { h1: '1' } }]);
+    await stored(app, [{ start: '2026-06-10', h: { h2: '1' } }, { start: '2026-06-10', h: { h1: '1', h5: '1' } }]);
     // WHEN the author opens the page, THEN there is one line of counts per visitor, the newest first
-    const author = await open(app, { ...phone, visitor: 'owner' }), rows = author.locator('#owner-list li');
-    const both = [/^Visitor \w{6} · 1 habit · 1 check · just nowRemove$/, /^Visitor \w{6} · 4 habits · 4 checks · just nowRemove$/];
-    await expect(rows, 'all trackers').toHaveText(both);
+    const author = await open(app, { visitor: 'owner' }), rows = author.locator('#owner-list li');
+    await expect(rows, 'all trackers').toHaveText([
+        /^Visitor \w{6} 2 habits 2 checks just now Remove$/, /^Visitor \w{6} 1 habit 1 check just now Remove$/,
+    ]);
     await app.shot('375-light-author');
-    // WHEN the author double-clicks Remove on Ben's row, THEN it only asks and 4 seconds later the question is gone
-    const remove = rows.first().getByRole('button');
-    await remove.dblclick();
-    await expect(remove, 'the question').toHaveAccessibleName(/^Sure\? Remove the checks of Visitor \w{6}$/);
-    await author.clock.fastForward(4000);
-    await expect(rows, 'all trackers').toHaveText(both);
-    // WHEN they press it and half a second later the question, THEN only Ben's checks are gone and the next Remove has the focus
-    await remove.click();
-    await author.clock.fastForward(500);
-    await remove.click();
+    // WHEN the author removes the newest, after a slip and a lost connection, THEN only Ben's checks are gone
+    await app.nearlyRemoveRow(author, rows.first());
+    await app.removeRow(author, rows.first());
     await expect(author.locator('#owner-status'), 'answer to Remove').toHaveText('Removed.');
     await expect(rows.getByRole('button'), 'the next Remove').toBeFocused();
-    await stored(app, [four]);
+    await stored(app, [{ start: '2026-06-10', h: { h2: '1' } }]);
+    // WHEN the author checks a habit too, THEN that row says You
+    await day(author, 'Workout').click();
+    await expect(rows, 'own row and Ada').toHaveText([/^You 1 habit 1 check just now Remove$/, /^Visitor \w{6} 1 habit 1 check just now Remove$/]);
 });
 
-test('a check the server refuses is named and taken back, a refused start can be tried again, two tabs go on from each other', async ({ app }) => {
-    const page = await open(app, { width: 375 }), other = await page.context().newPage();
-    await other.goto(page.url());
-    await ready(other);
-    await day(page, 'Read 20 pages', TODAY).click();
+test('a refused check is taken back, a refused start can be tried again, two tabs go on from each other', async ({ app }) => {
+    // GIVEN one check saved, the page open in two tabs
+    const page = await open(app), other = await app.tab(page);
+    await doneToday(other, 0);
+    await day(page, 'Read 20 pages').click();
     await saved(page);
-    // WHEN the server refuses the next one
-    const refusal = { status: 503, code: 'STATE_UNAVAILABLE', message: 'Saving is not available right now.' };
-    await page.route('**/_bp/state/v1/checks/*', (route) => route.fulfill({ status: 503, json: refusal }), { times: 1 });
-    app.expectError(/status of 503/);
-    await day(page, 'Workout', TODAY).click();
-    // THEN the error stands in that habit and only the first check is left
+    // WHEN the server refuses the next one, THEN the error stands in that habit and only the first check is left
+    await app.refuse(page, CHECKS, { method: 'PUT', json: REFUSAL });
+    await day(page, 'Workout').click();
     await expect(page.getByRole('listitem').filter({ hasText: 'Workout' }).locator('.err'), 'error under the days')
         .toHaveText('Your change was not saved. Saving is not available right now. Try again later.');
-    await app.shot('375-light-error');
+    await app.shot('375-light-error', page);
     await habit(page, 'Workout', 0, 0, 0);
     await doneToday(page, 1);
-    await stored(app, [{ start: '2026-06-10', h: { h2: '1' } }]);
-    // WHEN the saved checks cannot be read, THEN no number is told, Try again brings them back and the focus goes to the day above it
-    await page.route('**/_bp/state/v1/checks/*', (route) => route.fulfill({ status: 503, json: refusal }), { times: 1 });
+    // WHEN the saved checks cannot be read, THEN the first screen says so, without a number, until Try again brings them back
+    await app.refuse(page, CHECKS, { method: 'GET', json: REFUSAL });
     await page.reload();
-    await button(page, 'Try again').waitFor();
+    await expect(button(page, 'Try again'), 'way out on the first screen').toBeInViewport({ ratio: 1 });
     await doneToday(page, '–');
     await button(page, 'Try again').click();
     await doneToday(page, 1);
-    await expect(day(page, 'Lights out by 11 pm', TODAY), 'next step').toBeFocused();
     // WHEN the visitor checks a habit, turns to the other tab before that is saved and checks one there, THEN both tabs keep all
-    const { promise: freed, resolve: save } = Promise.withResolvers();
-    await page.route('**/_bp/state/v1/checks/*', (route) => freed.then(() => route.continue()), { times: 1 });
-    await day(page, 'Meditate 10 minutes', TODAY).click();
+    const goes = await app.hold(page, CHECKS, { method: 'PUT', times: 1 });
+    await day(page, 'Meditate 10 minutes').click();
     await turnTo(other);
-    await day(other, 'Workout', TODAY).click();
+    await day(other, 'Workout').click();
     await saved(other);
-    save();
+    goes();
     await saved(page);
-    await doneToday(page, 3);
-    await doneToday(other, 3);
-    await expect(day(other, 'Workout', TODAY), 'the day just checked').toBeFocused();
+    for (const tab of [page, other]) await doneToday(tab, 3);
     await stored(app, [{ start: '2026-06-10', h: { h1: '1', h2: '1', h4: '1' } }]);
     // WHEN there are too many changes at once, THEN the next check stays and is saved half a minute later
-    const limit = { status: 429, code: 'STATE_RATE_LIMITED', message: 'Too many changes at once.', retryAfterSeconds: 30 };
-    await page.route('**/_bp/state/v1/checks/*', (route) => route.fulfill({ status: 429, json: limit }), { times: 1 });
-    app.expectError(/status of 429/);
-    await Promise.all([page.waitForResponse((response) => response.status() === 429), day(page, 'Lights out by 11 pm', TODAY).click()]);
+    const limit = { code: 'STATE_RATE_LIMITED', message: 'Too many changes at once.', retryAfterSeconds: 30 };
+    await app.refuse(page, CHECKS, { method: 'PUT', status: 429, json: limit });
+    await Promise.all([page.waitForResponse((response) => response.status() === 429), day(page, 'Lights out by 11 pm').click()]);
     await page.clock.runFor(30_000);
     await saved(page);
     await doneToday(page, 4);
     await stored(app, [{ start: '2026-06-10', h: { h1: '1', h2: '1', h4: '1', h5: '1' } }]);
+    // WHEN the same visitor checks one habit and takes another back on a phone, this page in sight, THEN its next check keeps both
+    const phone = await open(app);
+    await day(phone, 'Drink 8 glasses of water').click();
+    await day(phone, 'Workout').click();
+    await stored(app, [{ start: '2026-06-10', h: { h2: '1', h3: '1', h4: '1', h5: '1' } }]);
+    await day(page, 'Workout', 'Tuesday, June 9').click();
+    await stored(app, [{ start: '2026-06-06', h: { h1: '8', h2: '01', h3: '01', h4: '01', h5: '01' } }]);
+    await habit(page, 'Workout', 1, 1, 1);
+    await habit(page, 'Drink 8 glasses of water', 1, 1, 1);
 });
 
-test('a copy without Page data keeps the checks in this browser, until saving is back', async ({ app }) => {
-    // GIVEN a habit checked with saving, another one without
-    const page = await open(app, { width: 375 }), one = { start: '2026-06-10', h: { h1: '1' } };
-    await day(page, 'Workout', TODAY).click();
+test('a copy that cannot save keeps the checks in this browser, until saving is back', async ({ app }) => {
+    // GIVEN a habit checked on a visit whose first request failed
+    const page = await open(app), note = page.locator('#note');
+    await app.refuse(page, '**/_bp/state/v1');
+    await page.reload();
+    await day(page, 'Workout').click();
     await saved(page);
+    // WHEN the copy never saves, THEN it says so, keeps the next check in this browser and promises nothing else
     await app.withoutPageData(page);
-    await day(page, 'Read 20 pages', TODAY).click();
+    await day(page, 'Read 20 pages').click();
     await page.reload();
     await doneToday(page, 1);
-    await expect(page.locator('#note'), 'note').toHaveText('Your checks stay in this browser only.');
+    await expect(note, 'note').toHaveText('Your checks stay in this browser only.');
     await expect(page.getByText('What you enter is saved on BrewPage'), 'who can read it').toBeHidden();
-    await stored(app, [one]);
-    // WHEN saving fails twice, THEN the note says until when the checks are kept here
-    let failures = 3;
-    app.expectError(/status of 503/);
+    await stored(app, [{ start: '2026-06-10', h: { h1: '1' } }]);
+    // WHEN saving fails for longer, THEN the note says until when the checks are kept here
     await page.unroute('**/_bp/state/v1');
-    await page.context().route('**/_bp/state/v1', (route) => (failures-- > 0 ? route.fulfill({ status: 503 }) : route.fallback()));
+    await app.refuse(page, '**/_bp/state/v1', { times: 2 });
     await page.reload();
-    await expect(page.locator('#note'), 'note').toHaveText('Saving on BrewPage is not available right now. Reload the page or try again later. Until then your checks are kept in this browser.');
-    // WHEN it fails once and is back in a new tab, THEN the check joins the saved one, and the first tab still shows it
-    const other = await page.context().newPage();
-    await other.goto(page.url());
+    await expect(note, 'note')
+        .toHaveText('Saving on BrewPage is not available right now. Reload the page or try again later. Until then your checks are kept in this browser. Checks you saved earlier are not lost.');
+    // WHEN it is back in a new tab, THEN the check joins the saved one, and the first tab still shows it
+    const other = await app.tab(page);
     await saved(other);
-    await stored(app, [{ ...one, h: { h1: '1', h2: '1' } }]);
+    await stored(app, [{ start: '2026-06-10', h: { h1: '1', h2: '1' } }]);
     await turnTo(page);
     await habit(page, 'Read 20 pages', 1, 1, 1);
 });

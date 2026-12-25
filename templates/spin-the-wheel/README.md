@@ -24,22 +24,22 @@ Copy one into your AI agent.
 
 **Take it as it is**
 ```text
-Publish this page on BrewPage without changing it: https://raw.githubusercontent.com/kochetkov-ma/brewpage-templates/main/templates/spin-the-wheel/index.html. Read https://brewpage.app/llms.txt to learn how to publish. Send the HTML as the page content. Also send the JSON inside its <script id="bp-template-state"> block as "state". Give me the link, and give the owner token to me only.
+Take the page https://raw.githubusercontent.com/kochetkov-ma/brewpage-templates/main/templates/spin-the-wheel/index.html without changing it. Read https://brewpage.app/llms.txt and then publish the page on BrewPage: send the HTML as "content" and the JSON of its <script id="bp-template-state"> block as "state". Give me the link, and give the private manage link to me only.
 ```
 
 **Make my copy**
 ```text
-Make my own page starting from this file: https://raw.githubusercontent.com/kochetkov-ma/brewpage-templates/main/templates/spin-the-wheel/index.html. Ask me for my content first, then put it into the page. Keep the list names, keys and the owner block. Read https://brewpage.app/llms.txt to learn how to publish. Send the HTML as the page content. Also send the JSON inside its <script id="bp-template-state"> block as "state". Give me the link, and give the owner token to me only.
+Use https://raw.githubusercontent.com/kochetkov-ma/brewpage-templates/main/templates/spin-the-wheel/index.html as the start of my own page. Ask me for my content first. Keep the list names, keys and the owner block. Read https://brewpage.app/llms.txt and then publish the page on BrewPage: send the HTML as "content" and the JSON of its <script id="bp-template-state"> block as "state". Give me the link, and give the private manage link to me only.
 ```
 
 **Improve it**
 ```text
-Make one change to this page: https://raw.githubusercontent.com/kochetkov-ma/brewpage-templates/main/templates/spin-the-wheel/index.html. The change I want: [describe it]. Change nothing else. Keep the list names, keys and the owner block. Read https://brewpage.app/llms.txt to learn how to publish. Send the HTML as the page content. Also send the JSON inside its <script id="bp-template-state"> block as "state". Give me the link, and give the owner token to me only.
+Take the page https://raw.githubusercontent.com/kochetkov-ma/brewpage-templates/main/templates/spin-the-wheel/index.html and make one change: [describe it]. Change nothing else. Keep the list names, keys and the owner block. Read https://brewpage.app/llms.txt and then publish the page on BrewPage: send the HTML as "content" and the JSON of its <script id="bp-template-state"> block as "state". Give me the link, and give the private manage link to me only.
 ```
 
 **Work with my page**
 ```text
-Update my published BrewPage page in place: [paste its link]. It was made from https://raw.githubusercontent.com/kochetkov-ma/brewpage-templates/main/templates/spin-the-wheel/index.html. The change I want: [describe it]. Start from the page as it is published now. Ask me for its owner token or manage link. Read https://brewpage.app/llms.txt to learn how to publish. Update that same page, do not publish a new one. Keep the list names, keys and the owner block. Do not delete saved entries.
+Update my published BrewPage page [paste its link] in place: [describe the change]. The file https://raw.githubusercontent.com/kochetkov-ma/brewpage-templates/main/templates/spin-the-wheel/index.html is its template. Read https://brewpage.app/llms.txt and ask me for the page's private manage link. Start from the page as it is published now. Keep the list names, keys and the owner block. Do not delete saved entries. Do not publish a new page.
 ```
 
 ## Make it with Yasna
@@ -47,7 +47,8 @@ Update my published BrewPage page in place: [paste its link]. It was made from h
 Copy this prompt and send it to [Yasna](https://yasna.bot/en/), a personal cloud AI agent.
 
 ```text
-Make me a page like this BrewPage template: https://brewpage.app/templates/spin-the-wheel. Ask me what to change, then publish it and give me the link.
+Make me a page like this BrewPage template: https://brewpage.app/templates/spin-the-wheel
+Ask me what to change, then publish it and give me the link.
 ```
 <!-- /gen:use -->
 
@@ -72,10 +73,10 @@ State: `wheels` private, 1 per visitor. Saving works only on a page published on
 | `spin()`, `land()` | the turn (`TIME` ms, ended by a timer) and the pick |
 | `change(part, k)` | every other change of the wheel, slice `k` at the pointer |
 | `render()` | card, list and buttons from `me`, `hit`, `busy`, `editing` |
-| `keep()`, `persist()`, `write()`, `alone()` | one save at a time, also across tabs; what changed meanwhile goes in the next; the own Remove waits in the same line |
-| `count()`, `fill()`, `edit()`, `keepLines()` | the editor: quick sets rest while there are typed lines; a title or options not saved yet are kept in `sessionStorage` |
-| `offline()`, `tell()`, `copy()` | no Page data: `localStorage` under `KEY`, and a note; saving is back: a wheel newer than the entry joins it, then the copy goes |
-| `showOwner()`, `follow()`, `ownerRow()`, `ask()` | `#owner-box`: 50 wheels at a time, the first 50 follow the visitors by themselves; Remove asks once and deletes on the second press |
+| `keep()`, `persist()`, `write()`, `alone()` | one save at a time, also across tabs; what changed meanwhile goes in the next |
+| `count()`, `fill()`, `edit()`, `keepLines()` | the editor: quick sets rest while there are typed lines; what is not saved yet stays in `sessionStorage` |
+| `offline()`, `tell()`, `copy()` | no Page data: `localStorage` under `KEY`, and a note; once saving is back, a wheel newer than the entry joins it |
+| `showOwner()`, `follow()`, `ask()` | `#owner-box`: 50 wheels at a time; the first 50 follow the visitors by themselves; Remove asks "Sure?" for 4 seconds |
 
 Traps:
 - `off` holds positions in `o`: change `o` only together with `carry()`.
@@ -85,5 +86,5 @@ Traps:
 - The disc turns by `style.transform`; after a new wheel call `lay()`, or the slices and the pointer disagree.
 
 <!-- gen:foot -->
-[BrewPage](https://brewpage.app) · [Quiz with answers](../quiz/README.md) · [Flashcards](../flashcard-deck/README.md) · [Yasna, a personal cloud AI agent](https://yasna.bot/en/) · [Licence](../../LICENSE)
+[BrewPage](https://brewpage.app) · [Quiz with answers](../quiz/README.md) · [Flashcards](../flashcard-deck/README.md) · [Yasna, a personal cloud AI agent](https://yasna.bot/en/) · [Licence](../../README.md#licence)
 <!-- /gen:foot -->

@@ -336,15 +336,19 @@ function clean(v) {
   for (const id of Array.isArray(o.x) && now ? o.x.slice(0, 500) : []) if (PIDS.includes(id) && !x.includes(id)) x.push(id);
   return { v: 1, w, t, x };
 }
-// A copy made without the saved list joins it: ticks of both, a task that stands in both only once.
-function merge(v, c) {
-  const m = clean(v), had = m.t.slice(), { t, x } = clean(c);
-  m.x = [...new Set(m.x.concat(x))];
-  for (const [, text, day, done] of t) {
-    const q = had.find((r) => r[1] === text && r[2] === day && (r[3] !== 2 || done === 2));
-    if (q) q[3] = q[3] || done; else m.t.push([nextId(m), text, day, done]);
+// Two devices: what changed here since the list was `was` goes over the stored list `v`. A task deleted on either side stays deleted;
+// a new one gets the next free number if the other device used its own, and stands once if both added it.
+function over(v, was, m) {
+  const n = clean(v), had = n.t.slice(), on = (l, id) => l.x.includes(id);
+  const same = (a, b) => a[1] === b[1] && a[2] === b[2], of = (l, r) => l.t.find((q) => q[0] === r[0] && same(q, r));
+  n.t = n.t.filter((r) => of(m, r) || !of(was, r));
+  for (const r of m.t) {
+    const w = of(was, r), q = of(n, r) || (!w && had.find((p) => same(p, r) && !of(was, p) && !of(m, p) && (p[3] !== 2 || r[3] === 2)));
+    if (q) { if (w ? r[3] !== w[3] : !q[3]) q[3] = r[3]; }
+    else if (!w) n.t.push([n.t.some((p) => p[0] === r[0]) ? nextId(n) : r[0], ...r.slice(1)]);
   }
-  return m;
+  for (const id of PIDS) if (on(m, id) !== on(was, id) && on(m, id) !== on(n, id)) n.x = on(m, id) ? n.x.concat(id) : n.x.filter((y) => y !== id);
+  return n;
 }
 const nextId = (m) => m.t.reduce((a, r) => Math.max(a, r[0]), 0) + 1;
 let view = "today", ready = false, hit = "", me = clean(null);
@@ -413,9 +417,12 @@ function change(fn, msg, k) {
   roll(); question.hidden = true;
   const next = clean(me);
   fn(next);
-  if (size(next) > CAP) { render(); oops(FULL, spot(k)); return false; }
-  const was = Number($("done-n").textContent);
-  me = next; hold(persist(msg, k)); hit = k; render(); hit = "";
+  const big = size(next) > CAP;
+  if (big && size(next) > size(me)) { render(); oops(FULL, spot(k)); return false; }
+  const was = Number($("done-n").textContent), old = me;
+  // Still too long with a joined copy: a Delete stays all the same, kept in this browser until the list fits.
+  if (big) saved = next;
+  me = next; hold(persist(msg, k, old)); hit = k; render(); hit = "";
   bump($("done-c"), Number($("done-n").textContent) - was);
   return true;
 }
@@ -490,7 +497,7 @@ function picker(pick) {
 function roll() {
   const d = weekday(), w = monday(), v = $("new-day").value, was = TODAY;
   if (d === was && w === WEEK) return;
-  TODAY = d; WEEK = w; me = clean(me); saved = clean(saved);
+  TODAY = d; WEEK = w; me = clean(me); saved = clean(saved); base = clean(base);
   picker(v === was ? d : v); render();
 }
 picker(TODAY);
@@ -507,79 +514,104 @@ render();
 </script>
 <script>
 // Tabs of one browser share the entry: each change goes to the others at once, so every save holds them all. A message is
-// [value, saved, where it is kept]; `away`: another tab is still saving, a read brings old data; `moves`: changes so far.
-let tabs = { postMessage() {} }, away = false, moves = 0;
+// [value, saved, where it is kept, value before the change or `base`]; `base`: the entry last read or saved, all else waits for a save.
+let tabs = { postMessage() {} };
 try { tabs = new BroadcastChannel("bp-tabs:" + location.pathname); } catch (e) { /* blocked like the storage: each tab for itself */ }
-const share = (done) => { moves++; tabs.postMessage([value(), done, kept()]); };
-tabs.onmessage = ({ data: [v, done, where] }) => {
+const share = (done, was = base) => tabs.postMessage([value(), done, kept(), was]);
+tabs.onmessage = ({ data: [v, done, where, b] }) => {
   if (where !== kept()) return;
-  moves++; away = !done; take(v, done);
+  roll();
+  const m = clean(v), k = clean(b);
+  // A change there counts as one made here. A save on its way here may still land on theirs: it goes out once more, with their list.
+  if (!done) { base = over(base, m, k); put(over(me, k, m)); } else if (saving) put(over(k, base, me)); else { saved = m; base = k; put(m); }
+  dirty = !!saving;
+  // Refused there, the list is not saved here either.
+  if (done && ready && !saving) $("saved").textContent = fresh() ? "" : savedText;
   if (done && !$("owner-box").hidden) showOwner();
 };
-// Shown again, a tab reads the entry too; an answer that comes after a change, or none, says nothing new.
+// A list from elsewhere; an open question about the old one goes.
+function put(m) {
+  const old = copy();
+  me = m;
+  // Saved, with room for what stands in the field: "full" is over. Any other error stays.
+  if (errLine.textContent === FULL && !fresh() && size({ ...m, t: [...m.t, [nextId(m), cut($("new-text").value), dayOf($("new-day").value), 0]] }) <= CAP) errLine.remove();
+  if (copy() === old) return;
+  if (question.contains(document.activeElement)) $("clear").focus();
+  question.hidden = true; render();
+}
+// The entry as stored now: what changed here since `base` stays on top.
+function join(v) { roll(); const now = clean(v), m = over(now, base, me); saved = over(now, base, saved); base = now; put(m); }
+// Shown again, a tab reads the entry too; an answer that comes after a save, or none, says nothing new.
 async function reread() {
-  const at = moves;
-  if (document.hidden || !ready || away || busy()) return;
-  try { const v = await read(); if (moves === at) take(v, true); } catch (e) { /* not read: the page goes on with its own */ }
+  const b = base;
+  if (document.hidden || !ready || busy()) return;
+  try { const v = await read(); if (base === b) join(v); } catch (e) { /* not read: the page goes on with its own */ }
 }
 document.addEventListener("visibilitychange", reread);
-// Kept in this browser while saving was away: the copy joins the entry and goes with the first save that holds it.
-const copy = () => JSON.stringify(value());
+// Until a change is saved it waits in this browser too, with its `base`: the page may close first.
+const copy = () => JSON.stringify(value()), fresh = () => copy() !== JSON.stringify(base);
+function late() {
+  if (tasks) try {
+    if (fresh()) localStorage.setItem(LATE, JSON.stringify({ ...value(), b: base })); else localStorage.removeItem(LATE);
+  } catch (e) { /* blocked */ }
+}
+// Such a copy, or one kept while saving was away, joins the entry and goes with the first save that holds it.
 let drop = () => {};
-function carry(key, join, save) {
+function carry(key) {
   let raw = null, c = null;
   try { raw = localStorage.getItem(key); c = JSON.parse(raw); } catch (e) { /* no copy */ }
   if (!c) return;
   // A tab still without saving may have kept more since: that copy stays.
   drop = () => { if (localStorage.getItem(key) === raw) localStorage.removeItem(key); };
-  take(join(value(), c), true);
-  save().catch(() => {});
+  const was = me, m = over(was, clean(c.b), clean(c));
+  if (JSON.stringify(m) === copy()) return drop();
+  me = saved = m;
+  // Refused, the joined list stays in view: no line calls it saved.
+  persist("Saved.", "", was).then((ok) => { if (!ok) $("saved").textContent = ""; });
+  // LATE holds all of it now: a task deleted here does not come back from KEY.
+  if (key === KEY && localStorage.getItem(LATE)) drop();
 }
 </script>
 <script>
 // Page data: private list "tasks", one entry "me" per visitor; without it, this browser's localStorage under KEY.
-const KEY = "bp-todo-planner:" + location.pathname, note = $("note");
+const KEY = "bp-todo-planner:" + location.pathname, LATE = KEY + ":late", note = $("note");
 const plain = (e) => (e && e.message) || "Something went wrong. Please try again.";
 const unsaved = (t) => "Your change was not saved. " + t + (/again/.test(t) ? "" : " Try again later.");
-let s = null, never = !!window.bp, tasks = null, store = null, saved = me, saving = null, dirty = false, said = "", savedText = "Saved for this browser.";
+let s = null, never = !!window.bp, tasks = null, store = null, saved = me, base = me, saving = null, dirty = false, said = "", savedText = "Saved for this browser.";
 async function write(v) {
   if (tasks) return tasks.set("me", v);
   // A refused write (storage full) goes to this tab only, as a refused read does: the change stays, the note says so.
   if (store) try { store.setItem(KEY, copy()); } catch (e) { store = null; savedText = ""; say(); }
 }
 // Writes the whole entry; changes made meanwhile go in the next round. A failed write puts the last saved list back.
-function persist(msg, k) {
-  dirty = true; said = [msg, k]; share(false);
+function persist(msg, k, was) {
+  dirty = true; said = [msg, k]; share(false, was); late();
   return saving || (saving = (async () => {
     $("status").textContent = "Saving...";
     try {
-      while (dirty) { dirty = false; const v = clean(me); await write(v); saved = v; }
-      share(true); drop();
+      while (dirty) {
+        // Another device may have saved since: only what changed here goes over it.
+        if (tasks) join(await tasks.get("me"));
+        dirty = false;
+        const v = clean(me);
+        if (fresh()) { await write(v); base = saved = v; }
+      }
+      share(true); late(); drop();
       $("status").textContent = said[0]; $("saved").textContent = savedText;
       if (!$("owner-box").hidden) showOwner();
       return true;
     } catch (e) {
       if (held) held.clear();
-      const box = $("new-text"), lost = me.t.filter((r) => !saved.t.some((q) => q[0] === r[0] && q[1] === r[1])).map((r) => r[1]);
-      me = clean(saved); share(true); render();
+      const box = $("new-text"), lost = me.t.filter((r) => !saved.t.some((q) => q[0] === r[0] && q[1] === r[1])).map((r) => r[1]), at = lost.length ? "" : said[1];
+      me = clean(saved); share(true); late(); render();
       // A task that was not added goes back into the empty field; any other one is named.
       if (!box.value) box.value = lost.pop() || "";
-      oops((e && e.code === "too_large" ? FULL : unsaved(plain(e))) + (lost.length ? " Not added: " + lost.join(", ") : ""), spot(said[1]));
+      oops((e && e.code === "too_large" ? FULL : unsaved(plain(e))) + (lost.length ? " Not added: " + lost.join(", ") : ""), spot(at));
     } finally { saving = null; }
   })());
 }
 const value = () => clean(me), kept = () => (tasks ? "pd" : store ? "ls" : "mem"), busy = () => saving || !(tasks || store);
 const read = async () => (tasks ? tasks.get("me") : JSON.parse(store.getItem(KEY)) ?? value());
-// List of another tab; a save on its way now goes out once more, with it.
-function take(v, done) {
-  roll();
-  const m = clean(v), moved = JSON.stringify(m) !== JSON.stringify(value());
-  if (done) saved = m;
-  if (!moved) return;
-  me = m; dirty = !!saving;
-  if (question.contains(document.activeElement)) $("clear").focus();
-  question.hidden = true; render();
-}
 // Ticks of the first version carry no week: written back once with this one, else no Monday ends them.
 function adopt(v) {
   if (v && !v.w) write(me).catch(() => {});
@@ -618,7 +650,7 @@ function ownerRow(d) {
     ask(rm, false); rm.disabled = true;
     try {
       await tasks.removeById(d.id);
-      if (mine) { me = saved = clean(null); share(true); render(); }
+      if (mine) { saved = clean(null); if (saving) dirty = true; else base = saved; put(saved); share(true); late(); }
       ownerSay("Removed.");
       const next = li.nextElementSibling || li.previousElementSibling;
       li.remove(); gone = performance.now(); (next ? next.lastChild : ownerLine).focus();
@@ -649,7 +681,7 @@ function offline() {
   $("app").classList.add("off");
   let raw = null;
   try { store = window.localStorage; raw = store.getItem(KEY); } catch (e) { store = null; }
-  try { const v = JSON.parse(raw); me = saved = clean(v); adopt(v); } catch (e) { /* unreadable: an empty list */ }
+  try { const v = JSON.parse(raw); me = saved = base = clean(v); adopt(v); } catch (e) { /* unreadable: an empty list */ }
   say();
   go(store ? "Kept in this browser." : "");
 }
@@ -661,12 +693,11 @@ async function start() {
   if (!s) return offline();
   tasks = s.col("tasks");
   if (s.onRole) s.onRole((r) => { const own = r === "owner"; $("owner-strip").hidden = $("owner-box").hidden = !own; if (own) showOwner(); });
-  const at = moves;
+  let v, b;
   try {
-    const v = await tasks.get("me");
-    if (moves === at) me = saved = clean(v);
-    // Refused, the joined list stays in view: no line calls it saved.
-    carry(KEY, merge, () => persist("Saved.").then((ok) => { if (!ok) $("saved").textContent = ""; }));
+    // Another tab told more meanwhile: read again.
+    do { b = base; v = await tasks.get("me"); } while (base !== b);
+    join(v); carry(LATE); carry(KEY);
     adopt(v);
   }
   catch (e) { $("saved").textContent = ""; return oops("Your list couldn't be loaded: " + plain(e) + " Reload the page to try again.", $("prog")); }

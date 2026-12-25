@@ -24,22 +24,22 @@ Copy one into your AI agent.
 
 **Take it as it is**
 ```text
-Publish this page on BrewPage without changing it: https://raw.githubusercontent.com/kochetkov-ma/brewpage-templates/main/templates/job-application/index.html. Read https://brewpage.app/llms.txt to learn how to publish. Send the HTML as the page content. Also send the JSON inside its <script id="bp-template-state"> block as "state". Give me the link, and give the owner token to me only.
+Take the page https://raw.githubusercontent.com/kochetkov-ma/brewpage-templates/main/templates/job-application/index.html without changing it. Read https://brewpage.app/llms.txt and then publish the page on BrewPage: send the HTML as "content" and the JSON of its <script id="bp-template-state"> block as "state". Give me the link, and give the private manage link to me only.
 ```
 
 **Make my copy**
 ```text
-Make my own page starting from this file: https://raw.githubusercontent.com/kochetkov-ma/brewpage-templates/main/templates/job-application/index.html. Ask me for my content first, then put it into the page. Keep the list names, keys and the owner block. Read https://brewpage.app/llms.txt to learn how to publish. Send the HTML as the page content. Also send the JSON inside its <script id="bp-template-state"> block as "state". Give me the link, and give the owner token to me only.
+Use https://raw.githubusercontent.com/kochetkov-ma/brewpage-templates/main/templates/job-application/index.html as the start of my own page. Ask me for my content first. Keep the list names, keys and the owner block. Read https://brewpage.app/llms.txt and then publish the page on BrewPage: send the HTML as "content" and the JSON of its <script id="bp-template-state"> block as "state". Give me the link, and give the private manage link to me only.
 ```
 
 **Improve it**
 ```text
-Make one change to this page: https://raw.githubusercontent.com/kochetkov-ma/brewpage-templates/main/templates/job-application/index.html. The change I want: [describe it]. Change nothing else. Keep the list names, keys and the owner block. Read https://brewpage.app/llms.txt to learn how to publish. Send the HTML as the page content. Also send the JSON inside its <script id="bp-template-state"> block as "state". Give me the link, and give the owner token to me only.
+Take the page https://raw.githubusercontent.com/kochetkov-ma/brewpage-templates/main/templates/job-application/index.html and make one change: [describe it]. Change nothing else. Keep the list names, keys and the owner block. Read https://brewpage.app/llms.txt and then publish the page on BrewPage: send the HTML as "content" and the JSON of its <script id="bp-template-state"> block as "state". Give me the link, and give the private manage link to me only.
 ```
 
 **Work with my page**
 ```text
-Update my published BrewPage page in place: [paste its link]. It was made from https://raw.githubusercontent.com/kochetkov-ma/brewpage-templates/main/templates/job-application/index.html. The change I want: [describe it]. Start from the page as it is published now. Ask me for its owner token or manage link. Read https://brewpage.app/llms.txt to learn how to publish. Update that same page, do not publish a new one. Keep the list names, keys and the owner block. Do not delete saved entries.
+Update my published BrewPage page [paste its link] in place: [describe the change]. The file https://raw.githubusercontent.com/kochetkov-ma/brewpage-templates/main/templates/job-application/index.html is its template. Read https://brewpage.app/llms.txt and ask me for the page's private manage link. Start from the page as it is published now. Keep the list names, keys and the owner block. Do not delete saved entries. Do not publish a new page.
 ```
 
 ## Make it with Yasna
@@ -47,7 +47,8 @@ Update my published BrewPage page in place: [paste its link]. It was made from h
 Copy this prompt and send it to [Yasna](https://yasna.bot/en/), a personal cloud AI agent.
 
 ```text
-Make me a page like this BrewPage template: https://brewpage.app/templates/job-application. Ask me what to change, then publish it and give me the link.
+Make me a page like this BrewPage template: https://brewpage.app/templates/job-application
+Ask me what to change, then publish it and give me the link.
 ```
 <!-- /gen:use -->
 
@@ -63,28 +64,27 @@ State: `applications` private, files. Saving works only on a page published on B
 
 | `sessionStorage` key, plus the path | Holds |
 |---|---|
-| `job-application:draft:` | answers not sent yet, the step, the name of a chosen file |
+| `job-application:draft:` | answers not sent yet, the step, the name of a chosen file: `keepDraft()`, `openDraft()`, `dropDraft()` |
 | `job-application:files:` | a send without an answer, files still to be deleted |
 
 | Code | What it does |
 |---|---|
-| `CHECKS`, `show(key)`, `check(step)` | one rule per required answer, its error line `#e-<key>` |
+| `CHECKS`, `show(key)`, `check(step)` | one rule per checked answer, its error line `#e-<key>` |
 | `entryOf()`, `fill(v)` | form to entry, entry to form |
-| `keepDraft()`, `openDraft()`, `dropDraft()` | unsent answers in this tab |
 | `send(entry)`, `commit()` | upload the PDF, `set("me")`, check what is stored; then the green card |
 | `withdraw()`, `cleanFiles()` | remove the entry; delete files no entry needs, a failed one stays in `#cleanup` |
 | `showSent(v, focus, was)` | the green card; rows that differ from `was` get "changed"; its removal asks once |
 | `showNote()` | no saving here: hides the form, says why |
-| `showOwner()`, `ownerRow()`, `ask()`, `removeEntry()`, `follow()` | `#owner-box`: 50 at a time; Remove asks once, the second press deletes file and entry; read again after an own change, not under a mouse or a question |
+| `showOwner()`, `follow()`, `ask()`, `removeEntry()` | `#owner-box`: 50 at a time, read again after an own change; Remove asks "Sure?" for 4 seconds, then deletes file and entry |
 
 Traps:
 - Entries and files are separate: removing an entry never deletes its PDF, call `removeFile(id)` too.
 - A new answer = a field inside `[data-f]`, `entryOf()`, `fill()`, `sentRows()`, `ownerRow()`, and `CHECKS` if required.
 - Rename labels of roles and choices, not their values: sent applications hold the values.
 - `submissionId` is new for every changed send: it shows whether a send without an answer arrived. Keep it in the entry.
-- Such a send may be removed meanwhile, its PDF too: a retry first asks for the file with GET (`missing()`), HEAD answers 405.
+- The PDF of such a send may be gone meanwhile: a retry first asks for it (`missing()`).
 - Without `"files": true` in the settings block the form takes a link only.
 
 <!-- gen:foot -->
-[BrewPage](https://brewpage.app) · [Poll](../poll/README.md) · [Simple form](../lead-form/README.md) · [Yasna, a personal cloud AI agent](https://yasna.bot/en/) · [Licence](../../LICENSE)
+[BrewPage](https://brewpage.app) · [Poll](../poll/README.md) · [Simple form](../lead-form/README.md) · [Yasna, a personal cloud AI agent](https://yasna.bot/en/) · [Licence](../../README.md#licence)
 <!-- /gen:foot -->

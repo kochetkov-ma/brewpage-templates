@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Advanced form</title>
+<title>Your favourite local shop</title>
 <script>if (self !== top) document.documentElement.classList.add("framed");</script>
 <script src="https://brewpage.app/js/state.js"></script>
 <style>
 :root {
   color-scheme: light;
   --bg: #f6f3ec; --card: #ffffff; --field: #fbfaf6; --ink: #1f2a24; --muted: #5b665f; --line: #e3dccd; --edge: #7d877f;
-  --accent: #2f6b4f; --accent-ink: #ffffff; --soft: #e3efe7; --error: #b3261e; --error-bg: #fdecea; --star: #9a6a00; --edit: #9a5800;
+  --accent: #2f6b4f; --accent-ink: #ffffff; --soft: #e3efe7; --error: #b3261e; --error-bg: #fdecea; --star: #9a6a00;
   --c1: #2f6b4f; --c2: #b4532a; --c3: #3d6fa8; --c4: #9a6a00; --c5: #7a4f9a; --c6: #5c7a1f;
   --map-land: #efe9dc; --map-water: #a9cbe0; --map-park: #cfe3c4; --map-road: #ffffff; --map-square: #f3d9b8;
   --shadow: 0 1px 2px #1f2a240f, 0 10px 28px #1f2a2414;
@@ -21,7 +21,7 @@
   :root {
     color-scheme: dark;
     --bg: #121614; --card: #1a201c; --field: #151a17; --ink: #ecf1ed; --muted: #a9b5ad; --line: #2c3631; --edge: #6f7f76;
-    --accent: #7fd1a6; --accent-ink: #0e2318; --soft: #1f3329; --error: #ff8a80; --error-bg: #3a1b19; --star: #f5c04a; --edit: #ffc266;
+    --accent: #7fd1a6; --accent-ink: #0e2318; --soft: #1f3329; --error: #ff8a80; --error-bg: #3a1b19; --star: #f5c04a;
     --c1: #7fd1a6; --c2: #f0956a; --c3: #8fb8ec; --c4: #e2bd4f; --c5: #c7a2e6; --c6: #b5d17a;
     --map-land: #1e2420; --map-water: #22384a; --map-park: #22382a; --map-road: #39433d; --map-square: #4a3a26;
     --shadow: none;
@@ -46,10 +46,11 @@ h1 { margin: 0 0 12px; font-size: 2.1rem; line-height: 1.15; font-weight: 750; l
 .lead { max-width: 34rem; margin: 0 auto; color: var(--muted); font-size: 1.05rem; }
 .note { margin: 0 0 24px; padding: 12px 16px; border: 1px solid var(--edge); border-radius: 12px; background: var(--soft); }
 .note a { color: inherit; font-weight: 600; }
+#edit-note { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; scroll-margin-top: 16px; }
 
 /* Stepper and progress */
 .steps { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 16px; padding: 0; list-style: none; scroll-margin-top: 16px; }
-.steps button { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 6px 16px 6px 6px; border: 1px solid var(--line); border-radius: 999px; background: var(--card); font-weight: 600; transition: border-color var(--t); }
+.steps button { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 4px 16px 4px 6px; border: 1px solid var(--line); border-radius: 999px; background: var(--card); font-weight: 600; transition: border-color var(--t); }
 .steps b { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--soft); color: var(--accent); }
 .steps [aria-current="step"] { border-color: var(--accent); background: var(--soft); }
 .steps [aria-current="step"] b { background: var(--accent); color: var(--accent-ink); }
@@ -65,25 +66,28 @@ h1 { margin: 0 0 12px; font-size: 2.1rem; line-height: 1.15; font-weight: 750; l
 .f i, .help, .cap, .ends, .count, .prog-t, .draft, .status { color: var(--muted); font-size: .85rem; font-style: normal; font-weight: 400; }
 .f > label i, .f > legend i { font-size: .95rem; }
 .help, .cap { margin: 0 0 8px; }
+.nomatch { margin-top: 8px; }
 .prog-t { margin: 8px 0 24px; }
 .cap, .count, .prog-t { font-variant-numeric: tabular-nums; }
-.err { display: flex; align-items: flex-start; gap: 8px; margin: 8px 0 0; color: var(--error); font-size: .9rem; font-weight: 600; }
+.err { display: flex; align-items: flex-start; gap: 8px; margin: 8px 0 0; scroll-margin: 12px; color: var(--error); font-size: .9rem; font-weight: 600; }
 .err::before { content: "!"; flex: none; display: grid; place-items: center; width: 18px; height: 18px; margin-top: 2px; border-radius: 50%; background: var(--error); color: var(--card); font-size: .75rem; font-weight: 800; line-height: 1; }
 .summary { position: relative; margin-bottom: 24px; padding: 16px 24px; border: 1px solid var(--error); border-radius: 14px; background: var(--error-bg); }
 .summary h2 { margin: 0 0 8px; padding-right: 28px; color: var(--error); font-size: 1rem; }
 .summary ul { margin: 0; padding-left: 1.2rem; }
-.summary button { min-height: 44px; padding: 10px 0; border: 0; background: none; text-align: left; text-decoration: underline; text-underline-offset: 3px; display: inline-flex; align-items: center; }
-/* Close: hides the list only (the lines at the fields stay); a 44 px target in the corner, only the cross drawn. */
-.summary .x { position: absolute; top: 0; right: 0; display: grid; place-items: center; width: 44px; border-radius: 13px; color: var(--error); }
+.summary button { min-height: 40px; padding: 8px 0; border: 0; background: none; text-align: left; text-decoration: underline; text-underline-offset: 3px; display: inline-flex; align-items: center; }
+/* Close: hides the list only (the lines at the fields stay); only the cross drawn. */
+.summary .x { position: absolute; top: 0; right: 0; display: grid; place-items: center; width: 40px; border-radius: 13px; color: var(--error); }
 .summary .x svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; }
 .summary .x:focus-visible { outline-offset: -3px; }
 
 /* Inputs and choices: a hidden native input under a styled span */
 .txt, .opts span { border: 1px solid var(--edge); background: var(--field); transition: border-color var(--t), background var(--t), box-shadow var(--t); }
-.txt { width: 100%; min-height: 44px; padding: 10px 12px; border-radius: 10px; color: var(--ink); font: inherit; }
+.txt { width: 100%; min-height: 40px; padding: 7px 12px; border-radius: 10px; color: var(--ink); font: inherit; }
+input.txt { height: 40px; }
 textarea.txt { display: block; min-height: 96px; resize: vertical; }
 .opts label, .stars label { position: relative; cursor: pointer; }
-.opts input, .stars input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: inherit; }
+.opts input, .stars input { position: absolute; inset: -2px 0; width: 100%; height: calc(100% + 4px); margin: 0; opacity: 0; cursor: inherit; }
+::placeholder { color: var(--muted); opacity: 1; }
 .txt:hover, .opts label:hover span, .steps button:hover, .btn.ghost:hover { border-color: var(--hover); }
 .opts input:checked + span { border-color: var(--accent); background: var(--soft); box-shadow: 0 0 0 1px var(--accent); }
 .txt[aria-invalid="true"], [aria-invalid="true"] .opts span { border-color: var(--error); }
@@ -93,65 +97,65 @@ textarea.txt { display: block; min-height: 96px; resize: vertical; }
 .sel::after { content: ""; position: absolute; top: 50%; right: 18px; width: 8px; height: 8px; border: solid var(--muted); border-width: 0 2px 2px 0; transform: translateY(-75%) rotate(45deg); pointer-events: none; }
 .tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
 .tiles span { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; height: 100%; min-height: 92px; padding: 12px; border-radius: 14px; font-size: .95rem; font-weight: 600; text-align: center; }
-.tiles span::before, .tiles span::after { content: ""; position: absolute; transform: scale(0); transition: transform var(--t); }
-.tiles span::before { top: 8px; right: 8px; width: 18px; height: 18px; border-radius: 50%; background: var(--accent); }
-.tiles span::after { top: 11px; right: 14px; width: 5px; height: 9px; border: solid var(--accent-ink); border-width: 0 2px 2px 0; transform: rotate(45deg) scale(0); }
-.tiles input:checked + span::before { transform: scale(1); }
-.tiles input:checked + span::after { transform: rotate(45deg) scale(1); }
+:is(.tiles, .chips) span::before, :is(.tiles, .chips) span::after { content: ""; position: absolute; transform: scale(0); transition: transform var(--t); }
+:is(.tiles, .chips) span::before { top: 8px; right: 8px; width: 18px; height: 18px; border-radius: 50%; background: var(--accent); }
+:is(.tiles, .chips) span::after { top: 11px; right: 14px; width: 5px; height: 9px; border: solid var(--accent-ink); border-width: 0 2px 2px 0; transform: rotate(45deg) scale(0); }
+:is(.tiles, .chips) input:checked + span::before { transform: scale(1); }
+:is(.tiles, .chips) input:checked + span::after { transform: rotate(45deg) scale(1); }
 .tiles svg, .ic { width: 28px; height: 28px; flex: none; fill: none; stroke: var(--accent); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+/* None of the kinds above: one low row under them. */
+.any { grid-column: 1 / -1; }
+.any span { flex-direction: row; min-height: 48px; }
 .pics span { font-size: .9rem; font-weight: 500; }
 .pics svg { width: 120px; max-width: 100%; height: auto; aspect-ratio: 4 / 3; fill: initial; stroke: none; }
 .pic { width: 60px; height: 45px; }
 .chips, .tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
 .tags:empty { display: none; }
-.chips span, .tags button { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 8px 14px; border-radius: 999px; }
-.chips input:checked + span { font-weight: 600; animation: pop 120ms ease-out; }
-.chips input:checked + span::before { content: ""; width: 4px; height: 8px; margin: -2px 2px 0 0; border: solid var(--accent); border-width: 0 2px 2px 0; transform: rotate(45deg); }
+legend + .chips { margin-top: 0; }
+.chips span, .tags button { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 7px 14px; border-radius: 999px; }
+.chips input:checked + span { animation: pop 120ms ease-out; }
+/* The tick sits on the edge: a pick moves no chip. */
+.chips span::before { top: -6px; right: -2px; }
+.chips span::after { top: -3px; right: 4px; }
 .tags button { padding-right: 8px; border: 0; background: var(--accent); color: var(--accent-ink); font-weight: 600; }
 .tags span { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: color-mix(in srgb, var(--accent-ink) 22%, transparent); }
 .pills { display: grid; grid-template-columns: repeat(10, 1fr); gap: 6px; }
-.pills span { display: grid; place-items: center; min-height: 44px; border-radius: 999px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.pills span { display: grid; place-items: center; min-height: 40px; border-radius: 999px; font-weight: 600; font-variant-numeric: tabular-nums; }
 .pills input:checked + span { color: var(--accent); }
 .checks { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; }
-.checks label { display: flex; align-items: center; gap: 12px; min-height: 44px; cursor: pointer; }
+.checks label { display: flex; align-items: center; gap: 12px; min-height: 40px; cursor: pointer; }
 .checks input { flex: none; width: 20px; height: 20px; margin: 0; }
 .checks input, .range input { accent-color: var(--accent); }
-.stars { display: flex; }
-.stars svg { display: block; width: 48px; height: 48px; padding: 6px; border-radius: 10px; fill: none; stroke: var(--edge); stroke-width: 1.6; stroke-linejoin: round; transition: transform var(--t), fill var(--t); }
+.stars { display: flex; align-items: center; }
+.stars svg { display: block; width: 100%; max-width: 40px; height: 40px; padding: 3px; border-radius: 10px; fill: none; stroke: var(--edge); stroke-width: 1.6; stroke-linejoin: round; transition: transform var(--t), fill var(--t); }
 .stars .on svg { fill: var(--star); stroke: var(--star); }
 .stars label:hover svg { transform: scale(1.1); }
 [aria-invalid="true"] .stars svg { stroke: var(--error); }
-.word { min-height: 1.5rem; margin: 4px 0 0; color: var(--muted); font-weight: 600; }
+.word { flex: 0 0 5rem; margin: 0 0 0 10px; color: var(--muted); font-weight: 600; white-space: nowrap; }
 .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
 .suffix { display: flex; align-items: center; gap: 8px; color: var(--muted); }
 .suffix .txt { max-width: 8rem; }
 .range { display: flex; align-items: center; gap: 16px; }
-.range input { flex: 1; min-height: 44px; margin: 0; }
+.range input { flex: 1; min-height: 40px; margin: 0; }
+.range input:not([data-set]) { appearance: none; background: linear-gradient(var(--line) 0 0) center / 100% 8px no-repeat; }
 .range output { min-width: 4.5rem; font-weight: 650; text-align: right; }
 .ends { display: flex; justify-content: space-between; margin: 4px calc(4.5rem + 16px) 0 0; }
 .pills + .ends { margin-right: 0; }
+/* Below the slider's word, where the row is empty: it comes and goes without moving anything. */
+[data-field="busy"] { position: relative; }
+.unset { position: absolute; right: 0; bottom: -10px; min-height: 40px; padding: 0; border: 0; background: none; color: var(--muted); font-size: .85rem; text-decoration: underline; text-underline-offset: 3px; }
 .count { margin: 4px 0 0; text-align: right; }
-
-/* Toggle */
-.sw { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 44px; }
-.sw > label { margin: 0; }
-[role="switch"] { appearance: none; position: relative; flex: none; width: 44px; height: 26px; margin: 0; border-radius: 999px; background: var(--edge); cursor: pointer; transition: background var(--t); }
-[role="switch"]::before { content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: var(--card); box-shadow: 0 1px 2px #0004; transition: transform var(--t); }
-[role="switch"]:checked { background: var(--accent); }
-[role="switch"]:checked::before { transform: translateX(18px); }
+.count:empty { margin: 0; }
 
 /* Address suggestions and the town map */
 .combo { position: relative; }
 .list { position: absolute; z-index: 5; top: calc(100% + 4px); left: 0; right: 0; max-height: 320px; margin: 0; padding: 4px; overflow: auto; list-style: none; border: 1px solid var(--edge); border-radius: 12px; background: var(--card); box-shadow: 0 12px 32px #0003; }
-.list li { display: flex; align-items: center; min-height: 44px; padding: 8px 12px; border-radius: 8px; cursor: pointer; }
+.list li { display: flex; align-items: center; min-height: 40px; padding: 8px 12px; border-radius: 8px; cursor: pointer; }
 .list li:hover, .list [aria-selected="true"] { background: var(--soft); }
 .list .none { color: var(--muted); font-size: .9rem; cursor: default; }
 mark { background: none; color: var(--accent); font-weight: 700; }
-.sub { margin: 16px 0 8px; font-size: .9rem; font-weight: 600; }
-.map { overflow: hidden; border: 1px solid var(--line); border-radius: 14px; background: var(--map-land); cursor: crosshair; }
+.map { margin-top: 8px; overflow: hidden; border: 1px solid var(--line); border-radius: 14px; background: var(--map-land); cursor: crosshair; }
 .map svg { display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; }
-/* In a box wider than the town the river runs on to both edges. */
-#town { overflow: visible; }
 .cap { margin: 8px 0 0; }
 .land { fill: var(--map-land); } .park { fill: var(--map-park); } .square { fill: var(--map-square); } .stn { fill: var(--ink); }
 .tree { fill: color-mix(in srgb, var(--c1) 35%, var(--map-park)); }
@@ -159,9 +163,11 @@ mark { background: none; color: var(--accent); font-weight: 700; }
 .river { stroke: var(--map-water); stroke-width: 22; }
 .road { stroke: var(--map-road); stroke-width: 10; }
 .rail { stroke: var(--edge); stroke-width: 2; }
-.ml { font: 600 9px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; fill: var(--muted); }
+.ml { font: 600 12px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; font-size: var(--ml, 12px); fill: var(--ink); -webkit-user-select: none; user-select: none; }
+/* A small map has fewer and larger names: the upright ones go. */
+.ml [transform] { display: var(--upright, inline); }
 .it { font-style: italic; }
-.spot { transition: transform var(--t); }
+.spot { transition: transform var(--t); pointer-events: none; }
 .spot.off { display: none; }
 .spot path { fill: var(--accent); stroke: var(--card); stroke-width: 2; }
 .spot circle { fill: var(--card); }
@@ -183,6 +189,8 @@ mark { background: none; color: var(--accent); font-weight: 700; }
 .check .tag, .ribbon { display: inline-block; margin: 0; padding: 2px 10px; border: 1px solid var(--accent); border-radius: 999px; color: var(--accent); font-size: .75rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
 .items { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
 .items button { display: grid; place-items: center; width: 64px; height: 64px; padding: 8px; border: 1px solid var(--edge); border-radius: 14px; background: var(--card); transition: border-color var(--t), transform 220ms ease-out; }
+.items [aria-pressed="true"] { border-color: var(--accent); background: var(--soft); }
+.items [aria-pressed="true"] svg { opacity: .35; }
 .items svg { width: 44px; height: 44px; }
 .basket { display: block; width: 120px; height: 80px; }
 .fruit.off { display: none; }
@@ -204,10 +212,11 @@ mark { background: none; color: var(--accent); font-weight: 700; }
 .rows { display: grid; grid-template-columns: 11rem 1fr; gap: 12px 16px; margin: 12px 0 0; }
 .rows dt { color: var(--muted); font-size: .9rem; }
 .rows dd { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; min-width: 0; margin: 0; overflow-wrap: anywhere; }
-.rows .help { flex-basis: 100%; margin: 0; }
 .chip { padding: 2px 10px; border: 1px solid var(--edge); border-radius: 999px; background: var(--field); font-size: .9rem; }
 .gold { color: var(--star); letter-spacing: .1em; white-space: nowrap; }
+/* The saved card's map is too small for street names. */
 .mini { width: 180px; height: auto; aspect-ratio: 3 / 2; border: 1px solid var(--line); border-radius: 10px; }
+#types:not(:empty) { margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--line); }
 .bars { display: grid; gap: 8px; margin: 8px 0 0; padding: 0; list-style: none; }
 .bars li { display: grid; grid-template-columns: minmax(8rem, 12rem) 1fr 5.5rem; align-items: center; gap: 10px; font-size: .9rem; }
 .bars li > span:first-child { display: flex; align-items: center; gap: 8px; }
@@ -217,16 +226,15 @@ mark { background: none; color: var(--accent); font-weight: 700; }
 .track span { display: block; height: 100%; border-radius: inherit; background: var(--accent); }
 .confirm { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin: 16px 0 0; font-weight: 600; }
 #fireworks { position: fixed; inset: 0; z-index: 10; pointer-events: none; }
-/* Live total for everyone: +n / −n / "changed" float over the count and vanish, taking no layout space. */
-.live { display: flex; justify-content: center; align-items: center; margin: 12px 0 0; color: var(--muted); font-size: .9rem; }
+/* Live total for everyone: +n / −n float beside the count, where the row is empty, and vanish. */
+.live { display: flex; justify-content: center; align-items: center; min-height: 22.2px; margin: 12px 0 0; color: var(--muted); font-size: .9rem; }
 #live-at { position: relative; align-self: stretch; }
 #total b { display: inline-block; min-width: 1.75rem; margin-right: 2px; padding: 0 .4rem; border: 1px solid var(--accent); border-radius: 999px; background: var(--soft); color: var(--accent); font-size: .8rem; font-weight: 700; line-height: 1.5; text-align: center; font-variant-numeric: tabular-nums; }
-.fly { position: absolute; left: .875rem; bottom: 100%; color: var(--accent); font-size: .75rem; font-weight: 700; line-height: 1.2; white-space: nowrap; pointer-events: none; animation: fly .8s ease-out both; }
-.fly.down { top: 100%; bottom: auto; color: var(--muted); animation-name: sink; }
-.fly.edit { color: var(--edit); animation-duration: .9s; }
+.fly { position: absolute; top: calc(50% - .6em); right: .4rem; color: var(--accent); font-size: .75rem; font-weight: 700; line-height: 1.2; white-space: nowrap; pointer-events: none; animation: fly .8s ease-out both; }
+.fly.down { color: var(--muted); animation-name: sink; }
 .fly::before { content: attr(data-t); }
-@keyframes fly { from { opacity: 0; transform: translate(-50%, .15rem); } 25% { opacity: 1; } to { opacity: 0; transform: translate(-50%, -.6rem); } }
-@keyframes sink { from { opacity: 0; transform: translate(-50%, 0); } 25% { opacity: 1; } to { opacity: 0; transform: translate(-50%, .6rem); } }
+@keyframes fly { from { opacity: 0; transform: translateY(.25rem); } 25% { opacity: 1; } to { opacity: 0; transform: translateY(-.25rem); } }
+@keyframes sink { from { opacity: 0; transform: translateY(-.25rem); } 25% { opacity: 1; } to { opacity: 0; transform: translateY(.25rem); } }
 /* Notice at the top of the page: slides in, leaves on its own; never takes layout space. */
 .toast { position: fixed; z-index: 9; top: 12px; left: 50%; width: max-content; max-width: calc(100% - 32px); margin: 0; padding: 7px 16px; border-radius: 12px; background: var(--ink); color: var(--bg); font-size: .9rem; font-weight: 600; text-align: center; box-shadow: 0 4px 16px #0003; pointer-events: none; opacity: 0; transform: translate(-50%, calc(-100% - 16px)); transition: transform .3s ease, opacity .3s ease; }
 .toast.show { opacity: 1; transform: translate(-50%, 0); }
@@ -241,8 +249,9 @@ p.done { display: flex; align-items: flex-start; gap: 8px; margin: 8px 0 0; colo
 #answers .ghead h3::after { position: absolute; top: 5px; left: 8px; margin: 0; color: var(--accent-ink); }
 
 /* Responses */
-.otools { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
-.otools .help { flex: 1 1 16rem; margin: 0; }
+.otools { display: flex; align-items: start; gap: 12px; margin-bottom: 16px; }
+#owner-news { flex: 1; padding-top: 8px; }
+#owner-news > p { margin: 0; }
 .charts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-flow: dense; align-items: start; gap: 16px; }
 .chart { display: flex; flex-direction: column; gap: 12px; min-width: 0; padding: 20px; border: 1px solid var(--line); border-radius: 16px; background: var(--card); box-shadow: var(--shadow); }
 .wide { grid-column: 1 / -1; }
@@ -250,7 +259,7 @@ p.done { display: flex; align-items: flex-start; gap: 8px; margin: 8px 0 0; colo
 @media (min-width: 1024px) { .roomy { grid-column: span 2; } .chart .facts { grid-column: 1 / -1; grid-template-columns: 1fr 1fr; } }
 .chart h3, .olist h3 { margin: 0; font-size: 1.05rem; }
 .chart p { margin: 0; }
-.chart .sub { margin-top: 4px; color: var(--muted); font-size: .8rem; letter-spacing: .04em; text-transform: uppercase; }
+.chart .sub { margin-top: 4px; color: var(--muted); font-size: .8rem; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; }
 .empty { align-items: center; padding: 48px 24px; color: var(--muted); font-size: 1.05rem; text-align: center; }
 .chart .bars { gap: 10px; margin: 0; }
 .chart .bars li { grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; }
@@ -272,14 +281,14 @@ p.done { display: flex; align-items: flex-start; gap: 8px; margin: 8px 0 0; colo
 .cols li > span:first-of-type { display: flex; align-items: flex-end; border-bottom: 2px solid var(--line); }
 .cols i { width: 100%; min-height: 2px; border-radius: 6px 6px 0 0; }
 /* No room for "Afternoon" under its bar: the hours alone. */
-@container (max-width: 270px) { .cols li > span:has(small) { font-size: 0; } .cols small { font-size: .75rem; } }
+@container (max-width: 320px) { .cols li > span:has(small) { font-size: 0; } .cols small { font-size: .75rem; } }
 .stack { display: flex; height: 16px; border-radius: 999px; background: var(--line); overflow: hidden; }
 .legend, .facts { display: grid; align-content: start; gap: 8px; font-size: .9rem; }
 .legend li { display: grid; grid-template-columns: 12px 1fr auto; align-items: center; gap: 10px; }
 .legend i { height: 12px; border-radius: 4px; }
 .facts b { font-size: 1.5rem; }
-.dots { display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; border: 1px solid var(--line); border-radius: 12px; }
-.dots circle { fill: var(--c2); fill-opacity: .7; stroke: var(--card); stroke-width: 1.5; }
+.dots { --ml: 22px; --upright: none; display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; border: 1px solid var(--line); border-radius: 12px; }
+.dots g circle { fill: var(--c2); stroke: var(--card); stroke-width: 2; }
 .chart .fronts { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px 12px; }
 .chart .fronts li { grid-template: 1fr auto auto / 1fr; justify-items: center; text-align: center; }
 .fronts li > span:first-child { flex-direction: column; align-self: start; gap: 4px; }
@@ -294,28 +303,31 @@ p.done { display: flex; align-items: flex-start; gap: 8px; margin: 8px 0 0; colo
 .entry summary::before { content: ""; position: absolute; top: 50%; left: 20px; width: 7px; height: 7px; border: solid var(--muted); border-width: 0 2px 2px 0; transform: translateY(-50%) rotate(-45deg); transition: transform var(--t); }
 .entry[open] summary::before { transform: translateY(-75%) rotate(45deg); }
 .entry summary > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.entry summary > .c2 { white-space: normal; }
 .c0 { font-weight: 650; }
 .c1, .c6, .c7 { color: var(--muted); }
 .ebody { padding: 0 20px 20px; }
 
 /* Send row, buttons, footer */
 .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; margin-top: 32px; padding-top: 24px; border-top: 1px solid var(--line); }
-.draft { flex: 1 1 12rem; margin: 0; }
-.btn { min-height: 44px; padding: 10px 24px; border: 1px solid var(--accent); border-radius: 10px; background: var(--accent); color: var(--accent-ink); font-weight: 650; transition: filter var(--t), border-color var(--t); }
+.draft { flex: 1 1 12rem; margin: 0; text-wrap: balance; }
+#next:not(.ghost), #send { margin-left: auto; }
+.btn { min-height: 40px; padding: 7px 24px; border: 1px solid var(--accent); border-radius: 10px; background: var(--accent); color: var(--accent-ink); font-weight: 650; transition: filter var(--t), border-color var(--t); -webkit-tap-highlight-color: transparent; }
 .btn:hover { filter: brightness(1.08); }
 .btn.ghost { border-color: var(--edge); background: none; color: var(--ink); filter: none; }
 .status { min-height: 1.5rem; margin: 12px 0 0; font-size: .9rem; }
+.status:empty { min-height: 0; margin: 0; }
+/* A failed Remove shows its reason in its own row. */
+#owner-list #owner-status { flex-basis: 100%; margin: 0; scroll-margin: 12px; color: inherit; }
 h2 small { color: var(--muted); font-size: .85rem; font-weight: 400; }
-footer { margin-top: 48px; color: var(--muted); font-size: .85rem; text-align: center; }
+footer { margin-top: 48px; color: var(--muted); font-size: .75rem; line-height: 1.4; text-align: center; }
 footer p { margin: 0; }
-/* 44 px tap target from inline padding: it never changes the line height. */
-footer a { color: inherit; padding-block: calc((44px - 1em) / 2); }
 @keyframes rise { from { opacity: 0; transform: translateY(8px); } }
 @keyframes pop { 50% { transform: scale(1.06); } }
 @keyframes shake { 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
 @keyframes drop { from { opacity: 0; transform: translateY(-24px); } }
 /* Author view (role owner): the strip on top and the owner block are marked; visitors never get them. */
-#owner-strip { margin: 0 0 1.25rem; padding: .6rem .9rem; border-radius: 10px; background: var(--accent); color: var(--accent-ink); font-size: .9rem; text-align: left; }
+#owner-strip { margin: 0 0 1.25rem; padding: .6rem .9rem; border-radius: 10px; background: var(--accent); color: var(--accent-ink); font-size: .9rem; text-align: left; text-wrap: balance; }
 #owner-box { margin-top: 2rem; padding: 0 1rem 1rem; border: 2px solid var(--accent); border-radius: 14px; background: var(--card); background: color-mix(in srgb, var(--accent) 7%, var(--card)); text-align: left; }
 #owner-box .only-you { display: inline-block; margin: 1rem 0 0; padding: .15rem .6rem; border-radius: 999px; background: var(--accent); color: var(--accent-ink); font-size: .75rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
 #owner-strip { max-width: 680px; margin-inline: auto; }
@@ -350,13 +362,13 @@ footer a { color: inherit; padding-block: calc((44px - 1em) / 2); }
   .tiles { grid-template-columns: repeat(2, 1fr); }
   .checks { grid-template-columns: 1fr; }
   .pills { grid-template-columns: repeat(5, 1fr); }
-  .ml { font-size: 12px; }
+  .map { --ml: 18px; --upright: none; }
   .rows { grid-template-columns: 1fr; gap: 2px; }
   .rows dd { margin-bottom: 10px; }
   .bars li { grid-template-columns: 7.5rem 1fr 4.5rem; }
 }
-@media (max-width: 420px) { .pair { grid-template-columns: 1fr; } }
-/* Compact view inside a frame below 760 px (html.framed, set by the first script); denser, same fields, same 44 px targets.
+@media (max-width: 420px) { .pair { grid-template-columns: 1fr; } .map { --ml: 22px; } }
+/* Compact view inside a frame below 760 px (html.framed, set by the first script); denser, same fields, same targets.
    :where() keeps each rule's weight, so the cascade is the one of the plain selector. */
 @media (max-width: 759px) {
   :where(.framed) main { padding: 12px 12px 16px; }
@@ -373,14 +385,13 @@ footer a { color: inherit; padding-block: calc((44px - 1em) / 2); }
   :where(.framed) .steps { gap: 6px; margin-bottom: 8px; }
   :where(.framed) .steps button { gap: 6px; padding: 4px 12px 4px 6px; font-size: .875rem; }
   :where(.framed) .steps b { width: 28px; height: 28px; }
-  :where(.framed) #h-name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   :where(.framed) .panel { margin-top: 10px; padding: 14px 12px; border-radius: 14px; }
   :where(.framed) .step { gap: 14px; }
-  :where(.framed) .step > h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  :where(.framed) #h-name, :where(.framed) .step > h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   :where(.framed) .f > label, :where(.framed) .f > legend { font-size: .9rem; }
   :where(.framed) .help, :where(.framed) .cap { margin-bottom: 4px; font-size: .8rem; line-height: 1.35; }
-  :where(.framed) .tiles, :where(.framed) .tiles.pics { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
-  :where(.framed) .tiles span { gap: 4px; min-height: 44px; padding: 6px; border-radius: 10px; font-size: .8rem; line-height: 1.2; overflow-wrap: break-word; }
+  :where(.framed) .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+  :where(.framed) .tiles span { gap: 4px; min-height: 40px; padding: 6px; border-radius: 10px; font-size: .8rem; line-height: 1.2; overflow-wrap: break-word; }
   :where(.framed) .tiles span::before { top: 4px; right: 4px; width: 16px; height: 16px; }
   :where(.framed) .tiles span::after { top: 6px; right: 9px; width: 4px; height: 8px; border-width: 0 1.5px 1.5px 0; }
   :where(.framed) .tiles svg { width: 20px; height: 20px; }
@@ -388,7 +399,7 @@ footer a { color: inherit; padding-block: calc((44px - 1em) / 2); }
   :where(.framed) .pics span::before { right: auto; left: 4px; }
   :where(.framed) .pics span::after { right: auto; left: 10px; }
   :where(.framed) .pics svg { width: 40px; height: 30px; }
-  :where(.framed) .sub { margin: 8px 0 4px; font-size: .85rem; }
+  :where(.framed) .map { --ml: 22px; --upright: none; }
   :where(.framed) .map svg { max-height: 199px; }
   :where(.framed) .cap { margin: 4px 0 0; }
   :where(.framed) .chips, :where(.framed) .tags { gap: 6px; margin-top: 8px; }
@@ -396,7 +407,6 @@ footer a { color: inherit; padding-block: calc((44px - 1em) / 2); }
   :where(.framed) .checks { grid-template-columns: 1fr 1fr; gap: 0 12px; }
   :where(.framed) .checks label { gap: 8px; font-size: .9rem; line-height: 1.25; }
   :where(.framed) .pair { gap: 12px; }
-  :where(.framed) .stars svg { width: 44px; height: 44px; padding: 5px; }
   :where(.framed) .pills { gap: 4px; }
   :where(.framed) textarea.txt { min-height: 72px; }
   :where(.framed) .check { padding: 12px; }
@@ -407,12 +417,11 @@ footer a { color: inherit; padding-block: calc((44px - 1em) / 2); }
   :where(.framed) .basket { width: 96px; height: 64px; }
   :where(.framed) .actions { gap: 8px 12px; margin-top: 16px; padding-top: 12px; }
   :where(.framed) .draft { flex-basis: 7rem; font-size: .8rem; }
-  :where(.framed) .status:empty { min-height: 0; margin: 0; }
   :where(.framed) .summary { margin-bottom: 12px; padding: 12px 14px; }
-  :where(.framed) footer { margin-top: 12px; font-size: .8rem; }
+  :where(.framed) footer { margin-top: 12px; }
 }
-@media (min-width: 420px) and (max-width: 599px) { :where(.framed) .tiles, :where(.framed) .tiles.pics { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-@media (min-width: 700px) and (max-width: 759px) { :where(.framed) .tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (min-width: 420px) and (max-width: 599px) { :where(.framed) .tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (min-width: 700px) and (max-width: 759px) { :where(.framed) .tiles:not(.pics) { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (min-width: 600px) and (max-width: 759px) {
   :where(.framed) #step1 { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-areas: "n p" "t p" "l p" "l s"; column-gap: 20px; align-content: start; }
   :where(.framed) #step1 [data-field="name"] { grid-area: n; } :where(.framed) #step1 [data-field="type"] { grid-area: t; } :where(.framed) #step1 [data-field="look"] { grid-area: l; }
@@ -425,24 +434,6 @@ footer a { color: inherit; padding-block: calc((44px - 1em) / 2); }
 </head>
 <body>
 <svg class="sprite" aria-hidden="true">
-<symbol id="town" viewBox="0 0 600 400">
-<rect class="land" width="600" height="400"/>
-<rect class="park" x="470" y="40" width="110" height="100" rx="10"/>
-<circle class="tree" cx="494" cy="64" r="9"/><circle class="tree" cx="556" cy="70" r="11"/><circle class="tree" cx="508" cy="118" r="10"/><circle class="tree" cx="560" cy="120" r="7"/>
-<path class="river" d="M-320 318C-220 330-120 337 0 318S260 344 380 320S560 300 600 312S760 340 920 318"/>
-<path class="road" d="M20 40H300M20 100H460M80 20V290M200 40V290M200 150H320M20 200H580M80 250H200M320 60V390M450 150V290M530 150V290M20 290H580M240 360H580"/>
-<path class="rail" d="M313 313v28M327 313v28"/>
-<rect class="square" x="235" y="182" width="50" height="36" rx="4"/>
-<circle class="stn" cx="80" cy="20" r="7"/>
-<g class="ml">
-<text x="92" y="24">Station</text><text x="160" y="31">Rose Hill</text><text x="236" y="91">Mill Lane</text><text x="232" y="143">Kettle Lane</text>
-<text x="96" y="192">Market Street</text><text x="260" y="230" text-anchor="middle">Market Square</text><text x="100" y="243">Bakers Row</text>
-<text x="212" y="281">Harbour Road</text><text x="420" y="377">Canal Side</text><text x="525" y="96" text-anchor="middle">Linden Park</text>
-<text transform="translate(73 236) rotate(-90)">Station Road</text><text transform="translate(193 192) rotate(-90)">Chapel Street</text>
-<text transform="translate(335 280) rotate(-90)">Bridge Street</text><text transform="translate(443 282) rotate(-90)">Linden Avenue</text>
-<text transform="translate(543 282) rotate(-90)">Copper Street</text><text class="it" x="30" y="342">Brew River</text>
-</g>
-</symbol>
 <symbol id="f-awning" viewBox="0 0 120 90">
 <rect class="kt" x="14" y="26" width="92" height="56"/><rect class="k1" x="28" y="8" width="64" height="12" rx="3"/>
 <path class="k2" d="M5 24h110v12H5zM5 36a5 5 0 0 0 10 0zM25 36a5 5 0 0 0 10 0zM45 36a5 5 0 0 0 10 0zM65 36a5 5 0 0 0 10 0zM85 36a5 5 0 0 0 10 0zM105 36a5 5 0 0 0 10 0z"/>
@@ -478,6 +469,7 @@ footer a { color: inherit; padding-block: calc((44px - 1em) / 2); }
 <symbol id="i-books" viewBox="0 0 24 24"><path d="M3 5.5c3-1.2 6-1 9 1 3-2 6-2.2 9-1v13c-3-1.2-6-1-9 1-3-2-6-2.2-9-1zM12 6.5v13"/></symbol>
 <symbol id="i-flowers" viewBox="0 0 24 24"><path d="M12 21v-8M12 13c-3 0-5-2.2-5-6.5l2.6 1.6L12 4.5l2.4 3.6L17 6.5c0 4.3-2 6.5-5 6.5zM12 18c-1.6-1.8-3.6-2.3-5.5-1.8M12 17c1.6-1.8 3.6-2.3 5.5-1.8"/></symbol>
 <symbol id="i-hardware" viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.8-3.8a6 6 0 0 1-7.9 7.9l-6.9 6.9a2.1 2.1 0 0 1-3-3l6.9-6.9a6 6 0 0 1 7.9-7.9z"/></symbol>
+<symbol id="i-other" viewBox="0 0 24 24"><path d="M5 11v9h14v-9M4 11l2-7h12l2 7zM10 20v-5h4v5"/></symbol>
 <symbol id="star" viewBox="0 0 24 24"><path d="M12 2.8l2.8 5.8 6.3.9-4.6 4.4 1.1 6.3-5.6-3-5.6 3 1.1-6.3-4.6-4.4 6.3-.9z"/></symbol>
 <symbol id="c-apple" viewBox="0 0 48 48"><path class="ln" d="M24 14c0-4 2-7 5-9"/><path class="k2" d="M24 14c-4-3-15-3-15 9 0 9 6 19 11 19 2 0 2.5-1 4-1s2 1 4 1c5 0 11-10 11-19 0-12-11-12-15-9z"/><path class="k6" d="M26 11c3-4 8-4 10-3-1 4-6 5-10 3z"/></symbol>
 <symbol id="c-bread" viewBox="0 0 48 48"><path class="k4" d="M6 26c0-8 8-13 18-13s18 5 18 13v8a3 3 0 0 1-3 3H9a3 3 0 0 1-3-3z"/><path class="lc" d="M16 18l3 7M24 17l3 7M32 18l3 7"/></symbol>
@@ -486,24 +478,25 @@ footer a { color: inherit; padding-block: calc((44px - 1em) / 2); }
 <symbol id="c-basket" viewBox="0 0 120 80"><path class="ln" d="M30 36a30 26 0 0 1 60 0"/><path class="k4" d="M10 36h100l-10 40H20z"/><path class="lc" d="M14 48h92M17 60h86M32 36l3 40M50 36l1 40M70 36l-1 40M88 36l-3 40"/></symbol>
 </svg>
 <main>
-  <p id="owner-strip" hidden><b>Author view:</b> you see everything visitors saved. Visitors never see the highlighted part.</p>
+  <p id="owner-strip" hidden><b>Author view:</b> you also see the highlighted part below. Visitors never see it.</p>
 <header class="col">
 <svg class="hero" viewBox="0 0 240 60" aria-hidden="true"><use href="#f-awning" x="4" y="3" width="72" height="54"/><use href="#f-glass" x="84" y="3" width="72" height="54"/><use href="#f-cabin" x="164" y="3" width="72" height="54"/></svg>
 <h1>Your favourite local shop</h1>
-<p class="lead">Tell us about the shop you love most: what you buy, when you go and how it feels. Two short steps, about three minutes.</p>
-<p class="live" id="live" hidden><span id="live-at" aria-hidden="true"></span><span id="total"></span></p>
+<p class="lead" id="lead">Tell us about the shop you love most: what you buy, when you go and how it feels. Two short steps, about three minutes.</p>
+<p class="live" id="live"><span id="live-at" aria-hidden="true"></span><span id="total"></span></p>
 </header>
 <div class="col">
 <p class="note" id="note" hidden></p>
 <p class="toast" id="status" role="status" aria-live="polite"></p>
-<div id="flow">
+<div id="flow" style="visibility: hidden">
+<p class="note" id="edit-note" hidden>Your sent answers stay until you update them. <button class="btn ghost" type="button" id="cancel">Cancel</button></p>
 <nav aria-label="Form steps"><ol class="steps" id="steps">
 <li><button type="button" id="to-1" aria-current="step"><b>1</b> Your shop</button></li>
 <li><button type="button" id="to-2" aria-disabled="true"><b>2</b> Your visits</button></li>
-<li id="to-3" hidden><button type="button" id="to-responses" hidden><b>3</b> Responses</button></li>
+<li id="to-3" hidden><button type="button" id="to-responses"><b>3</b> Responses</button></li>
 </ol></nav>
-<div class="prog" id="prog" role="progressbar" aria-valuemin="0" aria-valuemax="8" aria-valuenow="0" aria-label="Required answers"><span id="prog-bar"></span></div>
-<p class="prog-t" id="prog-t">0 of 8 required answers</p>
+<div class="prog" id="prog" role="progressbar" aria-valuemin="0" aria-valuemax="7" aria-valuenow="0" aria-label="Required questions"><span id="prog-bar"></span></div>
+<p class="prog-t" id="prog-t">0 of 7 required questions</p>
 
 <form class="panel" id="form" novalidate autocomplete="off">
 <div class="summary" id="errors" tabindex="-1" hidden><h2 id="errors-h"></h2><ul id="errors-list"></ul><button type="button" class="x" id="errors-x" aria-label="Dismiss"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
@@ -514,6 +507,7 @@ footer a { color: inherit; padding-block: calc((44px - 1em) / 2); }
 <label for="name">Shop name</label>
 <p class="help" id="h-name">The shop's own name, for example Rosa's Corner Bakery.</p>
 <input class="txt" id="name" type="text" maxlength="60" autocomplete="off" aria-describedby="h-name">
+<p class="count" id="name-n" aria-live="polite"></p>
 </div>
 <fieldset class="f" data-field="type">
 <legend>What kind of shop is it?</legend>
@@ -524,6 +518,7 @@ footer a { color: inherit; padding-block: calc((44px - 1em) / 2); }
 <label><input type="radio" name="type" value="books"><span><svg><use href="#i-books"/></svg>Bookshop</span></label>
 <label><input type="radio" name="type" value="flowers"><span><svg><use href="#i-flowers"/></svg>Florist</span></label>
 <label><input type="radio" name="type" value="hardware"><span><svg><use href="#i-hardware"/></svg>Hardware store</span></label>
+<label class="any"><input type="radio" name="type" value="other"><span><svg><use href="#i-other"/></svg>Another kind</span></label>
 </div>
 </fieldset>
 <fieldset class="f" data-field="look">
@@ -538,22 +533,40 @@ footer a { color: inherit; padding-block: calc((44px - 1em) / 2); }
 </div>
 </fieldset>
 <div class="f" data-field="place">
-<label for="place">Where would it be in Brewhaven?</label>
-<p class="help" id="h-place">Brewhaven is a made-up sample town, so nothing here points to a real place.</p>
+<label for="place">Where would it be in Brewhaven? <i>(optional)</i></label>
+<p class="help" id="h-place">Brewhaven is a made-up town. Type one of its streets and pick an address, or tap the map.</p>
 <div class="combo">
-<input class="txt" id="place" type="text" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="place-list" aria-describedby="h-place" maxlength="60" autocomplete="off" spellcheck="false">
+<input class="txt" id="place" type="text" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="place-list" aria-describedby="h-place" autocomplete="off" spellcheck="false">
 <ul class="list" id="place-list" role="listbox" aria-label="Brewhaven addresses" hidden></ul>
 </div>
-<p class="sub">Tap the map to place the pin</p>
 <div class="map" id="map" tabindex="0" role="group" aria-label="Map of Brewhaven. Arrow keys move the pin, Shift moves it further.">
-<svg id="map-svg" viewBox="0 0 600 400" aria-hidden="true"><use href="#town"/><g class="spot off" id="map-spot"><ellipse rx="6" ry="2.5"/><path d="M0 0C-5-7-11-12-11-19a11 11 0 0 1 22 0C11-12 5-7 0 0z"/><circle cy="-19" r="4"/></g></svg>
+<svg id="map-svg" viewBox="0 0 600 400" aria-hidden="true">
+<rect class="land" width="600" height="400"/>
+<rect class="park" x="462" y="40" width="126" height="100" rx="10"/>
+<circle class="tree" cx="494" cy="64" r="9"/><circle class="tree" cx="556" cy="70" r="11"/><circle class="tree" cx="508" cy="118" r="10"/><circle class="tree" cx="560" cy="120" r="7"/>
+<path class="river" d="M-320 318C-220 330-120 337 0 318S260 344 380 320S560 300 600 312S760 340 920 318"/>
+<path class="road" d="M20 40H300M20 100H460M80 20V290M200 40V290M200 150H320M20 200H580M20 250H200M320 60V390M450 150V290M530 150V290M20 290H580M240 360H580"/>
+<path class="rail" d="M313 313v28M327 313v28"/>
+<rect class="square" x="235" y="182" width="50" height="36" rx="4"/>
+<circle class="stn" cx="80" cy="20" r="7"/>
+<g class="ml">
+<text x="92" y="24">Station</text><text x="212" y="31">Rose Hill</text><text x="236" y="91">Mill Lane</text><text x="232" y="143">Kettle Lane</text>
+<text x="88" y="192">Market Street</text><text x="220" y="235">Market Square</text><text x="88" y="243">Bakers Row</text>
+<text x="212" y="281">Harbour Road</text><text x="420" y="383">Canal Side</text><text x="525" y="96" text-anchor="middle">Linden Park</text>
+<text transform="translate(73 236) rotate(-90)">Station Road</text><text transform="translate(193 192) rotate(-90)">Chapel Street</text>
+<text transform="translate(335 280) rotate(-90)">Bridge Street</text><text transform="translate(443 282) rotate(-90)">Linden Avenue</text>
+<text transform="translate(543 282) rotate(-90)">Copper Street</text><text class="it" x="30" y="342">Brew River</text>
+</g>
+<g class="spot off" id="map-spot"><ellipse rx="6" ry="2.5"/><path d="M0 0C-5-7-11-12-11-19a11 11 0 0 1 22 0C11-12 5-7 0 0z"/><circle cy="-19" r="4"/></g></svg>
 </div>
 <p class="cap" id="map-cap">No pin yet</p>
 </div>
-<div class="f sw" data-field="sunday">
-<label for="sunday">Open on Sundays</label>
-<input id="sunday" type="checkbox" role="switch">
+<fieldset class="f" data-field="sunday">
+<legend>Is it open on Sundays? <i>(optional)</i></legend>
+<div class="opts chips">
+<label><input type="checkbox" name="sunday" value="yes"><span>Open</span></label><label><input type="checkbox" name="sunday" value="no"><span>Closed</span></label>
 </div>
+</fieldset>
 </section>
 
 <section class="step" id="step2" aria-labelledby="step2-h" hidden>
@@ -568,8 +581,7 @@ footer a { color: inherit; padding-block: calc((44px - 1em) / 2); }
 <fieldset class="f" data-field="buys" aria-describedby="h-buys">
 <legend>What do you buy there?</legend>
 <p class="help" id="h-buys" aria-live="polite">Pick up to 8.</p>
-<input class="txt" id="buy-q" type="search" maxlength="30" autocomplete="off" placeholder="Search, for example bread" aria-label="Search things to buy" data-filter>
-<div class="tags" id="tags"></div>
+<input class="txt" id="buy-q" type="search" autocomplete="off" placeholder="Search, for example bread" aria-label="Search things to buy" data-filter>
 <div class="opts chips" id="chips">
 <label><input type="checkbox" name="buys" value="bread"><span>Bread</span></label><label><input type="checkbox" name="buys" value="pastries"><span>Pastries</span></label>
 <label><input type="checkbox" name="buys" value="cake"><span>Cake</span></label><label><input type="checkbox" name="buys" value="coffee"><span>Coffee beans</span></label>
@@ -583,8 +595,10 @@ footer a { color: inherit; padding-block: calc((44px - 1em) / 2); }
 <label><input type="checkbox" name="buys" value="magazines"><span>Magazines</span></label><label><input type="checkbox" name="buys" value="postcards"><span>Postcards</span></label>
 <label><input type="checkbox" name="buys" value="stationery"><span>Stationery</span></label><label><input type="checkbox" name="buys" value="tools"><span>Small tools</span></label>
 <label><input type="checkbox" name="buys" value="bulbs"><span>Light bulbs</span></label><label><input type="checkbox" name="buys" value="soap"><span>Soap</span></label>
+<label><input type="checkbox" name="buys" value="other"><span>Something else</span></label>
 </div>
-<p class="help nomatch" hidden>Nothing matches that. Try another word.</p>
+<div class="tags" id="tags"></div>
+<p class="help nomatch" hidden>Nothing matches that. Try another word, or pick Something else.</p>
 </fieldset>
 <fieldset class="f" data-field="why">
 <legend>Why do you go there? <i>(optional)</i></legend>
@@ -598,7 +612,7 @@ footer a { color: inherit; padding-block: calc((44px - 1em) / 2); }
 <div class="pair">
 <div class="f" data-field="time">
 <label for="time">Usual time you go <i>(optional)</i></label>
-<input class="txt" id="time" type="time" min="06:00" max="22:00" step="900">
+<input class="txt" id="time" type="time">
 </div>
 <div class="f" data-field="minutes">
 <label for="minutes">Minutes to get there <i>(optional)</i></label>
@@ -606,9 +620,10 @@ footer a { color: inherit; padding-block: calc((44px - 1em) / 2); }
 </div>
 </div>
 <div class="f" data-field="busy">
-<label for="busy">How busy is it when you go?</label>
-<div class="range"><input id="busy" type="range" min="0" max="100" step="5" value="50" aria-valuetext="Lively"><output id="busy-w" for="busy">Lively</output></div>
-<div class="ends" aria-hidden="true"><span>Quiet</span><span>Packed</span></div>
+<label for="busy">How busy is it when you go? <i>(optional)</i></label>
+<div class="range"><input id="busy" type="range" min="0" max="100" step="5" value="50"><output id="busy-w" for="busy"></output></div>
+<div class="ends" aria-hidden="true"><span>Empty</span><span>Packed</span></div>
+<button type="button" class="unset" id="busy-x" aria-label="Clear how busy it is" hidden>Clear</button>
 </div>
 <fieldset class="f" data-field="stars">
 <legend>Overall, how would you rate it?</legend>
@@ -618,8 +633,8 @@ footer a { color: inherit; padding-block: calc((44px - 1em) / 2); }
 <label><input type="radio" name="stars" value="3"><svg><use href="#star"/></svg><i class="sr">3 stars, good</i></label>
 <label><input type="radio" name="stars" value="4"><svg><use href="#star"/></svg><i class="sr">4 stars, very good</i></label>
 <label><input type="radio" name="stars" value="5"><svg><use href="#star"/></svg><i class="sr">5 stars, excellent</i></label>
-</div>
 <p class="word" id="stars-word" aria-hidden="true"></p>
+</div>
 </fieldset>
 <fieldset class="f" data-field="recommend">
 <legend>How likely are you to recommend it to a friend?</legend>
@@ -647,7 +662,7 @@ footer a { color: inherit; padding-block: calc((44px - 1em) / 2); }
 <div class="check" data-field="check">
 <p class="tag">Sample check</p>
 <h3>Fill the basket</h3>
-<p class="help">Tap the three apples to put them in the basket. Real forms often end with a check like this. This one is a sample: it checks nothing and sends nothing.</p>
+<p class="help">Before you can send, tap the three apples to put them in the basket. This is only a sample of the check many forms end with.</p>
 <div class="items" id="check-items">
 <button type="button" value="apple" aria-label="Apple"><svg><use href="#c-apple"/></svg></button>
 <button type="button" value="bread" aria-label="Loaf of bread"><svg><use href="#c-bread"/></svg></button>
@@ -663,9 +678,10 @@ footer a { color: inherit; padding-block: calc((44px - 1em) / 2); }
 
 <div class="actions">
 <button class="btn ghost" type="button" id="back" hidden>Back</button>
-<p class="draft">Your draft stays in this browser until you send it.</p>
-<button class="btn" type="submit" id="next">Next</button>
-<button class="btn" type="submit" id="send" hidden disabled>Send answers</button>
+<p class="draft" id="draft">Your draft stays in this browser until you send it.</p>
+<p class="draft" id="changes" hidden>Your changes are sent when you press Update my answers.</p>
+<button class="btn" type="button" id="next">Next</button>
+<button class="btn" type="button" id="send" hidden disabled>Send answers</button>
 </div>
 </form>
 </div>
@@ -674,14 +690,26 @@ footer a { color: inherit; padding-block: calc((44px - 1em) / 2); }
 
 <section id="owner-box" aria-labelledby="owner-h" hidden>
 <p class="only-you">Only you</p>
-<h2 id="owner-h">Responses <small>Only you, the page's owner, see this.</small></h2>
+<h2 id="owner-h">Responses <small>Only you, this page's author, see this.</small></h2>
 <div id="owner-body"></div>
 <p class="status" id="owner-status" role="status" aria-live="polite"></p>
 </section>
 
 <footer>
-<p id="privacy">What you enter is saved on BrewPage and can be read by this page's author.</p>
-<p>Made with a BrewPage template. Make your own: <a href="https://brewpage.app/templates" target="_blank" rel="noopener">brewpage.app/templates</a></p>
+<p id="privacy">What you send is saved on BrewPage and can be read by this page's author.</p>
+<!-- gen:links -->
+<style>
+#bp-links { margin: 0 -.3rem; font-size: .75rem; }
+#bp-links a { display: inline-flex; align-items: center; gap: .4em; min-height: 24px; margin-inline: .3rem; padding: 0; vertical-align: top; color: inherit; }
+#bp-links svg { width: 1.2em; height: 1.2em; fill: currentColor; }
+</style>
+<nav id="bp-links" aria-label="About this template">
+<a href="https://brewpage.app/templates/advanced-form" target="_blank" rel="noopener">BrewPage template: Advanced form</a>
+<a href="https://brewpage.app/templates/feedback" target="_blank" rel="noopener">Feedback with ratings</a> <a href="https://brewpage.app/templates/job-application" target="_blank" rel="noopener">Job application form</a> <a href="https://brewpage.app/templates" target="_blank" rel="noopener">All templates</a>
+<a href="https://github.com/kochetkov-ma/brewpage-templates/tree/main/templates/advanced-form" target="_blank" rel="noopener nofollow"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .5C5.73.5.66 5.58.66 11.84c0 4.95 3.21 9.15 7.67 10.63.56.1.77-.24.77-.54 0-.27-.01-.97-.02-1.9-3.12.68-3.78-1.5-3.78-1.5-.51-1.3-1.25-1.65-1.25-1.65-1.02-.7.08-.68.08-.68 1.13.08 1.72 1.16 1.72 1.16 1 1.72 2.63 1.22 3.28.94.1-.73.39-1.22.71-1.5-2.49-.28-5.11-1.25-5.11-5.54 0-1.22.44-2.22 1.15-3.01-.12-.28-.5-1.42.11-2.96 0 0 .94-.3 3.08 1.15.89-.25 1.85-.37 2.8-.38.95.01 1.91.13 2.8.38 2.14-1.45 3.08-1.15 3.08-1.15.61 1.54.22 2.68.11 2.96.71.79 1.15 1.79 1.15 3.01 0 4.3-2.62 5.25-5.12 5.53.4.35.76 1.02.76 2.07 0 1.49-.01 2.7-.01 3.07 0 .3.2.65.78.54 4.45-1.49 7.66-5.69 7.66-10.63C23.34 5.58 18.26.5 12 .5z"/></svg>Code on GitHub</a>
+<a href="https://github.com/kochetkov-ma/brewpage-templates/tree/main/templates/advanced-form#make-it-with-yasna" target="_blank" rel="noopener nofollow">Make one with a Yasna prompt</a> <a href="https://yasna.bot/en/" target="_blank" rel="noopener nofollow">Yasna, a personal cloud AI agent</a>
+</nav>
+<!-- /gen:links -->
 </footer>
 <p class="sr" id="sr" aria-live="polite"></p>
 </main>
@@ -691,40 +719,40 @@ footer a { color: inherit; padding-block: calc((44px - 1em) / 2); }
 // ---- Data tables: the made-up town, word scales, one FIELDS row per answer (need = required, bad = not valid)
 const PLACES = [
   { id: "a01", no: 2, street: "Rose Hill", x: 60, y: 40 },
-  { id: "a02", no: 14, street: "Rose Hill", x: 250, y: 40 },
+  { id: "a02", no: 14, street: "Rose Hill", x: 190, y: 40 },
   { id: "a03", no: 3, street: "Mill Lane", x: 130, y: 100 },
   { id: "a04", no: 21, street: "Mill Lane", x: 400, y: 100 },
   { id: "a05", no: 7, street: "Station Road", x: 80, y: 150 },
   { id: "a06", no: 1, street: "Chapel Street", x: 200, y: 70 },
-  { id: "a07", no: 5, street: "Kettle Lane", x: 260, y: 150 },
+  { id: "a07", no: 5, street: "Kettle Lane", x: 215, y: 150 },
   { id: "a08", no: 4, street: "Market Square", x: 260, y: 200 },
-  { id: "a09", no: 12, street: "Market Street", x: 130, y: 200 },
+  { id: "a09", no: 12, street: "Market Street", x: 45, y: 200 },
   { id: "a10", no: 40, street: "Market Street", x: 400, y: 200 },
-  { id: "a11", no: 9, street: "Bakers Row", x: 140, y: 250 },
-  { id: "a12", no: 6, street: "Bridge Street", x: 320, y: 250 },
-  { id: "a13", no: 18, street: "Linden Avenue", x: 450, y: 240 },
+  { id: "a11", no: 9, street: "Bakers Row", x: 45, y: 250 },
+  { id: "a12", no: 6, street: "Bridge Street", x: 320, y: 188 },
+  { id: "a13", no: 18, street: "Linden Avenue", x: 450, y: 188 },
   { id: "a14", no: 3, street: "Copper Street", x: 530, y: 180 },
   { id: "a15", no: 25, street: "Harbour Road", x: 160, y: 290 },
   { id: "a16", no: 50, street: "Harbour Road", x: 490, y: 290 },
   { id: "a17", no: 2, street: "Canal Side", x: 380, y: 360 },
-  { id: "a18", no: 11, street: "Canal Side", x: 520, y: 360 },
+  { id: "a18", no: 11, street: "Canal Side", x: 545, y: 360 },
 ];
 PLACES.forEach((p) => { p.label = p.no + " " + p.street; });
 const placeOf = (v) => v && PLACES.find((p) => p.id === v.a);
 const STAR_WORDS = ["", "Poor", "Fair", "Good", "Very good", "Excellent"];
 const BUSY_LEVELS = [{ upTo: 15, word: "Empty" }, { upTo: 40, word: "Quiet" }, { upTo: 60, word: "Lively" }, { upTo: 85, word: "Busy" }, { upTo: 100, word: "Packed" }];
-const TIME_BINS = [{ upTo: "09:00", word: "Early", hours: "6–9" }, { upTo: "12:00", word: "Morning", hours: "9–12" }, { upTo: "15:00", word: "Midday", hours: "12–15" }, { upTo: "18:00", word: "Afternoon", hours: "15–18" }, { upTo: "24:00", word: "Evening", hours: "18–22" }];
-const ENTRY_COLUMNS = ["Shop", "Type", "Place", "Rating", "Recommend", "Picks", "Saved", "Who"];
+const TIME_BINS = [{ upTo: "09:00", word: "Early", hours: "0–9" }, { upTo: "12:00", word: "Morning", hours: "9–12" }, { upTo: "15:00", word: "Midday", hours: "12–15" }, { upTo: "18:00", word: "Afternoon", hours: "15–18" }, { upTo: "24:00", word: "Evening", hours: "18–24" }];
+const ENTRY_COLUMNS = ["Shop", "Type", "Place", "Rating", "Would recommend", "Buys", "Saved", "Who"];
 const FIELDS = [
   { key: "name", step: 1, kind: "text", label: "Name", min: 2, max: 60, need: "Tell us the shop's name.", bad: "The name needs at least 2 characters." },
   { key: "type", step: 1, kind: "one", label: "Type", need: "Pick the kind of shop." },
   { key: "look", step: 1, kind: "one", label: "Shopfront", need: "Pick the shopfront that looks most like it." },
-  { key: "place", step: 1, kind: "place", label: "Place", need: "Show us where it is: pick an address or tap the map.", bad: "Choose an address from the suggestions, or tap the map." },
-  { key: "sunday", step: 1, kind: "toggle", label: "Sundays", on: "Open", off: "Closed" },
+  { key: "place", step: 1, kind: "place", label: "Place", bad: "Choose an address from the suggestions, tap the map, or leave it empty." },
+  { key: "sunday", step: 1, kind: "toggle", label: "Sundays" },
   { key: "often", step: 2, kind: "one", label: "How often", need: "Choose how often you go." },
   { key: "buys", step: 2, kind: "many", label: "Buys", max: 8, need: "Pick at least one thing you buy.", hint: "Pick up to 8.", full: "That's 8, the most you can pick." },
   { key: "why", step: 2, kind: "many", label: "Why" },
-  { key: "time", step: 2, kind: "time", label: "Usual time", min: "06:00", max: "22:00", bad: "Pick a time between 06:00 and 22:00." },
+  { key: "time", step: 2, kind: "time", label: "Usual time", bad: "Enter the whole time, or clear it." },
   { key: "minutes", step: 2, kind: "number", label: "Minutes to get there", min: 1, max: 120, unit: " min", bad: "Enter whole minutes from 1 to 120." },
   { key: "busy", step: 2, kind: "range", label: "How busy", levels: BUSY_LEVELS },
   { key: "stars", step: 2, kind: "scale", label: "Rating", words: STAR_WORDS, need: "Rate it from 1 to 5 stars." },
@@ -738,7 +766,7 @@ const REQUIRED = FIELDS.filter((f) => f.need);
 // ---- Helpers
 const $ = (id) => document.getElementById(id);
 const form = $("form"), placeBox = $("place"), list = $("place-list"), spot = $("map-spot");
-const OFF = "Saving is not available on this page right now.";
+const OFF = "Sending answers is not available right now. Reload the page or try again later.";
 const DRAFT = "advanced-form-draft";
 const plain = (e) => (e && e.message) || "Something went wrong and this wasn't saved. Please try again.";
 const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -790,17 +818,18 @@ const KINDS = {
     valid: (f, v) => len(v) >= (f.min || 0) && len(v) <= f.max,
     show: (f, v) => (typeof v === "string" ? (len(v) > f.max ? cut(v, f.max) + "…" : v) : null),
     paint: (f) => {
+      const left = f.max - control(f).value.length;
+      $(f.key + "-n").textContent = f.count ? f.max - left + " / " + f.max : left > 0 ? "" : "That's " + f.max + " characters, the most that fits.";
       if (!f.count) return;
-      const left = f.max - len(control(f).value);
-      $(f.key + "-n").textContent = f.max - left + " / " + f.max;
       $(f.key + "-left").textContent = left > 20 ? "" : left === 1 ? "1 character left" : left + " characters left";
     },
   },
   time: {
     read: (f) => (control(f).validity.badInput ? "?" : control(f).value),
     write: (f, v) => { control(f).value = typeof v === "string" && /^\d\d:\d\d$/.test(v) ? v : ""; },
-    valid: (f, v) => /^([01]\d|2[0-3]):[0-5]\d$/.test(v) && v >= f.min && v <= f.max,
-    show: (f, v) => (typeof v === "string" && /^\d\d:\d\d$/.test(v) ? v : null),
+    valid: (f, v) => /^([01]\d|2[0-3]):[0-5]\d$/.test(v),
+    // Read back the way the field showed it: "6:15 PM" or "18:15".
+    show: (f, v) => (KINDS.time.valid(f, v) ? new Date("2000-01-01T" + v).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) : null),
   },
   number: {
     read: (f) => { const c = control(f); return c.validity.badInput ? NaN : c.value.trim() === "" ? "" : Number(c.value); },
@@ -808,16 +837,18 @@ const KINDS = {
     valid: (f, v) => Number.isInteger(v) && v >= f.min && v <= f.max,
     show: (f, v) => (Number.isInteger(v) ? v + f.unit : null),
   },
+  // Two buttons, saved as true or false; none pressed is no answer, so a second press clears.
   toggle: {
-    read: (f) => control(f).checked,
-    write: (f, v) => { control(f).checked = v === true; },
-    show: (f, v) => (v === true ? f.on : f.off),
+    read: (f) => { const o = options(f).find((x) => x.checked); return o ? o.value === "yes" : ""; },
+    write: (f, v) => { for (const r of control(f)) r.checked = v === (r.value === "yes"); },
+    show: (f, v) => (typeof v === "boolean" ? optionText(optionOf(f, v ? "yes" : "no")) : null),
   },
+  // The slider is an answer once it was touched (data-set), its start in the middle is none.
   range: {
-    read: (f) => Number(control(f).value),
-    write: (f, v) => { control(f).value = Number.isFinite(v) ? clamp(v, 0, 100) : 50; },
+    read: (f) => ("set" in control(f).dataset ? Number(control(f).value) : ""),
+    write: (f, v) => { const c = control(f), ok = Number.isFinite(v); c.value = ok ? clamp(v, 0, 100) : 50; c.toggleAttribute("data-set", ok); },
     show: (f, v) => (Number.isFinite(v) ? levelOf(f, v) : null),
-    paint: (f) => { const w = levelOf(f, read(f)); $(f.key + "-w").textContent = w; control(f).setAttribute("aria-valuetext", w); },
+    paint: (f) => { const v = read(f), w = v === "" ? "Not set" : levelOf(f, v); $(f.key + "-w").textContent = w; control(f).setAttribute("aria-valuetext", w); $(f.key + "-x").hidden = v === ""; },
   },
   one: single,
   scale: {
@@ -838,8 +869,9 @@ const KINDS = {
       const full = picked[f.key].length >= f.max;
       options(f).forEach((o) => { if (full && !o.checked) o.setAttribute("aria-disabled", "true"); else o.removeAttribute("aria-disabled"); });
       if (f.hint) $("h-" + f.key).textContent = full ? f.full : f.hint;
+      // A tag stands for a picked chip that the search hides.
       const tags = boxes[f.key].querySelector(".tags");
-      if (tags) tags.replaceChildren(...picked[f.key].map((id, i) => tagButton(f, id, i)));
+      if (tags) tags.replaceChildren(...picked[f.key].filter((id) => optionOf(f, id).labels[0].hidden).map((id, i) => tagButton(f, id, i)));
     },
     show: (f, v) => (Array.isArray(v) ? [...new Set(v)].map((id) => optionOf(f, id)).filter(Boolean).map((o) => make("span", { class: "chip" }, optionText(o))) : null),
   },
@@ -866,29 +898,59 @@ function tagButton(f, id, i) {
   });
   return b;
 }
+</script>
+<script>
+// ---- Input: every press and key ends in onInput; Enter, search, the way back to "Not set"
 function onInput(e) {
   const box = e.target.closest("[data-field]"), f = box && FIELD[box.dataset.field];
   if (!f || e.target.hasAttribute("data-filter")) return;
   if (f.kind === "many") syncPicks(f);
+  if (f.kind === "toggle") options(f).forEach((o) => { if (o !== e.target) o.checked = false; });
+  if (f.kind === "range") e.target.dataset.set = "";
   paint(f);
   changed(f);
 }
 form.addEventListener("input", onInput);
 form.addEventListener("change", onInput);
+$("busy").addEventListener("pointerup", onInput); // a press on the middle moves nothing, yet it answers
+$("busy-x").addEventListener("click", () => {
+  const f = FIELD.busy;
+  KINDS.range.write(f);
+  paint(f);
+  changed(f);
+  control(f).focus();
+});
 form.addEventListener("click", (e) => { if (e.target.matches('input[aria-disabled="true"]')) e.preventDefault(); });
+// Enter picks a choice as Space does and closes the keyboard of a phone; only the buttons lead on.
+form.addEventListener("keydown", (e) => {
+  const t = e.target;
+  if (e.key !== "Enter" || e.defaultPrevented || e.isComposing || !t.matches("input")) return;
+  e.preventDefault();
+  if (e.repeat) return;
+  if (["radio", "checkbox"].includes(t.type)) t.click(); else if (t.type !== "time" && matchMedia("(pointer: coarse)").matches) t.blur(); // Tab would start that one again
+});
 FIELDS.filter((f) => f.kind === "scale").forEach((f) => {
   options(f).forEach((o, i) => o.labels[0].addEventListener("pointerenter", () => KINDS.scale.paint(f, i + 1)));
   boxes[f.key].addEventListener("pointerleave", () => paint(f));
 });
 form.querySelectorAll("[data-filter]").forEach((q) => {
   const f = FIELD[q.closest("[data-field]").dataset.field];
-  q.addEventListener("keydown", (e) => { if (e.key === "Enter") e.preventDefault(); });
+  // Enter picks the only match, as in the address field.
+  q.addEventListener("keydown", (e) => {
+    const [o, more] = options(f).filter((x) => x.value !== "other" && !x.labels[0].hidden);
+    if (e.key !== "Enter" || !o || more || o.checked) return;
+    o.click();
+    if (!o.checked) return;
+    e.preventDefault();
+    say(optionText(o) + " picked", "sr");
+  });
   q.addEventListener("input", () => {
     const toks = words(q.value);
-    options(f).forEach((o) => { o.labels[0].hidden = !fits(toks, optionText(o)); });
+    options(f).forEach((o) => { o.labels[0].hidden = o.value !== "other" && !fits(toks, optionText(o)); });
     const seen = options(f).filter((o) => !o.labels[0].hidden).length;
-    boxes[f.key].querySelector(".nomatch").hidden = seen > 0;
+    boxes[f.key].querySelector(".nomatch").hidden = seen > 1;
     say(seen + " of " + options(f).length + " shown", "sr");
+    paint(f);
   });
 });
 </script>
@@ -898,7 +960,7 @@ let spotAt = null, matches = [], active = -1;
 function setSpot(v) {
   spotAt = v;
   spot.classList.toggle("off", !v);
-  $("map-cap").textContent = v ? "Map point " + v.x + ", " + v.y : "No pin yet";
+  $("map-cap").textContent = v ? "Pin: " + placeBox.value : "No pin yet";
   if (v) spot.style.transform = "translate(" + v.x + "px, " + v.y + "px)";
 }
 const placeText = (p, x, y) => (Math.hypot(p.x - x, p.y - y) > 12 ? "Near " : "") + p.label;
@@ -910,7 +972,10 @@ function restorePlace(v) {
 }
 function dropAt(px, py) {
   const x = clamp(px, 8, 592), y = clamp(py, 8, 392);
-  const p = PLACES.reduce((best, q) => (Math.hypot(q.x - x, q.y - y) < Math.hypot(best.x - x, best.y - y) ? q : best));
+  // A street's name means that street, even where another one's address is nearer.
+  const at = new DOMPoint(px, py).matrixTransform($("map-svg").getScreenCTM()), on = document.elementFromPoint(at.x, at.y);
+  const named = PLACES.filter((q) => on && q.street === on.textContent);
+  const p = (named.length ? named : PLACES).reduce((best, q) => (Math.hypot(q.x - x, q.y - y) < Math.hypot(best.x - x, best.y - y) ? q : best));
   placeBox.value = placeText(p, x, y);
   closeList();
   setSpot({ a: p.id, x, y });
@@ -943,7 +1008,7 @@ function openList() {
   const rank = (p) => (p.street.toLowerCase().startsWith(lead) ? 0 : 1);
   matches = PLACES.filter((p) => fits(toks, p.label)).sort((a, b) => rank(a) - rank(b) || a.street.localeCompare(b.street) || a.no - b.no).slice(0, 6);
   list.replaceChildren(...matches.map((p) => {
-    const li = make("li", { id: "opt-" + p.id, role: "option" }, ...marked(p.label, toks));
+    const li = make("li", { id: "opt-" + p.id, role: "option" }, make("span", null, ...marked(p.label, toks)));
     li.addEventListener("pointerdown", (e) => e.preventDefault());
     li.addEventListener("click", () => choose(p));
     return li;
@@ -960,7 +1025,13 @@ function choose(p) {
   changed(FIELD.place);
 }
 placeBox.addEventListener("input", () => { setSpot(null); openList(); });
-placeBox.addEventListener("blur", closeList);
+// Back in the field the list opens again; the only address that fits is taken on the way out.
+["focus", "click"].forEach((t) => placeBox.addEventListener(t, () => { if (!spotAt) openList(); }));
+placeBox.addEventListener("blur", () => {
+  const [p, more] = matches;
+  closeList();
+  if (p && !more) choose(p);
+});
 placeBox.addEventListener("keydown", (e) => {
   const open = !list.hidden, down = e.key === "ArrowDown";
   if (down || e.key === "ArrowUp") {
@@ -997,7 +1068,7 @@ function dotMap(vals) {
   for (const { place: p } of vals) {
     if (!p || clamp(p.x, 0, 600) !== p.x || clamp(p.y, 0, 400) !== p.y) continue;
     const c = document.createElementNS(ns, "circle");
-    Object.entries({ cx: p.x, cy: p.y, r: 5 }).forEach(([k, v]) => c.setAttribute(k, v));
+    Object.entries({ cx: p.x, cy: p.y, r: 11 }).forEach(([k, v]) => c.setAttribute(k, v));
     g.append(c);
   }
   return map;
@@ -1005,7 +1076,7 @@ function dotMap(vals) {
 </script>
 <script>
 // ---- Steps and validation: errors after blur or Next/Send, a summary on a failed step
-let step = 1, canSave = true;
+let step = 1;
 const touched = new Set(), shown = new Set(), helpIds = {};
 const ruled = (n) => FIELDS.concat(CHECK).filter((f) => f.step === n && (f.need || f.bad));
 function problem(f) {
@@ -1044,7 +1115,16 @@ function summary(bad, focus) {
   }));
   if (focus) $("errors").focus();
 }
-const refreshSummary = () => { if (!$("errors").hidden) summary(ruled(step).filter((f) => shown.has(f.key)).map((f) => [f, problem(f)])); };
+// A press takes the focus from a field before its release: what that shows or clears waits for it, else the press misses.
+let released = null, release = () => {};
+addEventListener("mousedown", () => { release(); released = new Promise((go) => { release = go; }); }, true);
+// A native menu may swallow the release: its pick ("input") counts too.
+["mouseup", "input", "contextmenu", "dragend"].forEach((t) => addEventListener(t, () => setTimeout(release), true));
+async function recheck(f, left) {
+  await released;
+  if (left || shown.has(f.key)) showError(f, problem(f));
+  if (!$("errors").hidden) summary(ruled(step).filter((x) => shown.has(x.key)).map((x) => [x, problem(x)]));
+}
 // Close hides the list only; focus goes to the first field still in error. The next failed Next or Send shows it again.
 $("errors-x").addEventListener("click", () => {
   $("errors").hidden = true;
@@ -1055,34 +1135,41 @@ function progress() {
   const done = REQUIRED.filter((f) => !problem(f)).length;
   $("prog").setAttribute("aria-valuenow", done);
   $("prog-bar").style.width = done * 100 / REQUIRED.length + "%";
-  $("prog-t").textContent = done + " of " + REQUIRED.length + " required answers";
+  $("prog-t").textContent = done + " of " + REQUIRED.length + " required questions";
   $("to-2").setAttribute("aria-disabled", ruled(1).some((f) => problem(f)));
 }
 function changed(f) {
   touched.add(f.key);
-  if (shown.has(f.key)) showError(f, problem(f));
   progress();
-  refreshSummary();
   saveDraft();
+  recheck(f);
 }
 form.addEventListener("focusout", (e) => {
   const box = e.target.closest("[data-field]"), f = box && FIELD[box.dataset.field];
-  if (f && touched.has(f.key) && !box.contains(e.relatedTarget)) { showError(f, problem(f)); refreshSummary(); }
+  if (f && touched.has(f.key) && !box.contains(e.relatedTarget)) recheck(f, true);
 });
-const syncTabs = () => { $("to-3").hidden = $("to-responses").hidden = $("owner-box").hidden; };
+// Changing sent answers: says that they still stand, Cancel leads back to them, and step 1 sends too.
+function editNote() {
+  const on = !!(editing && mine);
+  $("edit-note").hidden = $("changes").hidden = !on;
+  $("draft").hidden = on;
+  $("send").hidden = step === 1 && !on;
+  $("next").classList.toggle("ghost", on);
+}
 // head: a delete lands at once on the page head, so its "−1" plays in view under the live count.
 function go(n, focus, head) {
   step = n;
   $("step1").hidden = $("next").hidden = n !== 1;
   $("step2").hidden = $("back").hidden = n !== 2;
-  $("send").hidden = n !== 2 || !canSave;
   ["to-1", "to-2"].forEach((id, i) => { if (i + 1 === n) $(id).setAttribute("aria-current", "step"); else $(id).removeAttribute("aria-current"); });
   $("errors").hidden = true;
-  syncTabs();
+  editNote();
   if (!focus) return;
+  // Another button stands under the pointer now: a double press must not reach it.
+  form.animate({ pointerEvents: ["none", "none"] }, 500);
   $("step" + n + "-h").focus({ preventScroll: true });
-  (head ? document.querySelector("main > header") : $("steps")).scrollIntoView({ block: "start", behavior: head ? "auto" : smooth() });
-  saveDraft();
+  (head ? document.querySelector("main > header") : $($("edit-note").hidden ? "steps" : "edit-note")).scrollIntoView({ block: "start", behavior: head ? "auto" : smooth() });
+  if (!head) saveDraft();
 }
 function next() {
   const bad = validate(1);
@@ -1091,62 +1178,80 @@ function next() {
 $("to-1").addEventListener("click", () => { if (step !== 1) go(1, true); });
 $("to-2").addEventListener("click", () => { if (step !== 2) next(); });
 $("back").addEventListener("click", () => go(1, true));
+$("next").addEventListener("click", next);
 $("owner-h").tabIndex = -1;
 $("to-responses").addEventListener("click", () => {
   $("owner-box").scrollIntoView({ block: "start", behavior: smooth() });
   $("owner-h").focus({ preventScroll: true });
 });
-form.addEventListener("submit", (e) => {
-  e.preventDefault();
-  if (saving) return;
-  if (step === 1) return next();
-  const bad = validate(2), first = bad.length ? [] : validate(1);
-  if (first.length) go(1, false);
-  if (bad.length || first.length) return summary(bad.length ? bad : first, true);
-  if (canSave && answers) send(entryOf());
+// Plain buttons, no submit: else Enter in a closed list sends the form.
+$("send").addEventListener("click", () => {
+  const here = validate(step), bad = here.length ? here : validate(3 - step);
+  if (bad.length && !here.length) go(3 - step, false);
+  // Only the basket is missing: its line stands right there, no list on top.
+  if (bad.length === 1 && bad[0][0] === CHECK) { $("errors").hidden = true; return focusField(CHECK); }
+  if (bad.length) return summary(bad, true);
+  send(entryOf());
 });
 
 // ---- Draft: the entry in this browser only; loading checks each value through its field
-let draftTimer = 0, editing = false;
 function entryOf() {
   const entry = { v: 1 };
   for (const f of FIELDS) { const v = read(f); if (!isEmpty(v) || f.kind === "many") entry[f.key] = v; }
   return entry;
 }
-function fill(src) {
-  for (const f of FIELDS) KINDS[f.kind].write(f, src[f.key]);
+// base: what the form was filled from; an answer that differs from it was changed here.
+const BLANK = entryOf(), same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+let editing = false, base = BLANK;
+// keep: fields that stay as they are.
+function fill(src, keep = new Set()) {
+  shown.forEach((key) => showError(FIELD[key] || CHECK, ""));
+  for (const f of FIELDS) if (!keep.has(f.key)) KINDS[f.kind].write(f, src[f.key]);
   FIELDS.forEach(paint);
   progress();
 }
+// Each tab keeps its own draft; a new tab or a later visit starts from the shared one, the last of this browser.
+let own = null;
 function saveDraft() {
-  clearTimeout(draftTimer);
-  draftTimer = setTimeout(() => { try { localStorage.setItem(DRAFT, JSON.stringify({ v: 1, step, edit: editing, f: entryOf() })); } catch (e) {} }, 400);
+  own = JSON.stringify({ v: 1, step, edit: editing, base, f: entryOf(), basket: inBasket() });
+  try { sessionStorage.setItem(DRAFT, own); localStorage.setItem(DRAFT, own); } catch (e) {}
 }
 function dropDraft() {
-  clearTimeout(draftTimer);
-  try { localStorage.removeItem(DRAFT); } catch (e) {}
+  try { sessionStorage.removeItem(DRAFT); if (localStorage.getItem(DRAFT) === own) localStorage.removeItem(DRAFT); } catch (e) {}
 }
+// Another tab may have sent the shared one: a tab that closes leaves its own there.
+addEventListener("pagehide", () => {
+  try { const d = sessionStorage.getItem(DRAFT); if (d && !localStorage.getItem(DRAFT)) localStorage.setItem(DRAFT, d); } catch (e) {}
+});
 function readDraft() {
-  try { const d = JSON.parse(localStorage.getItem(DRAFT)); return d && d.v === 1 && d.f && typeof d.f === "object" ? d : null; } catch (e) { return null; }
+  try { own = sessionStorage.getItem(DRAFT) || localStorage.getItem(DRAFT); const d = JSON.parse(own); return d && d.v === 1 && d.f && typeof d.f === "object" ? d : null; } catch (e) { return null; }
 }
-
-// ---- Sample check: three apples into the basket; nothing about it is stored
+</script>
+<script>
+// ---- Sample check: three apples into the basket, asked once: whoever has sent answers never sees it again
 const items = [...$("check-items").children], fruit = [...document.querySelectorAll(".fruit")];
 let passed = false;
-const apples = () => items.filter((b) => b.value === "apple" && b.getAttribute("aria-pressed") === "true").length;
+const pass = () => { passed = boxes.check.hidden = true; };
+const inBasket = () => items.map((b) => b.getAttribute("aria-pressed") === "true");
+const apples = () => inBasket().filter(Boolean).length;
+function fillBasket(on) {
+  items.forEach((b, i) => b.setAttribute("aria-pressed", b.value === "apple" && on[i] === true));
+  const n = apples();
+  fruit.forEach((u, i) => u.classList.toggle("off", i >= n));
+  boxes.check.classList.toggle("done", n === 3);
+  return n;
+}
 KINDS.check = {
   read: () => (passed || apples() === 3 ? "done" : ""),
   focus: () => items.find((b) => b.value === "apple" && b.getAttribute("aria-pressed") !== "true").focus(),
 };
-items.forEach((b) => b.setAttribute("aria-pressed", "false"));
 $("check-items").addEventListener("click", (e) => {
-  const b = e.target.closest("button"), apple = b && b.value === "apple";
+  const b = e.target.closest("button"), apple = b && b.value === "apple", on = inBasket();
   if (!b) return;
-  if (apple) b.setAttribute("aria-pressed", b.getAttribute("aria-pressed") !== "true"); else b.classList.add("shake");
-  const n = apples();
-  fruit.forEach((u, i) => u.classList.toggle("off", i >= n));
-  boxes.check.classList.toggle("done", passed || n === 3);
-  say(!apple ? "That's a " + b.getAttribute("aria-label").toLowerCase() + ", not an apple. Try again." : n === 3 ? "Basket full. Thanks!" : "", "check-msg");
+  if (!apple) b.classList.add("shake");
+  on[items.indexOf(b)] = !on[items.indexOf(b)];
+  const n = fillBasket(on);
+  say(n === 3 ? "Basket full. Thanks!" : apple ? "" : "That's a " + b.getAttribute("aria-label").toLowerCase() + ", not an apple. Try again.", "check-msg");
   changed(CHECK);
 });
 $("check-items").addEventListener("animationend", (e) => e.target.classList.remove("shake"));
@@ -1170,14 +1275,15 @@ function miniMap(v) {
   const x = clamp(v.x, 8, 592), y = clamp(v.y, 8, 392), map = $("map-svg").cloneNode(true), pin = map.querySelector(".spot");
   map.removeAttribute("id");
   map.setAttribute("class", "mini");
+  map.querySelector(".ml").remove(); // too small for names
   pin.removeAttribute("id");
   pin.removeAttribute("style");
   pin.setAttribute("class", "spot");
   pin.setAttribute("transform", "translate(" + x + " " + y + ")");
-  return [map, make("span", null, placeText(p, x, y)), make("span", { class: "help" }, "Map point " + x + ", " + y)];
+  return [map, make("span", null, placeText(p, x, y))];
 }
 function describe(entry, onEdit) {
-  return [["Your shop", 1], ["Your visits", 2]].map(([title, n]) => {
+  return [[onEdit ? "Your shop" : "Shop", 1], [onEdit ? "Your visits" : "Visits", 2]].map(([title, n]) => {
     const head = make("div", { class: "ghead" }, make("h3", null, title));
     if (onEdit) {
       const b = btn("Edit", undefined, { "aria-label": "Edit " + title.toLowerCase() });
@@ -1190,22 +1296,27 @@ function describe(entry, onEdit) {
 function confirmer(trigger, question, yesText, keepText, onYes) {
   const yes = btn(yesText, "btn"), keep = btn(keepText);
   const ask = make("p", { class: "confirm", hidden: "" }, question, yes, keep);
-  trigger.addEventListener("click", () => { ask.hidden = false; yes.focus(); });
+  // The page may scroll to the question: a double press must not reach what comes under the pointer, nor take the focus.
+  trigger.addEventListener("click", () => {
+    ask.hidden = false;
+    keep.focus();
+    document.body.animate({ pointerEvents: ["none", "none"], userSelect: ["none", "none"] }, 500).onfinish = () => { if (document.activeElement === document.body) keep.focus({ preventScroll: true }); };
+  });
   keep.addEventListener("click", () => { ask.hidden = true; trigger.focus(); });
   yes.addEventListener("click", () => onYes(yes));
   return ask;
 }
-function showAnswers(entry, ribbon) {
-  const h = make("h2", { id: "answers-h", tabindex: "-1" }, "Your answers");
-  const edit = btn("Edit answers", "btn"), del = btn("Delete my answers");
+function showAnswers(entry, ribbon, focus = true) {
+  const h = make("h2", { tabindex: "-1" }, "Your answers");
+  const edit = btn("Edit answers"), del = btn("Delete my answers");
   edit.addEventListener("click", () => editAnswers(1));
   const saved = make("p", { class: "done" }, make("span", { class: "tick", "aria-hidden": "true" }), "Saved. Edit a step or delete your answers below.");
-  $("answers").replaceChildren(ribbon ? make("p", { class: "ribbon" }, "Sent") : "", h, saved, make("div", { id: "types" }),
-    ...describe(entry, editAnswers), make("div", { class: "actions" }, edit, del), confirmer(del, "Delete your answers?", "Yes, delete", "Keep them", deleteMine));
+  $("answers").replaceChildren(ribbon ? make("p", { class: "ribbon" }, "Sent") : "", h, saved, ...describe(entry, editAnswers),
+    make("div", { class: "actions" }, edit, del), confirmer(del, "Delete your answers?", "Yes, delete", "Keep them", deleteMine), make("div", { id: "types" }));
   $("flow").hidden = true;
   $("answers").hidden = false;
   paintTotals();
-  h.focus();
+  if (focus) h.focus();
 }
 function showForm(n, focus = true, head) {
   $("answers").hidden = true;
@@ -1213,13 +1324,16 @@ function showForm(n, focus = true, head) {
   go(n, focus, head);
 }
 function editAnswers(n) {
-  fill(mine);
+  fill(base = mine);
   editing = true;
+  say("");
   showForm(n);
 }
+$("cancel").addEventListener("click", () => { editing = false; dropDraft(); showAnswers(mine, false); });
 function forgetMine(focus) {
   mine = null;
   editing = false;
+  base = BLANK;
   touched.clear();
   fill({});
   $("send").textContent = "Send answers";
@@ -1268,8 +1382,7 @@ function showNote(text, link) {
   $("note").textContent = text;
   if (link) $("note").append(" ", make("a", { href: location.href, target: "_blank", rel: "noopener" }, "Open it"));
   $("note").hidden = false;
-  $("send").hidden = $("privacy").hidden = true;
-  canSave = false;
+  $("flow").hidden = $("lead").hidden = $("privacy").hidden = true;
 }
 
 // ---- Responses: chart helpers; ids go through FIELDS and PLACES, unknown ones are skipped or Other
@@ -1281,7 +1394,7 @@ const total = (c) => [...c.values()].reduce((a, b) => a + b, 0);
 const avgOf = (c) => (total(c) ? ([...c].reduce((a, [id, k]) => a + id * k, 0) / total(c)).toFixed(1) : "–");
 const chart = (title, cls, ...kids) => make("section", { class: "chart " + cls }, make("h3", null, title), ...kids);
 const tile = (value, label, sub) => make("li", null, make("b", null, value), make("span", null, label), sub ? make("small", null, ...[].concat(sub)) : null);
-const given = (f, v) => (f.kind === "range" ? Number.isFinite(v) && v !== 50 : f.kind === "toggle" ? v === true : !isEmpty(v) && !isEmpty(KINDS[f.kind].show(f, v)));
+const given = (f, v) => !isEmpty(v) && !isEmpty(KINDS[f.kind].show(f, v));
 const swatch = (el, i) => { el.style.background = "var(--c" + (i + 1) + ")"; return el; };
 function ago(iso) {
   const d = new Date(iso), m = Math.round((Date.now() - d) / 60000);
@@ -1296,7 +1409,7 @@ function count(f) {
 }
 </script>
 <script>
-// ---- Responses, drawn: the seven charts, entry rows with Remove, Show more
+// ---- Responses, drawn: the seven charts
 function optionBars(f, cls, top, withOther) {
   const { c, other } = count(f), rows = [...c].map(([id, k]) => [labelOf(optionOf(f, id)), k]);
   if (top) rows.sort((a, b) => b[1] - a[1]).splice(top);
@@ -1320,11 +1433,14 @@ function paintCharts() {
   const box = $("owner-charts");
   if (!box) return;
   const n = owned.length, more = !!nextPage && !!totals && Number(totals.count) > n, exact = more ? Number(totals.count) : n, vals = owned.map(valOf);
-  $("owner-note").textContent = more ? "Charts show the latest " + n + " of " + exact + " answers." : "";
+  $("owner-note").textContent = more ? "Charts show the latest " + n + " of " + exact + " answers." : n > 99 && totals && Number(totals.count) > n ? "There are newer answers. Press Refresh to read them." : "";
   box.hidden = !n;
   if (!n) return box.replaceChildren();
   const stars = count(FIELD.stars).c, rec = count(FIELD.recommend).c, at = new Map();
-  const bins = TIME_BINS.map((b) => [[b.word, make("small", null, b.hours)], 0, 2]), busy = vals.map((v) => v.busy).filter(Number.isFinite);
+  const bins = TIME_BINS.map((b) => [[b.word, make("small", null, b.hours)], 0, 2]), busy = vals.map((v) => v.busy).filter((b) => clamp(b, 0, 100) === b);
+  const sundays = vals.map((v) => v.sunday).filter((s) => typeof s === "boolean"), open = sundays.filter(Boolean).length;
+  // How many answered stays on one line.
+  const fact = (label, base, value) => make("li", null, label + ", " + base.replaceAll(" ", "\u00a0") + ": ", make("b", null, value));
   vals.forEach((v) => {
     const p = placeOf(v.place);
     if (p) at.set(p, (at.get(p) || 0) + 1);
@@ -1333,9 +1449,9 @@ function paintCharts() {
   const filled = Math.round(mean(vals.map((v) => OPTIONAL.filter((f) => given(f, v[f.key])).length / OPTIONAL.length)) * 100);
   const sub = (text) => make("p", { class: "sub" }, text), big = (avg, of) => make("p", { class: "big" }, make("b", null, avg), " average of " + of);
   box.replaceChildren(
-    chart("At a glance", "wide", make("ul", { class: "glance" }, tile(exact, "Answers"), tile(avgOf(stars), "Average rating", [goldStars(Math.round(avgOf(stars)) || 0), " of 5"]),
+    chart("At a glance", "wide", make("ul", { class: "glance" }, tile(exact, "Answers"), tile(avgOf(stars), "Average rating", [goldStars(Math.floor(avgOf(stars)) || 0), " of 5"]),
       tile(total(rec) ? pct(rec.get("9") + rec.get("10"), total(rec)) + "%" : "–", "Would recommend", "picked 9 or 10"),
-      tile(filled + "%", "Optional answers filled"), tile(owned.filter((d) => d.version > 1).length, "Updated after sending")),
+      tile(filled + "%", "Optional questions answered"), tile(owned.filter((d) => d.version > 1).length, "Updated after sending")),
       n < 5 ? make("p", { class: "help" }, "Charts fill in as more answers arrive.") : null),
     chart("Shops by type", "", make("p", { class: "help" }, exact === 1 ? "1 answer" : "All " + exact + " answers"),
       typeBars(exact, more ? totals.by || {} : Object.fromEntries(count(FIELD.type).c))),
@@ -1343,21 +1459,25 @@ function paintCharts() {
       make("div", null, big(avgOf(stars), 5), make("ul", { class: "bars" }, ...[5, 4, 3, 2, 1].map((k) => bar([goldStars(k), make("span", { class: "sr" }, k + (k > 1 ? " stars" : " star"))], stars.get(String(k)), total(stars))))),
       make("div", null, big(avgOf(rec), 10), cols([...rec].map(([id, k]) => [id, k, id > 8 ? 0 : id > 6 ? 3 : 1]), "Would recommend, 1 to 10")))),
     chart("What and why", "roomy", make("div", { class: "split" }, make("div", null, sub("Top things they buy"), optionBars(FIELD.buys, "", 8)), make("div", null, sub("Why they go"), optionBars(FIELD.why, "")))),
-    chart("Where they are", "", dotMap(vals), sub("Most named places"), make("ul", { class: "bars" }, ...[...at].sort((a, b) => b[1] - a[1]).slice(0, 5).map(([p, k]) => bar(p.label, k, n)))),
+    chart("Where they are", "", dotMap(vals), at.size ? sub("Most named places") : null, make("ul", { class: "bars" }, ...[...at].sort((a, b) => b[1] - a[1]).slice(0, 5).map(([p, k]) => bar(p.label, k, total(at))))),
     chart("Shopfronts", "", optionBars(FIELD.look, "fronts", 0, true)),
     chart("When and how often", "two", make("div", { class: "split" }, make("div", null, sub("How often they go"), ...stack(FIELD.often)), make("div", null, sub("Usual time"), cols(bins, "Usual time")),
-      make("ul", { class: "facts" }, make("li", null, "Open on Sundays: ", make("b", null, pct(vals.filter((v) => v.sunday === true).length, n) + "%")),
-        busy.length ? make("li", null, "Usually: ", make("b", null, levelOf(FIELD.busy, mean(busy)))) : null))));
+      make("ul", { class: "facts" }, sundays.length ? fact("Open on Sundays", open + " of " + sundays.length + " who answered", pct(open, sundays.length) + "%") : null,
+        busy.length ? fact("How busy on average", busy.length + (busy.length === 1 ? " answer" : " answers"), levelOf(FIELD.busy, mean(busy))) : null))));
 }
+</script>
+<script>
+// ---- Responses, listed: entry rows with Remove, Show more
 function entryRow(d) {
   if (rowCache.has(d)) return rowCache.get(d);
   const v = valOf(d), type = optionOf(FIELD.type, v.type), p = placeOf(v.place);
   const st = optionOf(FIELD.stars, v.stars) ? Number(v.stars) : 0, buys = KINDS.many.show(FIELD.buys, v.buys) || [];
   const cells = [KINDS.text.show(FIELD.name, v.name) || "No name", type ? optionText(type) : "Other", p ? p.label : "No place",
     st ? [goldStars(st), make("span", { class: "sr" }, st + " of 5")] : "No rating", optionOf(FIELD.recommend, v.recommend) ? v.recommend + " of 10" : "–",
-    buys.length + (buys.length === 1 ? " pick" : " picks"), ago(d.updatedAt || d.createdAt), d.visitor ? "visitor " + d.visitor : "author"];
+    buys.length, ago(d.updatedAt || d.createdAt), d.visitor ? "visitor " + d.visitor : "author"];
   const det = make("details", { class: "entry" }, make("summary", null, ...cells.map((c, i) => make("span", { class: "c" + i }, ...[].concat(c)))));
   det.addEventListener("toggle", () => { if (det.open && !det.querySelector(".ebody")) det.append(entryBody(d)); });
+  det.dataset.id = d.id;
   rowCache.set(d, det);
   return det;
 }
@@ -1366,20 +1486,25 @@ function entryBody(d) {
   return make("div", { class: "ebody" }, ...describe(valOf(d)), make("div", { class: "actions" }, rm), confirmer(rm, "Remove this answer?", "Yes, remove", "Keep it", (yes) => removeEntry(d, yes)));
 }
 function paintList() {
-  $("owner-rows").replaceChildren(...owned.slice(0, rowsShown).map(entryRow));
-  $("owner-more").hidden = rowsShown >= owned.length && !nextPage;
+  const list = $("owner-rows"), on = document.activeElement, at = on.closest("#owner-rows details");
+  list.replaceChildren(...owned.slice(0, rowsShown).map(entryRow));
+  // The focused row keeps the focus.
+  for (const det of list.children) if (at && det.dataset.id === at.dataset.id) (det === at ? on : det.firstChild).focus({ preventScroll: true });
+  const more = $("owner-more"), had = document.activeElement === more;
+  more.hidden = rowsShown >= owned.length && !nextPage;
+  if (had && more.hidden) $("owner-rows").lastChild.firstChild.focus();
 }
 function moreRows() {
   rowsShown += 20;
   if (rowsShown > owned.length && nextPage) loadOwner(nextPage, owned.length + 100); else paintList();
 }
 function paintOwner() {
-  syncTabs();
+  $("to-3").hidden = $("owner-box").hidden;
   if (!$("owner-charts")) {
     const refresh = btn("Refresh"), more = btn("Show more", undefined, { id: "owner-more" });
     refresh.addEventListener("click", refreshOwner);
     more.addEventListener("click", moreRows);
-    $("owner-body").append(make("div", { class: "otools" }, make("p", { class: "help", id: "owner-note" }), refresh),
+    $("owner-body").append(make("div", { class: "otools" }, make("div", { id: "owner-news" }, make("p", { class: "help", id: "owner-note" })), refresh),
       make("div", { class: "chart empty", id: "owner-empty" }, make("p", null, "No answers yet. Share the page's link: every answer shows up here.")),
       make("div", { class: "charts", id: "owner-charts" }),
       make("section", { class: "olist", id: "owner-list", "aria-labelledby": "list-h" }, make("h3", { id: "list-h" }, "Every answer"),
@@ -1392,14 +1517,12 @@ function paintOwner() {
   paintList();
 }
 function dropOwned(d) {
-  const i = owned.indexOf(d);
-  owned = owned.filter((x) => x !== d);
+  const i = owned.findIndex((x) => x.id === d.id);
+  owned = owned.filter((x) => x.id !== d.id);
   paintOwner();
   const rows = $("owner-rows").children, next = rows[i] || rows[i - 1];
   (next ? next.querySelector("summary") : $("owner-h")).focus();
 }
-const loadingText = (k) => "Loading answers... " + k + (totals ? " of " + (Number(totals.count) || 0) : "");
-const pause = (s) => new Promise((r) => setTimeout(r, Math.min(Number(s) || 1, 60) * 1000));
 </script>
 <script>
 // ---- Reactions: every status text slides in at the top and leaves ("Saving..." waits for the answer); the live total moves
@@ -1413,8 +1536,8 @@ new MutationObserver(() => {
 }).observe(toast, { childList: true, characterData: true, subtree: true });
 document.addEventListener("input", () => errLine.remove());
 // An error also stays in flow right after the control that failed, until the next input or notice.
-function oops(text, at) { errLine.textContent = text; at.after(errLine); say(text); }
-// A short mark over the count: "+1" rises, "−1" sinks, an own edit shows "changed"; reduced motion: none.
+function oops(text, at) { errLine.textContent = text; at.after(errLine); say(text); errLine.scrollIntoView({ block: "nearest" }); }
+// A short mark beside the count: "+1" rises, "−1" sinks; reduced motion: none.
 function fly(text, kind) {
   if (calm()) return;
   const m = make("span", { class: "fly " + kind, "aria-hidden": "true", "data-t": text });
@@ -1422,14 +1545,13 @@ function fly(text, kind) {
   $("live-at").append(m);
 }
 const bump = (d) => d && fly((d > 0 ? "+" : "−") + Math.abs(d), d > 0 ? "up" : "down");
-// Repaints during an own write move the count only; once it is saved its net move flies ("changed" for an edit).
-async function hold(p, edit) {
+// Repaints during an own write move the count only; once it is saved its net move flies.
+async function hold(p) {
   const h = (held = { d: 0 });
-  let ok = false;
-  try { const r = await p; ok = true; return r; }
-  finally { held = null; if (ok && edit) fly("changed", "edit"); else bump(h.d); }
+  try { return await p; }
+  finally { held = null; bump(h.d); }
 }
-// Answers from every visitor (a count, never their answers); own send, edit and delete mark it as such.
+// Answers from every visitor (a count, never their answers); own send and delete mark it as such.
 function paintTotals(st) {
   if (st) totals = st;
   paintCharts();
@@ -1437,7 +1559,6 @@ function paintTotals(st) {
   const n = Number(totals.count) || 0, d = lastCount === null ? 0 : n - lastCount;
   lastCount = n;
   $("total").replaceChildren(make("b", null, n), n === 1 ? " answer so far" : n ? " answers so far" : " answers yet. Be the first!");
-  $("live").hidden = false;
   if (held) held.d += d; else bump(d);
   if ($("types")) $("types").replaceChildren(...(n < 2 ? [] : [make("p", { class: "help" }, "Shops people named, by type"), typeBars(n, totals.by || {})]));
 }
@@ -1450,32 +1571,45 @@ function shiftTotals(type, d) {
 </script>
 <script>
 // ---- Page data, the only code reading or writing the list, totals and the role
-let answers = null, mine = null, live = false, saving = false;
+let answers = null, mine = null, live = false;
+// Two tabs of one visitor write the same entry: one after the other.
+const alone = (action) => (navigator.locks ? navigator.locks.request(DRAFT, action) : action());
 async function send(entry) {
   const wasNew = !mine;
-  saving = $("send").disabled = true;
+  let news;
+  $("send").disabled = $("flow").inert = true;
   say("Saving...");
   try {
-    await hold(answers.set("me", entry), !wasNew);
+    await alone(async () => {
+      // Another tab may have changed other answers since: only what this one changed goes over them.
+      const now = await answers.get("me");
+      if (now) for (const { key } of FIELDS) if (same(entry[key], base[key])) entry[key] = now[key];
+      news = !now || !FIELDS.every(({ key }) => same(entry[key], now[key]));
+      if (news) await hold(answers.set("me", entry).catch(async (err) => {
+        // Saved, only the reply was lost?
+        const got = await answers.get("me").catch(() => null);
+        if (!got || !FIELDS.every(({ key }) => same(got[key], entry[key]))) throw err;
+      }));
+    });
     mine = (await answers.get("me").catch(() => null)) || entry;
-    passed = true;
+    pass();
     editing = false;
     dropDraft();
     if (!live && wasNew) shiftTotals(entry.type, 1);
     $("send").textContent = "Update my answers";
-    say(wasNew ? "Thanks! Your answers are saved." : "Your answers are updated.");
+    say(wasNew ? "Thanks! Your answers are saved." : news ? "Your answers are updated." : "Nothing changed.");
     showAnswers(mine, celebrate());
     if (ownerRead) loadOwner();
   } catch (err) {
     oops(plain(err), $("send").parentNode);
-  } finally {
-    saving = $("send").disabled = false;
   }
+  $("send").disabled = $("flow").inert = false;
+  if (!$("flow").hidden) $("send").focus();
 }
 async function deleteMine(button) {
   button.disabled = true;
   try {
-    await hold(answers.remove("me"));
+    await alone(() => hold(answers.remove("me")));
     if (!live && mine) shiftTotals(mine.type, -1);
     forgetMine(true);
     say("Your answers are deleted.");
@@ -1483,22 +1617,35 @@ async function deleteMine(button) {
   } catch (err) {
     oops(plain(err), button.parentNode);
     button.disabled = false;
+    button.focus();
   }
 }
 // ---- Responses: pages of 100 up to 500, one retry on a rate-limit refusal, the read part stays
-let loadingOwner = false;
-async function loadOwner(cursor, upTo = 500) {
-  if (loadingOwner) return;
+let loadingOwner = false, gone;
+// The author's list follows the others: each reading of the totals reads it too, while it is one page long, no row is open and nothing is being saved.
+// It is redrawn only if it changed and no mouse rests on it; an answer older than the last Remove is dropped.
+const rowKey = (d) => d.id + d.updatedAt;
+function follow() {
+  const busy = () => $("owner-box").hidden || !ownerRead || owned.length > 99 || document.querySelector("#owner-rows [open], button:disabled") || (matchMedia("(hover: hover)").matches && $("owner-rows").matches(":hover"));
+  const same = (docs) => docs.map(rowKey).join() === owned.map(rowKey).join();
+  if (!busy()) loadOwner(null, 100, (docs) => busy() || same(docs));
+}
+// The status line: below the list, beside Refresh or after a failed Remove beside its buttons (`at`).
+const ownerLine = $("owner-status");
+function ownerSay(text, at = $("owner-box")) { at.append(ownerLine); ownerLine.textContent = text; }
+// `keep` (from follow, which stays silent) says whether the rows shown stay.
+async function loadOwner(cursor, upTo = 500, keep, at) {
+  if (loadingOwner) return at && setTimeout(loadOwner, 200, null, upTo, null, at);
   loadingOwner = true;
-  const fresh = !cursor;
-  let got = fresh ? [] : owned, read = false, retried = false;
+  const fresh = !cursor, was = gone;
+  let got = fresh ? [] : owned, read = false, retried = !!keep;
   try {
     for (;;) {
-      say(loadingText(got.length), "owner-status");
+      if (!keep) ownerSay("Loading answers..." + (got.length ? " " + got.length + " of " + ((totals && totals.count) || "more") : ""), at);
       const page = await answers.list({ all: true, order: "-updatedAt", limit: 100, cursor }).catch((err) => {
         if (retried || err.code !== "rate_limited") throw err;
         retried = true;
-        return pause(err.retryAfter);
+        return new Promise((go) => setTimeout(go, Math.min(Number(err.retryAfter) || 1, 60) * 1000));
       });
       if (!page) continue;
       got = got.concat(page.filter((d) => d && typeof d.id === "string"));
@@ -1506,49 +1653,67 @@ async function loadOwner(cursor, upTo = 500) {
       cursor = page.next;
       if (!cursor || got.length >= upTo) break;
     }
-    say("", "owner-status");
+    if (!keep) ownerSay(at ? "Up to date at " + new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) + "." : "", at);
   } catch (err) {
-    say(plain(err), "owner-status");
+    if (!keep) ownerSay(plain(err), at);
   }
-  if (read) [owned, nextPage, rowsShown] = [got, cursor, fresh ? 20 : rowsShown];
+  await released; // rows drawn again under a press would swallow it
   loadingOwner = false;
+  // A Remove came meanwhile: this answer is older.
+  if (gone !== was) return keep ? undefined : loadOwner(null, upTo, null, at);
+  if (keep && (!read || keep(got))) return;
+  // An open row stays as it is: a Remove may be on its way there.
+  const open = owned.filter((d) => rowCache.has(d) && rowCache.get(d).open);
+  if (read) [owned, nextPage] = [got.map((d) => open.find((o) => rowKey(o) === rowKey(d)) || d), cursor];
   paintOwner();
 }
 async function removeEntry(d, button) {
   button.disabled = true;
   try {
-    await answers.removeById(d.id);
+    await answers.removeById(d.id); gone = performance.now();
     if (!live) shiftTotals(valOf(d).type, -1);
+    ownerSay("Removed.");
     dropOwned(d);
-    say("Removed.", "owner-status");
-    if (d.mine && mine) { mine = await answers.get("me").catch(() => mine); if (!mine) forgetMine(false); }
+    if (d.mine && mine) forgetMine(false);
   } catch (err) {
-    say(plain(err), "owner-status");
-    button.disabled = false;
+    button.disabled = false; button.focus();
+    ownerSay(plain(err), button.parentNode); ownerLine.scrollIntoView({ block: "nearest" });
   }
 }
 function showOwner() { paintOwner(); loadOwner(); }
-function refreshOwner() { answers.stats({ countBy: "type" }).then(paintTotals, () => {}); loadOwner(); }
-// ---- Start: steps work at once, Send waits for bp.state(), a stored entry opens Your answers
+function refreshOwner() { answers.stats({ countBy: "type" }).then(paintTotals, () => {}); loadOwner(null, 500, null, $("owner-news")); }
+// ---- Start: the form keeps its place unseen until it is known whether answers are saved; saved ones open Your answers
 async function start() {
   const draft = readDraft();
   fill(draft ? draft.f : {});
+  fillBasket((draft && draft.basket) || []);
   editing = !!draft && draft.edit === true;
+  base = (draft && draft.base) || BLANK;
   go(draft && draft.step === 2 ? 2 : 1, false);
   if (!window.bp) return showNote(OFF);
-  const s = await bp.state();
-  if (!s) return bp.state.reason === "embedded" ? showNote("Open this page in its own tab to save.", true) : showNote(OFF);
+  // A short failure is asked once more. `never`: this copy cannot save at all, then the SDK answers without asking.
+  let s = await bp.state(), never = true;
+  if (!s) { setTimeout(() => { never = false; }); s = await bp.state(); }
+  if (!s) return bp.state.reason === "embedded" ? showNote("Open this page in its own tab to send answers.", true) : showNote(never ? "This copy does not collect answers." : OFF);
   answers = s.col("answers");
   if (s.onRole) s.onRole((r) => { const own = r === "owner"; $("owner-strip").hidden = $("owner-box").hidden = !own; if (own) showOwner(); });
-  if (answers.onStats) { answers.onStats({ countBy: "type" }, paintTotals); live = true; } else answers.stats({ countBy: "type" }).then(paintTotals, () => {});
+  if (answers.onStats) { answers.onStats({ countBy: "type" }, (st) => { paintTotals(st); follow(); }); live = true; } else answers.stats({ countBy: "type" }).then(paintTotals, () => {});
   try {
     mine = await answers.get("me");
   } catch (err) {
-    oops(plain(err), $("send").parentNode);
+    return showNote("Saved answers couldn't be loaded: " + plain(err) + " Reload the page to try again.");
   }
   $("send").textContent = mine ? "Update my answers" : "Send answers";
   $("send").disabled = false;
-  if (mine && !editing) showAnswers(mine, false);
+  $("flow").style.visibility = "";
+  if (!mine) return;
+  pass();
+  // Typed here after another tab had sent: it stays, the sent answers fill the rest.
+  const typed = entryOf(), keep = new Set(FIELDS.map((f) => f.key).filter((key) => !same(typed[key], base[key]) && !same(typed[key], mine[key])));
+  if (!editing && !keep.size) { dropDraft(); return showAnswers(mine, false, false); }
+  fill(base = mine, keep);
+  editing = true;
+  editNote();
 }
 start();
 </script>

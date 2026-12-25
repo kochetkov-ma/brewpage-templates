@@ -24,22 +24,22 @@ Copy one into your AI agent.
 
 **Take it as it is**
 ```text
-Publish this page on BrewPage without changing it: https://raw.githubusercontent.com/kochetkov-ma/brewpage-templates/main/templates/quiz/index.html. Read https://brewpage.app/llms.txt to learn how to publish. Send the HTML as the page content. Also send the JSON inside its <script id="bp-template-state"> block as "state". Give me the link, and give the owner token to me only.
+Take the page https://raw.githubusercontent.com/kochetkov-ma/brewpage-templates/main/templates/quiz/index.html without changing it. Read https://brewpage.app/llms.txt and then publish the page on BrewPage: send the HTML as "content" and the JSON of its <script id="bp-template-state"> block as "state". Give me the link, and give the private manage link to me only.
 ```
 
 **Make my copy**
 ```text
-Make my own page starting from this file: https://raw.githubusercontent.com/kochetkov-ma/brewpage-templates/main/templates/quiz/index.html. Ask me for my content first, then put it into the page. Keep the list names, keys and the owner block. Read https://brewpage.app/llms.txt to learn how to publish. Send the HTML as the page content. Also send the JSON inside its <script id="bp-template-state"> block as "state". Give me the link, and give the owner token to me only.
+Use https://raw.githubusercontent.com/kochetkov-ma/brewpage-templates/main/templates/quiz/index.html as the start of my own page. Ask me for my content first. Keep the list names, keys and the owner block. Read https://brewpage.app/llms.txt and then publish the page on BrewPage: send the HTML as "content" and the JSON of its <script id="bp-template-state"> block as "state". Give me the link, and give the private manage link to me only.
 ```
 
 **Improve it**
 ```text
-Make one change to this page: https://raw.githubusercontent.com/kochetkov-ma/brewpage-templates/main/templates/quiz/index.html. The change I want: [describe it]. Change nothing else. Keep the list names, keys and the owner block. Read https://brewpage.app/llms.txt to learn how to publish. Send the HTML as the page content. Also send the JSON inside its <script id="bp-template-state"> block as "state". Give me the link, and give the owner token to me only.
+Take the page https://raw.githubusercontent.com/kochetkov-ma/brewpage-templates/main/templates/quiz/index.html and make one change: [describe it]. Change nothing else. Keep the list names, keys and the owner block. Read https://brewpage.app/llms.txt and then publish the page on BrewPage: send the HTML as "content" and the JSON of its <script id="bp-template-state"> block as "state". Give me the link, and give the private manage link to me only.
 ```
 
 **Work with my page**
 ```text
-Update my published BrewPage page in place: [paste its link]. It was made from https://raw.githubusercontent.com/kochetkov-ma/brewpage-templates/main/templates/quiz/index.html. The change I want: [describe it]. Start from the page as it is published now. Ask me for its owner token or manage link. Read https://brewpage.app/llms.txt to learn how to publish. Update that same page, do not publish a new one. Keep the list names, keys and the owner block. Do not delete saved entries.
+Update my published BrewPage page [paste its link] in place: [describe the change]. The file https://raw.githubusercontent.com/kochetkov-ma/brewpage-templates/main/templates/quiz/index.html is its template. Read https://brewpage.app/llms.txt and ask me for the page's private manage link. Start from the page as it is published now. Keep the list names, keys and the owner block. Do not delete saved entries. Do not publish a new page.
 ```
 
 ## Make it with Yasna
@@ -47,7 +47,8 @@ Update my published BrewPage page in place: [paste its link]. It was made from h
 Copy this prompt and send it to [Yasna](https://yasna.bot/en/), a personal cloud AI agent.
 
 ```text
-Make me a page like this BrewPage template: https://brewpage.app/templates/quiz. Ask me what to change, then publish it and give me the link.
+Make me a page like this BrewPage template: https://brewpage.app/templates/quiz
+Ask me what to change, then publish it and give me the link.
 ```
 <!-- /gen:use -->
 
@@ -68,19 +69,18 @@ State: `answers` private. Saving works only on a page published on BrewPage.
 | `mark(id, kind, text)` | verdict of one card: `ok`, `miss` or none |
 | `showResult(v, lead)`, `inSight()` | all verdicts and the score line above the questions; "Last score" once something differs from `v`; scrolls to the score after a send |
 | `showMine(v)` | own result on the page, "Send again"; `null` = back to an open quiz |
-| `paint(totals)` | "2 people took this quiz"; reads the author's block again when others changed it |
+| `paint(totals)` | "2 people took this quiz" |
 | submit of `#quiz` | `answers.set("me", v)`, unchanged answers taken from another tab's send; a copy without saving only scores and asks for no name |
-| `keepUnsent()`, `fill(v)` | name and answers that are not sent yet, in `sessionStorage`, for a reload; without saving also what was scored |
-| `showOwner()`, `follow()`, `ownerRow()` | `#owner-box`: names and scores, 50 at a time, Remove; the first 50 follow the others by themselves, never under a resting mouse or an open question |
-| `ask(button)` | the first press on Remove only asks "Sure?" for 4 seconds, the second one removes |
-| second script | notice, error line `oops()`, marks `bump()` and `hold()`; knows nothing about the quiz, keep as is |
+| `keepUnsent()`, `fill(v)` | name and answers not sent yet, in `sessionStorage`; without saving also what was scored |
+| `showOwner()`, `follow()`, `ask()` | `#owner-box`: names and scores, 50 at a time; read again with the count, not under a resting mouse or an open question; Remove asks "Sure?" for 4 seconds |
+| second script | notice, error line `oops()`, marks `bump()` and `hold()`; keep as is |
 
 Traps:
 - The right answers stand in the page's source: fine for fun, wrong for an exam or a prize.
 - The author's block scores again with the `QUESTIONS` of today, not with the stored `score`.
 - Change the wording of an option and answers saved with the old wording no longer match it.
-- Another number of questions: change the word "Five" in the intro too, nothing counts it.
+- Another number of questions: change the word "Five" in the intro too.
 
 <!-- gen:foot -->
-[BrewPage](https://brewpage.app) · [Flashcards](../flashcard-deck/README.md) · [Spin the wheel](../spin-the-wheel/README.md) · [Yasna, a personal cloud AI agent](https://yasna.bot/en/) · [Licence](../../LICENSE)
+[BrewPage](https://brewpage.app) · [Flashcards](../flashcard-deck/README.md) · [Spin the wheel](../spin-the-wheel/README.md) · [Yasna, a personal cloud AI agent](https://yasna.bot/en/) · [Licence](../../README.md#licence)
 <!-- /gen:foot -->

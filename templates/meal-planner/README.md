@@ -24,22 +24,22 @@ Copy one into your AI agent.
 
 **Take it as it is**
 ```text
-Publish this page on BrewPage without changing it: https://raw.githubusercontent.com/kochetkov-ma/brewpage-templates/main/templates/meal-planner/index.html. Read https://brewpage.app/llms.txt to learn how to publish. Send the HTML as the page content. Also send the JSON inside its <script id="bp-template-state"> block as "state". Give me the link, and give the owner token to me only.
+Take the page https://raw.githubusercontent.com/kochetkov-ma/brewpage-templates/main/templates/meal-planner/index.html without changing it. Read https://brewpage.app/llms.txt and then publish the page on BrewPage: send the HTML as "content" and the JSON of its <script id="bp-template-state"> block as "state". Give me the link, and give the private manage link to me only.
 ```
 
 **Make my copy**
 ```text
-Make my own page starting from this file: https://raw.githubusercontent.com/kochetkov-ma/brewpage-templates/main/templates/meal-planner/index.html. Ask me for my content first, then put it into the page. Keep the list names, keys and the owner block. Read https://brewpage.app/llms.txt to learn how to publish. Send the HTML as the page content. Also send the JSON inside its <script id="bp-template-state"> block as "state". Give me the link, and give the owner token to me only.
+Use https://raw.githubusercontent.com/kochetkov-ma/brewpage-templates/main/templates/meal-planner/index.html as the start of my own page. Ask me for my content first. Keep the list names, keys and the owner block. Read https://brewpage.app/llms.txt and then publish the page on BrewPage: send the HTML as "content" and the JSON of its <script id="bp-template-state"> block as "state". Give me the link, and give the private manage link to me only.
 ```
 
 **Improve it**
 ```text
-Make one change to this page: https://raw.githubusercontent.com/kochetkov-ma/brewpage-templates/main/templates/meal-planner/index.html. The change I want: [describe it]. Change nothing else. Keep the list names, keys and the owner block. Read https://brewpage.app/llms.txt to learn how to publish. Send the HTML as the page content. Also send the JSON inside its <script id="bp-template-state"> block as "state". Give me the link, and give the owner token to me only.
+Take the page https://raw.githubusercontent.com/kochetkov-ma/brewpage-templates/main/templates/meal-planner/index.html and make one change: [describe it]. Change nothing else. Keep the list names, keys and the owner block. Read https://brewpage.app/llms.txt and then publish the page on BrewPage: send the HTML as "content" and the JSON of its <script id="bp-template-state"> block as "state". Give me the link, and give the private manage link to me only.
 ```
 
 **Work with my page**
 ```text
-Update my published BrewPage page in place: [paste its link]. It was made from https://raw.githubusercontent.com/kochetkov-ma/brewpage-templates/main/templates/meal-planner/index.html. The change I want: [describe it]. Start from the page as it is published now. Ask me for its owner token or manage link. Read https://brewpage.app/llms.txt to learn how to publish. Update that same page, do not publish a new one. Keep the list names, keys and the owner block. Do not delete saved entries.
+Update my published BrewPage page [paste its link] in place: [describe the change]. The file https://raw.githubusercontent.com/kochetkov-ma/brewpage-templates/main/templates/meal-planner/index.html is its template. Read https://brewpage.app/llms.txt and ask me for the page's private manage link. Start from the page as it is published now. Keep the list names, keys and the owner block. Do not delete saved entries. Do not publish a new page.
 ```
 
 ## Make it with Yasna
@@ -47,14 +47,15 @@ Update my published BrewPage page in place: [paste its link]. It was made from h
 Copy this prompt and send it to [Yasna](https://yasna.bot/en/), a personal cloud AI agent.
 
 ```text
-Make me a page like this BrewPage template: https://brewpage.app/templates/meal-planner. Ask me what to change, then publish it and give me the link.
+Make me a page like this BrewPage template: https://brewpage.app/templates/meal-planner
+Ask me what to change, then publish it and give me the link.
 ```
 <!-- /gen:use -->
 
 ## For LLMs
 
 <!-- gen:state -->
-State: `week` shared, 1 per visitor, tick: 0/1/2/3/4/5/6/7/8/9/10/11/12/13/14/15/16/17/18/19/20/21/22/23/24/25/26/27/28/29/30/31. Saving works only on a page published on BrewPage.
+State: `week` shared, 1 per visitor, tick: 0-31. Saving works only on a page published on BrewPage.
 <!-- /gen:state -->
 
 | List | Key | Value | Who reads it |
@@ -72,12 +73,11 @@ State: `week` shared, 1 per visitor, tick: 0/1/2/3/4/5/6/7/8/9/10/11/12/13/14/15
 |---|---|
 | `#recipes` block | the dishes: `items` = name, amount for `serves` people, unit, aisle |
 | third inline script | no page in it: `cellsOf()` checks saved cells, `merge()` picks the winner of each cell, `shopping()` builds the list, `fill()` |
-| `view()` | paints week and list from `won` |
-| `change()`, `save()` | shown at once, sent 600 ms later in one save; a lost connection is tried again |
-| `read()`, `moved()`, `solo()` | read all entries; again when the totals by `tick` differ; where the list is private, visitors are told that they see only their own week |
-| `ask()`, `meant()` | Remove, × and "Clear ticks" ask "Sure?"; only a second press after half a second counts |
-| `local()`, `keep()`, `carry()` | no saving here: the week stays in `localStorage`; once saving is back, the copy joins the entry in cells that are free, or own and older; what others picked stays |
-| `showOwner()`, `follow()`, `ownerRow()` | `#owner-box`: what each visitor changed, Remove; the first 50 follow the others by themselves, never under a resting mouse |
+| `change()`, `view()`, `save()` | shown at once (`view()` paints week and list from `won`), sent 600 ms later in one save; a lost connection is tried again |
+| `read()`, `moved()`, `solo()` | read all entries; again when the totals by `tick` differ; a private list: visitors are told that they see only their own week |
+| `ask()`, `meant()` | Remove, × and "Clear ticks" ask "Sure?" for 4 seconds |
+| `local()`, `keep()`, `carry()` | no saving here: the week stays in `localStorage`; once saving is back, it joins the entry, but what others picked stays |
+| `showOwner()`, `follow()`, `ownerRow()` | `#owner-box`: what each visitor changed, 50 at a time; read again with the totals, not under a resting mouse or an open question |
 
 Traps:
 - The highest number wins a cell, equal ones the higher entry id. `save()` calls `read()` first, which lifts waiting changes one above, else a new pick can lose.
@@ -86,5 +86,5 @@ Traps:
 - Same ingredient = same name and unit. Counted things are rounded up after adding up. Keep a dish's id: saved evenings point to it.
 
 <!-- gen:foot -->
-[BrewPage](https://brewpage.app) · [Habit tracker](../habit-tracker/README.md) · [To-do planner](../todo-planner/README.md) · [Yasna, a personal cloud AI agent](https://yasna.bot/en/) · [Licence](../../LICENSE)
+[BrewPage](https://brewpage.app) · [Habit tracker](../habit-tracker/README.md) · [To-do planner](../todo-planner/README.md) · [Yasna, a personal cloud AI agent](https://yasna.bot/en/) · [Licence](../../README.md#licence)
 <!-- /gen:foot -->

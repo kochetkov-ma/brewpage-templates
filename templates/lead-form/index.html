@@ -18,6 +18,7 @@
     --bg: #13111f; --card: #1c192d; --ink: #ebe8f8; --muted: #aaa4c6; --line: #4a4370; --dot: #25213a;
     --accent: #a89bff; --accent-ink: #15102e; --ok: #16301f; --ok-ink: #9be0b0; --note: #ffd58a; --note-bg: #33270f;
   }
+  .radio input:not(:checked) { appearance: none; border: 1px solid var(--muted); border-radius: 50%; }
 }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
@@ -46,6 +47,7 @@ form.in { background: var(--ok); border-color: var(--ok-ink); border-color: colo
 @keyframes rise { from { opacity: 0; transform: translateY(8px); } }
 label, legend { font-weight: 600; font-size: .9rem; }
 .field label { display: block; margin-bottom: .25rem; }
+.help { margin: 0 0 .4rem; color: var(--muted); font-size: .85rem; }
 input[type=text], input[type=email] { width: 100%; min-height: 40px; font: inherit; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: .4375rem .75rem; transition: border-color .2s, box-shadow .2s; }
 input[type=text]:hover, input[type=email]:hover, input[type=text]:focus, input[type=email]:focus { border-color: var(--accent); }
 input[type=text]:focus, input[type=email]:focus { box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 20%, transparent); }
@@ -81,12 +83,17 @@ button[disabled] { opacity: .6; cursor: progress; }
 .acts { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
 button.ghost { background: transparent; color: var(--ink); border-color: var(--line); padding: .4375rem 1rem; }
 button.ghost:not([disabled]):hover { background: color-mix(in srgb, var(--accent) 8%, transparent); box-shadow: none; }
-/* Two lines, as tall as the confirmation. */
-.hint { min-height: 3em; margin: 0; color: var(--muted); font-size: .9rem; }
+/* On top of the card: what is saved, or that a change is not. Both lines share one place, so no field moves between them. */
+#own { display: grid; }
+#own > * { grid-area: 1 / 1; align-self: center; }
+form.in .hint, form:not(.in) .done { visibility: hidden; }
+.hint { margin: 0; color: var(--muted); font-size: .9rem; }
 /* Saved: the line pops once and its tick draws in. */
-.done { display: flex; align-items: flex-start; gap: .5rem; margin: 0; font-size: .9rem; color: var(--ok-ink); overflow-wrap: anywhere; transform-origin: left center; animation: pop .35s ease-out; }
+.done { display: flex; align-items: flex-start; gap: .5rem; margin: 0; font-size: .9rem; color: var(--ok-ink); overflow-wrap: anywhere; transform-origin: left center; }
+form.in .done { animation: pop .35s ease-out; }
 .tick { flex: none; display: grid; place-items: center; width: 1.25rem; height: 1.25rem; margin-top: .1rem; border-radius: 50%; background: var(--ok-ink); color: var(--ok); }
-.tick svg { width: .875rem; height: .875rem; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 14; animation: draw .3s .1s ease-out both; }
+.tick svg { width: .875rem; height: .875rem; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 14; }
+form.in .tick svg { animation: draw .3s .1s ease-out both; }
 @keyframes pop { 50% { transform: scale(1.03); } }
 @keyframes draw { from { stroke-dashoffset: 14; } }
 /* Notice at the top of the page: slides in, leaves on its own; never takes layout space. */
@@ -97,8 +104,6 @@ button.ghost:not([disabled]):hover { background: color-mix(in srgb, var(--accent
 .status { margin: .75rem 0 0; font-size: .9rem; color: var(--muted); }
 .status:empty { margin: 0; }
 .status:focus { outline: none; }
-/* The author's answer stays in sight at the lower edge of the window, no row moves for it. */
-#owner-box > .status:not(:empty) { position: sticky; bottom: .25rem; width: fit-content; margin: .5rem 0 -.25rem -.5rem; padding: .25rem .5rem; border-radius: 8px; background: inherit; }
 .note { margin: 0 0 1rem; padding: .6rem .8rem; border-radius: 10px; background: var(--note-bg); color: var(--note); font-size: .9rem; }
 .note a { color: inherit; }
 /* Inside a frame below 760 px (html.framed, set by the first script): the same parts, tighter; 40 px controls kept. */
@@ -114,7 +119,7 @@ button.ghost:not([disabled]):hover { background: color-mix(in srgb, var(--accent
   :where(.framed) .radio .hr { font-size: 1.125rem; }
   :where(.framed) main > footer { margin-top: .75rem; }
 }
-@media (max-width: 340px) { fieldset { column-gap: .5rem; } .radio { padding-inline: .5rem; } .cnt { padding: 0 .25rem; font-size: .75rem; } .hint { min-height: 4.5em; } }
+@media (max-width: 340px) { fieldset { column-gap: .5rem; } .radio { padding-inline: .5rem; } .cnt { padding: 0 .25rem; font-size: .75rem; } }
 /* Wide screens: the invitation on the left, the form on the right; the owner's rows in two columns. */
 @media (min-width: 960px) {
   main { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 480px); align-items: start; column-gap: 4.5rem; max-width: 1040px; }
@@ -127,7 +132,7 @@ button.ghost:not([disabled]):hover { background: color-mix(in srgb, var(--accent
   .lead { max-width: 24rem; font-size: 1.1rem; }
   #owner-list { grid-template-columns: 1fr 1fr; }
 }
-@media (prefers-reduced-motion: reduce) { form, .toast, input, button, .radio, .radio .hr { transition: none; } .fly { display: none; } header, form, .done, .tick svg, .art .block, main:has(form.in) .art .ok { animation: none; } button:not([disabled]):hover, .radio:active { transform: none; } }
+@media (prefers-reduced-motion: reduce) { form, .toast, input[type=text], input[type=email], button, .radio, .radio .hr { transition: none; } .fly { display: none; } header, form, form.in .done, form.in .tick svg, .art .block, main:has(form.in) .art .ok { animation: none; } button:not([disabled]):hover, .radio:active { transform: none; } }
 #owner-box h2 { font-size: 1.1rem; margin: .5rem 0 .75rem; display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .5rem; }
 #owner-box h2 small { font-weight: 400; color: var(--muted); font-size: .85rem; }
 #owner-list { list-style: none; margin: 0; padding: 0; display: grid; gap: .5rem; }
@@ -173,16 +178,18 @@ footer p { margin: 0; }
   <p class="toast" id="status" role="status" aria-live="polite"></p>
 
   <form id="signup" novalidate>
+    <div id="own" hidden>
+      <p class="hint" id="unsaved">Your change is not saved yet: press Update.</p>
+      <p class="done" id="done"><span class="tick" aria-hidden="true"><svg viewBox="0 0 20 20"><path d="M5.5 10.5l3 3 6-6.5"/></svg></span><span id="done-text"></span></p>
+    </div>
     <div class="field"><label for="name">Name</label><input id="name" type="text" maxlength="60" autocomplete="name" required></div>
-    <div class="field"><label for="email">Email</label><input id="email" type="email" maxlength="120" autocomplete="email" required></div>
+    <div class="field"><label for="email">Email</label><div id="d-email"><p class="help" id="h-email" hidden>This page stores your address hidden like this. You can leave it as it is.</p></div><input id="email" type="email" maxlength="120" autocomplete="email" aria-describedby="d-email" required></div>
     <fieldset id="sessions">
       <legend>Session on Saturday <span class="total" id="total" aria-hidden="true"></span></legend>
       <label class="radio" data-s="morning"><input type="radio" name="session" value="morning"><span class="hr">10:00</span> <span class="cnt" hidden><b></b> signed up</span></label>
       <label class="radio" data-s="afternoon"><input type="radio" name="session" value="afternoon"><span class="hr">15:00</span> <span class="cnt" hidden><b></b> signed up</span></label>
     </fieldset>
     <div class="acts"><button id="send" type="submit" disabled>Sign up</button><button id="drop" class="ghost" type="button" aria-label="Remove my sign-up" hidden>Remove</button></div>
-    <p class="hint" id="unsaved" hidden>Your change is not saved yet: press Update.</p>
-    <p class="done" id="done" hidden><span class="tick" aria-hidden="true"><svg viewBox="0 0 20 20"><path d="M5.5 10.5l3 3 6-6.5"/></svg></span><span id="done-text"></span></p>
   </form>
 
   <section id="owner-box" aria-labelledby="owner-h" hidden>
@@ -294,27 +301,41 @@ function paint(st) {
 
 // What a press would save. The card looks saved only while that is what is saved, else it says that the change is not.
 const entry = () => ({ name: $("name").value.trim(), email: $("email").value.trim(), session: form.elements.session.value });
+// BrewPage may store an address hidden ("a•••@e•••.com"): it stays, and what is stored is accepted again.
+const asStored = () => /•/.test(mine?.email) && $("email").value === mine.email;
+// Typing replaces all of it: a new name before the hidden rest would pass as an address.
+$("email").addEventListener("beforeinput", () => { if (asStored()) $("email").select(); });
 function agree() {
+  $("h-email").hidden = !asStored();
   // A change taken back is none, but not during a save: nobody knows yet what will be saved.
   if (mine && !held) for (const [k, v] of Object.entries(entry())) if (v === mine[k]) touched[k] = 0;
   const ok = !!mine && Object.keys(touched).every(free);
-  form.classList.toggle("in", ok); $("done").hidden = !ok; $("unsaved").hidden = !mine || ok; keep();
+  form.classList.toggle("in", ok); $("own").hidden = !mine; keep();
 }
 // One sign-up per visitor under the fixed key "me"; a second save replaces it. Saved: the form turns green and says so.
 function showMine(v) {
+  // A hidden address goes with its sign-up.
+  if (!v && asStored()) $("email").value = "";
   mine = v;
   const s = v ? sessionOf(v) : "";
   document.querySelectorAll(".radio").forEach((el) => el.classList.toggle("mine", el.dataset.s === s));
-  $("drop").hidden = !v;
+  $("drop").hidden = !v; $("invite").hidden = !!v;
   $("send").textContent = v ? "Update" : "Sign up";
   if (!v) return agree();
-  $("done-text").replaceChildren(bp.text("You're in, " + v.name + ": " + TIME[s] + ". Change it above and press Update, or remove it."));
+  $("done-text").replaceChildren(bp.text("You're in, " + v.name + ": " + TIME[s] + ". Change it below and press Update, or remove it."));
   if (free("name")) $("name").value = v.name || "";
   // The field gets back only an address it accepts; anything else leaves it empty for a fresh one.
-  const em = $("email"); if (free("email")) { em.value = v.email || ""; if (!em.checkValidity()) em.value = ""; }
+  const em = $("email"); if (free("email")) { em.value = v.email || ""; if (!asStored() && !em.checkValidity()) em.value = ""; }
   if (free("session")) form.elements.session.value = s;
   agree();
 }
+
+// The line on top of the card or an error at a field pushes the sessions down, under a second press on Sign up: if the first one
+// did that, a press by pointer picks none for a second. The moment it was made counts, so a page that hangs lets none through.
+const place = () => $("sessions").offsetTop - form.offsetTop;
+let pushed;
+async function pushes(move) { const stood = place(); await move(); if (place() > stood) pushed = performance.now(); }
+$("sessions").onclick = (e) => !(e.detail && e.timeStamp - pushed < 1000);
 
 // A full field says so: the browser cuts what does not fit.
 document.addEventListener("input", ({ target: f }) => { if (f.value.length === f.maxLength) oops("This field is full: " + f.maxLength + " characters fit.", f); });
@@ -335,6 +356,11 @@ function ask(b, sure = true) {
   b.setAttribute("aria-label", (sure ? "Sure? " : "") + b.dataset.label);
   if (sure) { gone = performance.now(); b.wait = setTimeout(ask, 4000, b, false); }
 }
+
+// The author's status line: below the list that is empty or could not be read, after a failed Remove in its row (`at`).
+const ownerLine = $("owner-status");
+function ownerSay(text, at = $("owner-box")) { at.append(ownerLine); ownerLine.textContent = text; }
+const ownerEmpty = () => ownerSay($("owner-list").children.length ? "" : "No sign-ups yet.");
 </script>
 <script>
 const acts = $("send").parentNode, OFF = "Signing up is not available right now. Reload the page or try again later.";
@@ -367,7 +393,7 @@ function follow() {
 async function show() {
   const at = ++turn;
   try { const v = await signups.get("me"); read = true; if (at === turn) showMine(v); } catch (e) { oops(plain(e), acts); }
-  if (!live) await showCounts();
+  if (!live) showCounts();
 }
 
 $("signup").addEventListener("submit", async (e) => {
@@ -375,10 +401,10 @@ $("signup").addEventListener("submit", async (e) => {
   // A second press on Remove lands here.
   if (!signups || performance.now() - left < 500) return;
   // The saved sign-up could not be read yet: without it the fields left alone would overwrite it.
-  if (!read) { wait(true); await show(); wait(false); if (read) status.textContent = ""; }
+  if (!read) { wait(true); await pushes(show); wait(false); if (read) status.textContent = ""; }
   // Only now the browser checks the fields: one left alone may have been empty until here.
-  if (!read || !form.reportValidity()) return;
-  const v = entry(), was = turn, miss = (id, text) => { (id === "sessions" ? form.elements.session[0] : $(id)).focus(); oops(text, $(id)); };
+  if (!read || ![...form.elements].every((f) => (f.id === "email" && asStored()) || f.reportValidity())) return;
+  const v = entry(), was = turn, miss = (id, text) => { (id === "sessions" ? form.elements.session[0] : $(id)).focus(); pushes(() => oops(text, $(id))); };
   if (!v.name) return miss("name", "Add your name first.");
   // The browser takes "ada@example" too.
   if (!/@.+\../.test(v.email)) return miss("email", "Add the end of your email, like .com.");
@@ -387,7 +413,7 @@ $("signup").addEventListener("submit", async (e) => {
   try {
     await hold(signups.set("me", v));
     status.textContent = "Thanks! Your sign-up is saved.";
-    saved = at; changed(v, was);
+    saved = at; await pushes(() => changed(v, was));
     if (!live) await showCounts();
   } catch (err) {
     oops(plain(err), acts);
@@ -415,9 +441,6 @@ $("drop").addEventListener("click", async () => {
 });
 
 // Owner block: every sign-up, only for the page's owner (the server decides); text only, never markup.
-// The status line: below the list, after a failed Remove in its row (`at`).
-const ownerLine = $("owner-status");
-function ownerSay(text, at = $("owner-box")) { at.append(ownerLine); ownerLine.textContent = text; }
 let ownerNext = null;
 // `keep` (from follow) says whether the rows shown stay.
 async function showOwner(more, keep) {
@@ -430,7 +453,7 @@ async function showOwner(more, keep) {
     for (const d of docs) $("owner-list").append(ownerRow(d));
     for (const rm of $("owner-list").querySelectorAll("button")) if (rm.dataset.id === at) rm.focus({ preventScroll: true });
     ownerNext = docs.next; $("owner-more").hidden = !docs.next;
-    ownerSay($("owner-list").children.length ? "" : "No sign-ups yet.");
+    ownerEmpty();
   } catch (e) {
     if (!keep) ownerSay(plain(e));
   }
@@ -438,22 +461,23 @@ async function showOwner(more, keep) {
 function ownerRow(d) {
   const v = d.value || {}, li = document.createElement("li"), main = document.createElement("span"), who = document.createElement("b"), meta = document.createElement("small"), rm = document.createElement("button");
   who.append(bp.text(v.name));
-  meta.textContent = TIME[sessionOf(v)] + " · " + new Date(d.updatedAt).toLocaleString([], { dateStyle: "medium", timeStyle: "short" });
+  // Breaks only before the dot and after a comma, never inside "Dec 24" or "10:06 PM".
+  meta.textContent = TIME[sessionOf(v)] + (" · saved " + new Date(d.updatedAt).toLocaleString([], { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })).replace(/([^,])\s/g, "$1\u00a0");
   main.append(who, " ", bp.text(v.email), meta);
   rm.setAttribute("aria-label", rm.dataset.label = "Remove " + who.textContent);
   rm.type = "button"; rm.textContent = "Remove"; rm.dataset.id = d.id; li.dataset.key = rowKey(d);
   // A held Enter presses once.
   rm.onkeydown = (e) => !(e.repeat && e.key === "Enter");
-  rm.addEventListener("click", async () => {
+  rm.addEventListener("click", async (e) => {
     // A double press, or the row just moved.
-    if (performance.now() - gone < 500) return;
+    if (e.timeStamp - gone < 500) return;
     if (!("sure" in rm.dataset)) return ask(rm);
     ask(rm, false); rm.disabled = true;
     try {
       await signups.removeById(d.id);
-      ownerSay("Removed.");
+      status.textContent = "Removed.";
       const next = li.nextElementSibling || li.previousElementSibling;
-      li.remove(); gone = performance.now(); (next ? next.lastChild : ownerLine).focus();
+      li.remove(); gone = performance.now(); ownerEmpty(); (next ? next.lastChild : ownerLine).focus();
       if (d.mine) { changed(null); show(); }
       if (!live) await showCounts();
     } catch (e) { rm.disabled = false; rm.focus(); ownerSay(plain(e), li); li.scrollIntoView({ block: "nearest" }); }
@@ -481,7 +505,9 @@ async function start() {
   if (s.onRole) s.onRole((r) => { const own = r === "owner"; $("owner-strip").hidden = $("owner-box").hidden = !own; if (own) showOwner(); });
   $("send").disabled = false;
 }
-start();
+// On a slow line the notice says so until the page is ready.
+const slow = setTimeout(() => { status.textContent = "Loading..."; }, 1000);
+start().finally(() => { clearTimeout(slow); if (status.textContent === "Loading...") status.textContent = ""; });
 </script>
 </body>
 </html>

@@ -5,8 +5,8 @@ import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSy
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { cutSteps, sourceHash } from '../scripts/check.mjs';
+import { ROOT } from '../scripts/docs.mjs';
 
-const ROOT = join(import.meta.dirname, '..');
 const folder = (slug) => join(ROOT, 'templates', slug);
 const spec = (slug) => join(folder(slug), 'scenario.spec.js');
 

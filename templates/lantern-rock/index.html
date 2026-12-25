@@ -14,7 +14,8 @@
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.45 system-ui, sans-serif; }
-main { max-width: 70rem; margin: auto; padding: 2.5rem 1.25rem 3rem; }
+/* In a frame lower than header and stage the page gets narrower, so that both fit. A frame that grows with its content is never lower. */
+main { max-width: clamp(42.5rem, (100svh - 6.5rem) * 16 / 9 + 2.5rem, 70rem); margin: auto; padding: 2.5rem 1.25rem 3rem; }
 header { display: flex; flex-wrap: wrap; align-items: baseline; gap: .25rem 1rem; margin-bottom: .9rem; }
 h1 { margin: 0; font-size: 1.9rem; line-height: 1.1; font-weight: 800; letter-spacing: -.03em; }
 .lead { margin: 0; color: var(--muted); }
@@ -24,6 +25,8 @@ button { font: inherit; cursor: pointer; }
 @media (pointer: coarse) {
   :where(button, .about) { position: relative; }
   :is(button, .about)::before { content: ""; position: absolute; left: 50%; top: 50%; width: max(100%, 44px); height: max(100%, 44px); translate: -50% -50%; }
+  :is(#hud, #menu) { isolation: isolate; }
+  #stage button::before { z-index: -1; } /* what is added lies below the neighbours: a press buys the card one sees */
 }
 :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
 
@@ -40,6 +43,7 @@ button { font: inherit; cursor: pointer; }
 /* At its own address, or in full screen, the game fills the window; the rest of the page lies below it. */
 .full { overscroll-behavior: none; scrollbar-width: none; }
 .full:has([data-mode="play"]) { overflow: hidden; }
+.full:has([data-mode="play"]) :is(#owner-box, footer) { visibility: hidden; } /* Tab would scroll down to them */
 .full main { display: flex; flex-direction: column; max-width: none; padding: 0 0 2.5rem; }
 .full :is(#owner-strip, #stage) { margin: 0; border-radius: 0; }
 .full #stage { height: calc(100dvh - var(--strip, 0px)); max-width: none; aspect-ratio: auto; }
@@ -50,11 +54,11 @@ button { font: inherit; cursor: pointer; }
 /* While the game runs: numbers on top, the bar of the other thumb below. By day only score, flames and pause stay, beside the shop. */
 #hud { position: absolute; inset: 0; padding: var(--top) var(--left); pointer-events: none; text-shadow: 0 1px 6px #000b; background: linear-gradient(#03101c80, transparent 6.5rem); }
 #hud button { pointer-events: auto; }
-#stage:not([data-mode="play"], [data-mode="pause"][data-view=""]) #hud, [data-mode="pause"] :is(#bar, #pause, #shop, #chain, #news, #floats),
-  [data-shop="day"] :is(#night, #dawn, #bar, #chain, #coins), [data-shop=""] #shop, [data-shop="gift"] :is(#sail, #day, #purse) { display: none; }
+#stage:not([data-mode="play"], [data-mode="pause"][data-view=""]) #hud, [data-mode="pause"] :is(#bar, #pause, #shop, #chain, #streak, #news, #floats),
+  [data-shop="day"] :is(#night, #dawn, #bar, #chain, #streak, #coins), :is(#chain, #streak):empty, [data-shop=""] #shop, [data-shop="gift"] :is(#sail, #day, #purse, #bar kbd) { display: none; }
 #score { display: block; font-size: 1.9rem; font-weight: 800; line-height: 1; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
-#night { display: block; margin-top: .3rem; font-size: .85rem; font-weight: 650; }
-#dawn { appearance: none; display: block; width: 7.5rem; height: 6px; margin-top: .35rem; border: 0; border-radius: 9px; overflow: hidden; background: #ffffff40; --tone: linear-gradient(90deg, #ffd58a, #ff8a4c); }
+:is(#night, #streak) { display: block; margin-top: .3rem; font-size: .85rem; font-weight: 650; }
+#dawn { appearance: none; display: block; width: 7.5rem; height: 6px; margin: .35rem 3px 0; border: 0; border-radius: 9px; overflow: hidden; background: var(--dark); box-shadow: 0 0 0 3px var(--dark); --tone: linear-gradient(90deg, #ffd58a, #ff8a4c); }
 #dawn.boss { width: 11rem; --tone: linear-gradient(90deg, #ff6d8d, #c77dff); }
 #dawn::-webkit-progress-bar { background: none; }
 #dawn::-webkit-progress-value { background: var(--tone); }
@@ -62,13 +66,18 @@ button { font: inherit; cursor: pointer; }
 .coins { display: inline-flex; align-items: center; gap: .35em; font-weight: 750; font-variant-numeric: tabular-nums; }
 .coins::before { content: ""; width: .95em; height: .95em; border-radius: 50%; background: radial-gradient(circle at 38% 34%, #fff6cf 12%, #ffd166 45%, #e79a2c); box-shadow: 0 0 8px #ffbf4d99; }
 #coins { margin-top: .45rem; font-size: 1.05rem; }
-#chain { position: absolute; left: 50%; top: var(--top); translate: -50%; color: #ffd98c; font-size: 2.3rem; font-weight: 900; line-height: 1; text-shadow: 0 0 18px #ff8a2eaa, 0 2px 6px #000a; }
-#flames { position: absolute; right: calc(var(--right) + 50px); top: calc(var(--top) + 10px); display: flex; gap: 6px; }
-#flames i { width: 13px; height: 19px; border-radius: 60% 60% 55% 55% / 78% 78% 40% 40%; background: #ffffff40; }
+:is(#score, #night, #coins, #chain, #flames, #streak, #day, #purse, #tonight) { width: fit-content; padding: .1rem .5rem; border-radius: 9px; background: var(--dark); } /* over a bright sky or sea */
+#chain { position: absolute; left: 50%; top: var(--top); translate: -50%; padding-inline: .2rem; color: #ffd98c; font-size: 2.3rem; font-weight: 900; line-height: 1; text-shadow: 0 0 18px #ff8a2eaa, 0 2px 6px #000a; }
+@container (max-width: 22rem) { #chain { font-size: 1.7rem; } }
+@container (max-width: 19rem) { #chain { top: 5.1rem; } } /* no room between score and five flames */
+#flames { position: absolute; right: calc(var(--right) + 45px); top: calc(var(--top) + 6px); display: flex; gap: 4px; padding: 4px 5px; }
+#streak { position: absolute; right: calc(var(--right) + 45px); top: calc(var(--top) + 2.1rem); } /* below the flames: a long chain brings one back */
+#flames i { width: 13px; height: 19px; border-radius: 60% 60% 55% 55% / 78% 78% 40% 40%; background: #ffffff2e; }
 #flames .lit { background: radial-gradient(circle at 50% 72%, #fff3c9, #ffb03a 55%, #ff6a1f); box-shadow: 0 0 12px #ff9a2e99; }
-#flames.safe .lit { animation: blink .6s step-end infinite; } /* nothing can take one right now */
+:where([data-mode="play"]) #flames.safe .lit { animation: blink .6s step-end infinite; } /* nothing can take one right now */
 @keyframes blink { 50% { opacity: .2; } }
 #pause { position: absolute; right: var(--right); top: var(--top); }
+[data-mode="pause"] #hud { z-index: 1; } /* the menu's shade stays below the numbers */
 
 /* The flare lies in the corner of the thumb that does not steer. */
 #bar { position: absolute; left: var(--left); bottom: var(--bottom); display: flex; align-items: center; gap: 10px; }
@@ -86,35 +95,36 @@ button { font: inherit; cursor: pointer; }
 .hint { animation: pulse 1s ease-in-out 4; }
 @keyframes pulse { 50% { box-shadow: 0 0 0 5px var(--tone); } }
 @keyframes ring { from, to { box-shadow: 0 0 0 4px var(--tone); } }
-.pad small { display: none; position: absolute; inset: auto -10px -1.25rem; font-size: .7rem; font-weight: 650; white-space: nowrap; }
+.pad small { display: none; position: absolute; left: 50%; bottom: -1.4rem; translate: -50%; padding: 0 .2rem; border-radius: 6px; background: #06141fd9; font-size: .7rem; font-weight: 650; white-space: nowrap; }
+.pad small kbd { padding-inline: .25rem; }
 #flare { width: 60px; height: 60px; font-size: .8rem; font-weight: 750; background: radial-gradient(circle, #06141fe6 62%, transparent 64%), conic-gradient(var(--gold) calc(var(--full, 0) * 360deg), #ffffff40 0); }
 #flare:enabled { background: var(--gold); color: #2a1500; box-shadow: 0 0 26px #ffb84d; animation: ready 1s ease-in-out infinite alternate; }
 @keyframes ready { to { box-shadow: 0 0 42px #ffb84d; } }
 
 :is(#floats, #news) span { position: absolute; translate: -50% -50%; font-weight: 800; white-space: nowrap; }
-#floats span { color: #ffe2a6; font-size: 1.05rem; animation: up .8s ease-out both; }
+#floats span { color: #ffe2a6; font-size: 1.05rem; text-shadow: 0 0 2px #06141f, 0 0 3px #06141f, 0 0 5px #06141f; animation: up .8s ease-out both; }
 #floats .double { color: #b9f5ff; font-size: 1.25rem; }
-#news span { left: 50%; top: 24%; padding: .3rem .9rem; border-radius: 999px; background: var(--dark); font-size: 1.1rem; animation: news 2.6s ease-out both; }
+#news span { left: 50%; top: 24%; translate: -50% calc(-.3rem - .725em); width: max-content; max-width: calc(100% - 6px); white-space: normal; text-align: center; text-wrap: balance; padding: .3rem .9rem; border-radius: 999px; background: var(--dark); font-size: 1.1rem; animation: news 2.6s ease-out both; }
 [data-shop=""] #news span { top: max(24%, 8rem); } /* below the coins on a low stage */
 #news span:not(:first-child) { display: none; }
 @keyframes news { 0%, 100% { opacity: 0; } 10%, 85% { opacity: 1; } }
-@keyframes up { to { opacity: 0; transform: translateY(-1.6rem); } }
+@keyframes up { 60% { opacity: 1; } to { opacity: 0; transform: translateY(-1.6rem); } }
 
 /* The shop: cards at the lower left, where the menu stands too. Upright they lie in two columns below the lighthouse. */
 #shop { position: absolute; left: var(--left); right: var(--right); bottom: var(--bottom); display: grid; grid-template-columns: 1fr auto; gap: .5rem; align-items: baseline; }
 #shop > * { grid-column: 1 / -1; margin: 0; }
 #shop #day { grid-column: 1; font-size: 1.5rem; font-weight: 850; line-height: 1; letter-spacing: -.02em; }
 #shop #purse { grid-column: 2; font-size: 1.4rem; font-weight: 850; line-height: 1; }
-#tonight { font-size: .88rem; font-weight: 600; }
+#shop #tonight { font-size: .88rem; font-weight: 600; }
 #cards { display: grid; grid-template-columns: 1fr 1fr; gap: .45rem; counter-reset: key; }
-.card { position: relative; display: grid; grid-template: "icon name" "price does" / 2.4rem 1fr; gap: .15rem .55rem; align-items: center; min-height: 4rem; padding: .5rem .7rem; border: 1.5px solid #ffffff2e; border-radius: 14px;
+.card { position: relative; display: grid; grid-template: "icon name" "price does" / minmax(2.4rem, auto) 1fr; gap: .15rem .55rem; align-items: center; align-content: start; min-height: 4rem; padding: .5rem .7rem; border: 1.5px solid #ffffff2e; border-radius: 14px;
   background: #06141fd9; color: #fff; text-align: left; line-height: 1.2; counter-increment: key; transition: translate .12s, border-color .12s, background .12s; }
 .card svg { grid-area: icon; width: 26px; justify-self: center; stroke: var(--tone); }
 .card b { grid-area: name; font-size: .95rem; }
 .card small { grid-area: does; font-size: .8rem; color: #cfdde3; }
 .card .coins { grid-area: price; justify-self: center; font-size: .85rem; color: #ffe0a1; }
-.card[aria-disabled="true"]:not(.sold) { background: #06141f99; border-color: transparent; }
-.card[aria-disabled="true"]:not(.sold) > :not(.coins) { opacity: .5; }
+.card[aria-disabled="true"]:not(.sold) { background: var(--dark); border-color: transparent; }
+.card[aria-disabled="true"]:not(.sold) > :not(.coins) { opacity: .7; }
 .card[aria-disabled="true"]:not(.sold) .coins { color: #ffb3a1; }
 .card.sold { border-color: var(--tone); background: color-mix(in srgb, var(--tone) 24%, #06141fe6); }
 .card.sold .coins { font-size: 0; } /* a tick; "bought" is read aloud */
@@ -126,20 +136,26 @@ button { font: inherit; cursor: pointer; }
 [data-shop="gift"] .card { grid-template: "icon name" "icon does" / 2rem 1fr; }
 [data-shop="gift"] .card .coins { display: none; }
 @media (hover: hover) { .card:not([aria-disabled="true"]):hover { border-color: var(--tone); background: #0c2431f2; translate: 0 -2px; } #sail:hover, #menu .picks button:hover { filter: brightness(1.08); } }
-@container (max-width: 23.5rem) { .card { grid-template-columns: 2.2rem 1fr; padding-inline: .5rem; } .card b { font-size: .9rem; } }
-/* A small upright stage, as in a frame: name and price only; what it does is still read aloud. */
+@container (max-width: 23.5rem) { .card { grid-template-columns: minmax(2.2rem, auto) 1fr; padding-inline: .5rem; } .card b { font-size: .9rem; } }
+/* A small upright stage, as in a frame: words before pictures. */
 @container (orientation: portrait) and (max-height: 34rem) {
-  .card { grid-template: "icon name" "icon price" / 1.6rem 1fr; min-height: 2.9rem; padding: .3rem .5rem; }
-  .card b { font-size: .85rem; }
-  .card .coins { justify-self: start; }
-  .card small { position: absolute; font-size: 0; }
+  #shop { gap: .35rem; }
+  [data-shop] .card { grid-template: "name price" "does does" / 1fr auto; align-content: center; gap: .1rem .25rem; min-height: 2.6rem; padding: .25rem .4rem; }
+  .card svg, [data-shop="day"] #score { display: none; }
+  .card b { font-size: .8rem; letter-spacing: -.02em; }
+  .card .coins { gap: .25em; font-size: .8rem; }
+  .card small { font-size: .7rem; }
+  [data-shop="gift"] #shop { bottom: calc(50% + 16px); }
 }
+/* Low and upright: the notice after a boss stands between the bar of the night and the gifts, on the lowest in place of the line above them. */
+@container (orientation: portrait) and (max-height: 46rem) { [data-shop="gift"] #news span { top: calc(var(--top) + 6.2rem); } }
+@container (orientation: portrait) and (min-height: 34rem) and (max-height: 38rem) { #stage[data-shop="gift"]:has(#news span) #tonight { visibility: hidden; } }
 /* Lying or wide: one column on the left, price at the right, and with a mouse the key of each card. */
 @container (orientation: landscape) {
   #shop { right: auto; width: 17.5rem; gap: .4rem; }
   [data-shop="day"] #news span { left: 64%; }
   #cards { grid-template-columns: 1fr; gap: .35rem; }
-  .card { grid-template: "icon name price" "icon does price" / 2rem 1fr auto; min-height: 3rem; gap: 0 .6rem; padding: .35rem .8rem .35rem .6rem; }
+  .card { grid-template: "icon name price" "icon does price" / 2rem 1fr auto; align-content: normal; min-height: 3rem; gap: 0 .6rem; padding: .35rem .8rem .35rem .6rem; }
   .card .coins { font-size: 1rem; }
   [data-shop="gift"] #shop { bottom: calc(var(--bottom) + 88px); }
 }
@@ -156,36 +172,45 @@ button { font: inherit; cursor: pointer; }
 .main { display: grid; gap: .3rem; margin-top: auto; font-weight: 600; } /* auto: all can be scrolled to */
 #menu .name { font-size: 2.3rem; font-weight: 900; line-height: 1.05; letter-spacing: -.03em; }
 #result { font-size: 3rem; font-weight: 900; line-height: 1; }
+#sum { white-space: pre-line; }
 #sum, #best, .top [aria-current] { color: var(--gold); }
+[data-mode="over"][data-view=""] #menu #status:empty { display: block; min-height: 1.45em; } /* no button moves when an answer comes */
 .row, .picks { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
 #menu button, .icon { min-height: 40px; padding: .3rem 1rem; border: 0; border-radius: 999px; background: #ffffff2b; color: #fff; font-weight: 650; }
 #pause { background: var(--dark); }
 #menu #play { padding-inline: 1.8rem; background: var(--gold); color: #2a1500; box-shadow: 0 0 30px #ffab3d77; }
-.picks :disabled { opacity: .5; } /* until the whole page has arrived */
+:is(.picks, #owner-box) :disabled { opacity: .5; } /* until the page, or an answer, has arrived */
 .picks b { font-weight: 750; }
 /* The start: two ways to play, each one tap. */
-[data-mode="start"] .picks { display: grid; }
-[data-mode="start"] #menu .picks :is(#play, #other) { display: grid; min-width: min(19rem, 100%); padding: .55rem 1.2rem; border-radius: 16px; text-align: left; line-height: 1.25; }
+[data-mode="start"] .picks { display: grid; grid-template-rows: 1fr 1fr; align-items: stretch; } /* both of one height */
+[data-mode="start"] #menu .picks :is(#play, #other) { display: grid; align-content: center; min-width: min(19rem, 100%); padding: .55rem 1.2rem; border-radius: 16px; text-align: left; line-height: 1.25; }
 [data-mode="start"] .picks b { font-size: 1.1rem; font-weight: 800; }
-[data-mode="start"] .picks small { font-size: .85rem; font-weight: 550; opacity: .85; }
+[data-mode="start"] .picks small { font-size: .85rem; font-weight: 550; text-wrap: balance; opacity: .85; }
 #menu #anew { justify-self: start; padding-inline: .2rem; background: none; text-decoration: underline; text-underline-offset: 3px; font-weight: 550; }
 #stage .icon { width: 40px; padding: 0; }
 .icon svg { display: block; width: 20px; margin: auto; }
+:fullscreen #stage #full { display: flex; align-items: center; gap: .4rem; width: auto; padding-inline: .8rem; }
+:fullscreen #full::after { content: attr(aria-label); }
 #mute[aria-pressed="true"] .on, #mute[aria-pressed="false"] .off { display: none; }
-.about { padding: .5rem; color: inherit; }
+#mute:not([aria-pressed]) { visibility: hidden; } /* until the script knows the last choice */
+.about { margin-left: -.5rem; padding: .5rem; color: inherit; }
 #me input { width: 10.5rem; min-height: 34px; padding: .2rem .8rem; border: 1px solid #ffffff66; border-radius: 999px; background: #0008; color: #fff; font: inherit; }
-#menu #me button { min-height: 32px; margin: .15rem 0; padding: .1rem .8rem; font-size: .85rem; }
-#me small { opacity: .85; }
+#menu #me button { min-height: 32px; padding: .1rem .8rem; font-size: .85rem; }
+#menu #me :is(button, input) { margin: .45rem .25rem .15rem 0; } /* the ring of the focus lies over no neighbour */
+#me small { display: block; margin-top: .25rem; opacity: .85; }
 
 /* Its two views cover the stage. Back stays in sight when a view has to scroll. */
 #stage:not([data-view=""]) :is(.main, .row, .picks), [data-view="how"] #status { display: none; }
 #stage:not([data-view=""]) #menu { top: 0; padding-top: max(1rem, var(--top)); background: #03101ce0; }
+/* BrewPage's sign-in bar (state-account.js) lies over the top 56 px: a view starts below it, and at the top again once it is closed. */
+.full body:has(> #__bp_state_account) #stage:not([data-view=""]) #menu { padding-top: calc(env(safe-area-inset-top) + 4rem); }
 [data-view="board"] .board, [data-view="how"] .how, #stage:not([data-view=""]) #back { display: block; }
-#menu #back { position: sticky; bottom: 0; background: #2f3f4b; }
+#menu #back { position: sticky; bottom: 0; margin-top: auto; background: #2f3f4b; box-shadow: 0 0 0 100vmax #06141f; clip-path: inset(-.5rem -100vmax -100vmax); }
 #menu h2 { margin-bottom: .3rem; font-size: 1.4rem; line-height: 1.2; }
 .how ul, .top { list-style: none; }
 #menu .how > :not(h2) { margin-top: .6rem; }
 .how li + li { margin-top: .25rem; }
+.how p ~ ul li + li { margin-top: .6rem; }
 .how b { color: var(--tone); }
 kbd { padding: .05rem .4rem; border-radius: 5px; background: #ffffff2e; font: inherit; font-size: .85em; }
 @media (pointer: coarse) { .keys { display: none; } }
@@ -201,6 +226,7 @@ kbd { padding: .05rem .4rem; border-radius: 5px; background: #ffffff2e; font: in
 .top li span:is(:first-child, :nth-child(4)) { opacity: .75; }
 .top svg { display: block; width: 16px; fill: none; stroke: currentColor; stroke-width: 1.6; opacity: .8; }
 .top .own { font-weight: 750; }
+.top .none { display: block; opacity: .75; }
 #menu h3 { display: none; margin: 0 0 .3rem; font-size: 1.05rem; }
 [data-show="1"] section:last-child, [data-show="0"] section:first-child { display: none; }
 #menu #about-board { margin-top: .4rem; }
@@ -214,7 +240,8 @@ kbd { padding: .05rem .4rem; border-radius: 5px; background: #ffffff2e; font: in
 /* A phone on its side: seven runs and the own one, without a headline. */
 @container (max-height: 30rem) {
   .top li { padding: .08rem 0; font-size: .85rem; }
-  .top li:nth-child(n + 8):not([aria-current]), .board h2 { display: none; }
+  .top li:nth-child(n + 8):not([aria-current]), .board h2, #me br { display: none; }
+  #name { margin-right: .4rem; }
 }
 
 /* Beside the picture there is room: the menu is a column at the left, and the lighthouse stays bright. */
@@ -223,7 +250,7 @@ kbd { padding: .05rem .4rem; border-radius: 5px; background: #ffffff2e; font: in
   #shop { width: 22rem; left: 2rem; bottom: 2rem; gap: .6rem; }
   #shop #day { font-size: 2.3rem; }
   #shop #purse { font-size: 1.9rem; }
-  #tonight { font-size: 1rem; }
+  #shop #tonight { font-size: 1rem; }
   .card { min-height: 4rem; padding: .6rem 1rem .6rem .8rem; }
   .card b { font-size: 1.05rem; }
   .card small { font-size: .9rem; }
@@ -234,55 +261,93 @@ kbd { padding: .05rem .4rem; border-radius: 5px; background: #ffffff2e; font: in
   [data-mode="start"] .picks small { font-size: .95rem; }
 }
 
-/* A low stage that lies, as in a frame: two columns. */
+/* A low stage that lies, as in a frame. */
 @container (orientation: landscape) and (max-height: 23.5rem) {
   #stage[data-view=""] #menu { width: 100%; padding-top: .8rem; gap: .3rem; }
   .main .start, [data-mode="pause"] :is(#hud, #best) { display: none !important; }
   [data-mode="start"] .picks small { font-size: .78rem; }
+  [data-mode="start"] #menu #other { background: var(--dark); } /* over a bright sea */
   #result { font-size: 1.9rem; }
-  [data-mode="start"] .picks { grid-template-columns: 1fr 1fr; width: min(30rem, 100%); }
-  [data-mode="start"] #menu .picks :is(#play, #other) { min-width: 0; padding: .4rem 1rem; }
+  [data-mode="over"][data-view=""] #me { display: none; } /* Play again is in sight; the name waits in the leaderboard */
+  [data-mode="start"] .picks { grid-template: none / 1fr 1fr; width: min(32rem, 100%); }
+  [data-mode="start"] #menu .picks :is(#play, #other) { align-content: start; min-width: 0; padding: .4rem 1rem; }
   [data-shop="day"] #score { display: none; }
   #sail { min-height: 36px; }
-  #shop { width: min(27rem, 100% - var(--left) - var(--right)); gap: .15rem .8rem; }
+  #shop { width: min(17.5rem, 57%); gap: .2rem; }
   #shop :is(#day, #purse) { font-size: 1.1rem; }
-  #cards { grid-template-columns: 1fr 1fr; }
-  .card { grid-template: "icon name price" / 1.5rem 1fr auto; min-height: 2.4rem; padding: .15rem .7rem .15rem .5rem; }
+  #cards { gap: .2rem; }
+  .card { grid-template: "icon name price" "icon does price" / 1.5rem 1fr auto; gap: 0 .5rem; min-height: 0; padding: .1rem .6rem .1rem .4rem; }
   .card b { font-size: .85rem; }
-  .card small { position: absolute; font-size: 0; }
-  [data-shop="day"] #news span { left: 50%; top: 1.6rem; font-size: .9rem; }
+  .card small { font-size: .75rem; }
+  .card .coins { font-size: .9rem; }
+  [data-shop="gift"] #dawn { display: none; }
+  /* Below flames and Pause, in the room right of the shop. */
+  :is([data-shop="day"], [data-shop="gift"]) #news span { left: calc(var(--left) + min(17.5rem, 57%) + .5rem); right: var(--right); top: calc(var(--top) + 2.8rem); translate: none; width: fit-content; margin-inline: auto; font-size: .8rem; line-height: 1.2; text-align: center; white-space: normal; text-wrap: balance; }
 }
+/* The lowest, up to the 17.5rem of a phone on its side: the lamps end before the rock, Flare stands above the outer one. */
+@container (orientation: landscape) and (max-height: 17.5rem) {
+  #shop { gap: .1rem; }
+  #shop #tonight, .card small { font-size: .7rem; }
+  #cards { gap: .1rem; }
+  .card { line-height: 1.05; }
+  #sail { min-height: 30px; }
+  [data-shop="gift"] #shop { bottom: calc(var(--bottom) + 62px); width: 10.5rem; } /* left of the rock */
+  [data-shop="gift"] #flare { display: none; } /* it rests until the night */
+  #hud #bar { margin: 0; gap: 8px; }
+  #hud .pad { width: 40px; height: 40px; }
+  #hud #flare { position: absolute; left: 0; bottom: 48px; width: 52px; height: 52px; }
+  [data-side="right"] #hud #flare { left: auto; right: 0; }
+  [data-shop=""] #news span { left: 46%; right: var(--right); top: calc(var(--top) + 2.8rem); translate: none; width: fit-content; margin-inline: auto; font-size: .8rem; line-height: 1.2; }
+  #stage:has(#news span) #streak { display: none; } /* the notice takes its place */
+  #stage[data-view=""] #menu { padding-top: .4rem; gap: .2rem; }
+  #result { font-size: 1.6rem; }
+  #hud .pad small { display: none; }
+}
+/* A small upright stage: all of the menu is in sight, also with a voyage to continue. */
+@container (orientation: portrait) and (max-height: 34rem) {
+  #stage[data-view=""] #menu { padding-top: 1.2rem; gap: .35rem; background: linear-gradient(transparent, #03101ca6 1.2rem, #03101ce0 45%); }
+  #stage[data-mode="over"][data-view=""] #menu { top: 0; background: linear-gradient(#03101c8c, #03101ce0 45%); }
+  [data-mode="start"] #menu .picks :is(#play, #other) { padding-block: .4rem; }
+}
+@container (max-width: 18rem) { #shop #tonight { font-size: .7rem; } #best { font-size: .8rem; } #cards { gap: .3rem; } .card b { font-size: .75rem; } [data-shop] .card { padding-inline: .3rem; } [data-mode="start"] #menu:has(#anew:not([hidden])) .start { display: none; } } /* the line above the stage says it too */
+/* A narrow one: each column takes what its widest entry needs, the names get the rest. */
 @container (max-width: 23.5rem) {
-  .top li { grid-template-columns: 1.3rem minmax(0, 1fr) 1rem 3.9rem 4.8rem; gap: .25rem; font-size: .9rem; }
+  .top { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto auto; gap: 0 .4rem; }
+  .top li { grid-column: 1 / -1; grid-template-columns: subgrid; font-size: .9rem; }
+  .top li span:nth-child(2) { white-space: normal; overflow-wrap: anywhere; }
 }
 
 /* One line is kept free: the count arrives after the first paint. */
 #players { min-height: 1.45em; margin: .8rem 0 0; color: var(--muted); font-size: .9rem; }
-footer { margin-top: 1.25rem; color: var(--muted); font-size: .82rem; }
-footer p { margin: .2rem 0; }
-footer a { color: inherit; padding-block: calc((44px - 1em) / 2); }
-#owner-strip { margin: 0 0 1.25rem; padding: .6rem .9rem; border-radius: 10px; background: var(--accent); color: var(--accent-ink); font-size: .9rem; text-align: left; }
+footer { margin-top: 1.25rem; font-size: .75rem; line-height: 1.4; color: var(--muted); }
+footer p { margin: 0; }
+#owner-strip { margin: 0 0 1.25rem; padding: .6rem .9rem; border-radius: 10px; background: var(--accent); color: var(--accent-ink); font-size: .9rem; text-align: left; text-wrap: balance; }
 #owner-box { margin-top: 2rem; padding: 0 1rem 1rem; border: 2px solid var(--accent); border-radius: 14px; background: var(--card); background: color-mix(in srgb, var(--accent) 7%, var(--card)); text-align: left; }
 #owner-box .only-you { display: inline-block; margin: 1rem 0 0; padding: .15rem .6rem; border-radius: 999px; background: var(--accent); color: var(--accent-ink); font-size: .75rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
 #owner-box h2 { margin: .5rem 0; font-size: 1.15rem; }
 #owner-list { margin: 0; padding: 0; list-style: none; }
-#owner-list li { display: flex; align-items: center; justify-content: space-between; gap: .75rem; padding-block: .35rem; border-top: 1px solid var(--line); }
+#owner-list li { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem .75rem; padding-block: .35rem; border-top: 1px solid var(--line); }
+#owner-list li > span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+#owner-status { flex-basis: 100%; margin: .5rem 0 0; }
+#owner-status:focus { outline: none; }
 #owner-box button { min-height: 36px; padding: .2rem .9rem; border: 1px solid var(--line); border-radius: .6rem; background: transparent; color: var(--ink); font-weight: 600; }
+#owner-list [data-sure] { background: var(--accent); color: var(--accent-ink); }
 
+@media (min-width: 60rem) and (min-height: 36rem) { .full :is(header, #players, #owner-box, footer) { margin-inline: 3rem; } } /* the edge of the menu */
 @media (min-width: 760px) { .pad small { display: block; } #bar { margin-bottom: 1rem; } }
 @media (max-width: 639.98px) { #stage { aspect-ratio: 4 / 3; } }
 @media (max-width: 479.98px) { #stage { aspect-ratio: 3 / 4; } #news span { font-size: .95rem; } }
-@media (max-width: 359.98px) { #score { font-size: 1.4rem; } #chain { font-size: 1.7rem; } #bar { gap: 8px; } .pad { width: 40px; height: 40px; } #flare { width: 52px; height: 52px; } }
-@media (max-width: 759.98px) { :where(.framed) main { padding: 1rem .875rem; --low: 15rem; } :where(.framed) h1 { font-size: 1.35rem; } :where(.framed) .lead { font-size: .9rem; } :where(.framed) header { margin-bottom: .6rem; } :where(.framed) footer { margin-top: .75rem; } :where(.framed) footer p { display: inline; } }
+@media (max-width: 359.98px) { #score { font-size: 1.4rem; } #flames { gap: 3px; } #flames i { width: 10px; height: 15px; } #streak { top: calc(var(--top) + 1.6rem); } #bar { gap: 8px; } .pad { width: 40px; height: 40px; } #flare { width: 52px; height: 52px; } }
+@media (max-width: 759.98px) { :where(.framed) main { padding: 1rem .875rem; --low: 15rem; } :where(.framed) h1 { font-size: 1.35rem; } :where(.framed) .lead { font-size: .9rem; } :where(.framed) header { margin-bottom: .6rem; } :where(.framed) footer { margin-top: .75rem; } }
 /* A phone on its side: score and Flare share the screen, both sides stay free to scroll. The device size decides:
-   a frame grows with its content, so its height says nothing; --low is the stage under a site header. */
-@media (max-device-height: 480px), (max-device-width: 480px) and (min-width: 480px) { #stage { height: var(--low, min(17.5rem, 100svh - 6.5rem)); max-width: 100%; margin-inline: auto; aspect-ratio: 16 / 9; } }
+   a frame grows with its content, so its height says nothing; --low is the stage under a site header. Below 15rem the shop does not fit. */
+@media (max-device-height: 480px), (max-device-width: 480px) and (min-width: 480px) { #stage { height: var(--low, clamp(15rem, 100svh - 6.5rem, 17.5rem)); max-width: 100%; margin-inline: auto; aspect-ratio: 16 / 9; } main { max-width: 70rem; padding: 1rem .875rem; } }
 @media (prefers-reduced-motion: reduce) { #flare:enabled { animation: none; } .hint { animation-name: ring; } #flames.safe .lit { animation: none; background: none; box-shadow: inset 0 0 0 2px var(--gold); } #floats span { animation-name: news; } .card { transition: none; } .card:hover { translate: none !important; } }
 </style>
 </head>
 <body>
 <main>
-  <p id="owner-strip" hidden><b>Author view:</b> you see everything visitors saved. Visitors never see the highlighted part.</p>
+  <p id="owner-strip" hidden><b>Author view:</b> you also see the highlighted part below. Visitors never see it.</p>
   <header><h1>Lantern Rock</h1><p class="lead">Swing the light, burn back the fog, hold out until sunrise.</p></header>
   <section id="stage" data-mode="start" data-view="" data-shop="" tabindex="-1" aria-label="Lighthouse game">
     <canvas id="sea" aria-hidden="true"></canvas>
@@ -292,10 +357,11 @@ footer a { color: inherit; padding-block: calc((44px - 1em) / 2); }
     <div id="hud" inert>
       <b id="score">0</b>
       <span id="night">Night 1</span>
-      <progress id="dawn" value="0" aria-label="How far this level is"></progress>
+      <progress id="dawn" value="0" aria-label="How far this night is"></progress>
       <span id="coins" class="coins" aria-label="Coins">0</span>
       <span id="chain"></span>
       <div id="flames" role="img"><i></i><i></i><i></i><i></i><i></i></div>
+      <span id="streak"></span>
       <button id="pause" class="icon" aria-label="Pause"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7 5v10M13 5v10"/></svg></button>
       <div id="floats" aria-hidden="true"></div>
       <div id="news" role="status"></div>
@@ -318,7 +384,7 @@ footer a { color: inherit; padding-block: calc((44px - 1em) / 2); }
          back every time. say-weaves to say-wards: what a creature can do, title = its name by day; "also" are the traits any body can have. -->
     <ul hidden>
       <li id="say-finger">Slide a finger to turn the light</li>
-      <li id="say-mouse">Turn the light with the mouse</li>
+      <li id="say-mouse">Turn the light: mouse, or keys A and D</li>
       <li id="say-night1" title="wind">Wind pushes the fog aside</li>
       <li id="say-night2" title="rain">Rain cools the fog</li>
       <li id="say-night3" title="snow">Snow: a new lamp wakes slowly</li>
@@ -334,7 +400,8 @@ footer a { color: inherit; padding-block: calc((44px - 1em) / 2); }
       <li id="say-steals" title="coin thieves" class="also">A thief swallows coins: burst it</li>
       <li id="say-calls" title="callers" class="also">It calls wisps: burn it first</li>
       <li id="say-wards" title="shades" class="also">It shades the others: burn it first</li>
-      <li id="say-ring">Turn the light to pick where to build</li>
+      <li id="say-tap">Tap the sea to pick where to build</li>
+      <li id="say-click">Click the sea to pick where to build</li>
       <li id="say-coin">Coins! Spend them by day</li>
       <li id="say-lost">Coins sink: catch them in the light</li>
       <li id="say-crack">A breakwater has given way</li>
@@ -352,7 +419,7 @@ footer a { color: inherit; padding-block: calc((44px - 1em) / 2); }
     <ul hidden>
       <li id="buy-heat"><svg viewBox="0 0 24 24"><path d="M12 3c1 4 5 5 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 1-3-1-5 1-9z"/></svg><b>Hotter light</b><small>Burns fog faster</small></li>
       <li id="buy-wide"><svg viewBox="0 0 24 24"><path d="M4 12 20 5v14zM4 12h9"/></svg><b>Wider beam</b><small>Lights more sea</small></li>
-      <li id="buy-far"><svg viewBox="0 0 24 24"><path d="M3 12h15m-5-5 5 5-5 5M21 6v12"/></svg><b>Far light</b><small>Burns far away fog</small></li>
+      <li id="buy-far"><svg viewBox="0 0 24 24"><path d="M3 12h15m-5-5 5 5-5 5M21 6v12"/></svg><b>Far light</b><small>Burns fog far away</small></li>
       <li id="buy-swift"><svg viewBox="0 0 24 24"><path d="M19 12a7 7 0 1 1-2-5m2-4v4h-4"/></svg><b>Quick gears</b><small>Turns faster</small></li>
       <li id="buy-twin"><svg viewBox="0 0 24 24"><path d="M4 9 20 4v7zM4 15l16-2v7z"/></svg><b>Twin beams</b><small>Two beams at once</small></li>
       <li id="buy-pulse"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M6 6a8 8 0 0 0 0 12M18 6a8 8 0 0 1 0 12"/></svg><b>Pulse</b><small>Strong beats of light</small></li>
@@ -363,7 +430,7 @@ footer a { color: inherit; padding-block: calc((44px - 1em) / 2); }
       <li id="buy-wall"><svg viewBox="0 0 24 24"><path d="M3 18h18M4 18l3-6h4l2 6m-3-6 3-5h4l3 11"/></svg><b>Breakwater</b><small>Holds fog back</small></li>
       <li id="buy-stage"><svg viewBox="0 0 24 24"><path d="M8 21 9.5 9h5L16 21zM9 9V6l3-3 3 3v3M9 14h6M6 21h12"/></svg><b>Build higher</b><small>One more flame</small></li>
       <li id="buy-flare"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2m0-14-2 2M7 17l-2 2"/></svg><b>Quick flare</b><small>Stronger, fills sooner</small></li>
-      <li id="buy-boat"><svg viewBox="0 0 24 24"><path d="M3 15h18l-3 5H6zM12 15V4l6 8h-6"/></svg><b>Coin boat</b><small>Its catch is worth more</small></li>
+      <li id="buy-boat"><svg viewBox="0 0 24 24"><path d="M3 15h18l-3 5H6zM12 15V4l6 8h-6"/></svg><b>Coin boat</b><small>Brings coins by itself</small></li>
       <li id="buy-mend"><svg viewBox="0 0 24 24"><path d="M14 6a4 4 0 0 0 5 5l-8 8a3 3 0 0 1-5-5z"/></svg><b>Repair</b><small>One flame back</small></li>
     </ul>
 
@@ -377,7 +444,7 @@ footer a { color: inherit; padding-block: calc((44px - 1em) / 2); }
         <p class="start">Burst the fog before it reaches the rock.</p>
         <p class="load" role="status">Lighting the lamp…</p>
         <p class="pause">Paused</p>
-        <p class="pause" id="waits" hidden>Leave when you like: the voyage goes on from its last dawn.</p>
+        <p class="pause" id="waits" hidden>Leave when you like: the voyage goes on from its last dawn. Lost flames stay lost.</p>
         <p class="over">The light went out.</p>
         <p class="fail" role="alert">The game cannot run right now. It needs a browser with WebGL 2 and a connection.</p>
         <p class="over" id="result"></p>
@@ -403,27 +470,27 @@ footer a { color: inherit; padding-block: calc((44px - 1em) / 2); }
         <p class="finger">Slide a finger anywhere to turn the light. The other thumb changes lamps and fires the flare.</p>
         <p class="keys">Turn the light with the mouse, or with <kbd>A</kbd> <kbd>D</kbd>. Lamps: wheel or <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd>. Flare: right button or <kbd>Space</kbd>. Pause: <kbd>P</kbd>. Sound: <kbd>M</kbd>. Full screen: <kbd>F</kbd>.</p>
         <ul>
-          <li>Voyage: the middle of the beam burns hottest. Catch coins in the light, spend them by day. The ring shows where a tower goes.</li>
-          <li>Bursts fill the flare. A chain of 20 brings a lost flame back; on a voyage each next one takes 10 more.</li>
-          <li>Light a crystal: it shines on, for double points.</li>
+          <li>Voyage: the middle of the beam burns hottest. Catch coins in the light, spend them by day. The ring shows where a tower goes: tap or click the sea to move it.</li>
+          <li>Bursts fill the flare: it burns the fog on the whole sea. A chain of 20 brings a lost flame back; on a voyage each next one takes 10 more.</li>
+          <li>Light a crystal: fog that burns in its light counts double.</li>
           <li>Quick game: light the heart of a boss with the lamp of its color.</li>
         </ul>
       </div>
       <div id="me" hidden>You are <b id="name" dir="auto"></b><br><button id="dice">New name</button> <button id="own" hidden>Use my own name</button>
-        <span id="typed" hidden><input id="mine" maxlength="16" autocomplete="off" aria-label="Your name on the leaderboard"> <button id="save">Save</button> <small>Everyone here sees it.</small></span></div>
+        <span id="typed" hidden><input id="mine" maxlength="16" autocomplete="off" aria-label="Your name on the leaderboard"> <button id="save">Save</button> <small>Up to 16 letters. Everyone here sees it.</small></span></div>
       <p id="status" role="status"></p>
       <!-- These words stand until the script arrives; then MAIN has them. -->
       <div class="picks">
-        <button id="play" aria-describedby="result sum" disabled><b>Voyage</b><small>Collect coins, build up your light</small></button>
-        <button id="other" disabled><b>Quick game</b><small>Three flames, a sea boss every fourth level</small></button>
+        <button id="play" aria-describedby="result sum" disabled><b>Play</b><small>A voyage: collect coins, build up your light</small></button>
+        <button id="other" disabled><b>Quick game</b><small>One short run, no shop, sea bosses</small></button>
         <button id="anew" hidden></button>
       </div>
       <div class="row">
         <button id="open-board" hidden>Leaderboard</button>
         <button id="open-how">Help</button>
-        <button id="mute" class="icon" aria-label="Mute" aria-pressed="false"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 8v4h3l4 3.5v-11L6 8z"/><path class="on" d="M13 7.5a3.5 3.5 0 0 1 0 5M15.2 5a7 7 0 0 1 0 10"/><path class="off" d="m13 8 4 4m0-4-4 4"/></svg></button>
+        <button id="mute" class="icon" aria-label="Mute"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 8v4h3l4 3.5v-11L6 8z"/><path class="on" d="M13 7.5a3.5 3.5 0 0 1 0 5M15.2 5a7 7 0 0 1 0 10"/><path class="off" d="m13 8 4 4m0-4-4 4"/></svg></button>
         <button id="full" class="icon" aria-label="Full screen" hidden><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M8 3H3v5M12 3h5v5M8 17H3v-5M12 17h5v-5"/></svg></button>
-        <a class="about" href="#about">About</a>
+        <a class="about" href="#bp-links">About</a>
       </div>
       <button id="back">Back</button>
     </section>
@@ -436,12 +503,24 @@ footer a { color: inherit; padding-block: calc((44px - 1em) / 2); }
     <h2 id="owner-h">Players</h2>
     <ul id="owner-list"></ul>
     <button id="owner-more" hidden>Show more</button>
-    <p id="owner-status" role="status"></p>
+    <p id="owner-status" role="status" tabindex="-1"></p>
   </section>
   <footer>
     <p id="privacy">What you enter is saved on BrewPage and can be read by this page's author.</p>
-    <p id="about">Made with a BrewPage template. Make your own: <a href="https://brewpage.app/templates" target="_blank" rel="noopener">brewpage.app/templates</a></p>
-  </footer>
+<!-- gen:links -->
+<style>
+#bp-links { margin: 0 -.3rem; font-size: .75rem; }
+#bp-links a { display: inline-flex; align-items: center; gap: .4em; min-height: 24px; margin-inline: .3rem; padding: 0; vertical-align: top; color: inherit; }
+#bp-links svg { width: 1.2em; height: 1.2em; fill: currentColor; }
+</style>
+<nav id="bp-links" aria-label="About this template">
+<a href="https://brewpage.app/templates/lantern-rock" target="_blank" rel="noopener">BrewPage template: Lantern Rock</a>
+<a href="https://brewpage.app/templates/coin-cave" target="_blank" rel="noopener">Clicker game with save</a> <a href="https://brewpage.app/templates/pocket-pairs" target="_blank" rel="noopener">Memory game</a> <a href="https://brewpage.app/templates" target="_blank" rel="noopener">All templates</a>
+<a href="https://github.com/kochetkov-ma/brewpage-templates/tree/main/templates/lantern-rock" target="_blank" rel="noopener nofollow"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .5C5.73.5.66 5.58.66 11.84c0 4.95 3.21 9.15 7.67 10.63.56.1.77-.24.77-.54 0-.27-.01-.97-.02-1.9-3.12.68-3.78-1.5-3.78-1.5-.51-1.3-1.25-1.65-1.25-1.65-1.02-.7.08-.68.08-.68 1.13.08 1.72 1.16 1.72 1.16 1 1.72 2.63 1.22 3.28.94.1-.73.39-1.22.71-1.5-2.49-.28-5.11-1.25-5.11-5.54 0-1.22.44-2.22 1.15-3.01-.12-.28-.5-1.42.11-2.96 0 0 .94-.3 3.08 1.15.89-.25 1.85-.37 2.8-.38.95.01 1.91.13 2.8.38 2.14-1.45 3.08-1.15 3.08-1.15.61 1.54.22 2.68.11 2.96.71.79 1.15 1.79 1.15 3.01 0 4.3-2.62 5.25-5.12 5.53.4.35.76 1.02.76 2.07 0 1.49-.01 2.7-.01 3.07 0 .3.2.65.78.54 4.45-1.49 7.66-5.69 7.66-10.63C23.34 5.58 18.26.5 12 .5z"/></svg>Code on GitHub</a>
+<a href="https://github.com/kochetkov-ma/brewpage-templates/tree/main/templates/lantern-rock#make-it-with-yasna" target="_blank" rel="noopener nofollow">Make one with a Yasna prompt</a> <a href="https://yasna.bot/en/" target="_blank" rel="noopener nofollow">Yasna, a personal cloud AI agent</a>
+</nav>
+<!-- /gen:links -->
+</footer>
 </main>
 <script type="application/json" id="bp-template-state">{"collections":{"board":{"mode":"shared","maxDocsPerVisitor":1,"index":"best"},"voyage":{"mode":"shared","maxDocsPerVisitor":1,"index":"best"},"board-named":{"mode":"shared","write":"accounts","maxDocsPerVisitor":1,"index":"best"},"voyage-named":{"mode":"shared","write":"accounts","maxDocsPerVisitor":1,"index":"best"}},"maxDocBytes":1024,"maxDocsPerVisitor":4}</script>
 <!-- creatures. need = seconds of light to burst, group = the most at once, burn = how well each lamp does it.
@@ -1165,7 +1244,7 @@ function announce(e) {
   }
 }
 function tonight() {
-  const who = g.cast.at(-1), sky = $("say-night" + g.tomorrow.sky), ring = $("say-ring");
+  const who = g.cast.at(-1), sky = $("say-night" + g.tomorrow.sky), ring = $(touch ? "say-tap" : "say-click");
   if (ghost() && !ring.said) {
     ring.said = true;
     return ring.textContent;
@@ -1189,6 +1268,7 @@ function happen(e) {
   if (e.pts) points(e);
   if (e.k === "meet") hint(e);
   if (e.k === "over") finish();
+  if (e.k === "dawn") hold(played()); // a tab that is killed says no goodbye
   if (g.mode && e.k === "dawn") keep();
   if (g.mode && (e.k === "hit" || e.k === "flare")) scar();
 }
@@ -1199,6 +1279,7 @@ function hud() {
   put("score", num(g.score));
   put("night", title(g.night + 1, g.mode) + (boss ? " · " + BOSSES[boss.kind].name : ""));
   put("chain", g.chain > 1 ? "×" + times(g) : "");
+  put("streak", g.chain > times(g) ? "Chain " + g.chain : "");
   put("coins", num(g.coins));
   $("coins").hidden = !g.mode;
   Object.assign($("dawn"), { value: boss ? boss.life / boss.full : g.mode && g.rest > 0 ? 0 : g.part, className: boss ? "boss" : "" });
@@ -1208,7 +1289,7 @@ function hud() {
   });
   $("flames").className = g.safe > 0 ? "safe" : "";
   put("flames", `Flames: ${g.flames} of ${g.most}`, "ariaLabel");
-  put("dawn", boss ? "Life the boss has left" : "How far this level is", "ariaLabel");
+  put("dawn", boss ? "Life the boss has left" : "How far this night is", "ariaLabel");
   if (boss?.lit && boss.hurt > .8 && g.lamp === boss.weak) $("say-boss").said = true;
   pads.forEach((el, i) => {
     el.hidden = i >= lamps(g);
@@ -1222,7 +1303,7 @@ function hud() {
 
 const KINDS = ["beam", "lens", "sea", "house", "mend"]; // the class of a card by its group in UPGRADES
 const isShopping = () => g.mode > 0 && !!g.shop;
-let hand = null, purse = 0, opened = 0; // the shop on the stage, the coins then, since when
+let hand = null, purse = 0, opened = 0, paid = 0; // the shop on the stage, the coins then, since when, the last card bought
 function card({ key }, i) {
   const el = make("button", { className: "card " + KINDS[row(key).group], onclick: () => pay(i) });
   el.append(...$("buy-" + key).cloneNode(true).childNodes, make("span", { className: "coins" }));
@@ -1232,6 +1313,7 @@ function card({ key }, i) {
 const wordOf = (key, what = "b") => $("buy-" + key).querySelector(what).textContent; // a card's name, or what it does
 function does(key) { // here and now
   if (key === "stage" && g.flames === flames.length) return "Room for more towers";
+  if (key === "flare" && !g.mode) return "Fills sooner"; // there each flare bursts all the fog
   if (g.lens && g.lens !== key && row(key).group === 1) return "Replaces " + wordOf(g.lens);
   return wordOf(key, "small");
 }
@@ -1258,6 +1340,14 @@ function deal() {
     el.lastChild.textContent = sold ? "bought" : price || "";
     el.querySelector("small").textContent = does(key);
   });
+  room();
+}
+// The picture makes way: every place to build on lies above the shop, on a stage that lies to its right.
+function room() {
+  const { offsetLeft, offsetTop, offsetWidth } = $("shop"), { clientWidth: w, clientHeight: h } = stage;
+  if (!offsetWidth || !g.mode) return;
+  if (w > h) V.left = Math.min(V.left, .49 - (offsetLeft + offsetWidth + h * .26) / w);
+  else V.down = Math.max(V.down, .75 - offsetTop / h);
 }
 // The ring is there, for the one card that builds on the sea.
 function ghost() {
@@ -1269,6 +1359,7 @@ function pay(i) {
   if (!wish || wish.sold || performance.now() - opened < SOON) return;
   const name = wordOf(wish.key), done = buy(g, i), more = wish.price - g.coins;
   put("tonight", done ? `${name} bought, ${num(g.coins)} coins left` : more > 0 ? `${num(more)} more coins for: ${name}` : "All flames are lit");
+  if (done) paid = performance.now();
   if (done && g.mode) keep();
   if (done && !still.matches && row(wish.key).group < 2) feel.lamp = 4;
 }
@@ -1276,6 +1367,7 @@ function pay(i) {
 function refit() {
   if (!V || !stage.clientWidth) return;
   size(stage.clientWidth, stage.clientHeight, quality);
+  room();
   fit(g, V.span);
   follow(0);
 }
@@ -1366,7 +1458,8 @@ const KEYS = { Escape: () => back(), KeyP: () => back(), KeyF: () => full(), Key
 document.onkeydown = (e) => {
   const on = mode === "play", way = on && TURN[e.code], act = KEYS[e.code] || (on && PLAYING[e.code]), { target } = e;
   if (!(way || act) || e.ctrlKey || e.metaKey || e.altKey || !stage.contains(document.activeElement) || target.closest("input")) return;
-  if (/Space|Enter/.test(e.code) && !e.repeat && target.closest("button, a")) return;
+  const bought = target.closest(".sold") && performance.now() - paid > SOON; // there Enter starts the night, but no double press does
+  if (!bought && /Space|Enter/.test(e.code) && !e.repeat && target.closest("button, a")) return;
   e.preventDefault();
   if (way) swing = way, mouse = null;
   else if (!e.repeat) act();
@@ -1374,8 +1467,13 @@ document.onkeydown = (e) => {
 document.onkeyup = (e) => { if (TURN[e.code] === swing) swing = 0; };
 
 let rolled = 0; // one swipe is one lamp
+// In a frame too low for the stage the wheel scrolls the page until that end of the stage is in sight.
+function isCut({ deltaY }) {
+  const { top, bottom } = stage.getBoundingClientRect();
+  return !root.classList.contains("full") && (deltaY < 0 ? top < -1 : bottom > innerHeight + 1);
+}
 stage.onwheel = (e) => {
-  if (mode !== "play") return;
+  if (mode !== "play" || isCut(e)) return;
   e.preventDefault();
   if (!g.shop && e.deltaY && e.timeStamp - rolled > 100) change((g.lamp + Math.sign(e.deltaY) + lamps(g)) % lamps(g));
   rolled = e.timeStamp;
@@ -1385,10 +1483,9 @@ stage.oncontextmenu = (e) => {
   e.preventDefault();
   if (e.pointerType !== "touch") fire();
 };
-</script>
-<!-- The sound: every noise is made of notes, nothing is loaded. Silent until Play; the speaker button and the key M mute it.
-To change what is heard change SOUNDS: its names are the news of the rules, and click for a change of the lamp. -->
-<script>
+
+// The sound: every noise is made of notes, nothing is loaded. Silent until Play; the speaker button and the key M mute it.
+// To change what is heard change SOUNDS: its names are the news of the rules, and click for a change of the lamp.
 const chord = (hz, vol) => [1, 1.25, 1.5, 2].map((k) => [hz * k, 0, vol, 1.8]);
 const deep = (...tune) => tune.map((hz, i) => [hz, hz * .97, .11, 1, "sawtooth", i * .3]);
 const pitch = (hz, i) => hz * 2 ** ([0, 2, 4, 7, 9, 12, 14, 16][Math.min(7, i)] / 12); // a chain climbs these steps
@@ -1425,15 +1522,19 @@ const SOUNDS = {
 };
 
 let ac = null, hiss, quiet = false; // ac: null without sound
+try { quiet = !!localStorage.getItem("lantern-mute"); } catch (e) {} // storage can be closed
+$("mute").ariaPressed = quiet;
 function audio() {
   ac = new AudioContext();
   hiss = ac.createBuffer(1, 96e3, 48e3);
   hiss.getChannelData(0).forEach((_, i, d) => { d[i] = (d[i - 1] || 0) * .96 + rnd(-.15, .15); });
   note(0, 420, .07); // the sea
+  if (quiet) ac.suspend(); // also while three.js loads
 }
 function mute() {
   quiet = !quiet;
   $("mute").ariaPressed = quiet;
+  try { localStorage.setItem("lantern-mute", quiet ? 1 : ""); } catch (e) {}
   run();
 }
 function sound(e) {
@@ -1463,8 +1564,8 @@ MAIN has the gold and the second button of each mode: word, small line, what it 
 <script>
 const MAIN = {
   start: () => [
-    [...(saved ? ["Continue voyage", `Day ${saved.night}, ${num(saved.coins)} coins`] : ["Voyage", "Collect coins, build up your light"]), () => begin(1)],
-    ["Quick game", "Three flames, a sea boss every fourth level", () => begin(0)],
+    [...(saved ? ["Continue voyage", `Day ${saved.night}, ${num(saved.coins)} coins`] : ["Play", "A voyage: collect coins, build up your light"]), () => begin(1)],
+    ["Quick game", "One short run, no shop, sea bosses", () => begin(0)],
   ],
   pause: () => [["Continue", "", resume], ["Menu", "", () => ((g.mode && g.night) || twice($("other"), "End this game?")) && menu()]],
   over: () => [[g.mode ? "New voyage" : "Play again", "", () => begin(g.mode)], ["Menu", "", menu]],
@@ -1517,21 +1618,29 @@ function buttons() {
   const both = MAIN[mode]?.() || [];
   [$("play"), $("other")].forEach((el, i) => {
     const [word, small, act] = both[i] || [];
-    Object.assign(el, { hidden: !word, sure: false, onclick: () => performance.now() - ended > SOON && act() });
+    Object.assign(el, { hidden: !word, sure: 0, onclick: () => performance.now() - ended > SOON && act() });
     el.replaceChildren(make("b", { textContent: word }), make("small", { textContent: small }));
   });
-  Object.assign($("anew"), { hidden: !saved, textContent: "Start a new voyage", sure: false });
+  Object.assign($("anew"), { hidden: !saved, textContent: "Start a new voyage", sure: 0 });
   $("waits").hidden = !g.mode || !g.night;
   faces();
 }
-const twice = (el, question) => el.sure || void Object.assign(el, { sure: true, textContent: question });
+// Asks first; a double press is no answer.
+const twice = (el, question) => (el.sure && performance.now() - el.sure > SOON) || void (el.sure ||= performance.now(), el.textContent = question);
 function run() {
   const on = V && shown && !document.hidden && (mode === "play" || mode === "over");
   cancelAnimationFrame(frame);
-  if (on) last = performance.now(), frame = requestAnimationFrame(loop);
+  if (on && !(calm && mode === "over")) last = performance.now(), frame = requestAnimationFrame(loop);
   if (ac) ac[on && !quiet ? "resume" : "suspend"]();
 }
-const resume = () => go("play"), menu = () => go("start");
+const menu = () => go("start");
+function resume() {
+  go("play");
+  room(); // the stage can have changed under the pause
+  if (self === top) scrollTo(0, 0);
+  const { y, bottom } = stage.getBoundingClientRect();
+  scrollBy(0, Math.min(y, Math.max(0, bottom - innerHeight))); // back to its top, or down in a frame lower than header and stage
+}
 function pause() {
   if (mode !== "play") return;
   go("pause");
@@ -1551,7 +1660,6 @@ function begin(kind) { // 0 quick game, 1 voyage
   g = old || newGame(Math.random() * 1e9, V.span, 0, kind);
   steered = [0, 0];
   stage.dataset.side = "";
-  if (self === top) scrollTo(0, 0);
   resume();
   if (!g.night) announce({ k: touch ? "finger" : "mouse" });
 }
@@ -1565,12 +1673,12 @@ async function boot(kind) {
   try { audio(); } catch (e) { ac = null; $("mute").hidden = true; }
   try {
     const late = new Promise((_, no) => setTimeout(no, 20e3, Error("No answer")));
-    T = await Promise.race([import("https://brewpage.app/vendor/three/0.187.0/three.module.min.js"), late]);
+    T = await Promise.race([import("https://brewpage.app/vendor/three/0.188.0/three.module.min.js"), late]);
     build(gl);
     refit();
     new ResizeObserver(refit).observe(stage);
     begin(kind);
-    if (left || !shown || document.hidden) { // paused before the first frame: draw one
+    if (left || !shown || document.hidden || !stage.contains(document.activeElement)) { // paused before the first frame: draw one
       hud();
       follow(1);
       pause();
@@ -1584,11 +1692,13 @@ async function boot(kind) {
 function finish() {
   const { best } = mine[g.mode];
   put("result", num(g.score));
-  put("sum", `${g.score > best ? "New best!" : `Your best: ${num(best)}.`} ${title(g.night + 1, g.mode)}, longest chain ${g.longest}.`);
+  const ran = `${title(g.night + 1, g.mode)}, longest chain ${g.longest}.`;
+  put("sum", g.score > best ? "New best! " + ran : `${ran}\nYour best: ${num(best)}.`);
   report("");
   if (g.mode) vault("");
   ended = performance.now();
   go("over");
+  if (calm) follow(9); // the last picture: the light is out
   store();
 }
 
@@ -1596,6 +1706,8 @@ function openView(name) {
   const from = stage.dataset.view;
   stage.dataset.view = name;
   faces();
+  $("menu").scrollTop = 0;
+  stage.scrollIntoView({ block: "nearest" });
   $(name ? "back" : "open-" + from).focus(steady);
 }
 function back() {
@@ -1609,6 +1721,7 @@ function full() { // the page: BrewPage's questions must stay visible
 }
 document.onfullscreenchange = () => {
   root.classList.toggle("full", !!document.fullscreenElement || self === top);
+  $("full").ariaLabel = document.fullscreenElement ? "Leave full screen" : "Full screen";
   if (!document.fullscreenElement) pause();
 };
 new ResizeObserver(([e]) => root.style.setProperty("--strip", e.target.offsetHeight + "px")).observe($("owner-strip"));
@@ -1621,6 +1734,8 @@ document.onvisibilitychange = look;
 new IntersectionObserver(([e]) => { shown = e.isIntersecting; look(); }).observe(stage);
 window.onblur = () => { left = true; pause(); };
 window.onfocus = () => { left = false; };
+// Outside the game its keys are dead: on a link below it or in a question of BrewPage.
+root.addEventListener("focusin", (e) => stage.contains(e.target) || pause());
 sea.addEventListener("webglcontextlost", fail);
 
 $("anew").onclick = () => {
@@ -1652,20 +1767,40 @@ const clean = (v, named) => ({
   best: whole(v?.best, 9999999), night: whole(v?.night, 999) || 1, tag: whole(v?.tag, 1e9) % 1024, by: whole(v?.by, 9), name: named ? tidy(v?.name) : "",
 });
 let s, cols, joining, wants; // Page data, its lists by mode; on the way; sign-in asked for
-let who = { tag: newTag(), name: "" }, mine = [clean(), clean()];
+// Best runs not saved yet wait in this browser: a reload in the middle of a game loses none.
+function waiting(runs) {
+  try {
+    if (runs) localStorage.setItem("lantern-best", JSON.stringify([...runs, s?.identity]));
+    return JSON.parse(localStorage.getItem("lantern-best"));
+  } catch (e) { return null; }
+}
+let who = { tag: newTag(), name: "" }, mine = [0, 1].map((i) => clean(waiting()?.[i]));
 let wish = null, sure = [0, 0]; // a name not yet saved, the scores that are
+const counts = []; // entries by cols.flat()
 let visit = 0, queue = Promise.resolve(); // an older read is dropped; one write after the other
 const report = (text) => put("status", text);
-const lost = (e) => report(`Your ${wish ? "name" : "best run"} was not saved. ${e.message}`);
+const lost = (e) => report(`Your ${wish ? "name" : "best run"} was not saved. ${e.message} The next game tries again.`);
 
 function greet() {
   put("name", nameOf(who));
-  const runs = mine.map(({ best }, i) => best && GAMES[i] + " " + num(best)).filter(Boolean);
+  const runs = mine.map(({ best }, i) => best && `${GAMES[i]} ${num(best)}`.replace(/ /g, "\xa0")).filter(Boolean);
   put("best", runs.length ? "Your best: " + runs.join(", ") : "");
+  // Runs, not keepers: who plays both games has one in each.
+  const [a, b, c, d] = counts, n = Math.max(a + b + c + d, sure.filter(Boolean).length);
+  if (n >= 0) put("players", n ? num(n) + (n > 1 ? " best runs" : " best run") : "Be the first keeper");
+}
+// The runs that still wait, the better of ours and another tab's.
+const hold = (runs = mine) => waiting(runs.map((run, i) => {
+  const other = clean(waiting()?.[i]), best = other.best > run.best ? other : run;
+  return best.best > sure[i] && best;
+}));
+function played() {
+  const { mode: i, score, night } = g, [phone, desk] = steered;
+  return score > mine[i].best ? mine.with(i, { best: whole(score, 9999999), night: night + !isShopping(), by: 1 + (phone + desk ? desk > phone : !touch) }) : mine;
 }
 function store() {
-  const { mode: i, score, night } = g, [phone, desk] = steered;
-  if (score > mine[i].best) mine[i] = { best: whole(score, 9999999), night: night + !isShopping(), by: phone + desk && 1 + (desk > phone) };
+  mine = played();
+  hold();
   greet();
   if (cols) save();
   else if (!joining) enter();
@@ -1675,10 +1810,11 @@ const save = () => (queue = queue.then(async () => {
   try {
     for (const i of [0, 1]) if (mine[i].best && (wish || mine[i].best > sure[i])) {
       await write(i);
-      if (now === visit) report("Best run saved.");
+      if (now === visit) report("Best run saved."), tally();
     }
     if (wish === asked) wish = null;
   } catch (e) { lost(e); }
+  hold();
   greet();
 }));
 async function rename(tag, name) {
@@ -1693,10 +1829,10 @@ async function rename(tag, name) {
 function faces(typing = false) {
   $("own").hidden = typing || !s?.identity || (mode === "pause" && !g.mode);
   $("dice").hidden = typing;
+  if (typing || !$("typed").hidden) report(""); // it was about the field
   $("typed").hidden = !typing;
   if (!typing) return;
   wants = false;
-  report("");
   $("mine").value = who.name;
   $("mine").focus(steady);
 }
@@ -1715,11 +1851,10 @@ function saveName() {
   rename(who.tag, name);
 }
 
-const reached = (run, i) => (i ? "Night " : "Level ") + run.night;
 function line(run, i, place) {
   const li = make("li", { ariaCurrent: run.own ? "true" : null }), cell = (textContent, more) => make("span", { textContent, ...more }), icon = cell("");
   icon.append($("by" + run.by)?.content.cloneNode(true) || "");
-  li.append(cell(place + 1), cell(nameOf(run), { className: run.name && "own", dir: "auto" }), icon, cell(reached(run, i)), cell(num(run.best)));
+  li.append(cell(place + 1), cell(nameOf(run), { className: run.name && "own", dir: "auto" }), icon, cell(title(run.night, i)), cell(num(run.best)));
   return li;
 }
 // A list without the setting `index` answers with nothing: then the last saved.
@@ -1733,8 +1868,9 @@ async function refresh() {
     all.forEach((two, i) => {
       const runs = two.flat().sort((a, b) => b.best - a.best);
       $("top" + i).replaceChildren(...runs.map((r, n) => line(r, i, n)).filter((_, n) => n < 10 || runs[n].own));
+      if (!runs.length) $("top" + i).append(make("li", { className: "none", textContent: "No runs yet" }));
     });
-    put("about-board", all.flat(2).length ? "The best run of each keeper" : "No runs yet. Be the first keeper.");
+    put("about-board", all.flat(2).length ? "The best run of each keeper" : "Be the first keeper");
   } catch (e) { put("about-board", e.message); }
 }
 function tab(i) {
@@ -1742,7 +1878,8 @@ function tab(i) {
   list(".tabs button").forEach((el) => { el.ariaPressed = +el.value === i; });
 }
 
-const paint = ({ count }) => put("players", count ? num(count) + (count === 1 ? " keeper" : " keepers") : "Be the first keeper");
+const paint = (i) => ({ count }) => { counts[i] = count; greet(); };
+const tally = () => [0, 1, 3].forEach((i) => cols.flat()[i].stats().then(paint(i), () => {})); // join() follows the voyages
 // The better of both own entries; a typed name stays, whatever its score.
 async function stored(i) {
   const [open, named] = cols[i], a = clean(await open.get("me")), b = clean(s.identity === "account" && await named.get("me"), true);
@@ -1763,27 +1900,36 @@ async function read() {
 // Another person. Only a guest who signs in takes the runs along.
 function meet() {
   const named = s.identity === "account";
-  if (!named) who = { tag: newTag(), name: "" }, mine = [clean(), clean()];
+  if (!named) who = { tag: newTag(), name: "" }, waiting(mine = [clean(), clean()]);
   wish = null;
   sure = [0, 0];
   greet();
   read().then(() => faces(wants && named), (e) => report(e.message));
 }
 async function join() {
-  s = window.bp && await bp.state();
+  // A short failure is asked once more. `never`: this copy cannot save at all, then the SDK answers without asking.
+  let never = window.bp;
+  s = never && await bp.state();
+  if (never && !s) { setTimeout(() => { never = false; }); s = await bp.state(); }
   $("privacy").hidden = !s;
-  if (!s) return put("players", "Best runs are not saved on this page right now.");
+  if (!s) {
+    put("players", never ? "This copy does not collect best runs." : "Saving best runs is not available right now. Reload the page or try again later.");
+    if (mode !== "start") report($("players").textContent); // full screen hides the line below the game
+    return;
+  }
   cols = ["board", "voyage"].map((name) => [s.col(name), s.col(name + "-named")]);
   $("me").hidden = $("open-board").hidden = false;
   let was = s.identity;
+  if (was !== "account" && waiting()?.[2] === "account") waiting(mine = [clean(), clean()]); // left by a player who signed out
   s.onIdentity?.((now) => {
     if (was !== (was = now)) meet();
     faces();
   });
   if (s.onRole) s.onRole((r) => { const own = r === "owner"; $("owner-strip").hidden = $("owner-box").hidden = !own; if (own) showOwner(); });
   await read();
-  const [[board]] = cols;
-  if (board.onStats) { board.onStats(paint); } else paint(await board.stats());
+  const voyage = cols[1][0];
+  tally();
+  if (voyage.onStats) { voyage.onStats((st) => { paint(2)(st); catchUp(); }); } else paint(2)(await voyage.stats());
 }
 async function enter() {
   joining = true;
@@ -1794,26 +1940,9 @@ async function enter() {
   joining = false;
 }
 
-async function showOwner(at = 0, cursor = null) {
-  const warn = (e) => put("owner-status", e.message), col = cols.flat()[at], game = at >> 1;
-  try {
-    const docs = await col.list({ all: true, limit: 50, order: "-updatedAt", cursor }), next = docs.next ? [at, docs.next] : [at + 1];
-    if (!at && !cursor) $("owner-list").replaceChildren();
-    for (const d of docs) {
-      const run = clean(d.value, at % 2), li = make("li"), by = d.visitor || "author";
-      li.append(make("span", { textContent: `${nameOf(run)} (${by}), ${GAMES[game]} ${num(run.best)}, ${reached(run, game)}` }),
-        make("button", { textContent: "Remove", onclick: () => col.removeById(d.id).then(() => li.remove(), warn) }));
-      $("owner-list").append(li);
-    }
-    if (!docs.length && next[0] < 4) return showOwner(...next);
-    Object.assign($("owner-more"), { hidden: next[0] > 3, onclick: () => showOwner(...next) });
-    put("owner-status", $("owner-list").children.length ? "" : "No players yet.");
-  } catch (e) { warn(e); }
-}
-
 list(".tabs button").forEach((el) => { el.onclick = () => tab(+el.value); });
 $("open-board").onclick = () => {
-  tab(mode === "start" ? 1 : g.mode);
+  tab(mode === "start" ? +(!mine[0].best || mine[1].best > 0) : g.mode);
   openView("board");
   refresh();
 };
@@ -1822,6 +1951,74 @@ $("own").onclick = own;
 $("save").onclick = saveName;
 $("mine").onkeydown = (e) => { if (e.key === "Enter") saveName(); };
 buttons();
+</script>
+<!-- The author's list: the runs of all four lists, newest first; "Show more" adds the next page of each at the end. -->
+<script>
+let owned = [], nexts = [], gone; // the runs shown, where each list goes on, when the rows last moved
+const ownerLine = $("owner-status"), rowKey = (d) => d.id + d.updatedAt;
+function ownerSay(text, at = $("owner-box")) { at.append(ownerLine); ownerLine.textContent = text; }
+// It follows the others with each reading of the totals: not under a resting mouse, not after "Show more", not during a game.
+function catchUp() {
+  const rows = $("owner-list"), was = gone;
+  const busy = () => gone !== was || $("owner-box").hidden || mode === "play" || nexts.more || $("owner-more").disabled || rows.querySelector(":disabled, [data-sure]") || (matchMedia("(hover: hover)").matches && rows.matches(":hover"));
+  if (!busy()) showOwner(false, (docs) => busy() || docs.map(rowKey).join() === owned.map(rowKey).join() || void (gone = performance.now()));
+}
+// `keep` (from catchUp) says whether the rows shown stay.
+async function showOwner(more, keep) {
+  if (more) $("owner-more").disabled = true; // hidden, it would make the page shorter and move the rows
+  try {
+    const pages = await Promise.all(cols.flat().map((col, at) => (more && !nexts[at] ? [] : col.list({ all: true, limit: 50, order: "-updatedAt", cursor: more ? nexts[at] : null }))));
+    const docs = pages.flatMap((page, at) => page.map((d) => ({ ...d, at }))).sort((a, b) => new Date(b.updatedAt) - new Date(a.updatedAt));
+    if (keep?.(docs)) return;
+    owned = more ? [...owned, ...docs] : docs;
+    nexts = Object.assign(pages.map((page) => page.next), { more });
+    pages.forEach((page, at) => more || page.next || paint(at)({ count: page.length }));
+    const at = more ? docs[0]?.id : document.activeElement.dataset.id;
+    if (!more) $("owner-list").replaceChildren();
+    $("owner-list").append(...docs.map(ownerRow)); // no row slides under a resting mouse
+    $("owner-list").querySelector(`[data-id="${at}"]`)?.focus(steady);
+    ownerSay(owned.length ? "" : "No players yet.");
+  } catch (e) { if (!keep) ownerSay(e.message); } finally {
+    if (more) $("owner-more").disabled = false;
+    $("owner-more").hidden = !nexts.some(Boolean);
+    if (more && document.activeElement === document.body) $("owner-more").focus(steady);
+  }
+}
+// Remove asks first: a slip or a row that moved takes nothing away. The question goes after 4 seconds.
+function ask(b, sure = true) {
+  clearTimeout(b.wait); b.style.minWidth = b.offsetWidth + "px";
+  b.toggleAttribute("data-sure", sure); b.textContent = sure ? "Sure?" : "Remove";
+  if (sure) { gone = performance.now(); b.wait = setTimeout(ask, 4000, b, false); }
+}
+function ownerRow(d) {
+  const run = clean(d.value, d.at % 2), game = d.at >> 1, li = make("li"), rm = make("button", { textContent: "Remove" });
+  rm.dataset.id = d.id;
+  rm.onkeydown = (e) => !(e.repeat && e.key === "Enter"); // a held Enter presses once
+  rm.onclick = async () => {
+    // A double press, or the row just moved.
+    if (performance.now() - gone < 500) return;
+    if (!("sure" in rm.dataset)) return ask(rm);
+    ask(rm, false); rm.disabled = true;
+    try {
+      await cols.flat()[d.at].removeById(d.id);
+      ownerSay("Removed.");
+      const next = li.nextElementSibling || li.previousElementSibling;
+      li.remove();
+      owned = owned.filter((o) => o !== d);
+      gone = performance.now();
+      (next ? next.lastChild : ownerLine).focus();
+      if (d.at !== 2) paint(d.at)({ count: counts[d.at] - 1 }); // onStats counts the third by itself
+    } catch (e) {
+      rm.disabled = false;
+      rm.focus();
+      ownerSay(e.message, li);
+      li.scrollIntoView({ block: "nearest" });
+    }
+  };
+  li.append(make("span", { textContent: `${nameOf(run)} (${d.visitor || "author"}), ${GAMES[game]} ${num(run.best)}, ${title(run.night, game)}` }), rm);
+  return li;
+}
+$("owner-more").onclick = () => showOwner(true);
 </script>
 <!-- The picture, light: the camera, the colours for every hour, and what all shaders share. To change a mood, change its colours in HOURS.
 view(): shape = width / height of the stage (.46 = a phone upright), span = how wide its fog comes; left, down = room for the panel of the day. -->
@@ -1942,7 +2139,7 @@ function land() {
 
 // What the picture remembers. FADES go back to 0 at this speed.
 const FADES = { shake: 6, flash: 4, bolt: 5, hurt: 2, push: 2.6, lunge: 1.5 };
-const feel = { warm: [], guests: 0 }; // guests = how many have come by
+const feel = { warm: [], guests: 0, wide: .1 }; // guests = how many have come by; a beam of no width paints fog black
 let now = 0, passed = 0, calm = false; // seconds on the clock of the picture and since the last frame; the player wants less motion
 // Moves object[key] a little towards the goal, the quicker the higher the speed.
 const slide = (object, key, goal, speed) => (object[key] = mix(object[key] || 0, goal, Math.min(1, passed * speed)));
@@ -2122,14 +2319,14 @@ function tell(e) {
   if (feels) feel[feels] = 1;
   if (e.k === "beaten") { // it says goodbye, and the angler leaps like a fish
     const body = BODIES[e.kind];
-    feel.guest = { ...e, ...grown(e), body, k: 0, pace: .5, high: body === angler ? 11 : 0 };
+    feel.guest = { ...e, ...grown(e), body, k: 0, pace: .5, high: body === angler && !calm ? 11 : 0 };
   }
   feel.shake = Math.max(feel.shake, jolt);
 }
 
 // Life: the boss of the rules, guests that only please the eye, and gulls by day. GUESTS come by far out, in turn:
 // pace = of the visit, high = top of the leap (0: it only looks up), aside = how far from the middle it comes at least.
-const GUESTS = [
+const GUESTS = [ // none of them in a calm picture
   { body: whale, pace: .4, high: 11 },
   { body: kraken, pace: .08, high: 0 },
   { body: whale, pace: .4, high: 11 },
@@ -2167,7 +2364,7 @@ function boss() {
 
 // A freed boss is a guest too: it shows its true colours and dives. The wild ones never come beside a boss.
 function guest() {
-  if (V.can.wild && !g.boss && !feel.guest && often(.06)) {
+  if (V.can.wild && !calm && !g.boss && !feel.guest && often(.06)) {
     const who = GUESTS[feel.guests++ % GUESTS.length], a = rnd(who.aside || 0, .6) * (Math.random() < .5 ? -1 : 1) * V.span;
     feel.guest = { ...who, seed: 7, size: 1.6, a, r: 74, k: -.25 };
   }

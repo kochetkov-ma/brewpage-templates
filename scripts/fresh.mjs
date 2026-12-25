@@ -3,10 +3,8 @@ import { readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { ROOT, has, read } from './docs.mjs';
 
-// A held version needs a reason and a date; it covers that exact version only.
-const HELD = [
-    { name: 'three', version: '0.187.0', reason: 'Lantern Rock moves once the newer build is served', date: '2026-12-24' },
-];
+// A held version covers itself only: { name, version, reason, date }.
+const HELD = [];
 
 async function json(url) {
     const answer = await fetch(url, { signal: AbortSignal.timeout(15000) });
@@ -15,16 +13,12 @@ async function json(url) {
 }
 
 const npm = async (name) => (await json(`https://registry.npmjs.org/${name}/latest`)).version;
-const chromium = async (playwright) => (await json(`https://unpkg.com/playwright-core@${playwright}/browsers.json`))
-    .browsers.find((browser) => browser.name === 'chromium').browserVersion;
 
-// Every pinned version as [name, used, latest].
+// Every pinned version as [name, used, latest]. Chromium has no row: each Playwright version brings its own.
 async function versions() {
     const found = [];
     for (const [name, used] of Object.entries(JSON.parse(read('package.json')).devDependencies)) {
-        const latest = await npm(name);
-        found.push([name, used, latest]);
-        if (name === '@playwright/test') found.push(['chromium', await chromium(used), await chromium(latest)]);
+        found.push([name, used, await npm(name)]);
     }
     const node = (await json('https://nodejs.org/dist/index.json')).find((release) => release.lts);
     found.push(['node', read('.node-version').trim(), node.version.slice(1)]);

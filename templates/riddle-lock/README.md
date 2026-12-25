@@ -24,22 +24,22 @@ Copy one into your AI agent.
 
 **Take it as it is**
 ```text
-Publish this page on BrewPage without changing it: https://raw.githubusercontent.com/kochetkov-ma/brewpage-templates/main/templates/riddle-lock/index.html. Read https://brewpage.app/llms.txt to learn how to publish. Send the HTML as the page content. Also send the JSON inside its <script id="bp-template-state"> block as "state". Also send the server code from https://raw.githubusercontent.com/kochetkov-ma/brewpage-templates/main/templates/riddle-lock/lambda.js as "lambda" (it needs a free BrewPage profile). Give me the link, and give the owner token to me only.
+Take the page https://raw.githubusercontent.com/kochetkov-ma/brewpage-templates/main/templates/riddle-lock/index.html without changing it. Read https://brewpage.app/llms.txt and then publish the page on BrewPage: send the HTML as "content" and the JSON of its <script id="bp-template-state"> block as "state", and the code of https://raw.githubusercontent.com/kochetkov-ma/brewpage-templates/main/templates/riddle-lock/lambda.js as "lambda" (needs a free BrewPage profile). Give me the link, and give the private manage link to me only.
 ```
 
 **Make my copy**
 ```text
-Make my own page starting from this file: https://raw.githubusercontent.com/kochetkov-ma/brewpage-templates/main/templates/riddle-lock/index.html. Ask me for my content first, then put it into the page. Keep the list names, keys and the owner block. Read https://brewpage.app/llms.txt to learn how to publish. Send the HTML as the page content. Also send the JSON inside its <script id="bp-template-state"> block as "state". Also send the server code from https://raw.githubusercontent.com/kochetkov-ma/brewpage-templates/main/templates/riddle-lock/lambda.js as "lambda" (it needs a free BrewPage profile). Give me the link, and give the owner token to me only.
+Use https://raw.githubusercontent.com/kochetkov-ma/brewpage-templates/main/templates/riddle-lock/index.html as the start of my own page. Ask me for my content first. Keep the list names, keys and the owner block. The riddle stands in the page and in lambda.js: change it in both, and never put the answer into the page. Read https://brewpage.app/llms.txt and then publish the page on BrewPage: send the HTML as "content" and the JSON of its <script id="bp-template-state"> block as "state", and the code of https://raw.githubusercontent.com/kochetkov-ma/brewpage-templates/main/templates/riddle-lock/lambda.js as "lambda" (needs a free BrewPage profile). Give me the link, and give the private manage link to me only.
 ```
 
 **Improve it**
 ```text
-Make one change to this page: https://raw.githubusercontent.com/kochetkov-ma/brewpage-templates/main/templates/riddle-lock/index.html. The change I want: [describe it]. Change nothing else. Keep the list names, keys and the owner block. Read https://brewpage.app/llms.txt to learn how to publish. Send the HTML as the page content. Also send the JSON inside its <script id="bp-template-state"> block as "state". Also send the server code from https://raw.githubusercontent.com/kochetkov-ma/brewpage-templates/main/templates/riddle-lock/lambda.js as "lambda" (it needs a free BrewPage profile). Give me the link, and give the owner token to me only.
+Take the page https://raw.githubusercontent.com/kochetkov-ma/brewpage-templates/main/templates/riddle-lock/index.html and make one change: [describe it]. Change nothing else. Keep the list names, keys and the owner block. The riddle stands in the page and in lambda.js: change it in both, and never put the answer into the page. Read https://brewpage.app/llms.txt and then publish the page on BrewPage: send the HTML as "content" and the JSON of its <script id="bp-template-state"> block as "state", and the code of https://raw.githubusercontent.com/kochetkov-ma/brewpage-templates/main/templates/riddle-lock/lambda.js as "lambda" (needs a free BrewPage profile). Give me the link, and give the private manage link to me only.
 ```
 
 **Work with my page**
 ```text
-Update my published BrewPage page in place: [paste its link]. It was made from https://raw.githubusercontent.com/kochetkov-ma/brewpage-templates/main/templates/riddle-lock/index.html. The change I want: [describe it]. Start from the page as it is published now. Ask me for its owner token or manage link. Read https://brewpage.app/llms.txt to learn how to publish. Update that same page, do not publish a new one. Keep the list names, keys and the owner block. Do not delete saved entries.
+Update my published BrewPage page [paste its link] in place: [describe the change]. The file https://raw.githubusercontent.com/kochetkov-ma/brewpage-templates/main/templates/riddle-lock/index.html is its template and https://raw.githubusercontent.com/kochetkov-ma/brewpage-templates/main/templates/riddle-lock/lambda.js is its server code. The riddle stands in the page and in lambda.js: change it in both, and never put the answer into the page. Read https://brewpage.app/llms.txt and ask me for the page's private manage link. Start from the page as it is published now. Keep the list names, keys and the owner block. Do not delete saved entries. Do not publish a new page.
 ```
 
 ## Make it with Yasna
@@ -47,7 +47,8 @@ Update my published BrewPage page in place: [paste its link]. It was made from h
 Copy this prompt and send it to [Yasna](https://yasna.bot/en/), a personal cloud AI agent.
 
 ```text
-Make me a page like this BrewPage template: https://brewpage.app/templates/riddle-lock. Ask me what to change, then publish it and give me the link.
+Make me a page like this BrewPage template: https://brewpage.app/templates/riddle-lock
+Ask me what to change, then publish it and give me the link.
 ```
 <!-- /gen:use -->
 
@@ -61,7 +62,7 @@ State: `solves` shared, write author. Saving works only on a page published on B
 |---|---|---|
 | list `solves` | `s-<visitor id>`, one per visitor | `{ n, tries }`, n = place; only `lambda.js` writes, everybody may read |
 | `localStorage` | `riddle:<hash of the riddle text>` | `t` tries, `h` hint, `n` place, `a` answer, `b` solved before |
-| `sessionStorage` | the same | `w` typed and not sent, `c` no server code, for a reload of this tab |
+| `sessionStorage` | the same | `w` typed and not sent, `c` no server code |
 
 | Code | What it does |
 |---|---|
@@ -70,18 +71,16 @@ State: `solves` shared, write author. Saving works only on a page published on B
 | `right()`, `near()` | answer as whole words inside the guess, plural s and spaces between letters allowed; at most two letters off |
 | submit of `#guess-form` | the only call of `bp.lambda("guess")`, never on load |
 | `say(text, kind)` | the one line under the field: reply, error, "Checking..."; the hint stays below it |
-| `showSolved(anim)` | open lock; `anim` = key, confetti, focus on the result |
-| `lock()` | closes it again after the author removed their own solve |
-| `paint(totals)` | "2 people cracked it"; the totals come up to 5 seconds late, so it is at least the own place (`floor`) that long after a reload; never lower than the author's list |
-| `showOwner()`, `ownerRow()` | `#owner-box`: all solves, 50 at a time, Remove; `follow()` keeps them up to date with every reading of the totals, never under a resting mouse or an open question |
-| `ask(button)` | the first press on Remove only asks "Sure?" for 4 seconds, the second one removes |
+| `showSolved(anim)`, `lock()` | open lock, `anim` = key, confetti, focus on the result; closed again after the author removed their own solve |
+| `paint(totals)` | "2 people cracked it"; the totals come up to 5 seconds late, so for that long it counts at least the own place (`floor`) |
+| `showOwner()`, `follow()`, `ask()` | `#owner-box`: all solves, 50 at a time; read again with the totals, not under a resting mouse or an open question; Remove asks "Sure?" for 4 seconds |
 
 Traps:
 - A new riddle = two places: `#riddle` in the page and `RIDDLE` in `lambda.js`. Never put the answer into the page, everybody can read its source.
 - Old solves outlive a new riddle, and their visitors get "You cracked it before": remove them in the author's block.
-- Without `lambda.js` the first Unlock gets a 404: the page says calmly that answers can't be checked, `noPromise()` hides the sentences about checking and saving, no try is counted. After a reload of the tab it says so at once, one press asks the server again, and the first answer that works brings the sentences back.
+- Without `lambda.js` the first Unlock gets a 404: the page says that answers can't be checked, `noPromise()` hides the sentences about checking and saving, no try is counted. The first answer that works brings them back.
 - Place = newest stored place + 1: removing the newest solve frees its number, removing an older one does not.
 
 <!-- gen:foot -->
-[BrewPage](https://brewpage.app) · [Lantern Rock](../lantern-rock/README.md) · [Clicker game with save](../coin-cave/README.md) · [Yasna, a personal cloud AI agent](https://yasna.bot/en/) · [Licence](../../LICENSE)
+[BrewPage](https://brewpage.app) · [Lantern Rock](../lantern-rock/README.md) · [Clicker game with save](../coin-cave/README.md) · [Yasna, a personal cloud AI agent](https://yasna.bot/en/) · [Licence](../../README.md#licence)
 <!-- /gen:foot -->

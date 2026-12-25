@@ -371,6 +371,12 @@ function bump(c, delta) {
   ["animationend", "animationcancel"].forEach((e) => m.addEventListener(e, () => m.remove()));
   c.append(m);
 }
+// Two thumbs at once give no click, so a finger acts as it lifts (scrolling cancels it); a click right after it is its own.
+function press(el, act) {
+  let lifted;
+  el.addEventListener("pointerup", (e) => { if (e.pointerType === "touch" && !el.matches(":disabled")) { lifted = e.timeStamp; act(e); } });
+  el.addEventListener("click", (e) => { if (!(e.detail && e.timeStamp - lifted < 500)) act(e); });
+}
 function oops(text, at) { errLine.textContent = text; at.after(errLine); document.getElementById("saved").textContent = text; }
 {
   const t = document.getElementById("saved");
@@ -525,8 +531,11 @@ function bought(id, spent) {
 const OFF = "Saving is not available right now. Reload the page or try again later. You can still dig.";
 const plain = (e) => (e && e.message) || "Something went wrong and this wasn't saved. Please try again.";
 let saves = null, timer = 0, due = 0, tapped = 0, dirty = false, armed = 0, asked, had = false, last = null, live = false, revision = 0;
+// The stored entry this game lives in: Start over deletes it, the next game gets another one, so an old game never comes back.
+// `restarts`: another game took its place, a save under way is void.
+let entry = null, restarts = 0;
 
-// Nothing is saved here: the game still plays, the saving line goes, the note says why.
+// Nothing is saved here: the saving line goes, the note says why.
 function showNote(text, link) {
   $("privacy").hidden = true;
   $("note").textContent = text;
@@ -534,7 +543,7 @@ function showNote(text, link) {
   $("note").hidden = false;
 }
 
-// Players with a saved game, from every visitor (a count only); moves when anyone starts or starts over.
+// Players with a saved game, a count only; moves when anyone starts or starts over.
 function paint(st) {
   const n = (st && st.count) || 0, c = $("players");
   c.textContent = n ? n + (n === 1 ? " player" : " players") : "Be the first to dig"; c.hidden = false;
@@ -545,7 +554,7 @@ function paint(st) {
 async function showCount() {
   try { paint(await saves.stats()); } catch (e) { /* the count stays as it was */ }
 }
-const HINT = $("find").textContent;
+const HINT = $("find").textContent, LOADED = "Welcome back! Your game is loaded.";
 // The visitor's own game is saved: their pill joins the players.
 const mine = (on) => { had = on; $("players").classList.toggle("mine", on); };
 
@@ -555,29 +564,49 @@ try { tabs = new BroadcastChannel("bp-tabs:" + location.pathname); } catch (e) {
 tabs.onmessage = ({ data }) => {
   // A save still due here goes on with the newer game, so two tabs never cancel each other's; a new game has nothing to save.
   if (!(dirty &&= data.taps > 0)) clearTimeout(timer);
-  revision++; game = data; if (!game.taps) from = steps(game);
+  revision++; ({ entry, ...game } = data); if (!game.taps) restarts++;
   $("find").textContent = HINT; $("retry").hidden = true; $("saved").textContent = ""; render(); mine(game.taps > 0);
 };
+const share = () => tabs.postMessage({ ...game, entry });
 
 // What BrewPage has not confirmed waits in this browser too: a closing tab can take its last save with it.
-// `from`: how far the confirmed game was. keep() without a game: this one is confirmed, nothing waits.
+// keep() without a game: this one is confirmed, nothing waits.
 const KEY = "coin-cave:" + location.pathname, steps = (g) => g.taps + g.power + g.lens;
-let from = steps(FRESH);
 function keep(g) {
-  if (!g) from = steps(game);
-  try { if (g) localStorage.setItem(KEY, JSON.stringify({ ...g, from })); else localStorage.removeItem(KEY); } catch (e) { /* blocked */ }
+  try { if (g) localStorage.setItem(KEY, JSON.stringify({ ...g, entry })); else localStorage.removeItem(KEY); } catch (e) { /* blocked */ }
 }
+const stored = async () => (await saves.list()).find((d) => d.key === "slot1");
+// Another device may have played on, so each save reads first. In the same entry the game that is further goes on;
+// an entry that is gone or new was started over there: this game is over too.
 async function save() {
   if (!saves || !dirty) return;
   clearTimeout(timer);
-  const version = revision;
+  const at = restarts;
+  let version = revision, other = false;
   dirty = false; $("retry").textContent = "Saving…";
   try {
-    await write({ ...game });
+    let own, d;
+    // Another tab may move on to a new entry meanwhile: then this reading is too old.
+    do { own = entry; d = await stored(); } while (own !== entry && at === restarts);
+    if (at !== restarts) return;
+    const now = gameOf(d?.value);
+    dirty = false;
+    other = d ? (own && d.id !== own) || steps(now) > steps(game) : own;
+    if (other) { clearTimeout(timer); revision++; restarts++; game = now; entry = d?.id; share(); }
+    version = revision;
+    if (!other) {
+      const { id } = await write({ ...game });
+      if (at === restarts && id !== entry) { entry = id; share(); }
+    }
     if (version !== revision) return;
     keep();
     if (document.activeElement === $("retry")) $("dig").focus({ preventScroll: true });
     $("retry").hidden = true;
+    if (other) {
+      $("plus").textContent = ""; $("find").textContent = HINT; render(); mine(game.taps > 0);
+      $("saved").textContent = game.taps ? LOADED : "New game started.";
+      return;
+    }
     // The notice waits until the tapping has stopped.
     timer = setTimeout(() => { $("saved").textContent = "Saved · " + game.depth + " m deep, " + coins(game.coins); }, tapped + 2000 - performance.now());
     if (!had && !live) await showCount();
@@ -595,23 +624,17 @@ function changed() {
   if (!saves) return;
   tapped = performance.now();
   if (due <= tapped) due = tapped + 4000;
-  revision++; dirty = true; tabs.postMessage(game); keep(game);
+  revision++; dirty = true; share(); keep(game);
   clearTimeout(timer); timer = setTimeout(save, Math.min(2000, due - tapped));
 }
 $("retry").addEventListener("click", save);
 
-// Two thumbs at once give no click, so a finger acts as it lifts (scrolling cancels it); a click right after it is its own.
-function press(el, act) {
-  let lifted;
-  el.addEventListener("pointerup", (e) => { if (e.pointerType === "touch" && !el.matches(":disabled")) { lifted = e.timeStamp; act(e); } });
-  el.addEventListener("click", (e) => { if (!(e.detail && e.timeStamp - lifted < 500)) act(e); });
-}
 press($("dig"), (event) => {
   const gain = perTap(), bonus = (game.taps + 1) % GEM_EVERY ? 0 : gemPays(), oldLayer = layerOf(game.depth);
   game.coins += gain + bonus; game.depth += 1; game.taps += 1;
   const layer = layerOf(game.depth), news = [];
-  if (bonus) news.push("Gem found! +" + coins(bonus) + ".");
-  if (layer !== oldLayer) { news.push(LAYERS[layer][0] + " reached!"); descend(); }
+  if (bonus) news.push(layer === oldLayer ? "Gem found! +" + coins(bonus) + "." : "Gem +" + bonus + "!");
+  if (layer !== oldLayer) { news.push(LAYERS[layer][0] + " pays " + perTap() + " per tap."); descend(); }
   if (news.length) $("find").textContent = news.join(" ");
   hit(event, gain, bonus); changed();
 });
@@ -620,6 +643,7 @@ function buy(id, price, upgrade) {
   if (price === undefined || game.coins < price) return;
   const before = perTap();
   game.coins -= price; upgrade();
+  $("find").textContent = HINT;
   bought(id, price); bump($("per").parentElement, perTap() - before);
   changed();
   if ($(id).disabled) $("dig").focus({ preventScroll: true });
@@ -636,25 +660,25 @@ function arm(on) {
   $("reset").textContent = on ? "Press again to start over" : "Start over";
   $("reset").classList.toggle("armed", on);
 }
-// A held Enter presses once.
 $("reset").onkeydown = (e) => !(e.repeat && e.key === "Enter");
 $("reset").addEventListener("click", async () => {
   // A double press only asks.
   if (performance.now() - asked < 500) return;
   if (!armed) { asked = performance.now(); return arm(true); }
   arm(false);
-  clearTimeout(timer); revision++; dirty = false; $("controls").disabled = true;
+  clearTimeout(timer); revision++; restarts++; dirty = false; $("controls").disabled = true;
   let next = $("dig");
   try {
-    if (saves) await clear();
-    game = { ...FRESH }; $("plus").textContent = ""; $("find").textContent = HINT;
+    // The other tabs hear it first, so that no save of theirs lands after it.
+    if (saves) { tabs.postMessage(FRESH); await clear(); }
+    game = { ...FRESH }; entry = null; $("plus").textContent = ""; $("find").textContent = HINT;
     $("retry").hidden = true; render();
     $("saved").textContent = "New game started."; mine(false);
-    if (saves) { keep(); tabs.postMessage(game); }
+    if (saves) keep();
     if (saves && !live) await showCount();
     follow();
   } catch (e) {
-    dirty = true; $("retry").hidden = false; next = $("reset");
+    dirty = true; share(); $("retry").hidden = false; next = $("reset");
     oops("Could not start over. " + plain(e), next);
   } finally { $("controls").disabled = false; next.focus({ preventScroll: true }); }
 });
@@ -665,7 +689,8 @@ document.addEventListener("visibilitychange", () => { if (document.visibilitySta
 </script>
 <script>
 // Dig and Start over wait for the saved game, so early taps are never overwritten by the load.
-function play() { $("dig").disabled = false; $("reset").disabled = false; }
+const slow = setTimeout(() => { $("find").textContent = "Loading your game…"; }, 1000);
+function play() { clearTimeout(slow); $("find").textContent = HINT; $("dig").disabled = false; $("reset").disabled = false; }
 const gameOf = (v) => ({ depth: whole(v?.depth, 0), coins: whole(v?.coins, 0), power: whole(v?.power, 1), taps: whole(v?.taps, 0), lens: Math.min(2, whole(v?.lens, 0)) });
 async function start() {
   render();
@@ -677,18 +702,18 @@ async function start() {
   saves = s.col("saves");
   if (saves.onStats) { saves.onStats({}, (st) => { paint(st); follow(); }); live = true; } else await showCount();
   try {
-    const v = await saves.get("slot1");
+    const d = await stored();
     // Another tab may have sent its newer game meanwhile.
     if (!revision) {
       let left = null;
       try { left = JSON.parse(localStorage.getItem(KEY)); } catch (e) { /* blocked */ }
-      game = gameOf(v); keep();
-      // The game that waited here goes on if it is ahead of the stored one and grew out of it: after Start over or Remove it did not.
-      if (left?.from <= from && steps(gameOf(left)) > from) { game = gameOf(left); changed(); }
-      if (game.taps) { render(); mine(!!v); $("saved").textContent = "Welcome back! Your game is loaded."; }
+      game = gameOf(d?.value); entry = d?.id; keep();
+      // The game that waited here goes on if it is ahead of the stored one in the same entry: after Start over or Remove there is none.
+      if (left && (!left.entry || left.entry === entry) && steps(gameOf(left)) > steps(game)) { game = gameOf(left); changed(); }
+      if (game.taps) { render(); mine(!!d); $("saved").textContent = LOADED; }
     }
   } catch (e) {
-    saves = null; showNote("Your saved game could not be loaded. You can dig here, but progress will not be saved."); return play();
+    saves = null; showNote("Your saved game could not be loaded. Reload the page to try again. You can dig, but progress will not be saved."); return play();
   }
   play();
   if (s.onRole) s.onRole((r) => { const own = r === "owner"; $("owner-strip").hidden = $("owner-box").hidden = !own; if (own) showOwner(); });
@@ -734,7 +759,7 @@ function ask(b, sure = true) {
 }
 function ownerRow(d) {
   const v = d.value || {}, li = document.createElement("li"), main = document.createElement("span"), meta = document.createElement("small"), rm = document.createElement("button");
-  meta.textContent = (d.visitor ? "visitor " + d.visitor : "author") + " · " + new Date(d.updatedAt).toLocaleString([], { dateStyle: "medium", timeStyle: "short" });
+  meta.textContent = (d.mine === true ? "you" : d.visitor ? "visitor " + d.visitor : "author") + " · " + new Date(d.updatedAt).toLocaleString([], { dateStyle: "medium", timeStyle: "short" });
   main.append(whole(v.depth, 0) + " m deep, " + coins(whole(v.coins, 0)), meta);
   rm.type = "button"; rm.textContent = "Remove"; rm.dataset.id = d.id; li.dataset.key = rowKey(d);
   // A held Enter presses once.
@@ -746,6 +771,8 @@ function ownerRow(d) {
     ask(rm, false); rm.disabled = true;
     try {
       await saves.removeById(d.id);
+      // The author's own game goes on and is saved anew.
+      if (d.id === entry) { entry = null; share(); }
       ownerSay("Removed.");
       const next = li.nextElementSibling || li.previousElementSibling;
       li.remove(); gone = performance.now(); (next ? next.lastChild : ownerLine).focus();

@@ -14,8 +14,8 @@ Tags: custom-domain, private
 
 One page for all your links: a portrait, a few words about you, and four buttons that open in a new tab.
 Below them visitors can join a newsletter with their email, change the address or leave again.
-Everybody sees how many people joined, nobody but the page's author sees an address.
-The author can copy all addresses at once and remove any of them. The page sends no mail itself.
+Everybody sees how many people joined; only the page's author sees the addresses.
+The author can copy the addresses and remove any of them. The page sends no mail itself.
 
 <!-- gen:use -->
 ## Prompts
@@ -24,22 +24,22 @@ Copy one into your AI agent.
 
 **Take it as it is**
 ```text
-Publish this page on BrewPage without changing it: https://raw.githubusercontent.com/kochetkov-ma/brewpage-templates/main/templates/link-page/index.html. Read https://brewpage.app/llms.txt to learn how to publish. Send the HTML as the page content. Also send the JSON inside its <script id="bp-template-state"> block as "state". Give me the link, and give the owner token to me only.
+Take the page https://raw.githubusercontent.com/kochetkov-ma/brewpage-templates/main/templates/link-page/index.html without changing it. Read https://brewpage.app/llms.txt and then publish the page on BrewPage: send the HTML as "content" and the JSON of its <script id="bp-template-state"> block as "state". Give me the link, and give the private manage link to me only.
 ```
 
 **Make my copy**
 ```text
-Make my own page starting from this file: https://raw.githubusercontent.com/kochetkov-ma/brewpage-templates/main/templates/link-page/index.html. Ask me for my content first, then put it into the page. Keep the list names, keys and the owner block. Read https://brewpage.app/llms.txt to learn how to publish. Send the HTML as the page content. Also send the JSON inside its <script id="bp-template-state"> block as "state". Give me the link, and give the owner token to me only.
+Use https://raw.githubusercontent.com/kochetkov-ma/brewpage-templates/main/templates/link-page/index.html as the start of my own page. Ask me for my content first. Keep the list names, keys and the owner block. Read https://brewpage.app/llms.txt and then publish the page on BrewPage: send the HTML as "content" and the JSON of its <script id="bp-template-state"> block as "state". Give me the link, and give the private manage link to me only.
 ```
 
 **Improve it**
 ```text
-Make one change to this page: https://raw.githubusercontent.com/kochetkov-ma/brewpage-templates/main/templates/link-page/index.html. The change I want: [describe it]. Change nothing else. Keep the list names, keys and the owner block. Read https://brewpage.app/llms.txt to learn how to publish. Send the HTML as the page content. Also send the JSON inside its <script id="bp-template-state"> block as "state". Give me the link, and give the owner token to me only.
+Take the page https://raw.githubusercontent.com/kochetkov-ma/brewpage-templates/main/templates/link-page/index.html and make one change: [describe it]. Change nothing else. Keep the list names, keys and the owner block. Read https://brewpage.app/llms.txt and then publish the page on BrewPage: send the HTML as "content" and the JSON of its <script id="bp-template-state"> block as "state". Give me the link, and give the private manage link to me only.
 ```
 
 **Work with my page**
 ```text
-Update my published BrewPage page in place: [paste its link]. It was made from https://raw.githubusercontent.com/kochetkov-ma/brewpage-templates/main/templates/link-page/index.html. The change I want: [describe it]. Start from the page as it is published now. Ask me for its owner token or manage link. Read https://brewpage.app/llms.txt to learn how to publish. Update that same page, do not publish a new one. Keep the list names, keys and the owner block. Do not delete saved entries.
+Update my published BrewPage page [paste its link] in place: [describe the change]. The file https://raw.githubusercontent.com/kochetkov-ma/brewpage-templates/main/templates/link-page/index.html is its template. Read https://brewpage.app/llms.txt and ask me for the page's private manage link. Start from the page as it is published now. Keep the list names, keys and the owner block. Do not delete saved entries. Do not publish a new page.
 ```
 
 ## Make it with Yasna
@@ -47,7 +47,8 @@ Update my published BrewPage page in place: [paste its link]. It was made from h
 Copy this prompt and send it to [Yasna](https://yasna.bot/en/), a personal cloud AI agent.
 
 ```text
-Make me a page like this BrewPage template: https://brewpage.app/templates/link-page. Ask me what to change, then publish it and give me the link.
+Make me a page like this BrewPage template: https://brewpage.app/templates/link-page
+Ask me what to change, then publish it and give me the link.
 ```
 <!-- /gen:use -->
 
@@ -63,23 +64,22 @@ State: `subscribers` private. Saving works only on a page published on BrewPage.
 
 | Code | What it does |
 |---|---|
-| `start()` | `bp.state()`, then count, own address, author role; enables Join before the role |
-| `paint(totals)`, `showCount()` | the pill `#subs`, "Be the first to join" at zero; each reading also calls `follow()`, the author's list |
-| `showOwn()`, `showMine(value)` | reads the own address; green card, Join becomes Update, Leave appears; `quiet()`: Update is filled only while the field holds another address |
-| submit of `#join`, `#drop` | `subs.set("me", { email })`, `subs.remove("me")`; both give the focus back |
-| `keepTyped()` | an address that is not sent yet, in `sessionStorage`, for a reload |
-| `showNote()` | no saving here: hides the sign-up and its sentences, says why; the links stay |
-| `showOwner()`, `ownerRow()`, `ownerSay()` | `#owner-box`: 50 more on each Show more, Remove, Copy emails; its status line; `follow()` reads it again with each count, never under a resting mouse or an open question |
-| `ask(button)` | the first press on Remove or Leave only asks "Sure?" for 4 seconds, the second one does it |
-| second script | notice, error line `oops()`, marks `bump()` and `hold()`; knows nothing about addresses, keep as is |
+| `start()` | `bp.state()`, count, own address; then Join is enabled and the author role is asked for |
+| `paint(totals)` | the pill `#subs`, "Be the first to join" at zero |
+| `showMine(value)`, `quiet()` | green card, Join becomes Update, Leave appears; Update is filled only while the field holds another address |
+| submit of `#join`, `#drop` | `subs.set("me", { email })`, `subs.remove("me")` |
+| `keepTyped()` | an address not sent yet, in `sessionStorage` |
+| `showNote()` | no saving here: hides the sign-up, says why; the links stay |
+| `showOwner()`, `follow()` | `#owner-box`: 50 at a time, Copy emails; read again with the count, not under a resting mouse or an open question |
+| `ask(button)` | Remove and Leave ask "Sure?" for 4 seconds, the second press does it |
+| second script | notice, error line `oops()`, marks `bump()` and `hold()`; keep as is |
 
 Traps:
 - Copy emails takes only the rows on the screen: press Show more until it is gone.
 - A new link = one `<li>` with `a.btn`: picture (`--tint` is its spot of colour), name, one short line in `small`.
-- The twig `#sprig` is drawn once and mirrored by `<use>`; from 860 px on only the right one shows.
 - The browser checks the address (`type="email"`, `required`); the script only keeps an entry that is not one single address out of Copy emails.
 - The marks rise beside the count: keep nothing to the right of `#subs`.
 
 <!-- gen:foot -->
-[BrewPage](https://brewpage.app) · [Book a time](../booking/README.md) · [Blog post](../blog-post/README.md) · [Yasna, a personal cloud AI agent](https://yasna.bot/en/) · [Licence](../../LICENSE)
+[BrewPage](https://brewpage.app) · [Book a time](../booking/README.md) · [Blog post](../blog-post/README.md) · [Yasna, a personal cloud AI agent](https://yasna.bot/en/) · [Licence](../../README.md#licence)
 <!-- /gen:foot -->

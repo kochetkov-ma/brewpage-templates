@@ -227,7 +227,7 @@ footer p { margin: 0; }
     <section class="step" id="step1" aria-labelledby="step1-h">
       <h2 id="step1-h" tabindex="-1">Step 1 of 2: About you</h2>
       <div class="f" data-f="name"><label for="name">Full name</label><input class="txt" id="name" type="text" maxlength="80" autocomplete="name" aria-describedby="e-name"><p class="err" id="e-name" hidden></p></div>
-      <div class="f" data-f="email"><label for="email">Email</label><p class="help" id="h-email" hidden>This page stores your address hidden like this. You can leave it as it is.</p><input class="txt" id="email" type="email" maxlength="120" autocomplete="email" aria-describedby="h-email e-email"><p class="err" id="e-email" hidden></p></div>
+      <div class="f" data-f="email"><label for="email">Email</label><div id="d-email"><p class="help" id="h-email" hidden>This page stores your address hidden like this. You can leave it as it is.</p></div><input class="txt" id="email" type="email" maxlength="120" autocomplete="email" aria-describedby="d-email e-email"><p class="err" id="e-email" hidden></p></div>
       <div class="pair">
         <div class="f" data-f="phone"><label for="phone">Phone <i>(optional)</i></label><input class="txt" id="phone" type="tel" maxlength="30" autocomplete="tel" aria-describedby="e-phone"><p class="err" id="e-phone" hidden></p></div>
         <div class="f" data-f="city"><label for="city">City and country <i>(optional)</i></label><input class="txt" id="city" type="text" maxlength="80" autocomplete="off"></div>
@@ -746,8 +746,8 @@ function commit(entry, focus, saved = entry) {
   showSent(entry, focus, was, saved);
   say(was ? "Your application is updated." : "Your application is sent.");
 }
-// Do the typed answers differ from those of [entry]? An address that came back masked counts as the same.
-const edited = (entry) => !!filePick && !fileMeta || !sameReceipt({ ...entryOf(), ...(/•/.test(entry.email) && { email: entry.email }), resume: entry.resume, submissionId: entry.submissionId }, entry);
+// Do the typed answers differ from those of [entry]? An address that came back masked (in `mine`) counts as the same.
+const edited = (entry) => !!filePick && !fileMeta || !sameReceipt({ ...entryOf(), ...(entry === mine && /•/.test(entry.email) && { email: entry.email }), resume: entry.resume, submissionId: entry.submissionId }, entry);
 // A hidden address goes with its application: the field asks for a full one.
 function askAddress() { if (/•/.test($("email").value) && show("email")) $("h-email").hidden = true; }
 // Another tab or the author changed what is stored: the typed answers stay, the next press replaces it.

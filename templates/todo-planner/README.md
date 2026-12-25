@@ -13,9 +13,9 @@ Tags: planner, private
 ## What it does
 
 A week planner on a sheet of paper: tick tasks off, add your own with a day, look at today, the week or all.
-The page's ready-made tasks open again every Monday; a visitor's own tasks stay until they are deleted, done ones from then on under All.
+The ready-made tasks open again every Monday. Your own stay until you delete them; done ones move to All when the week is over.
 Each visitor has their own list.
-To its author the page shows a line of counts per visitor, not the words, and a Remove for each list.
+The page's author sees a line of counts per visitor, not the words, and can remove a list.
 
 <!-- gen:use -->
 ## Prompts
@@ -24,22 +24,22 @@ Copy one into your AI agent.
 
 **Take it as it is**
 ```text
-Publish this page on BrewPage without changing it: https://raw.githubusercontent.com/kochetkov-ma/brewpage-templates/main/templates/todo-planner/index.html. Read https://brewpage.app/llms.txt to learn how to publish. Send the HTML as the page content. Also send the JSON inside its <script id="bp-template-state"> block as "state". Give me the link, and give the owner token to me only.
+Take the page https://raw.githubusercontent.com/kochetkov-ma/brewpage-templates/main/templates/todo-planner/index.html without changing it. Read https://brewpage.app/llms.txt and then publish the page on BrewPage: send the HTML as "content" and the JSON of its <script id="bp-template-state"> block as "state". Give me the link, and give the private manage link to me only.
 ```
 
 **Make my copy**
 ```text
-Make my own page starting from this file: https://raw.githubusercontent.com/kochetkov-ma/brewpage-templates/main/templates/todo-planner/index.html. Ask me for my content first, then put it into the page. Keep the list names, keys and the owner block. Read https://brewpage.app/llms.txt to learn how to publish. Send the HTML as the page content. Also send the JSON inside its <script id="bp-template-state"> block as "state". Give me the link, and give the owner token to me only.
+Use https://raw.githubusercontent.com/kochetkov-ma/brewpage-templates/main/templates/todo-planner/index.html as the start of my own page. Ask me for my content first. Keep the list names, keys and the owner block. Read https://brewpage.app/llms.txt and then publish the page on BrewPage: send the HTML as "content" and the JSON of its <script id="bp-template-state"> block as "state". Give me the link, and give the private manage link to me only.
 ```
 
 **Improve it**
 ```text
-Make one change to this page: https://raw.githubusercontent.com/kochetkov-ma/brewpage-templates/main/templates/todo-planner/index.html. The change I want: [describe it]. Change nothing else. Keep the list names, keys and the owner block. Read https://brewpage.app/llms.txt to learn how to publish. Send the HTML as the page content. Also send the JSON inside its <script id="bp-template-state"> block as "state". Give me the link, and give the owner token to me only.
+Take the page https://raw.githubusercontent.com/kochetkov-ma/brewpage-templates/main/templates/todo-planner/index.html and make one change: [describe it]. Change nothing else. Keep the list names, keys and the owner block. Read https://brewpage.app/llms.txt and then publish the page on BrewPage: send the HTML as "content" and the JSON of its <script id="bp-template-state"> block as "state". Give me the link, and give the private manage link to me only.
 ```
 
 **Work with my page**
 ```text
-Update my published BrewPage page in place: [paste its link]. It was made from https://raw.githubusercontent.com/kochetkov-ma/brewpage-templates/main/templates/todo-planner/index.html. The change I want: [describe it]. Start from the page as it is published now. Ask me for its owner token or manage link. Read https://brewpage.app/llms.txt to learn how to publish. Update that same page, do not publish a new one. Keep the list names, keys and the owner block. Do not delete saved entries.
+Update my published BrewPage page [paste its link] in place: [describe the change]. The file https://raw.githubusercontent.com/kochetkov-ma/brewpage-templates/main/templates/todo-planner/index.html is its template. Read https://brewpage.app/llms.txt and ask me for the page's private manage link. Start from the page as it is published now. Keep the list names, keys and the owner block. Do not delete saved entries. Do not publish a new page.
 ```
 
 ## Make it with Yasna
@@ -47,7 +47,8 @@ Update my published BrewPage page in place: [paste its link]. It was made from h
 Copy this prompt and send it to [Yasna](https://yasna.bot/en/), a personal cloud AI agent.
 
 ```text
-Make me a page like this BrewPage template: https://brewpage.app/templates/todo-planner. Ask me what to change, then publish it and give me the link.
+Make me a page like this BrewPage template: https://brewpage.app/templates/todo-planner
+Ask me what to change, then publish it and give me the link.
 ```
 <!-- /gen:use -->
 
@@ -67,14 +68,15 @@ State: `tasks` private, 1 per visitor. Saving works only on a page published on 
 | `readPlan()`, `clean()` | broken plan items are skipped; every saved value passes the second |
 | `items()`, `groups()`, `render()` | ready-made and own tasks as one list, cut into the parts of the view, redrawn whole |
 | `change(fn, notice, row)` | every tick, Add, Delete, Clear: tried on a copy, size checked, shown, saved |
-| `ask()`, `leave()` | Delete and Remove act at the second press; a row that leaves its place hands the focus to its neighbour |
+| `ask()`, `leave()` | Delete and Remove ask "Sure?" for 4 seconds; a row that leaves its place hands the focus to its neighbour |
 | `clearing()` | words of Clear done: own done tasks are deleted, ready-made ones unticked, on all days |
-| `roll()`, `reread()` | a new day or week on a page left open, also before a change; back in this tab, the saved list once more |
-| `share()`, `take()` | two tabs of one browser: each change goes to the other one at once, also before it is saved |
-| `persist()`, `write()` | one save at a time; a refused one restores the last saved list and gives the text back |
-| `offline()`, `say()`, `carry()`, `merge()` | no Page data: `localStorage` under `KEY`, and a note (`never`: this copy cannot save, else a short failure); once saving is back, the copy joins the entry |
-| `UNSENT` | a task typed but not added survives a reload of the tab, with its day |
-| `showOwner()`, `ownerRow()` | `#owner-box`: 50 lists at a time, each with Remove |
+| `roll()`, `reread()` | a new day or week on a page left open; the saved list again when the tab is back |
+| `share()` | each change goes to the visitor's other tabs at once |
+| `over()`, `join()`, `base` | two devices: only what changed here since `base`, the list last read or saved, goes over the stored list |
+| `persist()`, `write()`, `late()` | one save at a time, each after a reading; until it is through, the change waits in `localStorage` too; a refused one restores the last saved list and gives the text back |
+| `offline()`, `say()`, `carry()` | no Page data: `localStorage` under `KEY`, and a note; once saving is back, the copy joins the entry |
+| `UNSENT` | a task typed but not added, with its day, in `sessionStorage` |
+| `showOwner()` | `#owner-box`: 50 lists at a time, each with Remove |
 
 Traps:
 - Change a text in `#plan`, not its id: ticks are stored by id, a missing id loses its tick.
@@ -84,5 +86,5 @@ Traps:
 - The second script (notice, `oops()`, `bump()`, `hold()`) knows nothing about tasks, keep as is.
 
 <!-- gen:foot -->
-[BrewPage](https://brewpage.app) · [Product backlog](../product-backlog/README.md) · [Expense Sheet](../file-drop/README.md) · [Yasna, a personal cloud AI agent](https://yasna.bot/en/) · [Licence](../../LICENSE)
+[BrewPage](https://brewpage.app) · [Product backlog](../product-backlog/README.md) · [Expense Sheet](../file-drop/README.md) · [Yasna, a personal cloud AI agent](https://yasna.bot/en/) · [Licence](../../README.md#licence)
 <!-- /gen:foot -->

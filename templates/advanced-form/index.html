@@ -47,6 +47,9 @@ h1 { margin: 0 0 12px; font-size: 2.1rem; line-height: 1.15; font-weight: 750; l
 .note { margin: 0 0 24px; padding: 12px 16px; border: 1px solid var(--edge); border-radius: 12px; background: var(--soft); }
 .note a { color: inherit; font-weight: 600; }
 #edit-note { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; scroll-margin-top: 16px; }
+/* The form keeps its place unseen until it is ready; a slow line gets a word meanwhile. */
+.loading { position: relative; visibility: hidden; }
+.loading::before { content: "Loading..."; position: absolute; inset: 0 0 auto; color: var(--muted); text-align: center; visibility: visible; animation: rise 220ms ease-out 400ms backwards; }
 
 /* Stepper and progress */
 .steps { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 16px; padding: 0; list-style: none; scroll-margin-top: 16px; }
@@ -62,9 +65,9 @@ h1 { margin: 0 0 12px; font-size: 2.1rem; line-height: 1.15; font-weight: 750; l
 .step { display: grid; gap: 24px; animation: rise 220ms ease-out; }
 .step > h2 { margin: 0; font-size: 1.35rem; line-height: 1.25; }
 .f { min-width: 0; margin: 0; padding: 0; border: 0; }
-.f > label, .f > legend { display: block; margin-bottom: 4px; padding: 0; font-size: .95rem; font-weight: 600; }
+.f > label, .f > legend { display: block; margin-bottom: 4px; padding: 0; font-size: 1rem; font-weight: 700; }
 .f i, .help, .cap, .ends, .count, .prog-t, .draft, .status { color: var(--muted); font-size: .85rem; font-style: normal; font-weight: 400; }
-.f > label i, .f > legend i { font-size: .95rem; }
+.f > label i, .f > legend i { font-size: .9rem; }
 .help, .cap { margin: 0 0 8px; }
 .nomatch { margin-top: 8px; }
 .prog-t { margin: 8px 0 24px; }
@@ -96,7 +99,7 @@ textarea.txt { display: block; min-height: 96px; resize: vertical; }
 .sel select { appearance: none; padding-right: 40px; cursor: pointer; }
 .sel::after { content: ""; position: absolute; top: 50%; right: 18px; width: 8px; height: 8px; border: solid var(--muted); border-width: 0 2px 2px 0; transform: translateY(-75%) rotate(45deg); pointer-events: none; }
 .tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
-.tiles span { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; height: 100%; min-height: 92px; padding: 12px; border-radius: 14px; font-size: .95rem; font-weight: 600; text-align: center; }
+.tiles span { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; height: 100%; min-height: 92px; padding: 12px; border-radius: 14px; font-size: .95rem; text-align: center; }
 :is(.tiles, .chips) span::before, :is(.tiles, .chips) span::after { content: ""; position: absolute; transform: scale(0); transition: transform var(--t); }
 :is(.tiles, .chips) span::before { top: 8px; right: 8px; width: 18px; height: 18px; border-radius: 50%; background: var(--accent); }
 :is(.tiles, .chips) span::after { top: 11px; right: 14px; width: 5px; height: 9px; border: solid var(--accent-ink); border-width: 0 2px 2px 0; transform: rotate(45deg) scale(0); }
@@ -106,7 +109,7 @@ textarea.txt { display: block; min-height: 96px; resize: vertical; }
 /* None of the kinds above: one low row under them. */
 .any { grid-column: 1 / -1; }
 .any span { flex-direction: row; min-height: 48px; }
-.pics span { font-size: .9rem; font-weight: 500; }
+.pics span { font-size: .9rem; }
 .pics svg { width: 120px; max-width: 100%; height: auto; aspect-ratio: 4 / 3; fill: initial; stroke: none; }
 .pic { width: 60px; height: 45px; }
 .chips, .tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
@@ -120,7 +123,7 @@ legend + .chips { margin-top: 0; }
 .tags button { padding-right: 8px; border: 0; background: var(--accent); color: var(--accent-ink); font-weight: 600; }
 .tags span { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: color-mix(in srgb, var(--accent-ink) 22%, transparent); }
 .pills { display: grid; grid-template-columns: repeat(10, 1fr); gap: 6px; }
-.pills span { display: grid; place-items: center; min-height: 40px; border-radius: 999px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.pills span { display: grid; place-items: center; min-height: 40px; border-radius: 999px; font-variant-numeric: tabular-nums; }
 .pills input:checked + span { color: var(--accent); }
 .checks { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; }
 .checks label { display: flex; align-items: center; gap: 12px; min-height: 40px; cursor: pointer; }
@@ -149,7 +152,7 @@ legend + .chips { margin-top: 0; }
 
 /* Address suggestions and the town map */
 .combo { position: relative; }
-.list { position: absolute; z-index: 5; top: calc(100% + 4px); left: 0; right: 0; max-height: 320px; margin: 0; padding: 4px; overflow: auto; list-style: none; border: 1px solid var(--edge); border-radius: 12px; background: var(--card); box-shadow: 0 12px 32px #0003; }
+.list { position: absolute; z-index: 5; top: calc(100% + 4px); scroll-margin: 12px; left: 0; right: 0; max-height: 320px; margin: 0; padding: 4px; overflow: auto; list-style: none; border: 1px solid var(--edge); border-radius: 12px; background: var(--card); box-shadow: 0 12px 32px #0003; }
 .list li { display: flex; align-items: center; min-height: 40px; padding: 8px 12px; border-radius: 8px; cursor: pointer; }
 .list li:hover, .list [aria-selected="true"] { background: var(--soft); }
 .list .none { color: var(--muted); font-size: .9rem; cursor: default; }
@@ -164,8 +167,6 @@ mark { background: none; color: var(--accent); font-weight: 700; }
 .road { stroke: var(--map-road); stroke-width: 10; }
 .rail { stroke: var(--edge); stroke-width: 2; }
 .ml { font: 600 12px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; font-size: var(--ml, 12px); fill: var(--ink); -webkit-user-select: none; user-select: none; }
-/* A small map has fewer and larger names: the upright ones go. */
-.ml [transform] { display: var(--upright, inline); }
 .it { font-style: italic; }
 .spot { transition: transform var(--t); pointer-events: none; }
 .spot.off { display: none; }
@@ -214,8 +215,10 @@ mark { background: none; color: var(--accent); font-weight: 700; }
 .rows dd { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; min-width: 0; margin: 0; overflow-wrap: anywhere; }
 .chip { padding: 2px 10px; border: 1px solid var(--edge); border-radius: 999px; background: var(--field); font-size: .9rem; }
 .gold { color: var(--star); letter-spacing: .1em; white-space: nowrap; }
-/* The saved card's map is too small for street names. */
-.mini { width: 180px; height: auto; aspect-ratio: 3 / 2; border: 1px solid var(--line); border-radius: 10px; }
+/* The saved card's map is too small for street names; the address stands above it, in line with its label. */
+.mini { width: 180px; height: auto; aspect-ratio: 3 / 2; border: 1px solid var(--line); border-radius: 10px; background: var(--map-land); }
+.rows dd:has(.mini) { display: grid; justify-items: start; }
+.rows dt:has(+ dd > :is(.ic, .pic)) { align-self: center; }
 #types:not(:empty) { margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--line); }
 .bars { display: grid; gap: 8px; margin: 8px 0 0; padding: 0; list-style: none; }
 .bars li { display: grid; grid-template-columns: minmax(8rem, 12rem) 1fr 5.5rem; align-items: center; gap: 10px; font-size: .9rem; }
@@ -252,11 +255,11 @@ p.done { display: flex; align-items: flex-start; gap: 8px; margin: 8px 0 0; colo
 .otools { display: flex; align-items: start; gap: 12px; margin-bottom: 16px; }
 #owner-news { flex: 1; padding-top: 8px; }
 #owner-news > p { margin: 0; }
-.charts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-flow: dense; align-items: start; gap: 16px; }
+.charts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-flow: dense; gap: 16px; }
 .chart { display: flex; flex-direction: column; gap: 12px; min-width: 0; padding: 20px; border: 1px solid var(--line); border-radius: 16px; background: var(--card); box-shadow: var(--shadow); }
 .wide { grid-column: 1 / -1; }
 .two { grid-column: span 2; }
-@media (min-width: 1024px) { .roomy { grid-column: span 2; } .chart .facts { grid-column: 1 / -1; grid-template-columns: 1fr 1fr; } }
+@media (min-width: 641px) { .chart .facts { grid-column: 1 / -1; grid-template-columns: 1fr 1fr; } }
 .chart h3, .olist h3 { margin: 0; font-size: 1.05rem; }
 .chart p { margin: 0; }
 .chart .sub { margin-top: 4px; color: var(--muted); font-size: .8rem; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; }
@@ -287,7 +290,7 @@ p.done { display: flex; align-items: flex-start; gap: 8px; margin: 8px 0 0; colo
 .legend li { display: grid; grid-template-columns: 12px 1fr auto; align-items: center; gap: 10px; }
 .legend i { height: 12px; border-radius: 4px; }
 .facts b { font-size: 1.5rem; }
-.dots { --ml: 22px; --upright: none; display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; border: 1px solid var(--line); border-radius: 12px; }
+.dots { --ml: 21px; display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; border: 1px solid var(--line); border-radius: 12px; }
 .dots g circle { fill: var(--c2); stroke: var(--card); stroke-width: 2; }
 .chart .fronts { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px 12px; }
 .chart .fronts li { grid-template: 1fr auto auto / 1fr; justify-items: center; text-align: center; }
@@ -335,6 +338,12 @@ footer p { margin: 0; }
 @media (max-width: 1023px) {
   .charts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .glance { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .glance li:last-child { grid-column: span 2; }
+}
+/* Two cards in a row: the third narrow one takes a row of its own, so no hole is left. */
+@media (min-width: 641px) and (max-width: 1023px) {
+  .chart:has(.fronts) { grid-column: span 2; }
+  .chart .fronts { grid-template-columns: repeat(6, minmax(0, 1fr)); }
 }
 @media (max-width: 1179px) {
   .ehead, .entry summary { grid-template-columns: 1.2fr 6.75rem 1fr 5.5rem 5.5rem 7.5rem; }
@@ -347,7 +356,7 @@ footer p { margin: 0; }
 @media (max-width: 759px) {
   .ehead { display: none; }
   .entry summary { grid-template-columns: minmax(0, 1fr) auto auto; grid-template-areas: "n n s" "p a a"; gap: 4px 12px; }
-  .c0 { grid-area: n; } .c2 { grid-area: p; } .c3 { grid-area: s; font-size: .75rem; } .c6 { grid-area: a; font-size: .8rem; }
+  .c0 { grid-area: n; } .c2 { grid-area: p; } .c3 { grid-area: s; font-size: .75rem; } .c6 { grid-area: a; font-size: .8rem; text-align: right; }
   .c1 { display: none; }
 }
 @media (max-width: 640px) {
@@ -358,16 +367,15 @@ footer p { margin: 0; }
   .two { grid-column: auto; }
   .chart { padding: 16px; }
   .glance { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .glance li:last-child { grid-column: 1 / -1; }
   .tiles { grid-template-columns: repeat(2, 1fr); }
   .checks { grid-template-columns: 1fr; }
   .pills { grid-template-columns: repeat(5, 1fr); }
-  .map { --ml: 18px; --upright: none; }
+  .map { --ml: 18px; }
   .rows { grid-template-columns: 1fr; gap: 2px; }
   .rows dd { margin-bottom: 10px; }
   .bars li { grid-template-columns: 7.5rem 1fr 4.5rem; }
 }
-@media (max-width: 420px) { .pair { grid-template-columns: 1fr; } .map { --ml: 22px; } }
+@media (max-width: 420px) { .pair { grid-template-columns: 1fr; } .map { --ml: 21px; } }
 /* Compact view inside a frame below 760 px (html.framed, set by the first script); denser, same fields, same targets.
    :where() keeps each rule's weight, so the cascade is the one of the plain selector. */
 @media (max-width: 759px) {
@@ -399,7 +407,7 @@ footer p { margin: 0; }
   :where(.framed) .pics span::before { right: auto; left: 4px; }
   :where(.framed) .pics span::after { right: auto; left: 10px; }
   :where(.framed) .pics svg { width: 40px; height: 30px; }
-  :where(.framed) .map { --ml: 22px; --upright: none; }
+  :where(.framed) .map { --ml: 21px; }
   :where(.framed) .map svg { max-height: 199px; }
   :where(.framed) .cap { margin: 4px 0 0; }
   :where(.framed) .chips, :where(.framed) .tags { gap: 6px; margin-top: 8px; }
@@ -488,7 +496,7 @@ footer p { margin: 0; }
 <div class="col">
 <p class="note" id="note" hidden></p>
 <p class="toast" id="status" role="status" aria-live="polite"></p>
-<div id="flow" style="visibility: hidden">
+<div id="flow" class="loading">
 <p class="note" id="edit-note" hidden>Your sent answers stay until you update them. <button class="btn ghost" type="button" id="cancel">Cancel</button></p>
 <nav aria-label="Form steps"><ol class="steps" id="steps">
 <li><button type="button" id="to-1" aria-current="step"><b>1</b> Your shop</button></li>
@@ -550,12 +558,12 @@ footer p { margin: 0; }
 <rect class="square" x="235" y="182" width="50" height="36" rx="4"/>
 <circle class="stn" cx="80" cy="20" r="7"/>
 <g class="ml">
-<text x="92" y="24">Station</text><text x="212" y="31">Rose Hill</text><text x="236" y="91">Mill Lane</text><text x="232" y="143">Kettle Lane</text>
+<text x="92" y="24">Station</text><text x="212" y="31">Rose Hill</text><text x="236" y="91">Mill Lane</text><text x="308" y="155.5" dy=".71em" text-anchor="end">Kettle Lane</text>
 <text x="88" y="192">Market Street</text><text x="220" y="235">Market Square</text><text x="88" y="243">Bakers Row</text>
 <text x="212" y="281">Harbour Road</text><text x="420" y="383">Canal Side</text><text x="525" y="96" text-anchor="middle">Linden Park</text>
-<text transform="translate(73 236) rotate(-90)">Station Road</text><text transform="translate(193 192) rotate(-90)">Chapel Street</text>
-<text transform="translate(335 280) rotate(-90)">Bridge Street</text><text transform="translate(443 282) rotate(-90)">Linden Avenue</text>
-<text transform="translate(543 282) rotate(-90)">Copper Street</text><text class="it" x="30" y="342">Brew River</text>
+<text transform="translate(72 283) rotate(-90)">Station Road</text><text transform="translate(187 170) rotate(-90)">Chapel Street</text>
+<text transform="translate(331 192) rotate(-90)" dy=".71em">Bridge Street</text><text transform="translate(438 283) rotate(-90)">Linden Avenue</text>
+<text transform="translate(518 283) rotate(-90)">Copper Street</text><text class="it" x="30" y="342">Brew River</text>
 </g>
 <g class="spot off" id="map-spot"><ellipse rx="6" ry="2.5"/><path d="M0 0C-5-7-11-12-11-19a11 11 0 0 1 22 0C11-12 5-7 0 0z"/><circle cy="-19" r="4"/></g></svg>
 </div>
@@ -742,10 +750,10 @@ const placeOf = (v) => v && PLACES.find((p) => p.id === v.a);
 const STAR_WORDS = ["", "Poor", "Fair", "Good", "Very good", "Excellent"];
 const BUSY_LEVELS = [{ upTo: 15, word: "Empty" }, { upTo: 40, word: "Quiet" }, { upTo: 60, word: "Lively" }, { upTo: 85, word: "Busy" }, { upTo: 100, word: "Packed" }];
 const TIME_BINS = [{ upTo: "09:00", word: "Early", hours: "0–9" }, { upTo: "12:00", word: "Morning", hours: "9–12" }, { upTo: "15:00", word: "Midday", hours: "12–15" }, { upTo: "18:00", word: "Afternoon", hours: "15–18" }, { upTo: "24:00", word: "Evening", hours: "18–24" }];
-const ENTRY_COLUMNS = ["Shop", "Type", "Place", "Rating", "Would recommend", "Buys", "Saved", "Who"];
+const ENTRY_COLUMNS = ["Shop", "Kind", "Place", "Rating", "Would recommend", "Buys", "Saved", "Who"];
 const FIELDS = [
   { key: "name", step: 1, kind: "text", label: "Name", min: 2, max: 60, need: "Tell us the shop's name.", bad: "The name needs at least 2 characters." },
-  { key: "type", step: 1, kind: "one", label: "Type", need: "Pick the kind of shop." },
+  { key: "type", step: 1, kind: "one", label: "Kind", need: "Pick the kind of shop." },
   { key: "look", step: 1, kind: "one", label: "Shopfront", need: "Pick the shopfront that looks most like it." },
   { key: "place", step: 1, kind: "place", label: "Place", bad: "Choose an address from the suggestions, tap the map, or leave it empty." },
   { key: "sunday", step: 1, kind: "toggle", label: "Sundays" },
@@ -957,11 +965,13 @@ form.querySelectorAll("[data-filter]").forEach((q) => {
 <script>
 // ---- Map: address list and pin follow each other; the author's chart reuses the town
 let spotAt = null, matches = [], active = -1;
+// Near an edge the pin is drawn a little further in, so it stays whole; a stored point keeps its numbers.
+const inside = (x, y) => [clamp(x, 12, 588), clamp(y, 31, 392)];
 function setSpot(v) {
   spotAt = v;
   spot.classList.toggle("off", !v);
   $("map-cap").textContent = v ? "Pin: " + placeBox.value : "No pin yet";
-  if (v) spot.style.transform = "translate(" + v.x + "px, " + v.y + "px)";
+  if (v) spot.style.transform = "translate(" + inside(v.x, v.y).join("px, ") + "px)";
 }
 const placeText = (p, x, y) => (Math.hypot(p.x - x, p.y - y) > 12 ? "Near " : "") + p.label;
 function restorePlace(v) {
@@ -971,7 +981,7 @@ function restorePlace(v) {
   setSpot(at || null);
 }
 function dropAt(px, py) {
-  const x = clamp(px, 8, 592), y = clamp(py, 8, 392);
+  const [x, y] = inside(px, py);
   // A street's name means that street, even where another one's address is nearer.
   const at = new DOMPoint(px, py).matrixTransform($("map-svg").getScreenCTM()), on = document.elementFromPoint(at.x, at.y);
   const named = PLACES.filter((q) => on && q.street === on.textContent);
@@ -1017,6 +1027,7 @@ function openList() {
   list.hidden = false;
   placeBox.setAttribute("aria-expanded", "true");
   setActive(matches.length ? 0 : -1);
+  Promise.resolve(released).then(() => list.scrollIntoView({ block: "nearest", behavior: smooth() }));
 }
 function choose(p) {
   placeBox.value = p.label;
@@ -1087,7 +1098,7 @@ function problem(f) {
 function showError(f, msg) {
   const box = boxes[f.key], c = control(f), target = c && c.nodeType === 1 ? c : box;
   let p = $("e-" + f.key);
-  if (!p) { p = make("p", { class: "err", id: "e-" + f.key }); box.append(p); helpIds[f.key] = target.getAttribute("aria-describedby") || ""; }
+  if (!p) { p = make("p", { class: "err", id: "e-" + f.key }); if (c === placeBox) c.parentNode.after(p); else box.append(p); helpIds[f.key] = target.getAttribute("aria-describedby") || ""; }
   if (msg) shown.add(f.key); else shown.delete(f.key);
   p.textContent = msg;
   p.hidden = !msg;
@@ -1146,7 +1157,7 @@ function changed(f) {
 }
 form.addEventListener("focusout", (e) => {
   const box = e.target.closest("[data-field]"), f = box && FIELD[box.dataset.field];
-  if (f && touched.has(f.key) && !box.contains(e.relatedTarget)) recheck(f, true);
+  if (f && touched.has(f.key) && (e.target === placeBox || !box.contains(e.relatedTarget))) recheck(f, true);
 });
 // Changing sent answers: says that they still stand, Cancel leads back to them, and step 1 sends too.
 function editNote() {
@@ -1226,6 +1237,12 @@ addEventListener("pagehide", () => {
 function readDraft() {
   try { own = sessionStorage.getItem(DRAFT) || localStorage.getItem(DRAFT); const d = JSON.parse(own); return d && d.v === 1 && d.f && typeof d.f === "object" ? d : null; } catch (e) { return null; }
 }
+// A browser that blocks site data refuses this write: then the line about the draft says so, above the first question.
+try { sessionStorage.setItem(DRAFT, sessionStorage.getItem(DRAFT) || ""); } catch (e) {
+  $("draft").textContent = "This browser keeps no draft: a reload empties the form. If it blocks cookies, allow them first: sending needs them.";
+  $("draft").className = "note";
+  form.prepend($("draft"));
+}
 </script>
 <script>
 // ---- Sample check: three apples into the basket, asked once: whoever has sent answers never sees it again
@@ -1275,12 +1292,13 @@ function miniMap(v) {
   const x = clamp(v.x, 8, 592), y = clamp(v.y, 8, 392), map = $("map-svg").cloneNode(true), pin = map.querySelector(".spot");
   map.removeAttribute("id");
   map.setAttribute("class", "mini");
+  map.setAttribute("viewBox", "-30 -40 660 440"); // land around the town: the larger pin stays whole
   map.querySelector(".ml").remove(); // too small for names
   pin.removeAttribute("id");
   pin.removeAttribute("style");
   pin.setAttribute("class", "spot");
-  pin.setAttribute("transform", "translate(" + x + " " + y + ")");
-  return [map, make("span", null, placeText(p, x, y))];
+  pin.setAttribute("transform", "translate(" + inside(x, y).join(" ") + ") scale(2.2)");
+  return [make("span", null, placeText(p, x, y)), map];
 }
 function describe(entry, onEdit) {
   return [[onEdit ? "Your shop" : "Shop", 1], [onEdit ? "Your visits" : "Visits", 2]].map(([title, n]) => {
@@ -1308,11 +1326,10 @@ function confirmer(trigger, question, yesText, keepText, onYes) {
 }
 function showAnswers(entry, ribbon, focus = true) {
   const h = make("h2", { tabindex: "-1" }, "Your answers");
-  const edit = btn("Edit answers"), del = btn("Delete my answers");
-  edit.addEventListener("click", () => editAnswers(1));
+  const del = btn("Delete my answers");
   const saved = make("p", { class: "done" }, make("span", { class: "tick", "aria-hidden": "true" }), "Saved. Edit a step or delete your answers below.");
   $("answers").replaceChildren(ribbon ? make("p", { class: "ribbon" }, "Sent") : "", h, saved, ...describe(entry, editAnswers),
-    make("div", { class: "actions" }, edit, del), confirmer(del, "Delete your answers?", "Yes, delete", "Keep them", deleteMine), make("div", { id: "types" }));
+    make("div", { class: "actions" }, del), confirmer(del, "Delete your answers?", "Yes, delete", "Keep them", deleteMine), make("div", { id: "types" }));
   $("flow").hidden = true;
   $("answers").hidden = false;
   paintTotals();
@@ -1433,7 +1450,7 @@ function paintCharts() {
   const box = $("owner-charts");
   if (!box) return;
   const n = owned.length, more = !!nextPage && !!totals && Number(totals.count) > n, exact = more ? Number(totals.count) : n, vals = owned.map(valOf);
-  $("owner-note").textContent = more ? "Charts show the latest " + n + " of " + exact + " answers." : n > 99 && totals && Number(totals.count) > n ? "There are newer answers. Press Refresh to read them." : "";
+  $("owner-note").textContent = more ? "Charts show the latest " + n + " of " + exact + " responses." : n > 99 && totals && Number(totals.count) > n ? "There are newer responses. Press Refresh to read them." : "";
   box.hidden = !n;
   if (!n) return box.replaceChildren();
   const stars = count(FIELD.stars).c, rec = count(FIELD.recommend).c, at = new Map();
@@ -1449,16 +1466,16 @@ function paintCharts() {
   const filled = Math.round(mean(vals.map((v) => OPTIONAL.filter((f) => given(f, v[f.key])).length / OPTIONAL.length)) * 100);
   const sub = (text) => make("p", { class: "sub" }, text), big = (avg, of) => make("p", { class: "big" }, make("b", null, avg), " average of " + of);
   box.replaceChildren(
-    chart("At a glance", "wide", make("ul", { class: "glance" }, tile(exact, "Answers"), tile(avgOf(stars), "Average rating", [goldStars(Math.floor(avgOf(stars)) || 0), " of 5"]),
+    chart("At a glance", "wide", make("ul", { class: "glance" }, tile(exact, "Responses"), tile(avgOf(stars), "Average rating", [goldStars(Math.floor(avgOf(stars)) || 0), " of 5"]),
       tile(total(rec) ? pct(rec.get("9") + rec.get("10"), total(rec)) + "%" : "–", "Would recommend", "picked 9 or 10"),
       tile(filled + "%", "Optional questions answered"), tile(owned.filter((d) => d.version > 1).length, "Updated after sending")),
-      n < 5 ? make("p", { class: "help" }, "Charts fill in as more answers arrive.") : null),
-    chart("Shops by type", "", make("p", { class: "help" }, exact === 1 ? "1 answer" : "All " + exact + " answers"),
+      n < 5 ? make("p", { class: "help" }, "Charts fill in as more responses arrive.") : null),
+    chart("Shops by kind", "", make("p", { class: "help" }, exact === 1 ? "1 response" : "All " + exact + " responses"),
       typeBars(exact, more ? totals.by || {} : Object.fromEntries(count(FIELD.type).c))),
     chart("Ratings", "two", make("div", { class: "split" },
       make("div", null, big(avgOf(stars), 5), make("ul", { class: "bars" }, ...[5, 4, 3, 2, 1].map((k) => bar([goldStars(k), make("span", { class: "sr" }, k + (k > 1 ? " stars" : " star"))], stars.get(String(k)), total(stars))))),
       make("div", null, big(avgOf(rec), 10), cols([...rec].map(([id, k]) => [id, k, id > 8 ? 0 : id > 6 ? 3 : 1]), "Would recommend, 1 to 10")))),
-    chart("What and why", "roomy", make("div", { class: "split" }, make("div", null, sub("Top things they buy"), optionBars(FIELD.buys, "", 8)), make("div", null, sub("Why they go"), optionBars(FIELD.why, "")))),
+    chart("What and why", "two", make("div", { class: "split" }, make("div", null, sub("Top things they buy"), optionBars(FIELD.buys, "", 8)), make("div", null, sub("Why they go"), optionBars(FIELD.why, "")))),
     chart("Where they are", "", dotMap(vals), at.size ? sub("Most named places") : null, make("ul", { class: "bars" }, ...[...at].sort((a, b) => b[1] - a[1]).slice(0, 5).map(([p, k]) => bar(p.label, k, total(at))))),
     chart("Shopfronts", "", optionBars(FIELD.look, "fronts", 0, true)),
     chart("When and how often", "two", make("div", { class: "split" }, make("div", null, sub("How often they go"), ...stack(FIELD.often)), make("div", null, sub("Usual time"), cols(bins, "Usual time")),
@@ -1482,8 +1499,8 @@ function entryRow(d) {
   return det;
 }
 function entryBody(d) {
-  const rm = btn("Remove", undefined, { "aria-label": "Remove this answer" });
-  return make("div", { class: "ebody" }, ...describe(valOf(d)), make("div", { class: "actions" }, rm), confirmer(rm, "Remove this answer?", "Yes, remove", "Keep it", (yes) => removeEntry(d, yes)));
+  const rm = btn("Remove", undefined, { "aria-label": "Remove this response" });
+  return make("div", { class: "ebody" }, ...describe(valOf(d)), make("div", { class: "actions" }, rm), confirmer(rm, "Remove this response?", "Yes, remove", "Keep it", (yes) => removeEntry(d, yes)));
 }
 function paintList() {
   const list = $("owner-rows"), on = document.activeElement, at = on.closest("#owner-rows details");
@@ -1505,11 +1522,11 @@ function paintOwner() {
     refresh.addEventListener("click", refreshOwner);
     more.addEventListener("click", moreRows);
     $("owner-body").append(make("div", { class: "otools" }, make("div", { id: "owner-news" }, make("p", { class: "help", id: "owner-note" })), refresh),
-      make("div", { class: "chart empty", id: "owner-empty" }, make("p", null, "No answers yet. Share the page's link: every answer shows up here.")),
+      make("div", { class: "chart empty", id: "owner-empty" }, make("p", null, "No responses yet. Share the page's link: every response shows up here.")),
       make("div", { class: "charts", id: "owner-charts" }),
-      make("section", { class: "olist", id: "owner-list", "aria-labelledby": "list-h" }, make("h3", { id: "list-h" }, "Every answer"),
+      make("section", { class: "olist", id: "owner-list", "aria-labelledby": "list-h" }, make("h3", { id: "list-h" }, "Every response"),
         make("div", { class: "ehead", "aria-hidden": "true" }, ...ENTRY_COLUMNS.map((c, i) => make("span", { class: "c" + i }, c))), make("div", { id: "owner-rows" }), more,
-        make("p", { class: "help" }, "For a spreadsheet, open the page's management link and use the Data tab: it downloads every answer as CSV.")));
+        make("p", { class: "help" }, "For a spreadsheet, open the page's management link and use the Data tab: it downloads every response as CSV.")));
   }
   $("owner-empty").hidden = !(ownerRead && !owned.length && !nextPage);
   $("owner-list").hidden = !owned.length;
@@ -1558,9 +1575,9 @@ function paintTotals(st) {
   if (!totals) return;
   const n = Number(totals.count) || 0, d = lastCount === null ? 0 : n - lastCount;
   lastCount = n;
-  $("total").replaceChildren(make("b", null, n), n === 1 ? " answer so far" : n ? " answers so far" : " answers yet. Be the first!");
+  $("total").replaceChildren(...(n ? [make("b", null, n), n === 1 ? " response so far" : " responses so far"] : ["No responses yet. Be the first!"]));
   if (held) held.d += d; else bump(d);
-  if ($("types")) $("types").replaceChildren(...(n < 2 ? [] : [make("p", { class: "help" }, "Shops people named, by type"), typeBars(n, totals.by || {})]));
+  if ($("types")) $("types").replaceChildren(...(n < 2 ? [] : [make("p", { class: "help" }, "Shops people named, by kind"), typeBars(n, totals.by || {})]));
 }
 function shiftTotals(type, d) {
   if (!totals) return;
@@ -1572,8 +1589,10 @@ function shiftTotals(type, d) {
 <script>
 // ---- Page data, the only code reading or writing the list, totals and the role
 let answers = null, mine = null, live = false;
+// A browser that blocks cookies refuses locks too: then the page saves without them.
+let locks = navigator.locks; locks?.request("probe", () => {}).catch(() => { locks = null; });
 // Two tabs of one visitor write the same entry: one after the other.
-const alone = (action) => (navigator.locks ? navigator.locks.request(DRAFT, action) : action());
+const alone = (action) => (locks ? locks.request(DRAFT, action) : action());
 async function send(entry) {
   const wasNew = !mine;
   let news;
@@ -1641,7 +1660,7 @@ async function loadOwner(cursor, upTo = 500, keep, at) {
   let got = fresh ? [] : owned, read = false, retried = !!keep;
   try {
     for (;;) {
-      if (!keep) ownerSay("Loading answers..." + (got.length ? " " + got.length + " of " + ((totals && totals.count) || "more") : ""), at);
+      if (!keep) ownerSay("Loading responses..." + (got.length ? " " + got.length + " of " + ((totals && totals.count) || "more") : ""), at);
       const page = await answers.list({ all: true, order: "-updatedAt", limit: 100, cursor }).catch((err) => {
         if (retried || err.code !== "rate_limited") throw err;
         retried = true;
@@ -1705,7 +1724,7 @@ async function start() {
   }
   $("send").textContent = mine ? "Update my answers" : "Send answers";
   $("send").disabled = false;
-  $("flow").style.visibility = "";
+  $("flow").classList.remove("loading");
   if (!mine) return;
   pass();
   // Typed here after another tab had sent: it stays, the sent answers fill the rest.

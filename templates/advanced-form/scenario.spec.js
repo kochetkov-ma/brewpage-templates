@@ -1,7 +1,7 @@
 import { expect, matrix, test } from '../../tests/fixtures.js';
 
 const phone = { width: 375, theme: 'light', reducedMotion: true };
-const NOBODY = '0 answers yet. Be the first!', SHOP = "Rosa's Corner Bakery", TIP = 'Go early for warm bread.';
+const NOBODY = 'No responses yet. Be the first!', SHOP = "Rosa's Corner Bakery", TIP = 'Go early for warm bread.';
 const MINUTES = 'Minutes to get there (optional)', ONE_TIP = 'One tip for a first-time visitor (optional)', OFTEN = 'How often do you go?';
 const OWN = '**/answers/me', PING = '**/_bp/state/v1';
 // `page` below is a page or the frame around it: both find elements the same way.
@@ -38,7 +38,7 @@ const byTouch = {
         await tap(page, 'Send answers');
     },
     pin: ['a08', 261, 200], place: '4 Market Square', sunday: 'Open',
-    names: { act: 'tap', at: [[80, 92, 'Near 12 Market Street'], [75, 118, 'Near 9 Bakers Row'], [145, 68, 'Near 5 Kettle Lane']] },
+    names: { act: 'tap', at: [[80, 92, 'Near 12 Market Street'], [75, 118, 'Near 9 Bakers Row'], [255, 107, 'Near 3 Copper Street']] },
 };
 // Text in quotes is typed, every other word is a key: Enter picks a choice or the one match and sends nothing, arrows move the pin.
 const press = (keys) => async (page) => {
@@ -53,7 +53,7 @@ const byKeyboard = {
         Tab Tab "7" Enter Tab ArrowRight ArrowRight ArrowRight ArrowRight ArrowRight Tab Tab Space ArrowLeft Tab Space ArrowLeft ArrowLeft Tab "${TIP}"`),
     send: press('Tab Space Tab Tab Space Tab Tab Tab Space Tab Tab Enter'),
     pin: ['a09', 49, 180], place: 'Near 12 Market Street', sunday: 'Closed',
-    names: { act: 'click', at: [[130, 197, 'Near 12 Market Street'], [130, 251, 'Near 9 Bakers Row'], [73, 210, 'Near 7 Station Road']] },
+    names: { act: 'click', at: [[130, 197, 'Near 12 Market Street'], [130, 251, 'Near 9 Bakers Row'], [69, 232, 'Near 7 Station Road']] },
 };
 async function fillAndSend(page, by, name = SHOP) {
     await by.shop(page, name);
@@ -83,7 +83,7 @@ for (const { width, theme, act: by } of matrix(byTouch, byKeyboard)) {
         await app.shot(`${width}-${theme}-done`);
         await page.reload();
         await shows(page.locator('#answers'), by.place, SHOP, by.sunday);
-        await expect(page.locator('#total'), 'answers so far').toHaveText('1 answer so far');
+        await expect(page.locator('#total'), 'answers so far').toHaveText('1 response so far');
         expect(stored(app), 'stored answers').toEqual([{ ...answer(by.pin), sunday: by.sunday === 'Open' }]);
     });
 }
@@ -93,7 +93,7 @@ test('two visitors answer, change and delete, one of them in a frame; the author
     const ada = await app.visitor('ada', phone);
     await fillAndSend(ada, byTouch, "Ada's Bakery");
     const outer = await app.visitor('ben', { ...phone, framed: true }), ben = outer.frameLocator('iframe');
-    await ready(ben, '1 answer so far');
+    await ready(ben, '1 response so far');
     await expect(ben.getByText('Only you', { exact: true }), 'author view').toBeHidden();
     await app.shot('375-light-framed');
     // WHEN the server refuses his answers, THEN the reason stands beside Send
@@ -107,6 +107,7 @@ test('two visitors answer, change and delete, one of them in a frame; the author
     found();
     await tap(ben, 'Send answers');
     await shows(ben.locator('#answers'), byTouch.place, "Ben's Books");
+    await expect(ben.locator('#answers').getByRole('button'), 'one way into each step').toHaveText(['Edit', 'Edit', 'Delete my answers']);
     // WHEN he starts a change, reloads and his answers cannot be read, THEN no empty form stands there
     await tap(ben, 'Edit your shop');
     await field(ben, 'Shop name').fill('Another shop');
@@ -144,13 +145,13 @@ test('two visitors answer, change and delete, one of them in a frame; the author
     send();
     for (const each of [tab, twin]) await notice(each, 'Your answers are updated.');
     // The map is smaller in a frame, so the same tap is another point.
-    const bens = { ...answer(['a08', 268, 207], "Ben's Books"), type: 'other', minutes: 9, tip: 'Ask for Ben.' };
+    const bens = { ...answer(['a08', 268, 205], "Ben's Books"), type: 'other', minutes: 9, tip: 'Ask for Ben.' };
     expect(stored(app), 'stored answers').toEqual([answer(byTouch.pin, "Ada's Bakery"), bens]);
     // WHEN the author comes hours later, THEN there are totals, each with its base, and every answer, the newest first
     const author = await app.owner({ ...phone, now: Date.now() + 5 * 3600e3 });
     const rows = author.locator('#owner-rows summary');
     await expect(rows, 'answers').toHaveText([/^Ben's BooksAnother kind4 Market Square.+visitor \w{6}$/, /^Ada's BakeryBakery4 Market Square.+visitor \w{6}$/]);
-    await expect(author.locator('.glance li, .facts li'), 'totals').toHaveText(['2Answers', '5.0Average rating★★★★★ of 5',
+    await expect(author.locator('.glance li, .facts li'), 'totals').toHaveText(['2Responses', '5.0Average rating★★★★★ of 5',
         '100%Would recommendpicked 9 or 10', '100%Optional questions answered', '1Updated after sending',
         'Open on Sundays, 2 of 2 who answered: 100%', 'How busy on average, 2 answers: Busy']);
     await app.shot('375-light-author');
@@ -159,7 +160,7 @@ test('two visitors answer, change and delete, one of them in a frame; the author
     await shows(author.locator('#owner-rows'), byTouch.place, "Ada's Bakery");
     app.expectError(/ERR_INTERNET_DISCONNECTED/);
     await author.context().setOffline(true);
-    await tap(author, 'Remove this answer', 'Yes, remove');
+    await tap(author, 'Remove this response', 'Yes, remove');
     await expect(author.locator('#owner-rows').getByText("Couldn't reach BrewPage. Check your connection and try again."), 'reason in the row')
         .toBeInViewport({ ratio: 1 });
     // WHEN the connection is back and the author presses again, THEN only Ben's are left
@@ -171,7 +172,7 @@ test('two visitors answer, change and delete, one of them in a frame; the author
     // WHEN Ben deletes his own, THEN the author's list follows by itself, Ada finds an empty form, although saving fails once
     await tap(ben, 'Delete my answers', 'Yes, delete');
     await notice(ben, 'Your answers are deleted.');
-    await expect(author.getByText("No answers yet. Share the page's link: every answer shows up here."), 'empty list').toBeVisible({ timeout: 10_000 });
+    await expect(author.getByText("No responses yet. Share the page's link: every response shows up here."), 'empty list').toBeVisible({ timeout: 10_000 });
     await app.refuse(ada, PING);
     await ada.reload();
     await ready(ada, NOBODY);
@@ -190,9 +191,13 @@ test('every gap is named at its place, optional answers may stay empty; a copy t
     await field(page, 'Shop name').fill(SHOP);
     await button(page, gaps[1]).click({ delay: 50 });
     await expect(field(page, 'Bakery'), 'the kind of shop').toBeFocused();
+    // WHEN a street with several addresses is left for the map, THEN the reason stands there at once, before Next is pressed
+    const which = 'Choose an address from the suggestions, tap the map, or leave it empty.';
     await place.fill('Market Street');
+    await place.press('Tab');
+    await expect(page.locator('.f .err:visible').filter({ hasText: which }), 'reason under the field').toBeInViewport({ ratio: 1 });
     await tap(page, 'Next');
-    await named([...gaps.slice(1), 'Choose an address from the suggestions, tap the map, or leave it empty.']);
+    await named([...gaps.slice(1), which]);
     // WHEN the place is emptied, "Open" is pressed twice, another tab gets a name and this one is reloaded, THEN this one has its own answers
     await place.fill('');
     await tap(page, 'Bakery', 'Striped awning', 'Open', 'Open', 'Next');
@@ -218,6 +223,13 @@ test('every gap is named at its place, optional answers may stay empty; a copy t
     // WHEN the other tab is reloaded, THEN the sent answers fill what was not typed there
     await other.reload();
     await expect(field(other, 'Bakery'), 'sent kind').toBeChecked();
+    // GIVEN a pin at the very edge of the map, as earlier versions stored it, WHEN another browser updates without a change, THEN it stays
+    await page.evaluate((value) => fetch('/_bp/dev/api/entry', { method: 'POST', body: JSON.stringify({ list: 'answers', key: 'me', as: { name: 'ada' }, value }) }),
+        { ...stored(app)[0], place: { a: 'a01', x: 8, y: 8 } });
+    const sent = app.entries('answers'), again = await app.visitor('ada', phone);
+    await tap(again, 'Edit your shop', 'Update my answers');
+    await notice(again, 'Nothing changed.');
+    expect(app.entries('answers'), 'stored answers').toEqual(sent);
     // WHEN Edit or Delete is pressed twice, THEN the second press picks nothing in the form and deletes nothing
     await button(page, 'Edit your shop').dblclick();
     await expect(field(page, 'Bakery'), 'sent kind').toBeChecked();
@@ -246,6 +258,18 @@ test('every gap is named at its place, optional answers may stay empty; a copy t
     await says('This copy does not collect answers.');
 });
 
+test('a browser that blocks cookies: the page says what sending needs, and the answers stay in the form', async ({ app }) => {
+    const page = await app.open(phone);
+    await app.withoutCookies(page);
+    await ready(page, NOBODY);
+    await expect(page.getByText('This browser keeps no draft: a reload empties the form. If it blocks cookies, allow them first: sending needs them.'),
+        'said before anything is typed').toBeInViewport({ ratio: 1 });
+    await fillAndSend(page, byTouch);
+    await expect(page.locator('.err:visible'), 'reason').toHaveText('Saving needs cookies. Allow cookies for this page, then reload.');
+    await expect(button(page, 'Send answers'), 'Send').toBeEnabled();
+    await expect(field(page, ONE_TIP), 'typed tip').toHaveValue(TIP);
+});
+
 test('the author pages through many answers', async ({ app }) => {
     // GIVEN 120 answers, written through the local server; the page reads 100 at a time and lists 20; ten say something about Sundays
     const author = await app.owner({ width: 1280 });
@@ -266,7 +290,7 @@ test('the author pages through many answers', async ({ app }) => {
     // WHEN a Refresh has its answer while a Remove is on its way, THEN that row alone goes, the next one has the focus
     const release = await app.hold(author, '**/answers/_id/*'), status = author.locator('#owner-status');
     await author.locator('#owner-rows summary').nth(87).click();
-    for (const name of ['Remove this answer', 'Yes, remove', 'Refresh']) await button(author, name).click();
+    for (const name of ['Remove this response', 'Yes, remove', 'Refresh']) await button(author, name).click();
     await expect(status, 'the list is read').toHaveText(/^Up to date/);
     release();
     await expect(status, 'answer to Remove').toHaveText('Removed.');

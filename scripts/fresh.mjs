@@ -17,7 +17,8 @@ const npm = async (name) => (await json(`https://registry.npmjs.org/${name}/late
 // Every pinned version as [name, used, latest]. Chromium has no row: each Playwright version brings its own.
 async function versions() {
     const found = [];
-    for (const [name, used] of Object.entries(JSON.parse(read('package.json')).devDependencies)) {
+    const { dependencies, devDependencies } = JSON.parse(read('package.json'));
+    for (const [name, used] of Object.entries({ ...dependencies, ...devDependencies })) {
         found.push([name, used, await npm(name)]);
     }
     const node = (await json('https://nodejs.org/dist/index.json')).find((release) => release.lts);

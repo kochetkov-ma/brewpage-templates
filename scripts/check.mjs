@@ -159,11 +159,9 @@ function mediaErrors(files) {
 function versionErrors() {
     const errors = [];
     const { dependencies, devDependencies } = JSON.parse(read('package.json'));
-    for (const [name, version] of Object.entries({ ...dependencies, ...devDependencies })) {
-        if (!/^\d+\.\d+\.\d+$/.test(version)) errors.push(`package.json: ${name} needs an exact version`);
-    }
     const { packages } = JSON.parse(read('package-lock.json'));
     for (const [name, version] of Object.entries({ ...dependencies, ...devDependencies })) {
+        if (!/^\d+\.\d+\.\d+$/.test(version)) errors.push(`package.json: ${name} needs an exact version`);
         const locked = packages[`node_modules/${name}`]?.version;
         if (locked !== version) errors.push(`package-lock.json: ${name} is ${locked ?? 'missing'}, package.json says ${version}`);
     }

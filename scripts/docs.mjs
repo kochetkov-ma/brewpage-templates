@@ -1,5 +1,4 @@
-// Writes template footers, generated README parts, the gallery and llms.txt: docs.mjs [<slug>...] [--check]
-// --check writes nothing and fails when a generated part is stale.
+// Writes template footers, generated README parts, the gallery and llms.txt: docs.mjs [<slug>...]
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
@@ -212,9 +211,7 @@ export function stale(slugs = []) {
 }
 
 if (import.meta.main) {
-    const check = process.argv.includes('--check');
-    const changed = stale(process.argv.slice(2).filter((arg) => arg !== '--check'));
-    if (!check) for (const [path, text] of changed) writeFileSync(join(ROOT, path), text);
-    console.log(changed.length ? `docs: ${check ? 'stale' : 'written'}: ${changed.map(([path]) => path).join(', ')}` : 'docs: up to date');
-    process.exitCode = check && changed.length ? 1 : 0;
+    const changed = stale(process.argv.slice(2));
+    for (const [path, text] of changed) writeFileSync(join(ROOT, path), text);
+    console.log(changed.length ? `docs: written: ${changed.map(([path]) => path).join(', ')}` : 'docs: up to date');
 }

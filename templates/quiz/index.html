@@ -83,7 +83,7 @@ button.quiet { background: transparent; color: var(--ink); border-color: var(--l
 .small { flex: 1 1 100%; margin: 0; font-size: .85rem; line-height: 1.4; color: var(--muted); }
 /* The browser scrolls to an empty field or an open question: its label stays in sight. */
 form input { scroll-margin-top: 6rem; }
-#result { scroll-margin: 1rem; display: flex; align-items: center; gap: .6rem; margin: 0 0 .75rem; padding: .75rem 1rem; border-radius: 14px; background: var(--ok-bg); color: var(--ok); font-size: 1.1rem; font-weight: 700; line-height: 1.65rem; animation: pop .4s cubic-bezier(.3, 1.5, .5, 1); }
+#result { scroll-margin: 4.5rem 1rem 1rem; display: flex; align-items: center; gap: .6rem; margin: 0 0 .75rem; padding: .75rem 1rem; border-radius: 14px; background: var(--ok-bg); color: var(--ok); font-size: 1.1rem; font-weight: 700; line-height: 1.65rem; animation: pop .4s cubic-bezier(.3, 1.5, .5, 1); }
 #result:focus { outline: none; }
 /* Something changed since: the score is the last one, no longer the news. The line keeps its height, so the page does not move. */
 #result.old { background: var(--pick); color: var(--ink); font-size: 1rem; }
@@ -99,8 +99,8 @@ form input { scroll-margin-top: 6rem; }
 .fly.down { color: var(--muted); }
 .fly::before { content: attr(data-t); }
 @keyframes fly { from { opacity: 0; transform: translateY(.15rem); } 25% { opacity: 1; } to { opacity: 0; transform: translateY(-.6rem); } }
-/* Notice at the top of the page: slides in, leaves on its own; never takes layout space. */
-.toast { position: fixed; z-index: 9; top: .75rem; left: 50%; width: max-content; max-width: calc(100% - 2rem); margin: 0; padding: .45rem 1rem; border-radius: 12px; background: var(--ink); color: var(--bg); font-size: .9rem; font-weight: 600; text-align: center; box-shadow: 0 4px 16px rgba(0, 0, 0, .2); pointer-events: none; opacity: 0; transform: translate(-50%, calc(-100% - 1rem)); transition: transform .3s ease, opacity .3s ease; }
+/* Notice at the top of the page, below BrewPage's own line: slides in, leaves on its own; never takes layout space. */
+.toast { position: fixed; z-index: 9; top: 4.5rem; left: 50%; width: max-content; max-width: calc(100% - 2rem); margin: 0; padding: .45rem 1rem; border-radius: 12px; background: var(--ink); color: var(--bg); font-size: .9rem; font-weight: 600; text-align: center; box-shadow: 0 4px 16px rgba(0, 0, 0, .2); pointer-events: none; opacity: 0; transform: translate(-50%, calc(-100% - 1rem)); transition: transform .3s ease, opacity .3s ease; }
 .toast.show { opacity: 1; transform: translate(-50%, 0); }
 /* An error also stays in flow right after the control that failed, until the next input or notice. */
 .err { display: block; padding: .4rem .75rem; border-radius: 10px; background: var(--note-bg); color: var(--note); font-size: .9rem; font-weight: 600; overflow-wrap: anywhere; }

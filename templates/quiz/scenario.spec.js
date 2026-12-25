@@ -72,6 +72,7 @@ test('a second visitor sees only a count, the author sees every score and remove
     const ada = await app.visitor('ada', PHONE);
     await send(ada, 'Ada', PICKS);
     await results(ada, 'Saved! You got 3 of 5.', VERDICTS);
+    await expect.poll(async () => Math.round((await ada.locator('#result').boundingBox()).y), "top of the score, below BrewPage's own line at 8 to 54 px").toBeCloseTo(72, -1);
 
     // WHEN Ben opens the quiz, THEN he sees that one person took it, and nothing of her answers or the author's view
     const ben = await app.visitor('ben', PHONE);

@@ -14,6 +14,16 @@ async function json(url) {
 
 const npm = async (name) => (await json(`https://registry.npmjs.org/${name}/latest`)).version;
 
+// The release page redirects to its tag: the API's fact without its anonymous quota. Anything else throws.
+async function release(repository) {
+    const url = `https://github.com/${repository}/releases/latest`;
+    const answer = await fetch(url, { redirect: 'manual', signal: AbortSignal.timeout(15000) });
+    const tags = `https://github.com/${repository}/releases/tag/`;
+    const target = answer.headers.get('location') ?? '';
+    if (answer.status !== 302 || !target.startsWith(tags) || target === tags) throw new Error(`cannot read ${url}: HTTP ${answer.status} ${target}`);
+    return decodeURIComponent(target.slice(tags.length));
+}
+
 // Every pinned version as [name, used, latest]. Chromium has no row: each Playwright version brings its own.
 async function versions() {
     const found = [];
@@ -26,7 +36,7 @@ async function versions() {
 
     const workflow = read('.github/workflows/check.yml');
     for (const [, action, used] of workflow.matchAll(/\buses: *(\S+)@(\S+)/g)) {
-        found.push([action, used, (await json(`https://api.github.com/repos/${action}/releases/latest`)).tag_name]);
+        found.push([action, used, await release(action)]);
     }
     const images = await json('https://api.github.com/repos/actions/runner-images/contents/images/ubuntu');
     const readmes = images.map(({ name }) => name.match(/^Ubuntu(\d\d)(\d\d)-Readme\.md$/)).filter(Boolean);

@@ -143,6 +143,23 @@ test('own options are never lost, each one taken off is not picked again until e
     await options(page, full);
 });
 
+// The page draws random bytes from the browser: from now on it gets these, the last one again and again.
+const chance = (page, bytes) => page.evaluate((next) => {
+    crypto.getRandomValues = (array) => array.fill(next.length > 1 ? next.shift() : next[0]);
+}, bytes);
+
+test('chance alone decides, and every option gets the same share of it', async ({ app }) => {
+    // GIVEN the quick set of ten numbers
+    const page = await app.open(CALM);
+    for (const name of ['Edit options', '1 to 10', 'Save options']) await button(page, name).click();
+    // WHEN a random byte comes up, THEN its option is picked; the last six of the 256 would favour 1 to 6, so another one is drawn
+    for (const [bytes, pick] of [[[0], '1'], [[9], '10'], [[10], '1'], [[16], '7'], [[249], '10'], [[250, 4], '5'], [[255, 252, 8], '9']]) {
+        await chance(page, bytes);
+        await page.getByRole('button', { name: /^Spin/ }).click();
+        await picked(page, [pick]);
+    }
+});
+
 test('every visitor has a wheel of their own, the author sees only how much it is used', async ({ app }) => {
     // GIVEN Ada, who spins in one tab while a slow save of two names in another is on its way: both are kept
     const tab = await app.visitor('ada', CALM), ada = await app.tab(tab), namesArrive = await app.hold(ada, '**/wheels/me', { method: 'PUT' });

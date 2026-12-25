@@ -88,6 +88,23 @@ test('a streak waits for today, breaks after a missed day and counts across mont
     await habit(page, 'Workout', 7, 13052, 13052);
 });
 
+test('a habit list with mistakes in it shows its good habits only, one that cannot be read says that it is empty', async ({ app }) => {
+    // GIVEN a list whose author repeated an id, left out a name and an id, and typed markup
+    const page = await open(app), sum = page.locator('.sum:visible');
+    let list = '[{"id":"h1","name":"<b>Run</b>"},{"id":"h1","name":"Swim"},{"id":"h2","name":" "},{"name":"Row"},{"id":"h3","name":"Stretch"}]';
+    const own = (html) => html.replace(/(<script type="application\/json" id="habits">)[^]*?(?=<\/script>)/, (_, tag) => tag + list);
+    await page.route(page.url(), async (route) => route.fulfill({ contentType: 'text/html', body: own(await (await route.fetch()).text()) }));
+    await page.reload();
+    await expect(page.locator('#list .hname'), 'habits').toHaveText(['<b>Run</b>', 'Stretch']);
+    await day(page, 'Stretch').click();
+    await expect(sum, 'done today').toHaveText('1 of 2 done today');
+    // WHEN the last bracket is missing, THEN the page says that there are no habits
+    list = list.slice(0, -1);
+    await page.reload();
+    await expect(page.locator('#list > li'), 'habits').toHaveText(['No habits on this page yet.']);
+    await expect(sum, 'done today').toHaveText('0 of 0 done today');
+});
+
 test('two visitors track apart, one inside a frame; the author sees counts and removes one', async ({ app }) => {
     // GIVEN Ada did two habits today and took one check back
     const ada = await open(app);

@@ -151,6 +151,19 @@ test('visitors want the same times: each goes to one of them, the author frees o
     const cleo = await app.visitor('cleo', PHONE);
     await times(cleo, 'All times are taken', Object.fromEntries(TIMES.map((when) => [when.join(' '), 'Taken'])));
     await expect(invitation(cleo), 'invitation and form').toHaveCount(0);
+
+    // WHEN the author removes one more and Cleo books that time before the answer to Remove is back, THEN the author reads that it is still taken
+    const answers = await app.hold(author, /_bp\/state\/v1\/slots\//, { method: 'DELETE', answer: true });
+    await author.clock.fastForward('00:30');
+    await expect(rows, 'booked times').toHaveCount(9);
+    await app.removeRow(author, rows.filter({ hasText: 'Friday, 13:00' }));
+    await expect.poll(() => booked(app), 'stored times').not.toContain('2026-12-28_fri-13');
+    await cleo.reload();
+    await book(cleo, 'Friday', '13:00', 'Cleo');
+    await card(cleo, ['Friday, 13:00']);
+    answers();
+    await expect(author.locator('#owner-status'), 'answer to Remove').toHaveText('Someone booked this time again, so it is still taken.');
+    await expect(author.locator('#count'), 'free times').toHaveText('All times are taken');
 });
 
 test('a time booked on an older copy, which kept no week, stays with its visitor and its day', async ({ app }) => {

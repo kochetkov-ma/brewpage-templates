@@ -62,7 +62,7 @@ button { font: inherit; color: inherit; }
 .tick::before { content: ""; width: .26rem; height: .52rem; margin-top: -.12rem; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg); }
 /* Board: cards on a felt table, one ordered list; cards keep their box while moving (transform only). */
 #board { list-style: none; margin: 0; padding: .625rem; display: grid; gap: .5rem; border-radius: 18px; background: var(--felt); }
-#board > li { position: relative; background: var(--card); border: 1px solid var(--line); border-radius: 10px; transition: box-shadow .2s, background-color .2s; }
+#board > li { position: relative; scroll-margin-top: 4.5rem; background: var(--card); border: 1px solid var(--line); border-radius: 10px; transition: box-shadow .2s, background-color .2s; }
 #board > li:not(.card) { padding: .75rem 1rem; }
 .card h3 { margin: 0; font: inherit; }
 #board > li:not(.card) h3 { margin: 0 0 .25rem; font-size: 1rem; }

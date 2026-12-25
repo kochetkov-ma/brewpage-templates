@@ -64,17 +64,17 @@ for (const { width, theme, act } of matrix(byTouch, byKeyboard)) {
 }
 
 test('two visitors rate one film, one takes everything back, the author removes the other', async ({ app }) => {
-    // GIVEN Ada, who marks a film before typing a name: the page asks for it
+    // GIVEN Ada, who marks two films before typing a name: the page asks for it
     const ada = await app.visitor('ada', PHONE), ben = await app.visitor('ben', PHONE);
-    await seen(ada, 'Amélie').click();
+    for (const film of ['Amélie', 'Coco']) await seen(ada, film).click();
     await expect(ada.locator('#name-box .err'), 'error under the name').toHaveText('Add your name first, then your mark is saved.');
     await app.shot('375-light-error', ada);
 
-    // WHEN she types it and goes on with a slow press on a film below, THEN both films are marked
+    // WHEN she types it and goes on with a slow press on a third film, THEN all three are marked
     await ada.keyboard.type('Ada');
-    await seen(ada, 'Coco').click({ delay: 300 });
-    await notice(ada, "Saved: you've seen “Coco”.");
-    expect(stored(app), 'stored marks').toEqual([['Ada', { f6: 0, f8: 0 }]]);
+    await seen(ada, 'Arrival').click({ delay: 300 });
+    await notice(ada, "Saved: you've seen “Arrival”.");
+    expect(stored(app), 'stored marks').toEqual([['Ada', { f2: 0, f6: 0, f8: 0 }]]);
 
     // WHEN Ben reloads before he marked a film, THEN he need not type his name again, and markup in it is plain text
     await name(ben).fill('<b>Ben</b>');
@@ -195,6 +195,27 @@ test('no mark and no name is lost: a lost answer, two tabs, a copy that cannot s
     await marked(ben, [['Arrival', '10.0 1 rating', 'Seen by Ada Marsh 10/10'], ...others]);
     await expect(error, 'error below the films').toBeVisible();
     await expect(seen(ben, 'Coco'), 'his mark').toBeDisabled();
+
+    // WHEN Cy presses two films without a name, types it in a second tab and rates one there, THEN the first tab marks the other by itself
+    const cy = await app.visitor('cy', { ...PHONE, now: Date.now() });
+    for (const film of ['Parasite', 'Coco']) await seen(cy, film).click();
+    const second = await app.tab(cy);
+    await name(second).fill('Cy');
+    await rate(second, 'Coco', '7');
+    await news(cy);
+    await expect(name(cy), 'name from the second tab').toHaveValue('Cy');
+    await notice(cy, 'Saved: your name is Cy.');
+    expect(stored(app).at(-1), 'stored marks').toEqual(['Cy', { f5: 0, f8: 7 }]);
+
+    // WHEN a film just rated in the second tab is pressed in the first, which has not heard of it, THEN the rating stays until it is taken away there
+    await app.hold(cy, '**/marks/_stats*');
+    await rate(second, 'Amélie', '9');
+    await seen(cy, 'Amélie').click();
+    await notice(cy, "Saved: you've seen “Amélie”.");
+    expect(stored(app).at(-1), 'stored marks').toEqual(['Cy', { f5: 0, f6: 9, f8: 7 }]);
+    await rating(cy, 'Amélie').selectOption('–');
+    await notice(cy, 'Saved: “Amélie”, seen without a rating.');
+    expect(stored(app).at(-1), 'stored marks').toEqual(['Cy', { f5: 0, f6: 0, f8: 7 }]);
 });
 
 test('a film list with mistakes in it shows each good film once, one that cannot be read says so', async ({ app }) => {
@@ -232,15 +253,16 @@ test('a browser that blocks its storage: the page says how long marks last and s
 test.describe('with the settings of demo.json', () => {
     test.use({ demo: true });
     test('works inside a frame, a visitor sees only their own marks', async ({ app }) => {
-        // WHEN Ada presses a film, types her name and presses it again, THEN it is marked once, not unmarked
+        // WHEN Ada rates a film, presses it, types her name and presses it again, THEN it is marked once, with her rating
         const ada = (await app.open({ ...PHONE, framed: true })).frameLocator('iframe');
         await ready(ada);
         await app.shot('375-light-framed');
+        await rating(ada, 'Coco').selectOption('9');
         await seen(ada, 'Coco').click();
         await name(ada).pressSequentially('Ada');
         await seen(ada, 'Coco').click();
-        await marked(ada, [justSeen('Coco', 'Ada (you)')]);
-        await notice(ada, "Saved: you've seen “Coco”.");
+        await marked(ada, [['Coco', '9.0 1 rating', 'Seen by Ada (you) 9/10']]);
+        await notice(ada, 'Saved: “Coco”, 9/10.');
 
         // THEN Ben reads that somebody marked films and that he sees only his own; WHEN the only mark goes, THEN nobody is counted
         const ben = await app.visitor('ben');

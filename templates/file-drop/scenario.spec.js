@@ -148,12 +148,65 @@ test('a sheet is private, its receipt can be replaced; the author reads and remo
     await says(ada, 'Loaded the saved sheet.');
     await shows(ada, '$1,024.25', ['$13.50', '$1,009.75', '$1.00'], ['fourth.pdf']);
 
-    // WHEN both delete their sheets, THEN nothing is left, their receipts included
+    // WHEN Ada deletes hers with a new receipt and a row not saved yet, THEN only what was saved goes
+    await edit(ada, pdf('new.pdf'));
+    await picker(ada).setInputFiles(taxis('2026-11-23'));
+    await remove(ada, 'Delete saved sheet');
+    await says(ada, 'Your saved sheet was deleted. Your rows are still here: press Save sheet to save them again.');
+    expect([stored(app), await read(ada, fourth)], 'rows per stored sheet, the saved receipt').toEqual([[3], 404]);
+    await save(ada);
+    await shows(ada, '$1,025.25', ['$13.50', '$1,009.75', '$1.00', '$1.00'], ['new.pdf']);
+    const last = await pathOf(receipts(ada));
+
+    // WHEN both delete their sheets, THEN nothing is left, their receipts included, and nothing offers an example that is not in sight
     for (const page of [ada, ben]) {
         await remove(page, 'Delete saved sheet');
         await says(page, 'Saved sheet deleted.');
+        await expect(page.locator('.toolbar button').filter({ visible: true }), 'buttons of the empty sheet').toHaveText(['Export CSV', 'Save sheet']);
     }
-    expect([sheets(app), await read(ada, fourth), await read(ben, his)], 'stored sheets and receipts').toEqual([[], 404, 404]);
+    expect([sheets(app), await read(ada, last), await read(ben, his)], 'stored sheets and receipts').toEqual([[], 404, 404]);
+
+    // WHEN a new sheet of Ada arrives but no answer comes back, and the author removes it, THEN Retry says so and the receipt she chose goes up again
+    const sheet = '**/submissions/me';
+    let arrived = false;
+    await ada.route(sheet, async (route) => {
+        if (route.request().method() === 'PUT') arrived = !!await route.fetch();
+        return arrived ? route.abort('connectionreset') : route.fallback();
+    });
+    app.expectError(/ERR_CONNECTION_RESET/);
+    await byTouch(ada, pdf('fifth.pdf'));
+    await says(ada, /^We could not check that your sheet was saved\. /);
+    await button(author, 'Refresh').click();
+    await expect(list, 'sheet that arrived').toHaveText([/^2 expenses, \$1,023\.25/]);
+    await app.removeRow(author, hers);
+    await expect(author.locator('#owner-status'), 'author notice').toHaveText('Removed.');
+    await ada.unroute(sheet);
+    await button(ada, 'Retry save').click();
+    await says(ada, 'Your saved sheet was deleted. Your rows are still here: press Save sheet to save them again.');
+    await save(ada);
+    expect([stored(app), await read(ada, await pathOf(receipts(ada)))], 'rows per stored sheet and the receipt')
+        .toEqual([[2], pdf('fifth.pdf').buffer.toString()]);
+
+    // WHEN the author saves an own sheet in another tab and presses Remove at it in the first, THEN it stays and its row says why
+    const tab = await app.tab(author);
+    await button(tab, 'Make it mine').click();
+    await save(tab);
+    await button(author, 'Refresh').click();
+    await expect(list, 'her sheet and the own one').toHaveText([/^3 expenses/, /^2 expenses/]);
+    await app.removeRow(author, list.first());
+    await expect(list.first().locator('#owner-status'), 'reason in the row')
+        .toHaveText('Your sheet changed in another tab. Export your draft or load the saved sheet.');
+    expect(stored(app), 'rows per stored sheet').toEqual([2, 3]);
+
+    // WHEN it is deleted there while the first tab holds unsaved rows, THEN Remove at its old row leaves them and the chosen receipt
+    await picker(author).setInputFiles(TRIP);
+    await edit(author, pdf('sixth.pdf'));
+    await remove(tab, 'Delete saved sheet');
+    await says(tab, 'Saved sheet deleted.');
+    await app.removeRow(author, list.first());
+    await says(author, 'Your saved sheet was deleted. Your rows are still here: press Save sheet to save them again.');
+    await save(author);
+    await shows(author, '$1,022.25', ['$12.50', '$1,009.75'], ['sixth.pdf']);
 });
 
 test('in a long sheet entries are read as people write them, a wrong one is refused where it stands', async ({ app }) => {
@@ -214,7 +267,7 @@ test('a CSV dropped while the page still loads is taken, one with a wrong row ch
     answers();
     await says(page, 'Imported 2 expenses.');
     await picker(page).setInputFiles(csv(HEAD, '2026-11-22,Hotel,Travel,80.00', '2026-11-23,Taxi,Travel,12.345'));
-    await says(page, 'Row 3: write the amount like 23.40, with at most two decimals.');
+    await says(page, 'Nothing was imported. Row 3: write the amount like 23.40, with at most two decimals.');
     await shows(page, '$1,022.25', ['$12.50', '$1,009.75']);
     await app.shot('375-light-error');
 
@@ -236,13 +289,24 @@ test('a CSV dropped while the page still loads is taken, one with a wrong row ch
     await app.refuse(page, '**/_bp/state/v1');
     await page.reload();
     await says(page, 'Your unsaved sheet is back. Attach again: ticket.pdf (Train ticket).');
+    await edit(page, pdf('ticket.pdf'));
     await button(page, 'Add expense').click();
     await page.getByLabel('Description').fill('Museum');
     await amount(page).fill('7');
+    await page.evaluate(() => scrollTo(0, 0));
     await page.reload();
-    await says(page, 'The expense you were typing is back.');
+    await expect(receiptPicker(page), 'whole form').toBeVisible();
+    await says(page, 'The expense you were typing is back. Attach again: ticket.pdf (Train ticket).');
+    await expect(page.locator('#status'), 'notice').toBeInViewport({ ratio: 1 });
     await page.locator('#apply').click();
     await shows(page, '$1,029.25', ['$12.50', '$1,009.75', '$7.00']);
+
+    // WHEN the browser blocks cookies, THEN the page opens without a word about it, and Save says what is missing
+    await app.withoutCookies(page);
+    await ready(page);
+    await says(page, '');
+    await button(page, 'Make it mine').click();
+    await save(page, 'We could not check that your sheet was saved. Saving needs cookies. Allow cookies for this page, then reload.');
 });
 
 test('a failed save is repeated after a reload with the same receipt; the author removes the own sheet', async ({ app }) => {
@@ -279,7 +343,11 @@ test('a failed save is repeated after a reload with the same receipt; the author
     expect(await read(page, url), 'new receipt').toBe(404);
     await save(page);
 
-    // WHEN the author removes the own sheet from the list, THEN it goes
+    // WHEN the author removes the own sheet from the list and nothing can be read after that, THEN it goes
+    await page.route(sheet, async (route) => {
+        if (route.request().method() === 'DELETE') await app.refuse(page, sheet, { method: 'GET', times: Infinity });
+        return route.fallback();
+    });
     await app.removeRow(page, page.locator('#owner-list li').first());
     await expect(page.locator('#owner-status'), 'author notice').toHaveText('Removed.');
     expect(sheets(app), 'stored sheets').toEqual([]);
@@ -310,8 +378,8 @@ test.describe('demo', () => {
             [{ ...TRIP, buffer: exported }, 'Added 2 expenses. The sheet now holds 4.'],
             [taxis('5/11/2026', '25/11/2026', '2026/11/7', '27.11.2026'), 'Added 4 expenses. The sheet now holds 8.'],
             [taxis('11/06/2026', '11/26/2026'), 'Added 2 expenses. The sheet now holds 10.'],
-            [taxis('27/11/2026', '11/28/2026', '05/11/2026'), 'Row 4: 05/11/2026 can mean two days. Write dates as YYYY-MM-DD, like 2026-12-31.'],
-            [csv(HEAD.replaceAll(',', ';'), '2026-11-20;Bus;;1,234'), 'Row 2: write the amount like 23.40, with at most two decimals.'],
+            [taxis('27/11/2026', '11/28/2026', '05/11/2026'), 'Nothing was imported. Row 4: 05/11/2026 can mean two days. Write dates as YYYY-MM-DD, like 2026-12-31.'],
+            [csv(HEAD.replaceAll(',', ';'), '2026-11-20;Bus;;1,234'), 'Nothing was imported. Row 2: write the amount like 23.40, with at most two decimals.'],
         ]) {
             await picker(sheet).setInputFiles(file);
             await says(sheet, notice);

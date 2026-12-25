@@ -478,7 +478,7 @@ function showRows() {
   $("total-label").textContent = preview ? "Example total · USD" : "Sheet total · USD";
   $("sheet-label").textContent = preview ? "Example expenses" : "Expenses";
   $("total").textContent = money(totalOf(view)); $("count").textContent = view.length + (view.length === 1 ? " expense" : " expenses");
-  $("example").hidden = !!rows.length || !!legacy; $("example").disabled = locked;
+  $("example").hidden = !preview; $("example").disabled = locked;
   $("add-row").disabled = locked || rows.length >= limit;
   $("export").disabled = !view.length || editing !== null;
   $("csv").disabled = locked; $("csv").parentNode.classList.toggle("primary",!rows.length);
@@ -608,7 +608,7 @@ async function importFiles(files) {
   noticeTo($("csv").parentNode); mark("");
   await lock(async () => {
     if (files.length !== 1 || !/\.csv$/i.test(files[0].name)) throw Error("Choose one .csv file.");
-    const incoming = await readExpenseCsv(files[0]), before = rows.length;
+    const incoming = await readExpenseCsv(files[0]).catch(error => { throw Error("Nothing was imported. " + error.message); }), before = rows.length;
     if (before + incoming.length > limit) throw Error("A sheet can hold up to 50 expenses.");
     if (sheetBytes(sheetValue([...rows,...incoming],legacy)) > sizeLimit) throw Error("Shorten the text or import fewer rows to fit the sheet.");
     rows.push(...incoming); changed();
@@ -648,7 +648,8 @@ function restore() {
     saved = decode(draft.before); rows = sheet.rows; legacy = sheet.legacyFile || null; preview = !!draft.preview; dirty = draft.dirty !== false;
     if (form) { edit(form.row); typed.forEach((id,i) => { $(id).value = form.typed[i]; }); }
     mark((form ? "The expense you were typing is back." : "Your unsaved sheet is back.") + (names && " Attach again: " + names + "."));
-    if (form) notice.scrollIntoView({block:"nearest"});
+    // The form has its full height once the page knows whether it can save.
+    if (form) begun.then(() => notice.scrollIntoView({block:"nearest"}));
   } catch { /* An unreadable draft cannot come back. */ }
 }
 function recall() {
@@ -662,10 +663,12 @@ function recall() {
   } catch { /* Invalid or unavailable recovery state cannot be replayed. */ }
   return null;
 }
+// A browser that blocks cookies refuses locks too: then the page saves without them.
+let locks = navigator.locks; const probe = locks?.request("probe", () => {}).catch(() => { locks = null; });
 async function guard(action) {
   if (busy) return;
   noticeTo($("legacy"));
-  await lock(() => navigator.locks ? navigator.locks.request(journalKey,action) : action());
+  await lock(async () => { await probe; return locks ? locks.request(journalKey,action) : action(); });
 }
 function adopt(value) {
   saved = value;
@@ -673,17 +676,20 @@ function adopt(value) {
   preview = false; keepDraft();
 }
 function ids(value) { return (value?.rows || []).map(row => row.file?.id).concat(value?.legacyFile?.id).filter(Boolean); }
-// The saved sheet is gone, removed by the author or in another tab: the rows stay, its receipts went with it.
+// The saved sheet is gone, but not the changes made since: the rows stay, its receipts went with it.
 function detached() {
   const names = rows.flatMap(row => row.file ? [named(row.file,row)] : []);
   for (const row of rows) delete row.file;
   saved = legacy = null; changed();
-  return "Your saved sheet was deleted. Your rows are still here: press Save sheet to save them again." + (names.length ? " Attach again: " + names.join(", ") + "." : "");
+  return "Your saved sheet was deleted." + (!rows.length ? "" : !col.files ? " Your rows are still here. Export CSV keeps them." :
+    " Your rows are still here: press Save sheet to save them again." + (names.length ? " Attach again: " + names.join(", ") + "." : ""));
 }
 async function finish(t) {
-  adopt(t.next);
+  // Only the saved sheet goes: with changes not saved yet the rows stay.
+  const left = !t.next && dirty && rows.length && detached();
+  if (!left) adopt(t.next);
   const keep = new Set(ids(t.next)), old = t.old.filter(id => !keep.has(id));
-  const note = t.next ? "Sheet saved." : "Saved sheet deleted.";
+  const note = left || (t.next ? "Sheet saved." : "Saved sheet deleted.");
   if (old.length) {
     remember({phase:"cleanup",old,uploaded:[],note});
     await clean();
@@ -694,6 +700,15 @@ async function finish(t) {
 function unsure(t, reason = "") {
   fail("We could not check that your sheet was " + (t.next ? "saved. " : "deleted. ") + reason,() => guard(() => resume(true)),t.next ? "Retry save" : "Retry delete");
 }
+// The author's Remove or another tab deletes the receipts of a save whose answer was lost.
+async function missing(ids) {
+  for (const id of ids) {
+    const answer = await fetch(urlFor(id),{signal:AbortSignal.timeout(15000)}).catch(() => ({}));
+    answer.body?.cancel();
+    if (answer.status === 404) return true;
+    if (!answer.ok) throw Error("Couldn't reach BrewPage. Check your connection and try again.");
+  }
+}
 async function resume(apply) {
   const t = transaction;
   if (t.phase === "upload") {
@@ -701,12 +716,14 @@ async function resume(apply) {
     return apply ? clean() : mark("Your last save did not finish: the sheet is not saved. Press Clean up, then save it again.",() => guard(clean),"Clean up");
   }
   if (t.phase === "cleanup") return apply ? clean() : mark("An unused receipt is not deleted yet.",() => guard(clean),"Retry cleanup");
-  let current;
-  try { current = await readSheet(); }
+  let current, gone;
+  try { current = await readSheet(); gone = apply && equal(current,t.before) && await missing(t.uploaded); }
   catch (error) { return unsure(t,error.message); }
   if (equal(current,t.next)) return finish(t);
-  if (!equal(current,t.before)) {
-    saved = current; rows = t.next?.rows || []; legacy = t.next?.legacyFile || null; preview = false;
+  if (gone || !equal(current,t.before)) {
+    // Without a reload the chosen receipts are still at their rows and go up again.
+    if (!gone || !rows.some(row => row.picked)) rows = t.next?.rows || (dirty ? rows : []);
+    saved = current; legacy = t.next?.legacyFile || null; preview = false;
     if (!current) { remember({phase:"cleanup",old:t.uploaded,uploaded:[],failed:true,note:detached()}); return clean(); }
     fail("Your saved sheet changed in another tab. Export your draft or load the saved sheet.",
       () => guard(async () => {
@@ -765,8 +782,8 @@ async function change(remove) {
   if (transaction) return;
   if (editing !== null) return fail("Apply or cancel the open expense first.");
   mark(remove ? "Deleting…" : "Saving…");
-  const current = await readSheet().catch(error => { throw Error("Sheet not " + (remove ? "deleted. " : "saved. ") + error.message); });
-  if (!current && saved) return fail(detached());
+  const current = await readSheet().catch(error => { fail("Sheet not " + (remove ? "deleted. " : "saved. ") + error.message); throw Error($("status").textContent); });
+  if (!current && (saved || remove && dirty)) return fail(detached());
   if (!equal(current,saved)) {
     fail("Your sheet changed in another tab. Export your draft or load the saved sheet.",() => guard(async () => {
       adopt(await readSheet()); mark("Loaded the saved sheet.");
@@ -821,7 +838,7 @@ function ownerRow(d) {
     const row = id => list.querySelector('[data-id="' + id + '"]') || undefined, next = (li.nextElementSibling || li.previousElementSibling)?.dataset.id;
     button.disabled = true; reads++;
     try {
-      if (d.mine) { await change(true); if (saved) throw Error($("status").textContent); }
+      if (d.mine) { const had = saved; await change(true); if (had ? saved : await readSheet()) throw Error($("status").textContent); }
       else {
         // The visitor may have replaced a receipt since the list was drawn.
         const now = (await col.list({ all: true, limit: 50, order: "-updatedAt" })).find(x => x.id === d.id) || d;
@@ -870,7 +887,7 @@ async function start() {
   if (!col.files && !current && !pending) return localMode(NEVER);
   ready = true;
   $("privacy").hidden = !col.files;
-  if (!col.files) $("mode").textContent = "New uploads are closed. You can export or delete your saved sheet.";
+  if (!col.files) $("mode").textContent = "New sheets and changes are not saved here any more. Export CSV keeps them.";
   if (current && !dirty && editing === null) adopt(current);
   remember(pending);
   if (transaction) await resume(false);

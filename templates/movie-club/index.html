@@ -56,8 +56,9 @@ button[disabled], select[disabled] { opacity: .6; cursor: progress; }
 .seg { display: inline-flex; border-radius: 8px; background: color-mix(in srgb, var(--ink) 9%, var(--bg)); }
 .seg button { border-color: transparent; padding: .4rem .8rem; font-size: .9rem; }
 .seg button[aria-pressed="true"] { border-color: var(--rim); background: var(--card); }
-/* New ratings came after the last sorting: a press sorts again. */
-.seg [data-old]::before { content: "↻" / ""; position: absolute; right: .15rem; color: var(--accent); font-size: .8rem; line-height: 1.7; }
+/* New ratings came after the last sorting: a small second line in the same 40 px says that a press sorts again. */
+.seg [data-old] { padding-block: 0 .95rem; }
+.seg [data-old]::before { content: "↻ sort again"; position: absolute; inset: auto 0 .3rem; color: var(--accent); font-size: .75rem; line-height: 1; }
 /* A film is a ticket: the author's fields and the visitor's marks, then a torn-off stub with the group rating. */
 .films { list-style: none; margin: 0; padding: 0; display: grid; gap: .75rem; }
 .film { --stub: 5.25rem; position: relative; display: grid; grid-template-columns: minmax(0, 1fr) var(--stub); overflow: hidden; border: 1px solid var(--line); border-radius: 8px; background: var(--card); overflow-wrap: anywhere; }
@@ -339,8 +340,11 @@ let me = { name: "", seen: Object.create(null) }, saved = copy(me), has = false,
 function adopt(v) {
   const own = member({ value: v }, false), now = copy(own), who = $("who");
   if (me.name !== saved.name || !own.name) now.name = me.name; else if (who.value === saved.name) who.value = own.name;
-  for (const id in { ...saved.seen, ...me.seen }) if (me.seen[id] !== saved.seen[id]) { if (id in me.seen) now.seen[id] = me.seen[id]; else delete now.seen[id]; }
+  // A new "seen" leaves a rating given in another tab; 0 over an own rating takes it away.
+  for (const id in { ...saved.seen, ...me.seen }) if (me.seen[id] !== saved.seen[id]) { if (id in me.seen) now.seen[id] = me.seen[id] || (!(id in saved.seen) && now.seen[id]) || 0; else delete now.seen[id]; }
   saved = own; me = now; has = !!v; unsent();
+  // The name came from another tab: the films that wait for one are marked.
+  if (waiting.size && who.value === me.name) who.dispatchEvent(new Event("change"));
 }
 // Group rating = average of the ratings 1-10; a change from a repaint floats over it.
 function render() {
@@ -456,20 +460,22 @@ document.addEventListener("input", ({ target: t }) => { if (t.value.length === t
 // `early`: a name was typed before the page was ready, it counts now.
 function go() { ready = true; document.querySelectorAll(".seen, .rate select").forEach((x) => (x.disabled = false)); if (early) $("who").dispatchEvent(new Event("change")); }
 function forgotten() { me = { name: "", seen: Object.create(null) }; saved = copy(me); has = false; slips = {}; $("who").value = ""; unsent(); drop(); render(); }
-// A mark without a name waits for the name, then again() makes it; a new press on the same film (`at`) counts instead.
-let waiting = null;
-function again() { const w = waiting; waiting = null; w.press(); }
+// Marks without a name wait for the name, then again() makes them; a new press on the same film (`at`) counts instead.
+const waiting = new Map();
+function again() { const presses = [...waiting.values()]; waiting.clear(); presses.forEach((press) => press()); }
 function named(at, press) {
   if (!marks) return true;
-  if (waiting && waiting.at === at) waiting = null;
+  waiting.delete(at);
   me.name = txt($("who").value, 40);
-  if (me.name) { if (waiting) again(); return true; }
-  waiting = { at, press };
+  if (me.name) { again(); return true; }
+  // Marked in another tab meanwhile: that mark stays, only the name is saved.
+  const id = at.closest(".film").dataset.film, was = me.seen[id];
+  waiting.set(at, () => (me.seen[id] === was ? press() : change("Saved: your name is " + me.name + ".", $("who"))));
   $("who").focus(); render(); oops("Add your name first, then your mark is saved.", $("who")); return false;
 }
 // A press that leaves the name field ends first: nothing moves under the finger.
 function settled(then) { setTimeout(() => (document.querySelector(":active") ? settled(then) : then()), 50); }
-// `slips`: the rating a mark took along when it went, the next press on that film brings it back.
+// `slips`: the rating chosen last or taken along by a mark that went, the next press on that film brings it back.
 let slips = {};
 list.addEventListener("click", (e) => {
   const b = e.target.closest(".seen"), c = b && b.closest(".film");
@@ -480,7 +486,9 @@ list.addEventListener("click", (e) => {
 });
 list.addEventListener("change", (e) => {
   const s = e.target.closest("select"), c = s && s.closest(".film"), f = c && F.get(c.dataset.film), n = s ? Number(s.value) : 0;
-  if (!f || !ready || (!n && !(f.id in me.seen)) || !named(c.querySelector(".acts"), () => { s.value = n; s.dispatchEvent(new Event("change", { bubbles: true })); })) return;
+  if (!f || !ready || (!n && !(f.id in me.seen))) return;
+  slips[f.id] = n;
+  if (!named(c.querySelector(".acts"), () => { s.value = n; s.dispatchEvent(new Event("change", { bubbles: true })); })) return;
   const was = me.seen[f.id];
   me.seen[f.id] = n;
   change(n ? "Saved: “" + f.title + "”, " + n + "/10." : "Saved: “" + f.title + "”, seen without a rating.", c.querySelector(".acts"), was > 0 ? c.querySelector(".avg") : null);
@@ -488,14 +496,14 @@ list.addEventListener("change", (e) => {
 $("who").addEventListener("change", () => {
   const n = txt($("who").value, 40);
   early = !ready;
-  if (!marks || !ready || n === me.name) return;
+  if (!marks || !ready || (n === me.name && !waiting.size)) return;
   if (!n) { $("who").value = me.name; return; }
   settled(() => {
     // A film pressed meanwhile took the name along, or its error stands.
-    if (me.name === n || errLine.closest(".film")) return;
+    if ((me.name === n && !waiting.size) || errLine.closest(".film")) return;
     me.name = n;
-    // The film that waited comes back into view, unless another control was pressed.
-    if (waiting) { const { at } = waiting; again(); if ([document.body, $("who")].includes(document.activeElement)) at.firstChild.focus(); }
+    // The last film that waited comes back into view, unless another control was pressed.
+    if (waiting.size) { const at = [...waiting.keys()].pop(); again(); if ([document.body, $("who")].includes(document.activeElement)) at.firstChild.focus(); }
     else if (has || Object.keys(me.seen).length) change("Saved: your name is " + n + ".", $("who"));
     else status.textContent = "Now mark a film to save your name.";
   });

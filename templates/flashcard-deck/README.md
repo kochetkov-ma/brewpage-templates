@@ -15,7 +15,7 @@ Tags: learning, private
 A deck of twelve Spanish words that remembers how well you know each one. Say the answer to yourself, uncover it, then press Again or Knew it.
 A card you know rests for 1, 2, 4, 8 and then 16 days. A card you miss comes back the same day and the day after.
 Progress is kept for each visitor, so they can go on another day in the same browser.
-The page's author sees how far each visitor got, not which words they missed, and can remove their progress.
+The page's author sees how far each visitor got, and the level of each card in the page's Data tab, and can remove their progress.
 
 <!-- gen:use -->
 ## Prompts

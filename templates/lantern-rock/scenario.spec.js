@@ -44,6 +44,13 @@ const rest = (page) => stage(page).page().clock.fastForward(800);
 // From now on the server takes no quick game of this page.
 const refuse = (page) => page.route('**/board/me', (route) => (route.request().method() === 'GET' ? route.fallback() : route.fulfill({ status: 429, json: { message: 'Too many requests.' } })));
 
+// Somebody signs in or out in another tab of this browser and, with comeBack, turns to this one, which is not loaded again.
+const become = (page, visitor) => page.evaluate((it) => fetch('/_bp/dev/api/as', { method: 'POST', body: JSON.stringify({ visitor: it }) }), visitor);
+// Who has signed in is asked for a name once; Back is an answer too.
+const field = (page) => page.getByLabel('Your name on the leaderboard');
+const noName = (page) => expect(field(page), 'question for a name after a sign-in').toBeFocused().then(() => button(page, 'Back').click());
+const comeBack = (page, visitor) => become(page, visitor).then(() => page.evaluate(() => dispatchEvent(new Event('focus'))));
+
 async function lose(page, points, notice = 'Best run saved.') {
     await pass(page, 120);
     await expect(page.locator('#result'), 'points').toHaveText(points);
@@ -238,6 +245,11 @@ test('a voyage: one night, the shop by day, and it goes on after the player has 
     expect(values(app, 'voyage').map(({ best, night, by }) => [best, night, by]), 'stored voyages, on a phone though nobody touched the light since Continue').toEqual([[7980, 2, 1]]);
     await button(page, 'Menu').tap();
     await expect(button(page, 'Play'), 'the next voyage').toHaveText('PlayA voyage: collect coins, build up your light');
+
+    // WHEN the storage of the browser is full and the server takes no run either, THEN the page promises the next try only for as long as it stays open
+    await page.evaluate(() => { for (let n = 2 ** 23; n >= 1; n /= 2) try { localStorage.setItem(n, 'x'.repeat(n)); } catch { /* full for this length */ } });
+    app.expectError(/status of 429/);
+    await refuse(page).then(() => start(page, 'Quick game')).then(() => lose(page, '140', `${REFUSED.slice(0, -1)} while this page stays open.`));
 });
 
 test('guests and signed-in players share a leaderboard, the author removes a run', async ({ app }) => {
@@ -255,12 +267,8 @@ test('guests and signed-in players share a leaderboard, the author removes a run
 
     // WHEN Ben, signed in to BrewPage, leaves a game that is not saved and another tab saves a new name, THEN his points still wait for him
     const ben = await open(app, { ...phone, visitor: 'ben', luck: 0.7 }), second = await ben.context().newPage(), best = ben.locator('#best');
-    const sign = async (signedIn) => {
-        await ben.evaluate((visitor) => fetch('/_bp/dev/api/as', { method: 'POST', body: JSON.stringify({ visitor }) }), { name: 'ben', signedIn });
-        await ben.reload();
-        await ready(ben, '1 best run');
-    };
-    await sign(true);
+    const sign = (signedIn) => become(ben, { name: 'ben', signedIn }).then(() => ben.reload()).then(() => ready(ben, '1 best run'));
+    await sign(true).then(() => noName(ben));
     await expect(ben.getByText('Only you', { exact: true }), 'author view').toBeHidden();
     await refuse(ben);
     await second.goto(ben.url());
@@ -277,7 +285,7 @@ test('guests and signed-in players share a leaderboard, the author removes a run
     // WHEN he signs out, THEN the next guest gets none of them; WHEN he is back and plays on, THEN his run is the second
     await sign(false);
     await expect(best, 'points of the next guest').toHaveText('');
-    await ben.unroute('**/board/me').then(() => sign(true));
+    await ben.unroute('**/board/me').then(() => sign(true)).then(() => noName(ben));
     await start(ben, 'Quick game').then(() => lose(ben, '370'));
     await expect(ben.locator('#players'), 'best runs with his').toHaveText('2 best runs');
 
@@ -294,13 +302,18 @@ test('guests and signed-in players share a leaderboard, the author removes a run
     await status(ben, '');
     await button(ben, 'Use my own name').click();
     await ben.getByLabel('Your name on the leaderboard').fill('Ben of the Rock').then(() => ben.keyboard.press('Enter'));
-    await status(ben, 'Best run saved.');
+    await status(ben, 'Name saved.');
     await board(ben, ['1 Ben of the Rock Night 1 370', '2 Clever Lobster Night 1 240']);
 
     // WHEN the author opens the page, THEN both runs are listed, the newest first
     const author = await app.owner({ ...phone, now: Date.now() }), rows = author.locator('#owner-list li');
     await expect(author.getByText('Only you', { exact: true }), 'author view').toBeVisible();
     await expect(rows, 'all runs').toHaveText([/^Ben of the Rock \(\w{6}\), quick game 370, Night 1Remove$/, /^Clever Lobster \(\w{6}\), quick game 240, Night 1Remove$/]);
+    // WHEN BrewPage's line comes and goes, THEN the rows and Remove have their lines
+    await author.addScriptTag({ url: 'https://brewpage.app/js/state-account.js' }).then(() => showLine(author, 'guest'));
+    const edges = () => rows.first().evaluate((row) => [row, row.querySelector('button')].map((el) => getComputedStyle(el).borderTop));
+    await expect.poll(edges, 'line above a row, outline of Remove').toEqual(['1px solid rgb(165, 182, 190)', '1px solid rgb(165, 182, 190)']);
+    await author.getByLabel('BrewPage', { exact: true }).getByRole('button', { name: 'Hide' }).click();
     await app.shot('375-light-author');
 
     // WHEN Remove is pressed twice at once, THEN it only asks, and 4 seconds later the question is gone and both runs are there;
@@ -365,6 +378,359 @@ test('guests and signed-in players share a leaderboard, the author removes a run
     await expect(ben.getByRole('heading', { name: 'Leaderboard' }), 'top of the leaderboard after the save').toBeInViewport({ ratio: 1 });
 });
 
+// The local server has no sign-in of its own: the tab BrewPage opens is answered here, and what ends in it is a visitor who is signed in.
+const answerSignIn = (page) => page.route('**/_bp/state/v1/_account/start', (route) => route.fulfill({ json: { url: new URL('/_bp/dev/', route.request().url()).href } }));
+const signInTab = async (page) => {
+    const [tab] = await Promise.all([page.waitForEvent('popup'), button(page, 'Sign in to use my own name').click()]);
+    await tab.waitForURL('**/_bp/dev/');
+    return tab;
+};
+
+test('a guest signs in: every tab asks for a name once, and a name typed before the first run waits for it', async ({ app }) => {
+    // GIVEN a guest on a phone, WHEN she signs in from the leaderboard, THEN the tab that ends the sign-in as the game asks for her name, and so does the one she left
+    const first = await open(app, { width: 375, visitor: 'fay' });
+    await ready(first, 'Be the first keeper');
+    await answerSignIn(first).then(() => button(first, 'Leaderboard').click());
+    const second = await signInTab(first);
+    await become(second, { name: 'fay', signedIn: true }).then(() => second.goto(first.url()));
+    await expect(field(second), 'name field in the tab of the sign-in').toBeFocused();
+    await first.evaluate(() => dispatchEvent(new Event('focus')));
+    await expect(field(first), 'name field in the tab she left').toBeFocused();
+
+    // WHEN she types a name and has no run yet, THEN the page says when it counts, and a reload keeps it and asks no more
+    await field(second).fill('Early Bird').then(() => second.keyboard.press('Enter'));
+    await status(second, 'Your name goes on the leaderboard with your first run.');
+    await second.reload().then(() => ready(second, 'Be the first keeper'));
+    await expect(second.locator('#name'), 'her name after a reload').toHaveText('Early Bird');
+    await expect(field(second), 'name field after an answer').toBeHidden();
+
+    // WHEN her first run ends in the other tab, THEN it stands on the leaderboard under that name
+    await button(first, 'Back').click().then(() => start(first, 'Quick game')).then(() => lose(first, '140'));
+    await button(first, 'Leaderboard').click().then(() => board(first, ['1 Early Bird Night 1 140']));
+
+    // WHEN she signs in on another device, THEN her name is known there and nobody asks for it
+    const other = await open(app, { visitor: 'gus' });
+    await comeBack(other, { name: 'fay', signedIn: true });
+    await expect(other.locator('#name'), 'her name on the other device').toHaveText('Early Bird');
+    await expect(other.locator('#best'), 'her best run there').toHaveText('Your best: quick game 140');
+    await expect(field(other), 'name field on the other device').toBeHidden();
+
+    // WHEN she signs out and the next guest comes, THEN neither her name nor her run is there
+    await become(first, { name: 'hal', signedIn: false }).then(() => first.reload()).then(() => ready(first, '1 best run'));
+    await expect(first.locator('#best, #name'), 'best runs and name of the next guest').toHaveText(['', 'Lucky Otter']);
+});
+
+test('the question for a name keeps out of a game and of a page in a frame, a blocked sign-in says so', async ({ app }) => {
+    // GIVEN a copy on which BrewPage shows no line of its own, WHEN the browser blocks the tab, THEN the game says so, and the next press opens it
+    const page = await open(app, { width: 375, visitor: 'ida' });
+    await page.route('**/_bp/state/v1', async (route) => {
+        const response = await route.fetch();
+        await route.fulfill({ response, json: { ...await response.json(), accountOffer: false } });
+    });
+    await page.reload().then(() => ready(page, 'Be the first keeper')).then(() => button(page, 'Leaderboard').click());
+    await answerSignIn(page);
+    await page.evaluate(() => { window.unblock = ((real) => () => { window.open = real; })(window.open); window.open = () => null; });
+    await button(page, 'Sign in to use my own name').click();
+    await status(page, 'The sign-in tab was blocked. Allow it and press again.');
+    await page.evaluate(() => unblock());
+    const tab = await signInTab(page);
+    await status(page, 'Finish signing in in the new tab, then come back.');
+
+    // WHEN she comes back signed in and starts a game before the page has read who she is, THEN the game goes on, and the question comes when it is over
+    const answer = await app.hold(page, '**/board/me', { method: 'GET' });
+    await button(page, 'Back').click();
+    await comeBack(tab, { name: 'ida', signedIn: true }).then(() => page.evaluate(() => dispatchEvent(new Event('focus'))));
+    await status(page, '');
+    await start(page, 'Quick game').then(answer);
+    await expect.poll(() => page.evaluate(() => hasRead), 'the page knows who plays').toBe(true);
+    await expect(field(page), 'name field during the game').toBeHidden();
+    await pass(page, 120).then(() => rest(page));
+    await expect(field(page), 'name field when the game is over').toBeFocused();
+    await field(page).fill('Ida').then(() => page.keyboard.press('Enter'));
+    await status(page, 'Name saved.');
+
+    // GIVEN the same page in a frame, WHEN a guest signs in there, THEN she is asked; WHEN the frame loads again, THEN it takes no focus
+    const outer = await open(app, { visitor: 'joy', framed: true }), game = outer.frameLocator('iframe');
+    await ready(game, '1 best run');
+    const inner = outer.frames().find((frame) => frame.parentFrame());
+    await comeBack(inner, { name: 'joy', signedIn: true });
+    await expect(field(game), 'name field in a frame that saw the sign-in').toBeVisible();
+    await outer.reload().then(() => ready(game, '1 best run'));
+    await expect.poll(() => game.locator('html').evaluate(() => hasRead && s.identity), 'the frame knows who plays').toBe('account');
+    await expect(field(game), 'name field in a frame that has just loaded').toBeHidden();
+});
+
+// A run and a name somebody has from another device.
+const give = (page, name, value) => {
+    const { origin } = new URL(page.url()), headers = { cookie: `bp-dev-v=m:${name}`, origin, 'x-bp-state': '1', 'content-type': 'application/json' };
+    return fetch(`${origin}/_bp/state/v1/board-named/me`, { method: 'PUT', headers, body: JSON.stringify({ night: 1, tag: 0, by: 1, ...value }) });
+};
+
+for (const [guest, first, rows] of [
+    ['a better run', 5_000, ['1 Lucky Otter Night 1 5,140', '2 Ann Stone Night 1 140']],
+    ['a lower run', 0, ['1 Ann Stone Night 1 640', '2 Lucky Otter Night 1 140']],
+]) {
+    test(`a guest with ${guest} signs in as somebody who has a name: one row under that name, in the leaderboard that stays open`, async ({ app }) => {
+        // GIVEN Ann has a name and a run from another device, and a guest plays here, whose run BrewPage hands over to her at the sign-in
+        const best = Math.max(first, 500) + 140, ann = await open(app, { width: 375, visitor: 'ann' });
+        await ready(ann, 'Be the first keeper').then(() => score(ann, 'Quick game', first)).then(() => lose(ann, (first + 140).toLocaleString('en')));
+        const named = { best: first ? 140 : 640, name: 'Ann Stone' };
+        await give(ann, 'ann', named);
+        expect(runs(app), 'runs before the sign-in').toEqual([[[first + 140, undefined]], [[named.best, 'Ann Stone']]]);
+        await button(ann, 'Leaderboard').click().then(() => board(ann, rows));
+
+        // WHEN she signs in there, THEN the leaderboard on the screen shows her better run under her name, and nothing else
+        await comeBack(ann, { name: 'ann', signedIn: true });
+        await board(ann, [`1 Ann Stone Night 1 ${best.toLocaleString('en')}`]);
+        expect(runs(app), 'saved runs').toEqual([[], [[best, 'Ann Stone']]]);
+        await expect(ann.locator('#name, #best'), 'best run and name in the menu').toHaveText([`Your best: quick game ${best.toLocaleString('en')}`, 'Ann Stone']);
+        await expect(field(ann), 'question for a name').toBeHidden();
+    });
+}
+
+test('the author on an address where BrewPage keeps the lists of all players closed sees what a player sees', async ({ app }) => {
+    // GIVEN the author view stands on the page
+    const page = await app.owner({ width: 375 }), refusal = "Only the page's owner can do this.";
+    await expect(page.getByText('No players yet.'), 'list of the author').toBeVisible();
+
+    // WHEN Page data still knows the author but refuses the whole lists, THEN neither the author view nor the refusal stands there
+    await page.evaluate((message) => {
+        const list = (col) => ({ all, ...more } = {}) => (all ? Promise.reject(Object.assign(new Error(message), { code: 'not_owner' })) : col.list(more));
+        cols = cols.map((two) => two.map((col) => ({ ...col, list: list(col) })));
+        return showOwner();
+    }, refusal);
+    await expect(page.getByText(refusal), 'refusal').toBeHidden();
+    await expect(page.locator('#owner-strip'), 'line about the author view').toBeHidden();
+    await expect(page.locator('#owner-box'), 'author view').toBeHidden();
+    await button(page, 'Leaderboard').click().then(() => expect(page.locator('#top0'), 'leaderboard').toHaveText('No runs yet'));
+});
+
+// The author has turned visitor sign-in on: the server takes a name only from who is signed in to this page, `it.user`.
+async function ownSignIn(app, page) {
+    const it = { user: null };
+    await page.route('**/_bp/state/v1', async (route) => {
+        const response = await route.fetch();
+        await route.fulfill({ response, json: { ...await response.json(), signIn: true, role: it.user ? 'user' : 'visitor', user: it.user } });
+    });
+    await page.route('**/board-named/me', (route) => (it.user || route.request().method() === 'GET' ? route.fallback()
+        : route.fulfill({ status: 403, json: { status: 403, code: 'STATE_ACCOUNT_REQUIRED', message: 'Sign in to BrewPage to save here.' } })));
+    return it;
+}
+const person = (name) => ({ id: `u_${name}`, nickname: `anon-${name}`, nicknameAuto: true, grants: {} });
+const runs = (app) => ['board', 'board-named'].map((list) => values(app, list).map(({ best, name }) => [best, name]));
+// A quick game that starts with so many points.
+const score = (page, game, points) => start(page, game).then(() => page.evaluate((number) => { g.score = number; }, points));
+
+// How far below BrewPage's sign-in line, or the top edge, the points of a paused game begin, and what of its numbers lies under that line.
+const numbers = (page, line) => line.evaluateAll((lines) => {
+    const box = (id) => $(id).getBoundingClientRect(), seen = lines.filter((el) => el.checkVisibility({ visibilityProperty: true })).map((el) => el.getBoundingClientRect());
+    const under = ['score', 'night', 'dawn', 'coins', 'flames'].filter((id) => seen.some((bar) => box(id).left < bar.right && box(id).right > bar.left && box(id).top < bar.bottom && box(id).bottom > bar.top));
+    return { lines: seen.length, gap: Math.round(box('score').top - Math.max(0, ...seen.map((bar) => bar.bottom))), under };
+});
+// The local server shows no line of its own: BrewPage's script draws it here as on a published page.
+const showLine = (page, view) => page.evaluate((it) => __bpStateAccount.show({ s: {}, shut: () => __bpStateAccount.show(null, '') }, it), view);
+for (const [kind, view, leave] of [
+    ['the offer to a guest, until it slides away', 'offer', (page) => page.clock.fastForward(13_000)],
+    ['the sign-in of the page itself, until it is closed', 'guest', (_, line) => line.getByRole('button', { name: 'Hide' }).click()],
+]) {
+    test(`on a phone the numbers of a paused voyage make room for ${kind}`, async ({ app }) => {
+        // GIVEN a page with that line and the second night of a voyage
+        const page = await open(app, { width: 375, visitor: 'lea' }), line = page.getByLabel('BrewPage', { exact: true }), shown = (what) => expect.poll(() => numbers(page, line), what);
+        await page.addScriptTag({ url: 'https://brewpage.app/js/state-account.js' }).then(() => showLine(page, view));
+        await ready(page, 'Be the first keeper').then(() => start(page, 'Play')).then(() => keep(page, 1)).then(() => rest(page));
+        await button(page, 'Start the night').click().then(() => pass(page, 5));
+        await expect(page.locator('#night'), 'night').toHaveText('Night 2');
+        await shown('the running game').toEqual({ lines: 0, gap: 12, under: [] });
+
+        // WHEN the game is paused, THEN the numbers stand below the line; WHEN the line goes, THEN they are at the top again, in the next pause too
+        await button(page, 'Pause').tap();
+        await shown('the pause with the line').toEqual({ lines: 1, gap: 8, under: [] });
+        await rest(page).then(() => leave(page, line));
+        await shown('the pause without the line').toEqual({ lines: 0, gap: 12, under: [] });
+        await start(page, 'Continue').then(() => button(page, 'Pause').tap());
+        await shown('the next pause').toEqual({ lines: 0, gap: 12, under: [] });
+
+        // WHEN the line comes during a pause, as after the first saved run, THEN the numbers make room too
+        await showLine(page, view);
+        await shown('the line that came later').toEqual({ lines: 1, gap: 8, under: [] });
+    });
+}
+
+for (const [next, answer, saved, rows] of [
+    ['kim', (page) => page.keyboard.press('Enter').then(() => status(page, 'Name saved.')).then(() => button(page, 'Back').click()), [[], [[1_140, 'Kim']]], ['1 Kim Night 1 1,140']],
+    ['bob', (page) => button(page, 'Back').click(), [[[1_140, undefined]], []], ['1 Lucky Otter Night 1 1,140']],
+]) {
+    test(`a copy with a sign-in of its own: a refused name costs no run, and is only proposed when ${next} signs in there`, async ({ app }) => {
+        // GIVEN Kim is signed in to BrewPage but not yet on this page
+        const page = await open(app, { width: 375, visitor: 'kim' }), it = await ownSignIn(app, page);
+        app.expectError(/status of 403/);
+        await ready(page, 'Be the first keeper').then(() => become(page, { name: 'kim', signedIn: true })).then(() => page.reload()).then(() => ready(page, 'Be the first keeper'));
+        await expect(field(page), 'question for a name after a sign-in').toBeFocused();
+        await field(page).fill('Kim').then(() => page.keyboard.press('Enter'));
+        await status(page, 'Your name goes on the leaderboard with your first run.');
+
+        // WHEN the name is refused after each run, THEN the page says so, every run is saved without it, and the button offers the sign-in
+        const refused = 'Your name was not saved. Sign in to this page with your BrewPage account. The next game tries again.';
+        await button(page, 'Back').click().then(() => start(page, 'Quick game')).then(() => lose(page, '140', refused));
+        expect(runs(app), 'first run without the name').toEqual([[[140, undefined]], []]);
+        await score(page, 'Play again', 1_000).then(() => lose(page, '1,140', refused));
+        expect(runs(app), 'better run without the name').toEqual([[[1_140, undefined]], []]);
+        await button(page, 'Leaderboard').click().then(() => answerSignIn(page));
+        const tab = await signInTab(page);
+        await expect(field(page), 'name field instead of the sign-in').toBeHidden();
+
+        // WHEN somebody has signed in there and turns back, THEN the name stands in the field and is saved only with Enter
+        it.user = person(next);
+        await tab.close().then(() => comeBack(page, { name: next, signedIn: true }));
+        await expect(field(page), 'name field after the sign-in').toBeFocused();
+        await expect(field(page), 'refused name, to be confirmed').toHaveValue('Kim');
+        expect(runs(app), 'nothing saved by itself').toEqual([[[1_140, undefined]], []]);
+        await answer(page);
+        await expect(field(page), 'name field after the answer').toBeHidden();
+        await button(page, 'Leaderboard').click().then(() => board(page, rows));
+        expect(runs(app), 'saved runs after the answer').toEqual(saved);
+        await expect(page.locator('#own'), 'button after the sign-in').toHaveText('Use my own name');
+    });
+}
+
+test('a copy with a sign-in of its own: who has a name there already is not asked again, and a run saved without it gets it', async ({ app }) => {
+    // GIVEN Alice has a run under her own name, and her sign-in to the page has ended
+    const page = await open(app, { width: 375, visitor: 'alice' }), it = await ownSignIn(app, page);
+    app.expectError(/status of 403/);
+    it.user = person('alice');
+    await ready(page, 'Be the first keeper').then(() => become(page, { name: 'alice', signedIn: true })).then(() => page.reload()).then(() => ready(page, 'Be the first keeper'));
+    await field(page).fill('Alice').then(() => field(page).dispatchEvent('keydown', { key: 'Enter', isComposing: true }));
+    await expect(field(page), 'name field after the Enter that ends a word of an input method').toBeVisible();
+    await page.keyboard.press('Enter');
+    await button(page, 'Back').click().then(() => start(page, 'Quick game')).then(() => lose(page, '140'));
+    it.user = null;
+    await score(page, 'Play again', 1_000).then(() => lose(page, '1,140', 'Your name was not saved. Sign in to this page with your BrewPage account. The next game tries again.'));
+    expect(runs(app), 'runs before the sign-in').toEqual([[[1_140, undefined]], [[140, 'Alice']]]);
+
+    // WHEN she signs in there again
+    await button(page, 'Leaderboard').click().then(() => answerSignIn(page));
+    const tab = await signInTab(page);
+    it.user = person('alice');
+    await tab.close().then(() => comeBack(page, { name: 'alice', signedIn: true }));
+
+    // THEN her better run stands under her name, and no question opens
+    await expect.poll(() => runs(app), 'runs after the sign-in').toEqual([[], [[1_140, 'Alice']]]);
+    await expect(page.locator('#name'), 'name in the menu').toHaveText('Alice');
+    await expect(field(page), 'name field').toBeHidden();
+});
+
+test('a copy with a sign-in of its own: New name, pressed by Kim, takes no name from Bob who signs in there', async ({ app }) => {
+    // GIVEN Bob has a name, and Kim, signed in to BrewPage but not on this page, presses New name before her first run
+    const page = await open(app, { width: 375, visitor: 'kim' }), it = await ownSignIn(app, page);
+    await give(page, 'bob', { best: 5_000, name: 'Bob Stone' });
+    await become(page, { name: 'kim', signedIn: true }).then(() => page.reload()).then(() => ready(page, '1 best run'));
+    await noName(page).then(() => button(page, 'Leaderboard').click()).then(() => button(page, 'New name').click());
+
+    // WHEN Bob signs in there
+    it.user = person('bob');
+    await comeBack(page, { name: 'bob', signedIn: true });
+
+    // THEN his run keeps his name
+    await expect(page.locator('#name, #best'), 'best run and name in the menu').toHaveText(['Your best: quick game 5,000', 'Bob Stone']);
+    await page.evaluate(() => queue);
+    expect(runs(app), 'saved runs').toEqual([[], [[5_000, 'Bob Stone']]]);
+});
+
+// `was`: Kim is signed in to the page itself already, not only to BrewPage. `left`: what stands in the field afterwards, null = it is closed.
+for (const [what, was, now, left, name] of [
+    ['Kim is confirmed by the page: she can go on typing', null, 'kim', 'Kimber', 'Lucky Otter'],
+    ['Bob, who has a name, signs in to the page: nobody asks him', null, 'bob', null, 'Bob Stone'],
+    ['Bob, who has a name, takes the place of Kim: nobody asks him', 'kim', 'bob', null, 'Bob Stone'],
+    ['Carl, who has no name, takes the place of Kim: he is asked with an empty field', 'kim', 'carl', '', 'Lucky Otter'],
+    ['Kim signs out: the field closes', 'kim', null, null, 'Lucky Otter'],
+]) {
+    test(`a copy with a sign-in of its own, a name is being typed. ${what}`, async ({ app }) => {
+        // GIVEN Bob has a name and a run from another device, and Kim is typing her name
+        const page = await open(app, { width: 375, visitor: 'kim' }), it = await ownSignIn(app, page);
+        await give(page, 'bob', { best: 5_000, name: 'Bob Stone' });
+        it.user = was && person(was);
+        await become(page, { name: 'kim', signedIn: true }).then(() => page.reload()).then(() => ready(page, '1 best run'));
+        await expect(field(page), 'question for a name after a sign-in').toBeFocused();
+        await field(page).fill('Kimber');
+
+        // WHEN the page learns who is there now
+        it.user = now && person(now);
+        await comeBack(page, { name: now ?? 'guest', signedIn: !!now });
+        await expect.poll(() => page.evaluate(() => hasRead && [s.user?.id, s.identity]), 'who the page knows').toEqual(now ? [`u_${now}`, 'account'] : [undefined, 'anonymous']);
+
+        // THEN the field belongs to that person, and nothing is saved by itself
+        const typed = () => page.evaluate(() => ({ left: $('typed').hidden ? null : $('mine').value, focus: document.activeElement.id === 'mine', name: $('name').textContent }));
+        await expect.poll(typed, 'name field and name in the menu').toEqual({ left, focus: left !== null, name });
+        await page.evaluate(() => queue);
+        expect(runs(app), 'saved runs').toEqual([[], [[5_000, 'Bob Stone']]]);
+    });
+}
+
+test('Bob signs in in another tab, where Alice has signed out: the tab she left shows his name and run, not what she was typing', async ({ app }) => {
+    // GIVEN Bob has a name and a run from another device, and Alice is typing her name
+    const page = await open(app, { width: 375, visitor: 'alice' });
+    await give(page, 'bob', { best: 5_000, name: 'Bob Stone' });
+    await comeBack(page, { name: 'alice', signedIn: true });
+    await expect(field(page), 'question for a name after a sign-in').toBeFocused();
+    await field(page).fill('Alic');
+
+    // WHEN she signs out in another tab, THEN the field closes in the one she left
+    const second = await page.context().newPage(), knows = (identity) => expect.poll(() => second.evaluate(() => hasRead && s.identity), 'who the other tab knows').toBe(identity);
+    await become(page, { name: 'guest', signedIn: false }).then(() => second.goto(page.url())).then(() => knows('anonymous'));
+    await expect(field(page), 'name field in the tab Alice left').toBeHidden();
+
+    // WHEN Bob signs in there, THEN both tabs know him
+    await comeBack(second, { name: 'bob', signedIn: true }).then(() => knows('account'));
+    await expect(page.locator('#name, #best'), 'best run and name in the tab Alice left').toHaveText(['Your best: quick game 5,000', 'Bob Stone']);
+    await expect(field(page), 'name field after his sign-in').toBeHidden();
+    expect(runs(app), 'saved runs').toEqual([[], [[5_000, 'Bob Stone']]]);
+});
+
+for (const [where, own] of [['in another tab, where Alice has signed out', false], ['to the page itself', true]]) {
+    test(`Bob signs in ${where}: his run in the tab Alice left does not carry her name`, async ({ app }) => {
+        // GIVEN Alice has a run under her own name, and her tab stays open
+        const page = await open(app, { width: 375, visitor: 'alice' }), it = own ? await ownSignIn(app, page) : {};
+        it.user = person('alice');
+        await ready(page, 'Be the first keeper').then(() => become(page, { name: 'alice', signedIn: true })).then(() => page.reload()).then(() => ready(page, 'Be the first keeper'));
+        await field(page).fill('Alice').then(() => page.keyboard.press('Enter'));
+        await button(page, 'Back').click().then(() => start(page, 'Quick game')).then(() => lose(page, '140'));
+
+        // WHEN Bob signs in and plays there
+        const second = await page.context().newPage(), knows = (identity) => expect.poll(() => second.evaluate(() => hasRead && s.identity), 'who the other tab knows').toBe(identity);
+        await become(page, { name: 'guest', signedIn: own }).then(() => second.goto(page.url())).then(() => knows(own ? 'account' : 'anonymous'));
+        await become(page, { name: 'bob', signedIn: true });
+        it.user = person('bob');
+        await page.evaluate(() => dispatchEvent(new Event('focus')));
+        await expect(page.locator('#name'), 'name in the tab Alice left').toHaveText('Lucky Otter');
+        await score(page, 'Play again', 1_000).then(() => lose(page, '1,140'));
+
+        // THEN his run has no name and hers keeps it
+        expect(runs(app), 'saved runs').toEqual([[[1_140, undefined]], [[140, 'Alice']]]);
+    });
+}
+
+for (const [place, enter, leave] of [
+    ['Help is open', (page) => button(page, 'Help').click(), (page) => button(page, 'Back').click()],
+    ...[['a quick game', 'Quick game'], ['a voyage', 'Play']].map(([kind, press]) => [`${kind} is paused`,
+        (page) => start(page, press).then(() => button(page, 'Pause').tap()).then(() => rest(page)),
+        (page) => button(page, 'Menu').tap().then(() => rest(page)).then(() => button(page, 'End this game?').tap())]),
+]) {
+    test(`the question for a name waits while ${place}`, async ({ app }) => {
+        // GIVEN a guest, WHEN she signs in meanwhile, THEN nothing opens
+        const page = await open(app, { width: 375, visitor: 'eve' });
+        await ready(page, 'Be the first keeper').then(() => enter(page));
+        const view = await stage(page).getAttribute('data-view');
+        await comeBack(page, { name: 'eve', signedIn: true });
+        await expect.poll(() => page.evaluate(() => hasRead && s.identity), 'the page knows who plays').toBe('account');
+        await expect(field(page), 'name field meanwhile').toBeHidden();
+        await expect(stage(page), 'what she was looking at').toHaveAttribute('data-view', view);
+
+        // WHEN she leaves it, THEN she is asked
+        await leave(page);
+        await expect(field(page), 'name field afterwards').toBeFocused();
+    });
+}
+
 test('a game that cannot be loaded says so, and so does a page that cannot save', async ({ app }) => {
     // GIVEN the 3D engine does not arrive: its server is silent for 20 seconds, the next time there is no connection
     const page = await open(app, { width: 375 }), engine = '**/vendor/three/**', best = page.locator('#best');
@@ -400,10 +766,9 @@ test('a game that cannot be loaded says so, and so does a page that cannot save'
     }
 
     // GIVEN Cleo, signed in, begins a voyage over a broken saved one, loses a flame and pauses while nothing can be saved
-    const become = (name, signedIn) => page.evaluate((visitor) => fetch('/_bp/dev/api/as', { method: 'POST', body: JSON.stringify({ visitor }) }), { name, signedIn });
     await page.clock.pauseAt(600_000);
-    await become('cleo', true).then(() => page.evaluate(() => localStorage.setItem('lantern-voyage', '{broken'))).then(() => page.reload());
-    await ready(page, '1 best run');
+    await become(page, { name: 'cleo', signedIn: true }).then(() => page.evaluate(() => localStorage.setItem('lantern-voyage', '{broken'))).then(() => page.reload());
+    await ready(page, '1 best run').then(() => noName(page));
     await page.route('**/voyage/me', (route) => (route.request().method() === 'GET' ? route.fallback() : route.fulfill({ status: 503 })));
     await start(page, 'Play').then(() => pass(page, 15));
     await expect(page.locator('#flames'), 'flames').toHaveAccessibleName('Flames: 2 of 3');
@@ -414,7 +779,7 @@ test('a game that cannot be loaded says so, and so does a page that cannot save'
     // WHEN she signs out and the next guest plays before saving is back, THEN the reload the page asks for saves the guest's run;
     // her voyage is neither shown to the guest nor saved for the guest
     await page.route('**/_bp/state/v1', (route) => route.fulfill({ status: 503 }));
-    await become('dan', false).then(() => page.clock.resume()).then(() => page.reload());
+    await become(page, { name: 'dan', signedIn: false }).then(() => page.clock.resume()).then(() => page.reload());
     await ready(page, LATER);
     await expect(best, 'best runs shown to the next guest').toHaveText('');
     await page.clock.pauseAt(1_200_000).then(() => start(page, 'Quick game')).then(() => page.clock.resume()).then(() => lose(page, '140', LATER));

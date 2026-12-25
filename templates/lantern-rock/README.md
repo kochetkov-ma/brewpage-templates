@@ -62,7 +62,7 @@ State: `board` shared, 1 per visitor, index best; `voyage` shared, 1 per visitor
 |---|---|---|---|
 | `board`, `voyage` | `me` | `{ best, night, tag, by }`: `tag` 0-1023 = two words of `#words`, `by` 1 phone, 2 computer | everybody |
 | `board-named`, `voyage-named` | `me` | the same and `name`, 2-16 characters | signed-in players |
-| `localStorage` | `lantern-voyage`, `lantern-best`, `lantern-best-account`, `lantern-mute` | the voyage as of its last dawn; best runs not saved yet, also kept at every dawn; those of a signed-in player; sound off | this browser |
+| `localStorage` | `lantern-voyage`, `lantern-best`, `lantern-best-account`, `lantern-ask`, `lantern-mute` | the voyage as of its last dawn; best runs not saved yet, also kept at every dawn, and a name that waits for the first run or was refused; those of a signed-in player; ask for a name after sign-in: 1, or the name to confirm; sound off | this browser |
 
 | Code | What it does |
 |---|---|
@@ -74,6 +74,7 @@ State: `board` shared, 1 per visitor, index best; `voyage` shared, 1 per visitor
 | `dawn()`, `pack()`, `unpack()`, `scar()` | end of a night; the voyage kept and checked; a flame lost or a flare fired since counts too |
 | `MAIN`, `go(mode)`, `boot()`, `fail()` | the menu: start, load, play, pause, over, fail; loads three.js on the first Play |
 | `store()`, `save()`, `write(i)` | at a pause or the end a better run goes to its list; `write` alone writes and stands in the last script |
+| `welcome()`, `faces()`, `saveName()`, `admit()` | a tab that sees a sign-in opens the name field, between games, while the player has no own name; leaving the field ends the question. A copy with `signIn` refuses a name (`account_required`) until the player signs in to the page: the run is saved without it, and since somebody else may sign in, the name then stands in the field to be confirmed; a name the account has already goes on that run at once |
 | `refresh()`, `showOwner()`, `catchUp()`, `ask()` | the leaderboards; `#owner-box` with the runs of all four lists, following the others except during play; Remove asks "Sure?" |
 
 Traps:

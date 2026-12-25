@@ -78,6 +78,8 @@ button { font: inherit; cursor: pointer; }
 @keyframes blink { 50% { opacity: .2; } }
 #pause { position: absolute; right: var(--right); top: var(--top); }
 [data-mode="pause"] #hud { z-index: 1; } /* the menu's shade stays below the numbers */
+/* On a phone BrewPage's sign-in line lies over them: a paused game moves them below it, as long as it is seen. */
+@container (orientation: portrait) and (max-width: 52rem) { .full [data-mode="pause"] #hud { --top: max(12px, env(safe-area-inset-top), var(--sign-in, 0px)); } }
 
 /* The flare lies in the corner of the thumb that does not steer. */
 #bar { position: absolute; left: var(--left); bottom: var(--bottom); display: flex; align-items: center; gap: 10px; }
@@ -197,6 +199,7 @@ button { font: inherit; cursor: pointer; }
 #me input { width: 10.5rem; min-height: 34px; padding: .2rem .8rem; border: 1px solid #ffffff66; border-radius: 999px; background: #0008; color: #fff; font: inherit; }
 #menu #me button { min-height: 32px; padding: .1rem .8rem; font-size: .85rem; }
 #menu #me :is(button, input) { margin: .45rem .25rem .15rem 0; } /* the ring of the focus lies over no neighbour */
+#me ::placeholder { color: #d5dee3; opacity: 1; }
 #me small { display: block; margin-top: .25rem; opacity: .85; }
 
 /* Its two views cover the stage. Back stays in sight when a view has to scroll. */
@@ -268,7 +271,7 @@ kbd { padding: .05rem .4rem; border-radius: 5px; background: #ffffff2e; font: in
   [data-mode="start"] .picks small { font-size: .78rem; }
   [data-mode="start"] #menu #other { background: var(--dark); } /* over a bright sea */
   #result { font-size: 1.9rem; }
-  [data-mode="over"][data-view=""] #me { display: none; } /* Play again is in sight; the name waits in the leaderboard */
+  [data-mode="over"][data-view=""] #me:has(#typed[hidden]) { display: none; } /* Play again is in sight; the name waits in the leaderboard, an open field stays */
   [data-mode="start"] .picks { grid-template: none / 1fr 1fr; width: min(32rem, 100%); }
   [data-mode="start"] #menu .picks :is(#play, #other) { align-content: start; min-width: 0; padding: .4rem 1rem; }
   [data-shop="day"] .card::after, [data-shop="day"] #score { display: none; }
@@ -476,8 +479,8 @@ footer p { margin: 0; }
           <li>Quick game: light the heart of a boss with the lamp of its color.</li>
         </ul>
       </div>
-      <div id="me" hidden>You are <b id="name" dir="auto"></b><br><button id="dice">New name</button> <button id="own" hidden>Use my own name</button>
-        <span id="typed" hidden><input id="mine" maxlength="16" autocomplete="off" aria-label="Your name on the leaderboard"> <button id="save">Save</button> <small>Up to 16 letters. Everyone here sees it.</small></span></div>
+      <div id="me" hidden>You are <b id="name" dir="auto"></b><br><button id="dice">New name</button> <button id="own" hidden>Sign in to use my own name</button>
+        <span id="typed" hidden><input id="mine" maxlength="16" autocomplete="off" placeholder="Your own name" aria-label="Your name on the leaderboard"> <button id="save">Save</button> <small>Up to 16 letters. Everyone here sees it.</small></span></div>
       <p id="status" role="status"></p>
       <!-- These words stand until the script arrives; then MAIN has them. -->
       <div class="picks">
@@ -1774,7 +1777,8 @@ const GAMES = ["quick game", "voyage"];
 const clean = (v, named) => ({
   best: whole(v?.best, 9999999), night: whole(v?.night, 999) || 1, tag: whole(v?.tag, 1e9) % 1024, by: whole(v?.by, 9), name: named ? tidy(v?.name) : "",
 });
-let s, cols, joining, wants; // Page data, its lists by mode; on the way; sign-in asked for
+let s, cols, joining, hasRead, met; // Page data, its lists by mode; on the way; the player's runs and name are read; a sign-in was seen here
+let barred; // the last save was refused a name: a sign-in is needed first
 const signedIn = () => s?.identity === "account";
 function waiting(runs, account = signedIn()) {
   const key = "lantern-best" + (account ? "-account" : "");
@@ -1790,10 +1794,9 @@ if (waiting()?.[2] === "account") { // from an older version
 // Ours or a better one that waits. An account takes a guest's along.
 const better = (run, i) => least([run, clean(waiting()?.[i]), clean(waiting(null, false)?.[i])], (r) => -r.best);
 let who = { tag: newTag(), name: "" }, mine = [clean(), clean()].map(better);
-let wish = null, sure = [0, 0]; // a name not yet saved, the scores that are
+let wish = null, sure = [0, 0]; // a name not yet saved (of = the user who typed it, 0 = refused), the scores that are
 const counts = []; // entries by cols.flat()
 let visit = 0, queue = Promise.resolve(); // an older read is dropped; one write after the other
-const lost = (e) => report(`Your ${wish ? "name" : "best run"} was not saved. ${e.message} The next game tries again.`);
 
 function greet() {
   put("name", nameOf(who));
@@ -1803,7 +1806,7 @@ function greet() {
   const [a, b, c, d] = counts, n = Math.max(a + b + c + d, sure.filter(Boolean).length);
   if (n >= 0) put("players", n ? num(n) + (n > 1 ? " best runs" : " best run") : "Be the first keeper");
 }
-const hold = (runs = mine) => waiting(runs.map(better).map((run, i) => run.best > sure[i] && run));
+const hold = (runs = mine, name = wish ?? waiting()?.[2]) => waiting([...runs.map(better).map((run, i) => run.best > sure[i] && run), name]);
 function played() {
   const { mode: i, score, night } = g, [phone, desk] = steered;
   return score > mine[i].best ? mine.with(i, { best: whole(score, 9999999), night: night + !isShopping(), by: 1 + (phone + desk ? desk > phone : !touch) }) : mine;
@@ -1814,53 +1817,25 @@ function store() {
   greet();
   if (cols) save();
   else if (!joining) enter();
+  if (mode === "over") setTimeout(welcome, SOON); // a key still held for the light types no name
 }
-const save = () => (queue = queue.then(async () => {
+const save = (said = "Best run saved.") => (queue = queue.then(async () => {
+  recall();
+  barred = null;
   const now = visit, asked = wish;
   try {
     for (const i of [0, 1]) if (mine[i].best && (wish || mine[i].best > sure[i])) {
-      await write(i);
-      if (now === visit) report("Best run saved."), tally();
+      await attempt(i);
+      if (now === visit) report(barred ? "" : said), tally();
     }
-    if (wish === asked) wish = null;
-  } catch (e) { lost(e); }
-  hold();
+    if (barred) throw barred;
+    if (wish === asked && mine.some((run) => run.best)) wish = null;
+  } catch (e) { if (now === visit) lost(e); }
+  asked ? hold(mine, wish) : hold(); // one typed meanwhile in another tab stays
+  offer();
   greet();
+  if (stage.dataset.view === "board") refresh();
 }));
-async function rename(tag, name) {
-  wish = who = { tag, name };
-  greet();
-  await save();
-  $("dice").focus(steady);
-  if (stage.dataset.view) refresh();
-}
-
-// A sign-in can reload the page: none while a quick game waits.
-function faces(typing = false) {
-  $("own").hidden = typing || !s?.identity || (mode === "pause" && !g.mode);
-  $("dice").hidden = typing;
-  if (!$("typed").hidden) report(""); // it was about the field
-  $("typed").hidden = !typing;
-  if (!typing) return;
-  report("");
-  wants = false;
-  $("mine").value = who.name;
-  $("mine").focus(steady);
-}
-async function own() {
-  if (signedIn()) return faces(true);
-  wants = true;
-  try {
-    const { blocked } = await s.signIn();
-    report(blocked ? "The sign-in tab was blocked. Allow it and press again." : "Sign in there, then come back.", true);
-  } catch (e) { report(e.message, true); }
-}
-function saveName() {
-  const name = tidy($("mine").value);
-  if (!name) return report("2 to 16 letters or digits, please.");
-  faces();
-  rename(who.tag, name);
-}
 
 function line(run, i, place) {
   const li = make("li", { ariaCurrent: run.own ? "true" : null }), cell = (textContent, more) => make("span", { textContent, ...more }), icon = cell("");
@@ -1888,35 +1863,33 @@ async function refresh() {
 
 const paint = (i) => ({ count }) => { counts[i] = count; greet(); };
 const tally = () => [0, 1, 3].forEach((i) => cols.flat()[i].stats().then(paint(i), () => {})); // join() follows the voyages
-// The better of both own entries; a typed name stays, whatever its score.
+// The better of both own entries, and the name of either game: asked each time, somebody else can have signed in.
 async function stored(i) {
-  const [open, named] = cols[i], a = clean(await open.get("me")), b = clean(signedIn() && await named.get("me"), true);
-  return { ...(b.best > a.best ? b : a), name: b.name };
+  const own = async (at) => clean(signedIn() && await cols[at][1].get("me"), true), a = clean(await cols[i][0].get("me")), b = await own(i);
+  return { ...(b.best > a.best ? b : a), name: barred ? "" : b.name || (await own(1 - i)).name, bare: a.best > 0 };
 }
 function take(i, old) {
-  if (old.best && !wish) who = { tag: old.tag, name: old.name || who.name };
+  if (!wish) who = { tag: old.best ? old.tag : who.tag, name: old.name };
   if (old.best >= mine[i].best) mine[i] = old;
   sure[i] = old.best;
   $("me").hidden = false; // now the name is known
 }
 async function read() {
+  hasRead = false;
+  recall(true);
   mine = mine.map(better);
-  hold();
+  hold(mine, wish);
   waiting([], !signedIn());
   const now = ++visit, olds = [await stored(0), await stored(1)];
   if (now !== visit) return;
   olds.forEach((old, i) => take(i, old));
+  if (who.name !== typist.name && (who.name || typist.sure)) vacate(); // another stored name, another person
+  // A guest's run that came along, or one saved without the name, gets it. Not signed in to the page itself: tried once.
+  if (who.name && olds.some((old) => old.bare) && (s.user || asks() === "1")) hold(mine, wish = who);
   greet();
   save();
-}
-// Another person. Only a guest who signs in takes the runs along.
-function meet() {
-  const named = signedIn();
-  if (!named) who = { tag: newTag(), name: "" }, waiting(mine = [clean(), clean()]);
-  wish = null;
-  sure = [0, 0];
-  greet();
-  read().then(() => faces(wants && named), (e) => report(e.message));
+  hasRead = true;
+  welcome();
 }
 async function join() {
   // A short failure is asked once more. `never`: this copy cannot save at all, then the SDK answers without asking.
@@ -1934,10 +1907,11 @@ async function join() {
   $("open-board").hidden = false;
   let was = s.identity;
   s.onIdentity?.((now) => {
-    if (was !== (was = now)) meet();
+    if (was !== (was = now)) signedIn() ? meet(mine, who.tag) : meet(); // a guest who signs in takes the runs along
+    else if (!$("typed").hidden) return; // somebody is typing
     faces();
   });
-  if (s.onRole) s.onRole((r) => { const own = r === "owner"; $("owner-strip").hidden = $("owner-box").hidden = !own; if (own) showOwner(); });
+  if (s.onRole) s.onRole((r) => { const own = r === "owner"; $("owner-strip").hidden = $("owner-box").hidden = !own; if (own) showOwner(); admit(); });
   await read();
   const voyage = cols[1][0];
   tally();
@@ -1960,9 +1934,147 @@ $("open-board").onclick = () => {
   refresh();
 };
 $("dice").onclick = () => rename(newTag(), "");
+</script>
+<!-- Who plays: a refused name, somebody else who signs in, the question for an own name after a sign-in. -->
+<script>
+// A refused name holds no run back: that goes without it, and each save tries the name again.
+async function attempt(i) {
+  try { return await write(i); } catch (e) {
+    if (e.code !== "account_required" || !who.name) throw e;
+    barred = e;
+    who.of = 0;
+    return write(i);
+  }
+}
+function lost(e) {
+  const name = e === barred || (wish && sure.some(Boolean));
+  if (e.code === "account_required") barred = e;
+  report(`Your ${name ? "name" : "best run"} was not saved. ${e === barred ? "Sign in to this page with your BrewPage account." : e.message} The next game tries again${hold() ? "" : " while this page stays open"}.`);
+}
+// Somebody else may play from now on: of the last one only `runs` stay.
+function forget(runs = [clean(), clean()], tag = newTag()) {
+  who = { tag, name: "" };
+  mine = runs;
+  wish = barred = null;
+  sure = [0, 0];
+  greet();
+}
+function meet(...kept) {
+  met = signedIn();
+  forget(...kept);
+  if (!met) waiting(mine);
+  report("");
+  read().catch((e) => report(e.message));
+}
+let user; // signed in to this page itself, if its author asks for that
+let typist = {}; // who opened the name field; `sure`: that name is the stored one
+// Somebody else is here: what was being typed goes, and they are asked anew.
+function vacate() {
+  if (!$("typed").hidden) faces(), asks(1);
+}
+function admit() { // now, and maybe not who played here: only runs not saved yet go along
+  const was = user;
+  user = s.user?.id;
+  if (!visit || !user || user === was || !signedIn()) return;
+  asks(1);
+  if (typist.id && typist.id !== user) vacate();
+  meet(mine.map((run, i) => (run.best > sure[i] ? run : clean())));
+}
+// A guest was here in another tab: who played in this one has signed out. The next to sign in there is read here too.
+let parted;
+addEventListener("storage", (e) => {
+  if (!signedIn() || e.key !== "lantern-best-account") return;
+  const was = parted;
+  parted = e.newValue === "[]";
+  if (parted) forget(), faces();
+  else if (was) read().catch((e) => report(e.message));
+});
+// What write() has to save: no run if the stored one is as good or the visitor has changed.
+async function due(i) {
+  const now = visit, old = await stored(i);
+  if (now !== visit) return {};
+  take(i, old);
+  const { best, night, by } = mine[i], { tag } = who, name = !barred && who.name;
+  return { old, run: (best !== old.best || (wish && !barred)) && { best, night, tag, by, ...(name && { name }) } };
+}
+// Is the player still to be asked, 1 or the name to confirm? Kept in the browser: a sign-in can end in another tab.
+function asks(on) {
+  try {
+    if (on !== undefined) localStorage.setItem("lantern-ask", on);
+    return localStorage.getItem("lantern-ask");
+  } catch (e) { return ""; }
+}
+// The name that waits, typed in any tab. `ask`: one refused, or typed by another user, only stands in the field; two words of another user go.
+function recall(ask) {
+  const all = waiting(), name = all?.[2];
+  if (all) wish = name?.tag >= 0 ? { ...clean(name, true), of: name.of } : null;
+  if (wish) who = wish;
+  if (!ask || !wish || wish.of === s.user?.id) return;
+  if (wish.name) asks(wish.name);
+  who = { tag: wish.tag, name: "" };
+  wish = null;
+}
+// Asks for an own name after a sign-in, between games, unless there is one. Leaving the field ends the question.
+function welcome() {
+  if (!hasRead || !$("typed").hidden) return;
+  if (!signedIn()) return asks(1);
+  if (who.name) return asks("");
+  if (mode === "play" || mode === "load" || mode === "pause" || performance.now() - ended < SOON || stage.dataset.view === "how") return;
+  if (!asks() || (self !== top && !met)) return; // a frame takes no focus on load
+  if (!$("me").getClientRects().length) $("open-board").click();
+  faces(true);
+}
+// How far down BrewPage's sign-in line reaches, 0 while it is not seen: it slides away but stays in the page.
+const lines = new MutationObserver(() => {
+  const shade = $("__bp_state_account")?.shadowRoot, bar = shade?.querySelector(".pill:not(.tuck)");
+  if (shade) lines.observe(shade, { subtree: true, childList: true, attributeFilter: ["class", "hidden"] });
+  root.style.setProperty("--sign-in", (bar?.offsetHeight ? bar.offsetTop + bar.offsetHeight + 8 : 0) + "px");
+});
+lines.observe(document.body, { childList: true });
+const offer = () => put("own", signedIn() && !barred ? "Use my own name" : "Sign in to use my own name");
+// A sign-in can reload the page: none while a quick game waits.
+function faces(typing = false) {
+  offer();
+  $("own").hidden = typing || !s?.identity || (mode === "pause" && !g.mode);
+  $("dice").hidden = typing;
+  if (!typing && !$("typed").hidden) report(""), asks(""); // it was about the field
+  $("typed").hidden = !typing;
+  if (!typing) return hasRead && mode !== "pause" && queueMicrotask(welcome);
+  report($("status").textContent);
+  typist = { id: s.user?.id, name: who.name, sure: !wish };
+  $("mine").value = who.name || tidy(asks());
+  $("mine").focus(steady);
+}
+async function own() {
+  if (signedIn() && !barred) return faces(true);
+  let text = "Finish signing in in the new tab, then come back.";
+  try {
+    if ((await s.signIn()).blocked) text = "The sign-in tab was blocked. Allow it and press again.";
+  } catch (e) { text = e.message; }
+  if (self !== top || !s.accountOffer) report(text, true); // else BrewPage's line on top says it
+}
+async function rename(tag, name) {
+  wish = who = { tag, name, of: s.user?.id };
+  hold();
+  greet();
+  await save("Name saved.");
+  if (name && !mine.some((run) => run.best)) report("Your name goes on the leaderboard with your first run.");
+  $("dice").focus(steady);
+}
+function saveName() {
+  const name = tidy($("mine").value);
+  if (!name) return report("2 to 16 letters or digits, please.");
+  faces();
+  rename(who.tag, name);
+}
 $("own").onclick = own;
 $("save").onclick = saveName;
-$("mine").onkeydown = (e) => { if (e.key === "Enter") saveName(); };
+$("mine").onkeydown = (e) => {
+  if (e.key !== "Enter" || e.isComposing || e.keyCode === 229) return; // ends a word of an input method, 229 in Safari
+  e.preventDefault(); // else the same press clicks New name, which gets the focus
+  if (!e.repeat) saveName();
+};
+$("dice").onkeydown = (e) => !(e.repeat && e.key === "Enter"); // nor does an Enter still held
 buttons();
 </script>
 <!-- The author's list: the runs of all four lists, newest first; "Show more" adds the next page of each at the end. -->
@@ -1991,7 +2103,10 @@ async function showOwner(more, keep) {
     $("owner-list").append(...docs.map(ownerRow)); // no row slides under a resting mouse
     $("owner-list").querySelector(`[data-id="${at}"]`)?.focus(steady);
     ownerSay(owned.length ? "" : "No players yet.");
-  } catch (e) { if (!keep) ownerSay(e.message); } finally {
+  } catch (e) {
+    if (e.code === "not_owner") $("owner-strip").hidden = $("owner-box").hidden = true; // closed on the author's own domain
+    else if (!keep) ownerSay(e.message);
+  } finally {
     if (more) $("owner-more").disabled = false;
     $("owner-more").hidden = !nexts.some(Boolean);
     if (more && document.activeElement === document.body) $("owner-more").focus(steady);
@@ -2028,13 +2143,15 @@ function ownerRow(d) {
       li.scrollIntoView({ block: "nearest" });
     }
   };
-  li.append(make("span", { textContent: `${nameOf(run)} (${d.visitor || "author"}), ${GAMES[game]} ${num(run.best)}, ${title(run.night, game)}` }), rm);
+  li.append(make("span", { textContent: `${nameOf(run)} (${d.mine ? "you" : d.visitor || "author"}), ${GAMES[game]} ${num(run.best)}, ${title(run.night, game)}` }), rm);
   return li;
 }
 $("owner-more").onclick = () => showOwner(true);
 </script>
 <!-- The picture, light: the camera, the colours for every hour, and what all shaders share. To change a mood, change its colours in HOURS.
-view(): shape = width / height of the stage (.46 = a phone upright), span = how wide its fog comes; left, down = room for the panel of the day. -->
+view(): shape = width / height of the stage (.46 = a phone upright), span = how wide its fog comes; left, down = room for the panel of the day.
+A landscape is one row of SCAPES: hills = how high, cliffs at both sides, peaks of ice, ruins; far, many = where its SCENERY stands and how much.
+The other names are rows of HOURS: the tone they take on (red, green, blue around 1) and how much of it, 0 to 1. So it fits every hour. -->
 <script>
 const TAU = Math.PI * 2;
 const LIGHTS = 8; // how many places on the water can shine or send a ring at once
@@ -2127,10 +2244,7 @@ float spokes(vec3 P) {
   return uLamp * mix(.35, 1., uDark) * max(bars, S(1.7, 1.3, r)) * S(16., 2., r); // none on the tower itself
 }
 `;
-</script>
-<!-- A landscape is one row: hills = how high, cliffs at both sides, peaks of ice, ruins; far, many = where its SCENERY stands and how much.
-The other names are rows of HOURS: the tone they take on (red, green, blue around 1) and how much of it, 0 to 1. So it fits every hour. -->
-<script>
+
 const SCAPES = [ // in the order of LANDS
   { hills: [1, 0, 0, 0], far: 74, many: 3 }, // open sea
   { hills: [1.25, .8, 0, 0], SEA: [.2, 1.8, 1.1, .8], CREST: [.3, 1.8, .9, .7], far: 64, many: 6 }, // coast
@@ -2149,7 +2263,10 @@ function land() {
   const tone = ([r, green, b, k]) => [...[r, green, b].map((v) => v + (roll() * 2 - 1) * .12), k];
   return { ...row, hills: [...row.hills], ...Object.fromEntries(COLORS.map((name) => [name, tone(row[name] || [1, 1, 1, 0])])), roll };
 }
-
+</script>
+<!-- The picture, what it remembers and the way of the daylight. Then the creatures: each is a list of limbs, and a limb is one tube that the shader bends. A creature looks along z.
+A new creature is one more list. If it is a boss: its name in BODIES and, at the same place, a row in BOSSES. -->
+<script>
 // What the picture remembers. FADES go back to 0 at this speed.
 const FADES = { shake: 6, flash: 4, bolt: 5, hurt: 2, push: 2.6, lunge: 1.5 };
 const feel = { warm: [], guests: 0, wide: .1 }; // guests = how many have come by; a beam of no width paints fog black
@@ -2179,10 +2296,7 @@ function daylight() {
   uSky.value.set(Math.max(rain, snow), murk, calm ? 0 : bolt, wind);
   uLand.value.fromArray(feel.land.hills);
 }
-</script>
-<!-- The picture, creatures: each is a list of limbs, and a limb is one tube that the shader bends. A creature looks along z.
-A new creature is one more list. If it is a boss: its name in BODIES and, at the same place, a row in BOSSES. -->
-<script>
+
 const SUCKERS = -1, BANDS = -2; // an eye below 0 is no eye but one of these skins
 const SHELL = [.62, .36, .2], FEATHER = [.8, .85, .9];
 const limb = (root, thick, turn, lift, curl, long, color, more) => ({
@@ -3487,15 +3601,12 @@ void main() {
 A guest is a tag, which is two words of the page. A typed name goes only where BrewPage lets none but signed-in players write. -->
 <script>
 async function write(i) {
-  const now = visit, [open, named] = cols[i], old = await stored(i);
+  const now = visit, [open, named] = cols[i], { old, run } = await due(i);
+  if (now !== visit || !run) return;
+  await (run.name ? named : open).set("me", run);
   if (now !== visit) return;
-  take(i, old); // another tab or device may have been better
-  const { best, night, by } = mine[i], { tag, name } = who, run = { best, night, tag, by };
-  if (best === old.best && !wish) return;
-  await (name ? named.set("me", { ...run, name }) : open.set("me", run));
-  if (now !== visit) return;
-  sure[i] = best;
-  if (name) await open.remove("me");
+  sure[i] = run.best;
+  if (run.name) await open.remove("me");
   else if (old.name) await named.remove("me");
 }
 $("play").disabled = $("other").disabled = false; // every part of the page is here

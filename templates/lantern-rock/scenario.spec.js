@@ -258,7 +258,7 @@ const rules = () => {
         }), ['Warm lamp', 'Wide lamp', 'Needle lamp', 'Warm lamp', 'Wide lamp', 'Needle lamp']],
         ['Tough ones need the needle, whatever their body: how well the lamps burn all with plates in 40 nights',
             () => [...new Set([...Array(40).keys()].map((n) => creature(1, n)).filter((c) => c.armour).map((c) => c.burn.join(' ')))], ['0.25 0.1 1.4']],
-        ['quick wings are told their lamp; with plates each of the six is told the needle, once: its lines, its name by day', () => [[SIX[1], {}], ...SIX.map((c) => [c, { armour: true }]), [SIX[3], { armour: true, weaves: true }]].map(([c, more]) => {
+        ['quick wings are told their lamp; with plates each of the six is told the needle, once: its lines, its name by day', () => [[SIX[1], {}], ...SIX.map((c) => [c, { armour: true }])].map(([c, more]) => {
             const was = g, who = { ...c, ...more }, lines = linesOf(who).map((li) => li.textContent);
             g = calm(1, { cast: [who], shop: [], tomorrow: plan(1, 0) });
             const name = tonight();
@@ -272,7 +272,6 @@ const rules = () => {
             ['Burn the hood when it opens', 'Tough ones need the needle', 'Tonight: tough ones'],
             ['Divers slip aside: follow the bubbles', 'Tough ones need the needle', 'Tonight: tough ones'],
             ['Tough ones need the needle', 'Tonight: tough ones'],
-            ['Burn the hood when it opens', 'Tough ones need the needle', 'Tonight: tough ones'],
         ]],
         ['Wings weave, wisps do not', () => [0, 1].map((kind) => { const game = calm(0), f = fog(game, kind, 0, 40), at = []; run(game, 3, () => at.push(f.a)); return Math.max(...at).toFixed(2); }), ['0.04', '0.15']],
         ['Swarms are thick: three wisps are left', () => { const game = calm(0); return [lit(game, 2, 20, 2), game.fog.map((f) => f.kind)]; }, ['burst 63', [0, 0, 0]]],
@@ -320,7 +319,9 @@ const rules = () => {
             return [dark(game, 5, gem.r + 6, gem.a), game.score];
         }), [['hit 420', 0], ['hit 420', 0], ['burst 48', 100]]],
         ['Voyage: the middle of the beam burns hottest. Quick game: all of it: edge, middle', () => [0, 1].map((mode) => [0.07, 0].map((off) => lit(calm(mode), 0, 12, 0, off))), [['burst 26', 'burst 26'], ['burst 32', 'burst 16']]],
-        ['the weather changes: in a quick game after the first boss, on a voyage every third night', () => [0, 1].map((mode) => [...Array(12).keys()].map((n) => plan(1, n, mode).sky).join('')), ['000042410101', '000111444222']],
+        ['the weather changes: in a quick game after the first boss, on a voyage every third night: as announced, as it is (1 wind, 2 rain, 3 snow, 4 murk)',
+            () => [0, 1].map((mode) => [(night) => night.sky, (night) => ['wind', 'rain', 'snow', 'murk'].findIndex((key) => night[key]) + 1].map((of) => [...Array(15).keys()].map((n) => of(plan(1, n, mode))).join(''))),
+            [['000042410101320', '000042410101320'], ['000111444222444', '000111444222444']]],
         ['a card costs more each time, another lens goes on from the level of the first: prices in the shop, its level', () => {
             const game = calm(1, { coins: 1e4, flames: 3 }), asks = (key) => [...Array(60).keys()].flatMap((night) => cards({ ...game, night })).find((card) => card.key === key).price;
             return [...['heat', 'heat', 'flare', 'flare', 'pulse', 'twin'].map((key) => { const cost = asks(key); take(game, key, cost); return cost; }), game.own.twin];

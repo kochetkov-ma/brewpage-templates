@@ -43,6 +43,7 @@ for (const { width, theme, act } of matrix(byTouch, byKeyboard)) {
 
         // THEN the results show that vote, also after a reload
         await expect(page.locator('#status'), 'notice').toHaveText('Thanks! Your vote is counted.');
+        await expect(page.locator('#status'), "place of the notice, below BrewPage's own line at 8 to 54 px").toHaveJSProperty('offsetTop', 72);
         await results(page, ['0% 0', 'Top pick 100% 1', '0% 0'], ['Ramen bar']);
         await expect(page.locator('#res-h'), 'where the keyboard goes on').toBeFocused();
         await app.shot(`${width}-${theme}-done`);
@@ -95,6 +96,11 @@ test('two visitors vote and change, the author removes a vote', async ({ app }) 
     await nextTotals(author);
     await expect(rows, 'all votes').toHaveText([/^Salad corner/, /^Ramen bar/]);
     await expect(rows.last().getByRole('button'), 'Remove of the same vote').toBeFocused();
+
+    // WHEN the author votes too, THEN the row of the own vote says so
+    await vote(author, 'Ramen bar');
+    await nextTotals(author);
+    await expect(rows, 'all votes').toHaveText([/^Ramen baryou · .+Remove$/, /^Salad cornervisitor/, /^Ramen barvisitor/]);
 });
 
 test('no choice, a refusal or a double press loses nothing; two tabs share one vote', async ({ app }) => {

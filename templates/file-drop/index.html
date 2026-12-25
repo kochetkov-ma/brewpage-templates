@@ -100,7 +100,7 @@ th:last-child { padding-right: 2rem; }
 #rows .notice { margin: 0; }
 #rows #status { padding: .6rem 1rem; text-wrap: pretty; }
 #rows .joined #status { padding-top: 0; }
-#rows tr { scroll-margin: 1rem; }
+#rows tr { scroll-margin: 4.5rem 1rem 1rem; }
 .money::after { content: ""; display: inline-block; width: .45rem; height: .45rem; margin: 0 .1rem .05rem .45rem; border: solid var(--accent); border-width: 2px 2px 0 0; transform: rotate(45deg); }
 #rows tr:not([aria-current]):has(:disabled) .money::after { opacity: .3; }
 .money { font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
@@ -111,7 +111,7 @@ td:nth-child(3)::before, .tiny::before { content: ""; display: inline-block; wid
 .attached::before { content: ""; flex: none; width: .9rem; height: .9rem; background: currentColor; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='M20 11l-8.5 8.5a5 5 0 0 1-7-7L13.5 3.5a3.3 3.3 0 0 1 4.7 4.7L9.5 17a1.7 1.7 0 0 1-2.4-2.4L15 6.7'/%3E%3C/svg%3E") center / contain no-repeat; }
 .attached .link { min-height: 28px; font-size: inherit; font-weight: 500; }
 #empty { padding: 1.5rem 1rem; border-bottom: 1px solid var(--line); color: var(--muted); text-align: center; }
-#editor { scroll-margin: 1rem; margin-top: 1rem; padding: 1rem 1.25rem 1.25rem; border: 1px solid var(--line); border-radius: 14px; background: var(--card); box-shadow: var(--shadow); animation: rise .25s ease-out; }
+#editor { scroll-margin: 4.5rem 1rem 1rem; margin-top: 1rem; padding: 1rem 1.25rem 1.25rem; border: 1px solid var(--line); border-radius: 14px; background: var(--card); box-shadow: var(--shadow); animation: rise .25s ease-out; }
 @keyframes rise { from { opacity: 0; transform: translateY(8px); } }
 #editor-title { font-size: 1.2rem; overflow-wrap: anywhere; }
 .fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem 1rem; margin: .75rem 0 1rem; }
@@ -127,7 +127,7 @@ td:nth-child(3)::before, .tiny::before { content: ""; display: inline-block; wid
 #delete-row { margin-left: auto; }
 #legacy { margin-top: .75rem; font-size: .92rem; overflow-wrap: anywhere; }
 /* The latest notice stays in flow by the control in use: under the sheet, by the import button or in the editor. */
-.notice { margin-top: .75rem; }
+.notice { margin-top: .75rem; scroll-margin: 4.5rem 0 1rem; }
 #status { font-weight: 600; overflow-wrap: anywhere; }
 #status:not(:empty) { flex: 1 1 14rem; padding: .55rem .9rem; border-radius: 10px; background: var(--soft); }
 #status:focus, #owner-status:focus { outline: none; }
@@ -820,7 +820,7 @@ function ownerRow(d) {
   try {
     const sheet = decode(d.value);
     const details = document.createElement("details"), summary = document.createElement("summary"), meta = document.createElement("small");
-    meta.textContent = (d.visitor ? "visitor " + d.visitor : "author") + " · " + ago(d.updatedAt || d.createdAt);
+    meta.textContent = (d.mine ? "you" : d.visitor ? "visitor " + d.visitor : "author") + " · " + ago(d.updatedAt || d.createdAt);
     summary.append(sheet.rows.length + (sheet.rows.length === 1 ? " expense, " : " expenses, ") + money(totalOf(sheet.rows)),meta);
     details.append(summary);
     for (const row of sheet.rows) {

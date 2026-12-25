@@ -192,7 +192,7 @@ test('a sheet is private, its receipt can be replaced; the author reads and remo
     await button(tab, 'Make it mine').click();
     await save(tab);
     await button(author, 'Refresh').click();
-    await expect(list, 'her sheet and the own one').toHaveText([/^3 expenses/, /^2 expenses/]);
+    await expect(list, 'the own sheet and hers').toHaveText([/^3 expenses, \$85\.25you · just now/, /^2 expenses, \$1,023\.25visitor \w{6} · just now/]);
     await app.removeRow(author, list.first());
     await expect(list.first().locator('#owner-status'), 'reason in the row')
         .toHaveText('Your sheet changed in another tab. Export your draft or load the saved sheet.');

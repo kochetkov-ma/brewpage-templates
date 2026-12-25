@@ -1,4 +1,4 @@
-import { expect, matrix, test } from '../../tests/fixtures.js';
+import { covered, expect, matrix, test } from '../../tests/fixtures.js';
 
 // `page` below is a page or the frame around it: both find elements the same way.
 const button = (page, name) => page.getByRole('button', { name, exact: true });
@@ -259,3 +259,13 @@ test('a missing session, a wrong name or email is told at the field; a copy that
     await expect(page.locator('.lead'), 'intro').toHaveText('Two sessions on Saturday.', { useInnerText: true });
     await expect(page.locator('#signup'), 'form').toBeHidden();
 });
+
+for (const width of [960, 1280]) {
+    test(`${width} px: the notice of a refused form covers no question`, async ({ app }) => {
+        const page = await app.open({ width, reducedMotion: true });
+        await ready(page);
+        await signUp(page, { ...ADA, name: '   ' });
+        await expect(page.locator('#status.show'), 'notice').toHaveText('Add your name first.');
+        expect(await covered(page, 'legend, label'), 'covered questions').toEqual([]);
+    });
+}

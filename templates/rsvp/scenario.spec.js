@@ -1,4 +1,4 @@
-import { expect, matrix, test } from '../../tests/fixtures.js';
+import { covered, expect, matrix, test } from '../../tests/fixtures.js';
 
 const PHONE = { width: 375 };
 const OWN = '**/_bp/state/v1/rsvps/me';
@@ -226,3 +226,14 @@ test('says what is missing beside the question; a copy that cannot save says so'
     await expect(page.locator('.lead'), 'invitation').toHaveText('Music, snacks and a sunset view.', { useInnerText: true });
     await expect(page.locator('#rsvp, #totals-box, #privacy').filter({ visible: true }), 'form, totals and words about saving').toHaveCount(0);
 });
+
+for (const width of [860, 1280]) {
+    test(`${width} px: the notice of a refused form covers no question`, async ({ app }) => {
+        const page = await app.open({ width, reducedMotion: true });
+        await ready(page);
+        await yourName(page).fill('   ');
+        await reply(page, 'Yes');
+        await expect(page.locator('#status.show'), 'notice').toHaveText('Add your name first.');
+        expect(await covered(page, 'legend, label'), 'covered questions').toEqual([]);
+    });
+}

@@ -1,4 +1,4 @@
-import { expect, matrix, test } from '../../tests/fixtures.js';
+import { covered, expect, matrix, test } from '../../tests/fixtures.js';
 
 const PHONE = { width: 375 };
 const OWN = '**/_bp/state/v1/feedback/me';
@@ -203,3 +203,13 @@ test('Send without a star asks for one and keeps the comment; a copy that cannot
     await expect(note, 'no saving at all').toHaveText('This copy does not collect feedback.');
     await expect(page.locator('.lead, #fb, #result, #privacy').filter({ visible: true }), 'intro, form, results and words about saving').toHaveCount(0);
 });
+
+for (const width of [960, 1280]) {
+    test(`${width} px: the notice of a refused form covers no question`, async ({ app }) => {
+        const page = await app.open({ width, reducedMotion: true });
+        await ready(page);
+        await button(page, 'Send feedback').click();
+        await expect(page.locator('#status.show'), 'notice').toHaveText('Pick from 1 to 5 stars first.');
+        expect(await covered(page, 'legend, label'), 'covered questions').toEqual([]);
+    });
+}

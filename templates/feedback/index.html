@@ -125,6 +125,8 @@ footer p { margin: 0; }
   #owner-strip { grid-area: strip; }
   header { grid-area: head; margin: 1rem 0 2rem; text-align: left; }
   form, .note { grid-area: form; margin-top: 1rem; }
+  /* The notice stands in the middle of the left column, clear of the form. */
+  .toast { left: calc(50% - 272px); max-width: 18rem; }
   .result { grid-area: sum; margin: 0; }
   #owner-box { grid-area: own; }
   main > footer { grid-area: foot; }

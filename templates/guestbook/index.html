@@ -343,7 +343,7 @@ $("wall-more").addEventListener("click", async () => {
   await show();
   // With the last page the button goes: the first note of that page takes the focus.
   const li = $("wall-more").hidden && wall.children[seen];
-  if (li) { li.tabIndex = -1; li.focus(); }
+  if (li) { li.tabIndex = -1; li.focus({ preventScroll: true }); }
 });
 
 // The name and an unsent message survive a reload of the tab, unless the browser keeps no storage.

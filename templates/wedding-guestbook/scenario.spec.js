@@ -120,8 +120,13 @@ test('an early visitor finds the own wish behind the newer ones, markup stays pl
     await ada.reload();
     await wall(ada, '22 wishes', newest.slice(0, 20));
     const more = ada.getByRole('button', { name: 'Show more' });
+    const last = ada.locator('#wall li').nth(19), top = () => last.evaluate((li) => Math.round(li.getBoundingClientRect().top));
+    await more.evaluate((el) => el.scrollIntoView({ block: 'end' }));
+    const before = await top();
     await more.click();
     await expect(more, 'nothing more to show').toBeHidden();
+    await expect(ada.locator('#wall li').nth(20), 'where to go on').toBeFocused();
+    expect(await top(), 'place of the card read last').toBe(before);
     await leave(ada, 'Ada', 'Last!');
     await wall(ada, '23 wishes', [card('Ada', 'Last!', own), ...newest, card('Ada', 'First!', own)]);
 });

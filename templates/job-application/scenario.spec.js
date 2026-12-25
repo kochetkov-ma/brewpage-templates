@@ -1,4 +1,4 @@
-import { expect, matrix, test } from '../../tests/fixtures.js';
+import { covered, expect, matrix, test } from '../../tests/fixtures.js';
 
 const PHONE = { width: 375 };
 const ME = '**/applications/me';
@@ -117,28 +117,21 @@ for (const { width, theme, act } of matrix(byTouch, byKeyboard)) {
     });
 }
 
-// The headings and questions under the notice; reduced motion lets it stand still at once.
-const covered = (page) => page.evaluate(() => {
-    const box = (el) => el.getBoundingClientRect(), notice = box(document.querySelector('#status.show'));
-    return [...document.querySelectorAll('h1, h2, legend, .f > label')].filter((el) => {
-        const { left, right, top, bottom, width } = box(el);
-        return width && left < notice.right && right > notice.left && top < notice.bottom && bottom > notice.top;
-    }).map((el) => el.textContent);
-});
+const QUESTIONS = 'h1, h2, legend, .f > label';
 for (const width of [375, 960, 1280]) {
     test(`${width} px: the notice of a refused step covers no title, heading or question`, async ({ app }) => {
         const page = await app.open({ width, reducedMotion: true });
         await done(page, 'Next', 'Please check 2 answers.');
-        expect(await covered(page), 'covered in step 1').toEqual([]);
+        expect(await covered(page, QUESTIONS), 'covered in step 1').toEqual([]);
         await fill(page, { 'Full name': ADA.name, Email: ADA.email });
         await press(page, 'Next');
         await page.getByLabel('Role you are applying for').selectOption('Other');
         await done(page, 'Send application', 'Please check 4 answers.');
-        expect(await covered(page), 'covered in step 2').toEqual([]);
+        expect(await covered(page, QUESTIONS), 'covered in step 2').toEqual([]);
         await page.getByLabel('Role you are applying for').selectOption('Product designer');
         await page.getByLabel('1–2 years').check();
         await done(page, 'Send application', 'Please check 2 answers.');
-        expect(await covered(page), 'covered at the résumé').toEqual([]);
+        expect(await covered(page, QUESTIONS), 'covered at the résumé').toEqual([]);
     });
 }
 

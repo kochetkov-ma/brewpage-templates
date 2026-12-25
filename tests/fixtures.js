@@ -137,6 +137,15 @@ const removeButton = (row) => row.getByRole('button', { name: /^(Remove|Sure\?)/
 export const matrix = (touch, keys) => [[375, touch], [1280, keys]]
     .flatMap(([width, act]) => ['light', 'dark'].map((theme) => ({ width, theme, act })));
 
+// Texts of the `selector` elements under the notice at the top. Open the page with reducedMotion: the notice stands still at once.
+export const covered = (page, selector) => page.locator('#status.show').evaluate((status, what) => {
+    const notice = status.getBoundingClientRect();
+    return [...document.querySelectorAll(what)].filter((el) => {
+        const { left, right, top, bottom, width } = el.getBoundingClientRect();
+        return width && left < notice.right && right > notice.left && top < notice.bottom && bottom > notice.top;
+    }).map((el) => el.textContent);
+}, selector);
+
 export const test = base.extend({
     launchOptions: [{ args: [LOCAL_ONLY] }, { option: true, scope: 'worker' }],
     // test.use({ demo: true }) serves the page with the settings of demo.json.

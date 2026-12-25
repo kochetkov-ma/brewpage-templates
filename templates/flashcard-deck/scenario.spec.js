@@ -54,9 +54,10 @@ for (const { width, theme, act } of matrix(byTouch, byKeyboard)) {
 }
 
 test('a deck known on every visit rests longer each time until it is learned; double presses grade nothing', async ({ app }) => {
-    // WHEN the visitor presses Space twice and misses the card, then taps twice, THEN a card is opened, but never graded unseen
+    // WHEN the visitor clicks the word, presses Space twice and misses the card, then taps twice, THEN a card is opened, but never graded unseen
     const page = await open(app), later = page.locator('#later');
     await table(page, 'New card', 'hola', '12', ['12', '0', '0', '0', '0', '0']);
+    await page.locator('#front').click();
     for (const key of ['Space', 'Space', '1']) await page.keyboard.press(key);
     await table(page, 'New card', 'gracias', '12', ['11', '1', '0', '0', '0', '0']);
     await button(page, 'Show answer').dblclick();

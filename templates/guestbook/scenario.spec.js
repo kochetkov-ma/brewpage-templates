@@ -56,9 +56,23 @@ for (const { width, theme, act } of matrix(byTouch, byKeyboard)) {
 
 test('two visitors share one wall, the author removes a message', async ({ app }) => {
     // GIVEN Ada signed
-    const ada = await app.visitor('ada', PHONE);
+    const ada = await app.visitor('ada', { now: Date.now() });
     await leave(ada, 'Ada', 'What a party!');
     await wall(ada, '1 message', [note('Ada', 'What a party!', own)]);
+
+    // WHEN she comes back to the tab after 40 minutes, THEN the age has gone on; under a resting mouse the next reading does the same
+    const back = async (minutes) => {
+        await ada.clock.setSystemTime(Date.now() + minutes * 60_000);
+        await ada.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+    };
+    const aged = (minutes) => wall(ada, '1 message', [note('Ada', 'What a party!', `${minutes} min ago · you`)]);
+    await ada.clock.pauseAt(Date.now() + 1_000); // The page reads nothing until the clock moves on below.
+    await back(40);
+    await aged(40);
+    await ada.locator('#wall').hover();
+    await ada.clock.setSystemTime(Date.now() + 50 * 60_000);
+    await ada.clock.fastForward(7_000);
+    await aged(50);
 
     // WHEN Ben opens the page and signs, THEN his message comes first, marked as his own, and nothing of the author's shows
     const ben = await app.visitor('ben', PHONE);

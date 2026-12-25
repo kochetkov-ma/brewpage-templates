@@ -262,7 +262,7 @@ async function paint(st) {
   bump(c, d);
   if (busy) { stale = stale || d !== 0; return; }
   if (d || stale) await show(); else ending();
-  follow();
+  ages(); follow();
 }
 // Last line of the wall: nothing here yet, or a private list, which gives visitors only their own messages.
 function ending() {
@@ -271,6 +271,13 @@ function ending() {
   end.textContent = own ? "Only your own messages show here." : "Your message will show here.";
   if (own || !notes.length) wall.append(end); else end.remove();
 }
+
+// The ages go on in an open tab, but not while the author's mouse rests on the list below: a longer one may wrap and move it.
+function ages() {
+  if (resting()) return;
+  for (const m of wall.querySelectorAll(".meta")) { const t = m.age(); if (t !== m.textContent) m.textContent = t; }
+}
+document.addEventListener("visibilitychange", ages);
 
 // The author's list follows the others: each reading of the totals reads it too, while it is one page long and nothing is being saved.
 // It is redrawn only if it changed, no mouse rests on it and no question stands; an answer older than the last Remove is dropped.
@@ -316,7 +323,7 @@ async function show(fresh) {
       if (d.mine) li.className = "mine";
       const v = d.value || {};
       const who = document.createElement("span"); who.className = "who"; who.append(bp.text(v.name));
-      const meta = document.createElement("span"); meta.className = "meta"; meta.textContent = ago(d.createdAt) + (d.mine ? " · you" : "");
+      const meta = document.createElement("span"); meta.className = "meta"; meta.age = () => ago(d.createdAt) + (d.mine ? " · you" : ""); meta.textContent = meta.age();
       li.append(who, bp.text(v.text), meta);
       wall.append(li);
       if (fresh && d.mine && !wall.querySelector("[data-new]")) li.dataset.new = "";

@@ -471,7 +471,7 @@ document.addEventListener("keydown", (e) => {
   if (e.repeat && (e.key === "Enter" || e.key === " ")) e.preventDefault();
   if (e.altKey || e.ctrlKey || e.metaKey || e.repeat || !ready || (e.target.closest && e.target.closest("#reset-row, #owner-box"))) return;
   if (shown && (e.key === "1" || e.key === "2")) { e.preventDefault(); answer(e.key === "2"); }
-  else if (!shown && (e.key === " " || e.key === "Enter") && e.target === document.body) { e.preventDefault(); reveal(); }
+  else if (!shown && queue.length && (e.key === " " || e.key === "Enter") && [document.body, $("card")].includes(e.target)) { e.preventDefault(); reveal(); }
 });
 $("reset").addEventListener("click", () => { $("reset").hidden = true; $("reset-ask").hidden = false; $("reset-keep").focus(); });
 $("reset-keep").addEventListener("click", () => { $("reset-ask").hidden = true; $("reset").hidden = false; onward(); });

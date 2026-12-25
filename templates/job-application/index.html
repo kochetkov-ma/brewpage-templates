@@ -172,6 +172,8 @@ footer p { margin: 0; }
   .steps li + li { position: relative; margin-top: 1.75rem; }
   .steps li + li::before { position: absolute; bottom: calc(100% + 4px); left: 14px; width: 2px; height: 1.25rem; margin: 0; }
   .panel { grid-area: form; }
+  /* The notice stands in the middle of the left column, clear of the form. */
+  .toast { left: calc(50% - 312px); max-width: 18rem; }
   #note { grid-area: note; margin-bottom: 1.5rem; }
   #cleanup { grid-area: clean; margin: 1.5rem 0 0; }
   #owner-box { grid-area: own; }

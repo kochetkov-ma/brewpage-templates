@@ -1,13 +1,11 @@
 <!-- gen:head -->
+<a href="https://brewpage.app/templates/blog-post"><img src="../../media/blog-post.webp" width="480" alt="Blog post: Read a short illustrated post, with comments where they are switched on."></a>
+
 # Blog post
 
 Read a short illustrated post, with comments where they are switched on.
 
-Tags: comments, no-data
-
-<img src="../../media/blog-post.webp" width="480" alt="Blog post">
-
-[Open](https://brewpage.app/templates/blog-post) · [Code](index.html)
+**[Open it live](https://brewpage.app/templates/blog-post)** ·&nbsp;[Make my copy](#make-my-copy) ·&nbsp;[Make it with Yasna](#make-it-with-yasna) ·&nbsp;[Code](index.html)
 <!-- /gen:head -->
 
 ## What it does
@@ -16,29 +14,23 @@ A short post about growing tomatoes on a balcony: title, author, a drawing with 
 Readers write nothing into the page. Comments are a BrewPage setting: when they are on, a round button in the corner opens them.
 On your own copy they start switched off.
 
+## Make it yours
+
+- Your own story or travel note, with one drawing or photo.
+- News from a club, a shop or a building site.
+- A recipe or a how-to that people can comment on once you switch comments on.
+
 <!-- gen:use -->
-## Prompts
+## Make my copy
 
-Copy one into your AI agent.
+Press **Publish my copy** on the [live page](https://brewpage.app/templates/blog-post), or send this prompt to your AI agent. It asks for your content first.
 
-**Take it as it is**
 ```text
-Take the page https://raw.githubusercontent.com/kochetkov-ma/brewpage-templates/main/templates/blog-post/index.html without changing it. Read https://brewpage.app/llms.txt and then publish the page on BrewPage: send the HTML as "content". Give me the link, and give the private manage link to me only.
-```
-
-**Make my copy**
-```text
-Use https://raw.githubusercontent.com/kochetkov-ma/brewpage-templates/main/templates/blog-post/index.html as the start of my own page. Ask me for my content first. Keep the layout and the footer. Read https://brewpage.app/llms.txt and then publish the page on BrewPage: send the HTML as "content". Give me the link, and give the private manage link to me only.
-```
-
-**Improve it**
-```text
-Take the page https://raw.githubusercontent.com/kochetkov-ma/brewpage-templates/main/templates/blog-post/index.html and make one change: [describe it]. Change nothing else. Keep the layout and the footer. Read https://brewpage.app/llms.txt and then publish the page on BrewPage: send the HTML as "content". Give me the link, and give the private manage link to me only.
-```
-
-**Work with my page**
-```text
-Update my published BrewPage page [paste its link] in place: [describe the change]. The file https://raw.githubusercontent.com/kochetkov-ma/brewpage-templates/main/templates/blog-post/index.html is its template. Read https://brewpage.app/llms.txt and ask me for the page's private manage link. Start from the page as it is published now. Keep the layout and the footer. Do not publish a new page.
+Use https://raw.githubusercontent.com/kochetkov-ma/brewpage-templates/main/templates/blog-post/index.html as the start of my own page.
+Ask me for my content first.
+Keep the layout and the footer.
+Read https://brewpage.app/llms.txt and then publish the page on BrewPage: send the HTML as "content".
+Give me the link, and give the private manage link to me only.
 ```
 
 ## Make it with Yasna
@@ -49,11 +41,55 @@ Copy this prompt and send it to [Yasna](https://yasna.bot/en/), a personal cloud
 Make me a page like this BrewPage template: https://brewpage.app/templates/blog-post
 Ask me what to change, then publish it and give me the link.
 ```
+
+<details>
+<summary>More prompts: take it as it is, improve it, change a page you published</summary>
+<br>
+
+**Take it as it is**
+```text
+Take the page https://raw.githubusercontent.com/kochetkov-ma/brewpage-templates/main/templates/blog-post/index.html without changing it.
+Read https://brewpage.app/llms.txt and then publish the page on BrewPage: send the HTML as "content".
+Give me the link, and give the private manage link to me only.
+```
+
+**Improve it**
+```text
+Take the page https://raw.githubusercontent.com/kochetkov-ma/brewpage-templates/main/templates/blog-post/index.html and make one change: [describe it].
+Change nothing else.
+Keep the layout and the footer.
+Read https://brewpage.app/llms.txt and then publish the page on BrewPage: send the HTML as "content".
+Give me the link, and give the private manage link to me only.
+```
+
+**Work with my page**
+```text
+Update my published BrewPage page [paste its link] in place: [describe the change].
+The file https://raw.githubusercontent.com/kochetkov-ma/brewpage-templates/main/templates/blog-post/index.html is its template.
+Read https://brewpage.app/llms.txt and ask me for the page's private manage link.
+Start from the page as it is published now.
+Keep the layout and the footer.
+Do not publish a new page.
+```
+
+</details>
+
+## More templates
+
+<a href="../link-page/README.md"><img src="../../media/link-page.webp" width="160" align="top" alt="Link page on your domain"></a> <a href="../booking/README.md"><img src="../../media/booking.webp" width="160" align="top" alt="Book a time"></a> <a href="../riddle-lock/README.md"><img src="../../media/riddle-lock.webp" width="160" align="top" alt="Riddle lock"></a> <a href="../quiz/README.md"><img src="../../media/hero/quiz-card.webp" width="160" align="top" alt="Quiz with answers"></a>
+
+[Link page on your domain](../link-page/README.md) · [Book a time](../booking/README.md) · [Riddle lock](../riddle-lock/README.md) · [Quiz with answers](../quiz/README.md) · **[All templates](../../README.md#templates)**
 <!-- /gen:use -->
 
-## For LLMs
-
 <!-- gen:state -->
+<details>
+<summary><b>For AI agents and developers</b></summary>
+<br>
+
+Tags: comments, no-data
+
+Files: [index.html](index.html) the whole page, [scenario.md](scenario.md) steps walked by hand, [scenario.spec.js](scenario.spec.js) browser test.
+
 State: none, the page saves nothing.
 <!-- /gen:state -->
 
@@ -72,5 +108,7 @@ Traps:
 - The footer sentence about the round button is true with and without comments. Keep it so: the page cannot know whether they are on.
 
 <!-- gen:foot -->
-[BrewPage](https://brewpage.app) · [Link page on your domain](../link-page/README.md) · [Book a time](../booking/README.md) · [Yasna, a personal cloud AI agent](https://yasna.bot/en/) · [Licence](../../README.md#licence)
+</details>
+
+[BrewPage](https://brewpage.app) · [Yasna, a personal cloud AI agent](https://yasna.bot/en/) · [Licence](../../README.md#licence)
 <!-- /gen:foot -->

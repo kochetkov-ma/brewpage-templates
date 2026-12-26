@@ -1,13 +1,11 @@
 <!-- gen:head -->
+<a href="https://brewpage.app/templates/spin-the-wheel"><picture><source media="(prefers-reduced-motion: reduce)" srcset="../../media/spin-the-wheel.webp"><img src="../../media/spin-the-wheel.gif" width="480" alt="Spin the wheel: Type your options, spin and let the wheel decide."></picture></a>
+
 # Spin the wheel
 
 Type your options, spin and let the wheel decide.
 
-Tags: random, private
-
-<picture><source media="(prefers-reduced-motion: reduce)" srcset="../../media/spin-the-wheel.webp"><img src="../../media/spin-the-wheel.gif" width="480" alt="Spin the wheel"></picture>
-
-[Open](https://brewpage.app/templates/spin-the-wheel) · [Code](index.html)
+**[Open it live](https://brewpage.app/templates/spin-the-wheel)** ·&nbsp;[Make my copy](#make-my-copy) ·&nbsp;[Make it with Yasna](#make-it-with-yasna) ·&nbsp;[Code](index.html)
 <!-- /gen:head -->
 
 ## What it does
@@ -17,29 +15,23 @@ A pick can be taken off the wheel until everything had its turn, and put back la
 Each visitor has a wheel of their own, kept for their browser with the last ten picks.
 The page's author sees how many options and spins each visitor has, not what they typed.
 
+## Make it yours
+
+- Who goes first: the names of your class or team as options.
+- What is for dinner: your usual dishes, taken off the wheel once cooked.
+- A prize wheel for a stall, where an option listed twice comes up twice as often.
+
 <!-- gen:use -->
-## Prompts
+## Make my copy
 
-Copy one into your AI agent.
+Press **Publish my copy** on the [live page](https://brewpage.app/templates/spin-the-wheel), or send this prompt to your AI agent. It asks for your content first.
 
-**Take it as it is**
 ```text
-Take the page https://raw.githubusercontent.com/kochetkov-ma/brewpage-templates/main/templates/spin-the-wheel/index.html without changing it. Read https://brewpage.app/llms.txt and then publish the page on BrewPage: send the HTML as "content" and the JSON of its <script id="bp-template-state"> block as "state". Give me the link, and give the private manage link to me only.
-```
-
-**Make my copy**
-```text
-Use https://raw.githubusercontent.com/kochetkov-ma/brewpage-templates/main/templates/spin-the-wheel/index.html as the start of my own page. Ask me for my content first. Keep the list names, keys and the owner block. Read https://brewpage.app/llms.txt and then publish the page on BrewPage: send the HTML as "content" and the JSON of its <script id="bp-template-state"> block as "state". Give me the link, and give the private manage link to me only.
-```
-
-**Improve it**
-```text
-Take the page https://raw.githubusercontent.com/kochetkov-ma/brewpage-templates/main/templates/spin-the-wheel/index.html and make one change: [describe it]. Change nothing else. Keep the list names, keys and the owner block. Read https://brewpage.app/llms.txt and then publish the page on BrewPage: send the HTML as "content" and the JSON of its <script id="bp-template-state"> block as "state". Give me the link, and give the private manage link to me only.
-```
-
-**Work with my page**
-```text
-Update my published BrewPage page [paste its link] in place: [describe the change]. The file https://raw.githubusercontent.com/kochetkov-ma/brewpage-templates/main/templates/spin-the-wheel/index.html is its template. Read https://brewpage.app/llms.txt and ask me for the page's private manage link. Start from the page as it is published now. Keep the list names, keys and the owner block. Do not delete saved entries. Do not publish a new page.
+Use https://raw.githubusercontent.com/kochetkov-ma/brewpage-templates/main/templates/spin-the-wheel/index.html as the start of my own page.
+Ask me for my content first.
+Keep the list names, keys and the owner block.
+Read https://brewpage.app/llms.txt and then publish the page on BrewPage: send the HTML as "content" and the JSON of its <script id="bp-template-state"> block as "state".
+Give me the link, and give the private manage link to me only.
 ```
 
 ## Make it with Yasna
@@ -50,11 +42,56 @@ Copy this prompt and send it to [Yasna](https://yasna.bot/en/), a personal cloud
 Make me a page like this BrewPage template: https://brewpage.app/templates/spin-the-wheel
 Ask me what to change, then publish it and give me the link.
 ```
+
+<details>
+<summary>More prompts: take it as it is, improve it, change a page you published</summary>
+<br>
+
+**Take it as it is**
+```text
+Take the page https://raw.githubusercontent.com/kochetkov-ma/brewpage-templates/main/templates/spin-the-wheel/index.html without changing it.
+Read https://brewpage.app/llms.txt and then publish the page on BrewPage: send the HTML as "content" and the JSON of its <script id="bp-template-state"> block as "state".
+Give me the link, and give the private manage link to me only.
+```
+
+**Improve it**
+```text
+Take the page https://raw.githubusercontent.com/kochetkov-ma/brewpage-templates/main/templates/spin-the-wheel/index.html and make one change: [describe it].
+Change nothing else.
+Keep the list names, keys and the owner block.
+Read https://brewpage.app/llms.txt and then publish the page on BrewPage: send the HTML as "content" and the JSON of its <script id="bp-template-state"> block as "state".
+Give me the link, and give the private manage link to me only.
+```
+
+**Work with my page**
+```text
+Update my published BrewPage page [paste its link] in place: [describe the change].
+The file https://raw.githubusercontent.com/kochetkov-ma/brewpage-templates/main/templates/spin-the-wheel/index.html is its template.
+Read https://brewpage.app/llms.txt and ask me for the page's private manage link.
+Start from the page as it is published now.
+Keep the list names, keys and the owner block.
+Do not delete saved entries.
+Do not publish a new page.
+```
+
+</details>
+
+## More templates
+
+<a href="../quiz/README.md"><img src="../../media/hero/quiz-card.webp" width="160" align="top" alt="Quiz with answers"></a> <a href="../flashcard-deck/README.md"><img src="../../media/flashcard-deck.webp" width="160" align="top" alt="Flashcards"></a> <a href="../job-application/README.md"><img src="../../media/job-application.webp" width="160" align="top" alt="Job application form"></a> <a href="../rsvp/README.md"><img src="../../media/rsvp.webp" width="160" align="top" alt="Event RSVP"></a>
+
+[Quiz with answers](../quiz/README.md) · [Flashcards](../flashcard-deck/README.md) · [Job application form](../job-application/README.md) · [Event RSVP](../rsvp/README.md) · **[All templates](../../README.md#templates)**
 <!-- /gen:use -->
 
-## For LLMs
-
 <!-- gen:state -->
+<details>
+<summary><b>For AI agents and developers</b></summary>
+<br>
+
+Tags: random, private
+
+Files: [index.html](index.html) the whole page, [scenario.md](scenario.md) steps walked by hand, [scenario.spec.js](scenario.spec.js) browser test.
+
 State: `wheels` private, 1 per visitor. Saving works only on a page published on BrewPage.
 <!-- /gen:state -->
 
@@ -86,5 +123,7 @@ Traps:
 - The disc turns by `style.transform`; after a new wheel call `lay()`, or the slices and the pointer disagree.
 
 <!-- gen:foot -->
-[BrewPage](https://brewpage.app) · [Quiz with answers](../quiz/README.md) · [Flashcards](../flashcard-deck/README.md) · [Yasna, a personal cloud AI agent](https://yasna.bot/en/) · [Licence](../../README.md#licence)
+</details>
+
+[BrewPage](https://brewpage.app) · [Yasna, a personal cloud AI agent](https://yasna.bot/en/) · [Licence](../../README.md#licence)
 <!-- /gen:foot -->

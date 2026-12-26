@@ -1,13 +1,11 @@
 <!-- gen:head -->
+<a href="https://brewpage.app/templates/trip-planner"><picture><source media="(prefers-reduced-motion: reduce)" srcset="../../media/trip-planner.webp"><img src="../../media/trip-planner.gif" width="480" alt="Trip planner: Add stops, join in, note what you paid and see who owes whom."></picture></a>
+
 # Trip planner
 
 Add stops, join in, note what you paid and see who owes whom.
 
-Tags: travel, money, shared
-
-<picture><source media="(prefers-reduced-motion: reduce)" srcset="../../media/trip-planner.webp"><img src="../../media/trip-planner.gif" width="480" alt="Trip planner"></picture>
-
-[Open](https://brewpage.app/templates/trip-planner) · [Code](index.html)
+**[Open it live](https://brewpage.app/templates/trip-planner)** ·&nbsp;[Make my copy](#make-my-copy) ·&nbsp;[Make it with Yasna](#make-it-with-yasna) ·&nbsp;[Code](index.html)
 <!-- /gen:head -->
 
 ## What it does
@@ -17,29 +15,23 @@ Write down what you paid and for whom, also for people you added who have no pho
 It opens with an example weekend. Its people and costs go away with the first real cost, its stops when you hide them in Edit trip.
 On your copy everybody with the link shares one trip. The page's author can remove any entry.
 
+## Make it yours
+
+- A hiking weekend, a city break or a festival with your stops and your dates.
+- A shared flat: write down who paid for what and see who owes whom.
+- A team outing or a ski week, costs in your own currency.
+
 <!-- gen:use -->
-## Prompts
+## Make my copy
 
-Copy one into your AI agent.
+Press **Publish my copy** on the [live page](https://brewpage.app/templates/trip-planner), or send this prompt to your AI agent. It asks for your content first.
 
-**Take it as it is**
 ```text
-Take the page https://raw.githubusercontent.com/kochetkov-ma/brewpage-templates/main/templates/trip-planner/index.html without changing it. Read https://brewpage.app/llms.txt and then publish the page on BrewPage: send the HTML as "content" and the JSON of its <script id="bp-template-state"> block as "state". Give me the link, and give the private manage link to me only.
-```
-
-**Make my copy**
-```text
-Use https://raw.githubusercontent.com/kochetkov-ma/brewpage-templates/main/templates/trip-planner/index.html as the start of my own page. Ask me for my content first. Keep the list names, keys and the owner block. Read https://brewpage.app/llms.txt and then publish the page on BrewPage: send the HTML as "content" and the JSON of its <script id="bp-template-state"> block as "state". Give me the link, and give the private manage link to me only.
-```
-
-**Improve it**
-```text
-Take the page https://raw.githubusercontent.com/kochetkov-ma/brewpage-templates/main/templates/trip-planner/index.html and make one change: [describe it]. Change nothing else. Keep the list names, keys and the owner block. Read https://brewpage.app/llms.txt and then publish the page on BrewPage: send the HTML as "content" and the JSON of its <script id="bp-template-state"> block as "state". Give me the link, and give the private manage link to me only.
-```
-
-**Work with my page**
-```text
-Update my published BrewPage page [paste its link] in place: [describe the change]. The file https://raw.githubusercontent.com/kochetkov-ma/brewpage-templates/main/templates/trip-planner/index.html is its template. Read https://brewpage.app/llms.txt and ask me for the page's private manage link. Start from the page as it is published now. Keep the list names, keys and the owner block. Do not delete saved entries. Do not publish a new page.
+Use https://raw.githubusercontent.com/kochetkov-ma/brewpage-templates/main/templates/trip-planner/index.html as the start of my own page.
+Ask me for my content first.
+Keep the list names, keys and the owner block.
+Read https://brewpage.app/llms.txt and then publish the page on BrewPage: send the HTML as "content" and the JSON of its <script id="bp-template-state"> block as "state".
+Give me the link, and give the private manage link to me only.
 ```
 
 ## Make it with Yasna
@@ -50,11 +42,56 @@ Copy this prompt and send it to [Yasna](https://yasna.bot/en/), a personal cloud
 Make me a page like this BrewPage template: https://brewpage.app/templates/trip-planner
 Ask me what to change, then publish it and give me the link.
 ```
+
+<details>
+<summary>More prompts: take it as it is, improve it, change a page you published</summary>
+<br>
+
+**Take it as it is**
+```text
+Take the page https://raw.githubusercontent.com/kochetkov-ma/brewpage-templates/main/templates/trip-planner/index.html without changing it.
+Read https://brewpage.app/llms.txt and then publish the page on BrewPage: send the HTML as "content" and the JSON of its <script id="bp-template-state"> block as "state".
+Give me the link, and give the private manage link to me only.
+```
+
+**Improve it**
+```text
+Take the page https://raw.githubusercontent.com/kochetkov-ma/brewpage-templates/main/templates/trip-planner/index.html and make one change: [describe it].
+Change nothing else.
+Keep the list names, keys and the owner block.
+Read https://brewpage.app/llms.txt and then publish the page on BrewPage: send the HTML as "content" and the JSON of its <script id="bp-template-state"> block as "state".
+Give me the link, and give the private manage link to me only.
+```
+
+**Work with my page**
+```text
+Update my published BrewPage page [paste its link] in place: [describe the change].
+The file https://raw.githubusercontent.com/kochetkov-ma/brewpage-templates/main/templates/trip-planner/index.html is its template.
+Read https://brewpage.app/llms.txt and ask me for the page's private manage link.
+Start from the page as it is published now.
+Keep the list names, keys and the owner block.
+Do not delete saved entries.
+Do not publish a new page.
+```
+
+</details>
+
+## More templates
+
+<a href="../movie-club/README.md"><img src="../../media/movie-club.webp" width="160" align="top" alt="Movie club"></a> <a href="../rsvp/README.md"><img src="../../media/rsvp.webp" width="160" align="top" alt="Event RSVP"></a> <a href="../bring-list/README.md"><img src="../../media/bring-list.webp" width="160" align="top" alt="Potluck sign up sheet"></a> <a href="../guestbook/README.md"><img src="../../media/guestbook.webp" width="160" align="top" alt="Guestbook"></a>
+
+[Movie club](../movie-club/README.md) · [Event RSVP](../rsvp/README.md) · [Potluck sign up sheet](../bring-list/README.md) · [Guestbook](../guestbook/README.md) · **[All templates](../../README.md#templates)**
 <!-- /gen:use -->
 
-## For LLMs
-
 <!-- gen:state -->
+<details>
+<summary><b>For AI agents and developers</b></summary>
+<br>
+
+Tags: travel, money, shared
+
+Files: [index.html](index.html) the whole page, [demo.json](demo.json) settings of the public demo, [scenario.md](scenario.md) steps walked by hand, [scenario.spec.js](scenario.spec.js) browser test.
+
 State: `trip` shared, 1 per visitor, tick: 0-31. Saving works only on a page published on BrewPage.
 <!-- /gen:state -->
 
@@ -86,5 +123,7 @@ Traps:
 - Never use floats for money. The first people of a split take the odd cents.
 
 <!-- gen:foot -->
-[BrewPage](https://brewpage.app) · [Movie club](../movie-club/README.md) · [Event RSVP](../rsvp/README.md) · [Yasna, a personal cloud AI agent](https://yasna.bot/en/) · [Licence](../../README.md#licence)
+</details>
+
+[BrewPage](https://brewpage.app) · [Yasna, a personal cloud AI agent](https://yasna.bot/en/) · [Licence](../../README.md#licence)
 <!-- /gen:foot -->

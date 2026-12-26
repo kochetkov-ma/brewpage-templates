@@ -1,13 +1,11 @@
 <!-- gen:head -->
+<a href="https://brewpage.app/templates/habit-tracker"><img src="../../media/habit-tracker.webp" width="480" alt="Habit tracker: Tap a day when you have done a habit and watch your streak grow."></a>
+
 # Habit tracker
 
 Tap a day when you have done a habit and watch your streak grow.
 
-Tags: planner, private
-
-<img src="../../media/habit-tracker.webp" width="480" alt="Habit tracker">
-
-[Open](https://brewpage.app/templates/habit-tracker) · [Code](index.html)
+**[Open it live](https://brewpage.app/templates/habit-tracker)** ·&nbsp;[Make my copy](#make-my-copy) ·&nbsp;[Make it with Yasna](#make-it-with-yasna) ·&nbsp;[Code](index.html)
 <!-- /gen:head -->
 
 ## What it does
@@ -17,29 +15,23 @@ Week shows the last seven days of all habits, Month one habit in a calendar, bac
 Each visitor's checks are kept, so they find them again in the same browser.
 The page's author sees numbers only, never which habit was done on which day, and can remove a visitor's checks.
 
+## Make it yours
+
+- Five habits of your own: reading, stretching, water, a walk, early to bed.
+- Daily practice for music students or a language class.
+- Small steps after an injury, with the exercises you agreed on.
+
 <!-- gen:use -->
-## Prompts
+## Make my copy
 
-Copy one into your AI agent.
+Press **Publish my copy** on the [live page](https://brewpage.app/templates/habit-tracker), or send this prompt to your AI agent. It asks for your content first.
 
-**Take it as it is**
 ```text
-Take the page https://raw.githubusercontent.com/kochetkov-ma/brewpage-templates/main/templates/habit-tracker/index.html without changing it. Read https://brewpage.app/llms.txt and then publish the page on BrewPage: send the HTML as "content" and the JSON of its <script id="bp-template-state"> block as "state". Give me the link, and give the private manage link to me only.
-```
-
-**Make my copy**
-```text
-Use https://raw.githubusercontent.com/kochetkov-ma/brewpage-templates/main/templates/habit-tracker/index.html as the start of my own page. Ask me for my content first. Keep the list names, keys and the owner block. Read https://brewpage.app/llms.txt and then publish the page on BrewPage: send the HTML as "content" and the JSON of its <script id="bp-template-state"> block as "state". Give me the link, and give the private manage link to me only.
-```
-
-**Improve it**
-```text
-Take the page https://raw.githubusercontent.com/kochetkov-ma/brewpage-templates/main/templates/habit-tracker/index.html and make one change: [describe it]. Change nothing else. Keep the list names, keys and the owner block. Read https://brewpage.app/llms.txt and then publish the page on BrewPage: send the HTML as "content" and the JSON of its <script id="bp-template-state"> block as "state". Give me the link, and give the private manage link to me only.
-```
-
-**Work with my page**
-```text
-Update my published BrewPage page [paste its link] in place: [describe the change]. The file https://raw.githubusercontent.com/kochetkov-ma/brewpage-templates/main/templates/habit-tracker/index.html is its template. Read https://brewpage.app/llms.txt and ask me for the page's private manage link. Start from the page as it is published now. Keep the list names, keys and the owner block. Do not delete saved entries. Do not publish a new page.
+Use https://raw.githubusercontent.com/kochetkov-ma/brewpage-templates/main/templates/habit-tracker/index.html as the start of my own page.
+Ask me for my content first.
+Keep the list names, keys and the owner block.
+Read https://brewpage.app/llms.txt and then publish the page on BrewPage: send the HTML as "content" and the JSON of its <script id="bp-template-state"> block as "state".
+Give me the link, and give the private manage link to me only.
 ```
 
 ## Make it with Yasna
@@ -50,11 +42,56 @@ Copy this prompt and send it to [Yasna](https://yasna.bot/en/), a personal cloud
 Make me a page like this BrewPage template: https://brewpage.app/templates/habit-tracker
 Ask me what to change, then publish it and give me the link.
 ```
+
+<details>
+<summary>More prompts: take it as it is, improve it, change a page you published</summary>
+<br>
+
+**Take it as it is**
+```text
+Take the page https://raw.githubusercontent.com/kochetkov-ma/brewpage-templates/main/templates/habit-tracker/index.html without changing it.
+Read https://brewpage.app/llms.txt and then publish the page on BrewPage: send the HTML as "content" and the JSON of its <script id="bp-template-state"> block as "state".
+Give me the link, and give the private manage link to me only.
+```
+
+**Improve it**
+```text
+Take the page https://raw.githubusercontent.com/kochetkov-ma/brewpage-templates/main/templates/habit-tracker/index.html and make one change: [describe it].
+Change nothing else.
+Keep the list names, keys and the owner block.
+Read https://brewpage.app/llms.txt and then publish the page on BrewPage: send the HTML as "content" and the JSON of its <script id="bp-template-state"> block as "state".
+Give me the link, and give the private manage link to me only.
+```
+
+**Work with my page**
+```text
+Update my published BrewPage page [paste its link] in place: [describe the change].
+The file https://raw.githubusercontent.com/kochetkov-ma/brewpage-templates/main/templates/habit-tracker/index.html is its template.
+Read https://brewpage.app/llms.txt and ask me for the page's private manage link.
+Start from the page as it is published now.
+Keep the list names, keys and the owner block.
+Do not delete saved entries.
+Do not publish a new page.
+```
+
+</details>
+
+## More templates
+
+<a href="../todo-planner/README.md"><img src="../../media/todo-planner.webp" width="160" align="top" alt="To-do planner"></a> <a href="../product-backlog/README.md"><img src="../../media/product-backlog.webp" width="160" align="top" alt="Product backlog"></a> <a href="../file-drop/README.md"><img src="../../media/file-drop.webp" width="160" align="top" alt="Expense Sheet"></a> <a href="../meal-planner/README.md"><img src="../../media/meal-planner.webp" width="160" align="top" alt="Meal planner"></a>
+
+[To-do planner](../todo-planner/README.md) · [Product backlog](../product-backlog/README.md) · [Expense Sheet](../file-drop/README.md) · [Meal planner](../meal-planner/README.md) · **[All templates](../../README.md#templates)**
 <!-- /gen:use -->
 
-## For LLMs
-
 <!-- gen:state -->
+<details>
+<summary><b>For AI agents and developers</b></summary>
+<br>
+
+Tags: planner, private
+
+Files: [index.html](index.html) the whole page, [scenario.md](scenario.md) steps walked by hand, [scenario.spec.js](scenario.spec.js) browser test.
+
 State: `checks` private, 1 per visitor. Saving works only on a page published on BrewPage.
 <!-- /gen:state -->
 
@@ -86,5 +123,7 @@ Traps:
 - Colours `--c1` to `--c5` go round: the sixth habit wears the first colour.
 
 <!-- gen:foot -->
-[BrewPage](https://brewpage.app) · [To-do planner](../todo-planner/README.md) · [Product backlog](../product-backlog/README.md) · [Yasna, a personal cloud AI agent](https://yasna.bot/en/) · [Licence](../../README.md#licence)
+</details>
+
+[BrewPage](https://brewpage.app) · [Yasna, a personal cloud AI agent](https://yasna.bot/en/) · [Licence](../../README.md#licence)
 <!-- /gen:foot -->

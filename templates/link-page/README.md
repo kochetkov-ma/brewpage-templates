@@ -1,13 +1,11 @@
 <!-- gen:head -->
+<a href="https://brewpage.app/templates/link-page"><img src="../../media/link-page.webp" width="480" alt="Link page on your domain: Open someone's links from one page and sign up for their newsletter."></a>
+
 # Link page on your domain
 
 Open someone's links from one page and sign up for their newsletter.
 
-Tags: custom-domain, private
-
-<img src="../../media/link-page.webp" width="480" alt="Link page on your domain">
-
-[Open](https://brewpage.app/templates/link-page) · [Code](index.html)
+**[Open it live](https://brewpage.app/templates/link-page)** ·&nbsp;[Make my copy](#make-my-copy) ·&nbsp;[Make it with Yasna](#make-it-with-yasna) ·&nbsp;[Code](index.html)
 <!-- /gen:head -->
 
 ## What it does
@@ -17,29 +15,23 @@ Below them visitors can join a newsletter with their email, change the address o
 Everybody sees how many people joined; only the page's author sees the addresses.
 The author can copy the addresses and remove any of them. The page sends no mail itself.
 
+## Make it yours
+
+- Links of a band, a shop, a teacher or a photographer.
+- One page for an event: programme, tickets, map and contact.
+- A page at your own domain, with a newsletter people can join.
+
 <!-- gen:use -->
-## Prompts
+## Make my copy
 
-Copy one into your AI agent.
+Press **Publish my copy** on the [live page](https://brewpage.app/templates/link-page), or send this prompt to your AI agent. It asks for your content first.
 
-**Take it as it is**
 ```text
-Take the page https://raw.githubusercontent.com/kochetkov-ma/brewpage-templates/main/templates/link-page/index.html without changing it. Read https://brewpage.app/llms.txt and then publish the page on BrewPage: send the HTML as "content" and the JSON of its <script id="bp-template-state"> block as "state". Give me the link, and give the private manage link to me only.
-```
-
-**Make my copy**
-```text
-Use https://raw.githubusercontent.com/kochetkov-ma/brewpage-templates/main/templates/link-page/index.html as the start of my own page. Ask me for my content first. Keep the list names, keys and the owner block. Read https://brewpage.app/llms.txt and then publish the page on BrewPage: send the HTML as "content" and the JSON of its <script id="bp-template-state"> block as "state". Give me the link, and give the private manage link to me only.
-```
-
-**Improve it**
-```text
-Take the page https://raw.githubusercontent.com/kochetkov-ma/brewpage-templates/main/templates/link-page/index.html and make one change: [describe it]. Change nothing else. Keep the list names, keys and the owner block. Read https://brewpage.app/llms.txt and then publish the page on BrewPage: send the HTML as "content" and the JSON of its <script id="bp-template-state"> block as "state". Give me the link, and give the private manage link to me only.
-```
-
-**Work with my page**
-```text
-Update my published BrewPage page [paste its link] in place: [describe the change]. The file https://raw.githubusercontent.com/kochetkov-ma/brewpage-templates/main/templates/link-page/index.html is its template. Read https://brewpage.app/llms.txt and ask me for the page's private manage link. Start from the page as it is published now. Keep the list names, keys and the owner block. Do not delete saved entries. Do not publish a new page.
+Use https://raw.githubusercontent.com/kochetkov-ma/brewpage-templates/main/templates/link-page/index.html as the start of my own page.
+Ask me for my content first.
+Keep the list names, keys and the owner block.
+Read https://brewpage.app/llms.txt and then publish the page on BrewPage: send the HTML as "content" and the JSON of its <script id="bp-template-state"> block as "state".
+Give me the link, and give the private manage link to me only.
 ```
 
 ## Make it with Yasna
@@ -50,11 +42,56 @@ Copy this prompt and send it to [Yasna](https://yasna.bot/en/), a personal cloud
 Make me a page like this BrewPage template: https://brewpage.app/templates/link-page
 Ask me what to change, then publish it and give me the link.
 ```
+
+<details>
+<summary>More prompts: take it as it is, improve it, change a page you published</summary>
+<br>
+
+**Take it as it is**
+```text
+Take the page https://raw.githubusercontent.com/kochetkov-ma/brewpage-templates/main/templates/link-page/index.html without changing it.
+Read https://brewpage.app/llms.txt and then publish the page on BrewPage: send the HTML as "content" and the JSON of its <script id="bp-template-state"> block as "state".
+Give me the link, and give the private manage link to me only.
+```
+
+**Improve it**
+```text
+Take the page https://raw.githubusercontent.com/kochetkov-ma/brewpage-templates/main/templates/link-page/index.html and make one change: [describe it].
+Change nothing else.
+Keep the list names, keys and the owner block.
+Read https://brewpage.app/llms.txt and then publish the page on BrewPage: send the HTML as "content" and the JSON of its <script id="bp-template-state"> block as "state".
+Give me the link, and give the private manage link to me only.
+```
+
+**Work with my page**
+```text
+Update my published BrewPage page [paste its link] in place: [describe the change].
+The file https://raw.githubusercontent.com/kochetkov-ma/brewpage-templates/main/templates/link-page/index.html is its template.
+Read https://brewpage.app/llms.txt and ask me for the page's private manage link.
+Start from the page as it is published now.
+Keep the list names, keys and the owner block.
+Do not delete saved entries.
+Do not publish a new page.
+```
+
+</details>
+
+## More templates
+
+<a href="../booking/README.md"><img src="../../media/booking.webp" width="160" align="top" alt="Book a time"></a> <a href="../blog-post/README.md"><img src="../../media/blog-post.webp" width="160" align="top" alt="Blog post"></a> <a href="../lantern-rock/README.md"><img src="../../media/lantern-rock.webp" width="160" align="top" alt="Lantern Rock"></a> <a href="../coin-cave/README.md"><img src="../../media/coin-cave.webp" width="160" align="top" alt="Clicker game with save"></a>
+
+[Book a time](../booking/README.md) · [Blog post](../blog-post/README.md) · [Lantern Rock](../lantern-rock/README.md) · [Clicker game with save](../coin-cave/README.md) · **[All templates](../../README.md#templates)**
 <!-- /gen:use -->
 
-## For LLMs
-
 <!-- gen:state -->
+<details>
+<summary><b>For AI agents and developers</b></summary>
+<br>
+
+Tags: custom-domain, private
+
+Files: [index.html](index.html) the whole page, [scenario.md](scenario.md) steps walked by hand, [scenario.spec.js](scenario.spec.js) browser test.
+
 State: `subscribers` private. Saving works only on a page published on BrewPage.
 <!-- /gen:state -->
 
@@ -81,5 +118,7 @@ Traps:
 - The marks rise beside the count: keep nothing to the right of `#subs`.
 
 <!-- gen:foot -->
-[BrewPage](https://brewpage.app) · [Book a time](../booking/README.md) · [Blog post](../blog-post/README.md) · [Yasna, a personal cloud AI agent](https://yasna.bot/en/) · [Licence](../../README.md#licence)
+</details>
+
+[BrewPage](https://brewpage.app) · [Yasna, a personal cloud AI agent](https://yasna.bot/en/) · [Licence](../../README.md#licence)
 <!-- /gen:foot -->

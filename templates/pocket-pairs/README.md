@@ -1,13 +1,11 @@
 <!-- gen:head -->
+<a href="https://brewpage.app/templates/pocket-pairs"><picture><source media="(prefers-reduced-motion: reduce)" srcset="../../media/pocket-pairs.webp"><img src="../../media/pocket-pairs.gif" width="480" alt="Memory game: Flip two tiles at a time and find all six pairs in as few moves as you can."></picture></a>
+
 # Memory game
 
 Flip two tiles at a time and find all six pairs in as few moves as you can.
 
-Tags: puzzle, private
-
-<picture><source media="(prefers-reduced-motion: reduce)" srcset="../../media/pocket-pairs.webp"><img src="../../media/pocket-pairs.gif" width="480" alt="Memory game"></picture>
-
-[Open](https://brewpage.app/templates/pocket-pairs) · [Code](index.html)
+**[Open it live](https://brewpage.app/templates/pocket-pairs)** ·&nbsp;[Make my copy](#make-my-copy) ·&nbsp;[Make it with Yasna](#make-it-with-yasna) ·&nbsp;[Code](index.html)
 <!-- /gen:head -->
 
 ## What it does
@@ -17,29 +15,23 @@ The page counts your moves and keeps your best score; fewer moves are better.
 The game is saved after every move, so you can go on later in the same browser.
 The page's author sees how far each saved game got and can remove it.
 
+## Make it yours
+
+- A quiet game for a waiting room or a children's page, with your name on top.
+- Pairs for a birthday or a wedding site: your own title, greeting and colours.
+- A contest among friends: as the author you see how far each of them got.
+
 <!-- gen:use -->
-## Prompts
+## Make my copy
 
-Copy one into your AI agent.
+Press **Publish my copy** on the [live page](https://brewpage.app/templates/pocket-pairs), or send this prompt to your AI agent. It asks for your content first.
 
-**Take it as it is**
 ```text
-Take the page https://raw.githubusercontent.com/kochetkov-ma/brewpage-templates/main/templates/pocket-pairs/index.html without changing it. Read https://brewpage.app/llms.txt and then publish the page on BrewPage: send the HTML as "content" and the JSON of its <script id="bp-template-state"> block as "state". Give me the link, and give the private manage link to me only.
-```
-
-**Make my copy**
-```text
-Use https://raw.githubusercontent.com/kochetkov-ma/brewpage-templates/main/templates/pocket-pairs/index.html as the start of my own page. Ask me for my content first. Keep the list names, keys and the owner block. Read https://brewpage.app/llms.txt and then publish the page on BrewPage: send the HTML as "content" and the JSON of its <script id="bp-template-state"> block as "state". Give me the link, and give the private manage link to me only.
-```
-
-**Improve it**
-```text
-Take the page https://raw.githubusercontent.com/kochetkov-ma/brewpage-templates/main/templates/pocket-pairs/index.html and make one change: [describe it]. Change nothing else. Keep the list names, keys and the owner block. Read https://brewpage.app/llms.txt and then publish the page on BrewPage: send the HTML as "content" and the JSON of its <script id="bp-template-state"> block as "state". Give me the link, and give the private manage link to me only.
-```
-
-**Work with my page**
-```text
-Update my published BrewPage page [paste its link] in place: [describe the change]. The file https://raw.githubusercontent.com/kochetkov-ma/brewpage-templates/main/templates/pocket-pairs/index.html is its template. Read https://brewpage.app/llms.txt and ask me for the page's private manage link. Start from the page as it is published now. Keep the list names, keys and the owner block. Do not delete saved entries. Do not publish a new page.
+Use https://raw.githubusercontent.com/kochetkov-ma/brewpage-templates/main/templates/pocket-pairs/index.html as the start of my own page.
+Ask me for my content first.
+Keep the list names, keys and the owner block.
+Read https://brewpage.app/llms.txt and then publish the page on BrewPage: send the HTML as "content" and the JSON of its <script id="bp-template-state"> block as "state".
+Give me the link, and give the private manage link to me only.
 ```
 
 ## Make it with Yasna
@@ -50,11 +42,56 @@ Copy this prompt and send it to [Yasna](https://yasna.bot/en/), a personal cloud
 Make me a page like this BrewPage template: https://brewpage.app/templates/pocket-pairs
 Ask me what to change, then publish it and give me the link.
 ```
+
+<details>
+<summary>More prompts: take it as it is, improve it, change a page you published</summary>
+<br>
+
+**Take it as it is**
+```text
+Take the page https://raw.githubusercontent.com/kochetkov-ma/brewpage-templates/main/templates/pocket-pairs/index.html without changing it.
+Read https://brewpage.app/llms.txt and then publish the page on BrewPage: send the HTML as "content" and the JSON of its <script id="bp-template-state"> block as "state".
+Give me the link, and give the private manage link to me only.
+```
+
+**Improve it**
+```text
+Take the page https://raw.githubusercontent.com/kochetkov-ma/brewpage-templates/main/templates/pocket-pairs/index.html and make one change: [describe it].
+Change nothing else.
+Keep the list names, keys and the owner block.
+Read https://brewpage.app/llms.txt and then publish the page on BrewPage: send the HTML as "content" and the JSON of its <script id="bp-template-state"> block as "state".
+Give me the link, and give the private manage link to me only.
+```
+
+**Work with my page**
+```text
+Update my published BrewPage page [paste its link] in place: [describe the change].
+The file https://raw.githubusercontent.com/kochetkov-ma/brewpage-templates/main/templates/pocket-pairs/index.html is its template.
+Read https://brewpage.app/llms.txt and ask me for the page's private manage link.
+Start from the page as it is published now.
+Keep the list names, keys and the owner block.
+Do not delete saved entries.
+Do not publish a new page.
+```
+
+</details>
+
+## More templates
+
+<a href="../signal-grid/README.md"><img src="../../media/signal-grid.webp" width="160" align="top" alt="Signal Grid"></a> <a href="../riddle-lock/README.md"><img src="../../media/riddle-lock.webp" width="160" align="top" alt="Riddle lock"></a> <a href="../lantern-rock/README.md"><img src="../../media/lantern-rock.webp" width="160" align="top" alt="Lantern Rock"></a> <a href="../coin-cave/README.md"><img src="../../media/coin-cave.webp" width="160" align="top" alt="Clicker game with save"></a>
+
+[Signal Grid](../signal-grid/README.md) · [Riddle lock](../riddle-lock/README.md) · [Lantern Rock](../lantern-rock/README.md) · [Clicker game with save](../coin-cave/README.md) · **[All templates](../../README.md#templates)**
 <!-- /gen:use -->
 
-## For LLMs
-
 <!-- gen:state -->
+<details>
+<summary><b>For AI agents and developers</b></summary>
+<br>
+
+Tags: puzzle, private
+
+Files: [index.html](index.html) the whole page, [scenario.md](scenario.md) steps walked by hand, [scenario.spec.js](scenario.spec.js) browser test.
+
 State: `saves` private, 1 per visitor. Saving works only on a page published on BrewPage.
 <!-- /gen:state -->
 
@@ -85,5 +122,7 @@ Traps:
 - The rain after a win is CSS alone (`:has()`): it starts when every tile has `.match`.
 
 <!-- gen:foot -->
-[BrewPage](https://brewpage.app) · [Signal Grid](../signal-grid/README.md) · [Riddle lock](../riddle-lock/README.md) · [Yasna, a personal cloud AI agent](https://yasna.bot/en/) · [Licence](../../README.md#licence)
+</details>
+
+[BrewPage](https://brewpage.app) · [Yasna, a personal cloud AI agent](https://yasna.bot/en/) · [Licence](../../README.md#licence)
 <!-- /gen:foot -->

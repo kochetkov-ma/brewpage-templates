@@ -1,13 +1,11 @@
 <!-- gen:head -->
+<a href="https://brewpage.app/templates/wedding-guestbook"><img src="../../media/wedding-guestbook.webp" width="480" alt="Wedding guest book: Leave a wish for the couple and read the wall of cards."></a>
+
 # Wedding guest book
 
 Leave a wish for the couple and read the wall of cards.
 
-Tags: event, wall, shared
-
-<img src="../../media/wedding-guestbook.webp" width="480" alt="Wedding guest book">
-
-[Open](https://brewpage.app/templates/wedding-guestbook) · [Code](index.html)
+**[Open it live](https://brewpage.app/templates/wedding-guestbook)** ·&nbsp;[Make my copy](#make-my-copy) ·&nbsp;[Make it with Yasna](#make-it-with-yasna) ·&nbsp;[Code](index.html)
 <!-- /gen:head -->
 
 ## What it does
@@ -17,29 +15,23 @@ Each wish becomes a card, signed with the guest's name, and everybody can read i
 The page shows the newest 20 wishes; Show more brings the older ones. A guest can leave up to five.
 The page's author also gets a list of all wishes and can remove any of them.
 
+## Make it yours
+
+- Your names, your date and your greeting at the top of the page.
+- A golden wedding or an anniversary, with wishes from the whole family.
+- A christening or a baby shower, with cards for the parents.
+
 <!-- gen:use -->
-## Prompts
+## Make my copy
 
-Copy one into your AI agent.
+Press **Publish my copy** on the [live page](https://brewpage.app/templates/wedding-guestbook), or send this prompt to your AI agent. It asks for your content first.
 
-**Take it as it is**
 ```text
-Take the page https://raw.githubusercontent.com/kochetkov-ma/brewpage-templates/main/templates/wedding-guestbook/index.html without changing it. Read https://brewpage.app/llms.txt and then publish the page on BrewPage: send the HTML as "content" and the JSON of its <script id="bp-template-state"> block as "state". Give me the link, and give the private manage link to me only.
-```
-
-**Make my copy**
-```text
-Use https://raw.githubusercontent.com/kochetkov-ma/brewpage-templates/main/templates/wedding-guestbook/index.html as the start of my own page. Ask me for my content first. Keep the list names, keys and the owner block. Read https://brewpage.app/llms.txt and then publish the page on BrewPage: send the HTML as "content" and the JSON of its <script id="bp-template-state"> block as "state". Give me the link, and give the private manage link to me only.
-```
-
-**Improve it**
-```text
-Take the page https://raw.githubusercontent.com/kochetkov-ma/brewpage-templates/main/templates/wedding-guestbook/index.html and make one change: [describe it]. Change nothing else. Keep the list names, keys and the owner block. Read https://brewpage.app/llms.txt and then publish the page on BrewPage: send the HTML as "content" and the JSON of its <script id="bp-template-state"> block as "state". Give me the link, and give the private manage link to me only.
-```
-
-**Work with my page**
-```text
-Update my published BrewPage page [paste its link] in place: [describe the change]. The file https://raw.githubusercontent.com/kochetkov-ma/brewpage-templates/main/templates/wedding-guestbook/index.html is its template. Read https://brewpage.app/llms.txt and ask me for the page's private manage link. Start from the page as it is published now. Keep the list names, keys and the owner block. Do not delete saved entries. Do not publish a new page.
+Use https://raw.githubusercontent.com/kochetkov-ma/brewpage-templates/main/templates/wedding-guestbook/index.html as the start of my own page.
+Ask me for my content first.
+Keep the list names, keys and the owner block.
+Read https://brewpage.app/llms.txt and then publish the page on BrewPage: send the HTML as "content" and the JSON of its <script id="bp-template-state"> block as "state".
+Give me the link, and give the private manage link to me only.
 ```
 
 ## Make it with Yasna
@@ -50,11 +42,56 @@ Copy this prompt and send it to [Yasna](https://yasna.bot/en/), a personal cloud
 Make me a page like this BrewPage template: https://brewpage.app/templates/wedding-guestbook
 Ask me what to change, then publish it and give me the link.
 ```
+
+<details>
+<summary>More prompts: take it as it is, improve it, change a page you published</summary>
+<br>
+
+**Take it as it is**
+```text
+Take the page https://raw.githubusercontent.com/kochetkov-ma/brewpage-templates/main/templates/wedding-guestbook/index.html without changing it.
+Read https://brewpage.app/llms.txt and then publish the page on BrewPage: send the HTML as "content" and the JSON of its <script id="bp-template-state"> block as "state".
+Give me the link, and give the private manage link to me only.
+```
+
+**Improve it**
+```text
+Take the page https://raw.githubusercontent.com/kochetkov-ma/brewpage-templates/main/templates/wedding-guestbook/index.html and make one change: [describe it].
+Change nothing else.
+Keep the list names, keys and the owner block.
+Read https://brewpage.app/llms.txt and then publish the page on BrewPage: send the HTML as "content" and the JSON of its <script id="bp-template-state"> block as "state".
+Give me the link, and give the private manage link to me only.
+```
+
+**Work with my page**
+```text
+Update my published BrewPage page [paste its link] in place: [describe the change].
+The file https://raw.githubusercontent.com/kochetkov-ma/brewpage-templates/main/templates/wedding-guestbook/index.html is its template.
+Read https://brewpage.app/llms.txt and ask me for the page's private manage link.
+Start from the page as it is published now.
+Keep the list names, keys and the owner block.
+Do not delete saved entries.
+Do not publish a new page.
+```
+
+</details>
+
+## More templates
+
+<a href="../trip-planner/README.md"><img src="../../media/trip-planner.webp" width="160" align="top" alt="Trip planner"></a> <a href="../movie-club/README.md"><img src="../../media/movie-club.webp" width="160" align="top" alt="Movie club"></a> <a href="../rsvp/README.md"><img src="../../media/rsvp.webp" width="160" align="top" alt="Event RSVP"></a> <a href="../bring-list/README.md"><img src="../../media/bring-list.webp" width="160" align="top" alt="Potluck sign up sheet"></a>
+
+[Trip planner](../trip-planner/README.md) · [Movie club](../movie-club/README.md) · [Event RSVP](../rsvp/README.md) · [Potluck sign up sheet](../bring-list/README.md) · **[All templates](../../README.md#templates)**
 <!-- /gen:use -->
 
-## For LLMs
-
 <!-- gen:state -->
+<details>
+<summary><b>For AI agents and developers</b></summary>
+<br>
+
+Tags: event, wall, shared
+
+Files: [index.html](index.html) the whole page, [demo.json](demo.json) settings of the public demo, [scenario.md](scenario.md) steps walked by hand, [scenario.spec.js](scenario.spec.js) browser test.
+
 State: `wishes` shared, 5 per visitor. Saving works only on a page published on BrewPage.
 <!-- /gen:state -->
 
@@ -83,5 +120,7 @@ Traps:
 - Names and texts go in through `bp.text()`, never as markup. Line breaks show by `white-space: pre-line`.
 
 <!-- gen:foot -->
-[BrewPage](https://brewpage.app) · [Trip planner](../trip-planner/README.md) · [Movie club](../movie-club/README.md) · [Yasna, a personal cloud AI agent](https://yasna.bot/en/) · [Licence](../../README.md#licence)
+</details>
+
+[BrewPage](https://brewpage.app) · [Yasna, a personal cloud AI agent](https://yasna.bot/en/) · [Licence](../../README.md#licence)
 <!-- /gen:foot -->

@@ -4,7 +4,7 @@ import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { dirname, join, normalize } from 'node:path';
 import { Script } from 'node:vm';
-import { GROUPS, REPO, ROOT, has, read, rows, stale } from './docs.mjs';
+import { GROUPS, HERO, REPO, ROOT, has, hasHero, hero, read, rows, stale } from './docs.mjs';
 
 export function sourceHash(dir) {
     const hash = createHash('sha256');
@@ -49,7 +49,7 @@ function scenarioErrors(slug) {
 const ALLOWED_PATHS = [
     /^(README\.md|LICENSE|NOTICE|llms\.txt|templates\.json|package\.json|package-lock\.json|\.node-version|\.gitignore|\.gitattributes|playwright\.config\.js)$/,
     /^(\.github\/workflows\/check\.yml|scripts\/(check|docs|fresh)\.mjs|tests\/(fixtures|run)\.js)$/,
-    /^media\/[a-z0-9-]+\.(gif|webp)$/,
+    /^media\/([a-z0-9-]+\.(gif|webp)|hero\/[a-z0-9-]+\.webp)$/,
     /^templates\/[a-z0-9-]+\/(index\.html|lambda\.js|demo\.json|README\.md|scenario\.md|scenario\.spec\.js)$/,
 ];
 
@@ -132,6 +132,37 @@ function gifFacts(bytes) {
     return facts;
 }
 
+// A WebP starts with one of two headers: VP8X carries size and animation flag, the plain lossy one only the size.
+function webpFacts(bytes) {
+    const kind = bytes.toString('latin1', 12, 16);
+    if (kind === 'VP8X') return { width: bytes.readUIntLE(24, 3) + 1, height: bytes.readUIntLE(27, 3) + 1, animated: Boolean(bytes[20] & 2) };
+    if (kind === 'VP8 ') return { width: bytes.readUInt16LE(26) & 0x3fff, height: bytes.readUInt16LE(28) & 0x3fff, animated: false };
+    return { width: 0, height: 0, animated: false };
+}
+
+const HERO_LIMITS = {
+    '': { size: 900, width: 1200, height: 750, animated: true },
+    '-still': { size: 80, width: 1200, height: 750, animated: false },
+    '-card': { size: 40, width: 400, height: 250, animated: false },
+};
+
+function heroErrors(files) {
+    const slugs = rows().map(({ slug }) => slug);
+    const known = new Map(slugs.flatMap((slug) => HERO.map((kind) => [hero(slug, kind), kind])));
+    const errors = slugs.filter((slug) => !hasHero(slug) && HERO.some((kind) => has(hero(slug, kind)))).map((slug) => `media/hero: ${slug} needs all three files`);
+    for (const file of files) {
+        const limit = HERO_LIMITS[known.get(file)];
+        if (!limit) { errors.push(`${file}: no template of that name`); continue; }
+        const bytes = readFileSync(join(ROOT, file)), { width, height, animated } = webpFacts(bytes);
+        const report = (wrong, text) => { if (wrong) errors.push(`${file}: ${text}`); };
+        report(bytes.includes('EXIF') || bytes.includes('XMP '), 'holds EXIF or XMP');
+        report(bytes.length > limit.size * 1024, `over ${limit.size} KB`);
+        report(width !== limit.width || height !== limit.height, `must be ${limit.width}x${limit.height}`);
+        report(animated !== limit.animated, limit.animated ? 'is not animated' : 'must not be animated');
+    }
+    return errors;
+}
+
 function mediaErrors(files) {
     const errors = [];
     let total = 0;
@@ -211,11 +242,13 @@ function catalogueErrors(folders) {
 
 function readmeErrors(file) {
     const text = read(file);
-    const count = (part) => part.trim().split('\n').filter((line) => !line.startsWith('<!--')).length;
-    const what = text.match(/^## What it does\n[^]*?(?=^<!-- gen:use)/m)?.[0];
-    const llm = text.match(/^## For LLMs\n[^]*?(?=^<!-- gen:foot)/m)?.[0];
+    const between = (from, to) => text.split(from)[1]?.split(to)[0].trim().split('\n');
+    const what = between('\n## What it does\n', '\n## Make it yours\n'), ideas = between('\n## Make it yours\n', '\n<!-- gen:use -->');
+    const technical = between('<!-- /gen:state -->', '<!-- gen:foot -->');
     const errors = [];
-    if (!what || !llm || count(text) > 90 || count(what) > 6 || count(llm) > 32) errors.push(`${file}: over 90 lines, "What it does" over 6 or "For LLMs" over 32`);
+    if (!what || !ideas || !technical) return [`${file}: a part is missing or in another order`];
+    if (what.length > 6 || technical.length > 32) errors.push(`${file}: "What it does" over 6 lines or the technical part over 32`);
+    if (ideas.length < 2 || ideas.length > 3 || ideas.some((line) => !/^- .{20,140}$/.test(line))) errors.push(`${file}: "Make it yours" needs 2 or 3 ideas, one line each`);
     if (/^TODO$/m.test(text)) errors.push(`${file}: a hand-written part is still TODO`);
     return errors;
 }
@@ -227,7 +260,8 @@ function checkAll(folders) {
     return [
         ...pathErrors(tree),
         ...files(/^(?!media\/)/).flatMap(textErrors),
-        ...mediaErrors(files(/^media\//)),
+        ...mediaErrors(files(/^media\/[^/]+$/)),
+        ...heroErrors(files(/^media\/hero\//)),
         ...versionErrors(),
         ...catalogue,
         // Apart from `catalogue`: a missing picture must not hide stale generated parts.
@@ -254,6 +288,8 @@ if (import.meta.main) {
     } else {
         const errors = checkAll(folders);
         for (const error of errors) console.error(error);
+        const plain = rows().map(({ slug }) => slug).filter((slug) => !hasHero(slug));
+        if (plain.length) console.log(`note: no hero yet, the README shows the 480 px picture: ${plain.join(', ')}`);
         console.log(errors.length ? `check: ${errors.length} problem(s)` : 'check: ok');
         process.exitCode = errors.length ? 1 : 0;
     }

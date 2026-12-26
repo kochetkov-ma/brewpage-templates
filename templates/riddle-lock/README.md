@@ -1,13 +1,11 @@
 <!-- gen:head -->
+<a href="https://brewpage.app/templates/riddle-lock"><picture><source media="(prefers-reduced-motion: reduce)" srcset="../../media/riddle-lock.webp"><img src="../../media/riddle-lock.gif" width="480" alt="Riddle lock: Read one riddle, type your answer and see whether the lock opens."></picture></a>
+
 # Riddle lock
 
 Read one riddle, type your answer and see whether the lock opens.
 
-Tags: puzzle, shared, server-code
-
-<picture><source media="(prefers-reduced-motion: reduce)" srcset="../../media/riddle-lock.webp"><img src="../../media/riddle-lock.gif" width="480" alt="Riddle lock"></picture>
-
-[Open](https://brewpage.app/templates/riddle-lock) · [Code](index.html)
+**[Open it live](https://brewpage.app/templates/riddle-lock)** ·&nbsp;[Make my copy](#make-my-copy) ·&nbsp;[Make it with Yasna](#make-it-with-yasna) ·&nbsp;[Code](index.html)
 <!-- /gen:head -->
 
 ## What it does
@@ -17,29 +15,24 @@ Wrong answers get a friendly reply, a near miss says so, and hints come after a 
 Whoever solves it learns their place, such as #3, and the lock stays open in that browser.
 The page's author gets a list of all solvers with their tries and can remove any of them.
 
+## Make it yours
+
+- A treasure hunt: one page per stop, and the opened lock tells where to go next.
+- A birthday surprise: the riddle is about the birthday child, the answer opens your message.
+- A riddle of the week for a class, a club or a shop window.
+
 <!-- gen:use -->
-## Prompts
+## Make my copy
 
-Copy one into your AI agent.
+The button **Publish my copy** on the live page leaves out the server code, so send this prompt to your AI agent. It asks for your content first and needs a free BrewPage profile.
 
-**Take it as it is**
 ```text
-Take the page https://raw.githubusercontent.com/kochetkov-ma/brewpage-templates/main/templates/riddle-lock/index.html without changing it. Read https://brewpage.app/llms.txt and then publish the page on BrewPage: send the HTML as "content" and the JSON of its <script id="bp-template-state"> block as "state", and the code of https://raw.githubusercontent.com/kochetkov-ma/brewpage-templates/main/templates/riddle-lock/lambda.js as "lambda" (needs a free BrewPage profile). Give me the link, and give the private manage link to me only.
-```
-
-**Make my copy**
-```text
-Use https://raw.githubusercontent.com/kochetkov-ma/brewpage-templates/main/templates/riddle-lock/index.html as the start of my own page. Ask me for my content first. Keep the list names, keys and the owner block. The riddle stands in the page and in lambda.js: change it in both, and never put the answer into the page. Read https://brewpage.app/llms.txt and then publish the page on BrewPage: send the HTML as "content" and the JSON of its <script id="bp-template-state"> block as "state", and the code of https://raw.githubusercontent.com/kochetkov-ma/brewpage-templates/main/templates/riddle-lock/lambda.js as "lambda" (needs a free BrewPage profile). Give me the link, and give the private manage link to me only.
-```
-
-**Improve it**
-```text
-Take the page https://raw.githubusercontent.com/kochetkov-ma/brewpage-templates/main/templates/riddle-lock/index.html and make one change: [describe it]. Change nothing else. Keep the list names, keys and the owner block. The riddle stands in the page and in lambda.js: change it in both, and never put the answer into the page. Read https://brewpage.app/llms.txt and then publish the page on BrewPage: send the HTML as "content" and the JSON of its <script id="bp-template-state"> block as "state", and the code of https://raw.githubusercontent.com/kochetkov-ma/brewpage-templates/main/templates/riddle-lock/lambda.js as "lambda" (needs a free BrewPage profile). Give me the link, and give the private manage link to me only.
-```
-
-**Work with my page**
-```text
-Update my published BrewPage page [paste its link] in place: [describe the change]. The file https://raw.githubusercontent.com/kochetkov-ma/brewpage-templates/main/templates/riddle-lock/index.html is its template and https://raw.githubusercontent.com/kochetkov-ma/brewpage-templates/main/templates/riddle-lock/lambda.js is its server code. The riddle stands in the page and in lambda.js: change it in both, and never put the answer into the page. Read https://brewpage.app/llms.txt and ask me for the page's private manage link. Start from the page as it is published now. Keep the list names, keys and the owner block. Do not delete saved entries. Do not publish a new page.
+Use https://raw.githubusercontent.com/kochetkov-ma/brewpage-templates/main/templates/riddle-lock/index.html as the start of my own page.
+Ask me for my content first.
+Keep the list names, keys and the owner block.
+The riddle stands in the page and in lambda.js: change it in both, and never put the answer into the page.
+Read https://brewpage.app/llms.txt and then publish the page on BrewPage: send the HTML as "content" and the JSON of its <script id="bp-template-state"> block as "state", and the code of https://raw.githubusercontent.com/kochetkov-ma/brewpage-templates/main/templates/riddle-lock/lambda.js as "lambda" (needs a free BrewPage profile).
+Give me the link, and give the private manage link to me only.
 ```
 
 ## Make it with Yasna
@@ -50,11 +43,58 @@ Copy this prompt and send it to [Yasna](https://yasna.bot/en/), a personal cloud
 Make me a page like this BrewPage template: https://brewpage.app/templates/riddle-lock
 Ask me what to change, then publish it and give me the link.
 ```
+
+<details>
+<summary>More prompts: take it as it is, improve it, change a page you published</summary>
+<br>
+
+**Take it as it is**
+```text
+Take the page https://raw.githubusercontent.com/kochetkov-ma/brewpage-templates/main/templates/riddle-lock/index.html without changing it.
+Read https://brewpage.app/llms.txt and then publish the page on BrewPage: send the HTML as "content" and the JSON of its <script id="bp-template-state"> block as "state", and the code of https://raw.githubusercontent.com/kochetkov-ma/brewpage-templates/main/templates/riddle-lock/lambda.js as "lambda" (needs a free BrewPage profile).
+Give me the link, and give the private manage link to me only.
+```
+
+**Improve it**
+```text
+Take the page https://raw.githubusercontent.com/kochetkov-ma/brewpage-templates/main/templates/riddle-lock/index.html and make one change: [describe it].
+Change nothing else.
+Keep the list names, keys and the owner block.
+The riddle stands in the page and in lambda.js: change it in both, and never put the answer into the page.
+Read https://brewpage.app/llms.txt and then publish the page on BrewPage: send the HTML as "content" and the JSON of its <script id="bp-template-state"> block as "state", and the code of https://raw.githubusercontent.com/kochetkov-ma/brewpage-templates/main/templates/riddle-lock/lambda.js as "lambda" (needs a free BrewPage profile).
+Give me the link, and give the private manage link to me only.
+```
+
+**Work with my page**
+```text
+Update my published BrewPage page [paste its link] in place: [describe the change].
+The file https://raw.githubusercontent.com/kochetkov-ma/brewpage-templates/main/templates/riddle-lock/index.html is its template and https://raw.githubusercontent.com/kochetkov-ma/brewpage-templates/main/templates/riddle-lock/lambda.js is its server code.
+The riddle stands in the page and in lambda.js: change it in both, and never put the answer into the page.
+Read https://brewpage.app/llms.txt and ask me for the page's private manage link.
+Start from the page as it is published now.
+Keep the list names, keys and the owner block.
+Do not delete saved entries.
+Do not publish a new page.
+```
+
+</details>
+
+## More templates
+
+<a href="../lantern-rock/README.md"><img src="../../media/lantern-rock.webp" width="160" align="top" alt="Lantern Rock"></a> <a href="../coin-cave/README.md"><img src="../../media/coin-cave.webp" width="160" align="top" alt="Clicker game with save"></a> <a href="../pocket-pairs/README.md"><img src="../../media/pocket-pairs.webp" width="160" align="top" alt="Memory game"></a> <a href="../signal-grid/README.md"><img src="../../media/signal-grid.webp" width="160" align="top" alt="Signal Grid"></a>
+
+[Lantern Rock](../lantern-rock/README.md) · [Clicker game with save](../coin-cave/README.md) · [Memory game](../pocket-pairs/README.md) · [Signal Grid](../signal-grid/README.md) · **[All templates](../../README.md#templates)**
 <!-- /gen:use -->
 
-## For LLMs
-
 <!-- gen:state -->
+<details>
+<summary><b>For AI agents and developers</b></summary>
+<br>
+
+Tags: puzzle, shared, server-code
+
+Files: [index.html](index.html) the whole page, [lambda.js](lambda.js) server code, [scenario.md](scenario.md) steps walked by hand, [scenario.spec.js](scenario.spec.js) browser test.
+
 State: `solves` shared, write author. Saving works only on a page published on BrewPage.
 <!-- /gen:state -->
 
@@ -82,5 +122,7 @@ Traps:
 - Place = newest stored place + 1: removing the newest solve frees its number, removing an older one does not.
 
 <!-- gen:foot -->
-[BrewPage](https://brewpage.app) · [Lantern Rock](../lantern-rock/README.md) · [Clicker game with save](../coin-cave/README.md) · [Yasna, a personal cloud AI agent](https://yasna.bot/en/) · [Licence](../../README.md#licence)
+</details>
+
+[BrewPage](https://brewpage.app) · [Yasna, a personal cloud AI agent](https://yasna.bot/en/) · [Licence](../../README.md#licence)
 <!-- /gen:foot -->

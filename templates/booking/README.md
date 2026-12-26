@@ -1,13 +1,11 @@
 <!-- gen:head -->
+<a href="https://brewpage.app/templates/booking"><picture><source media="(prefers-reduced-motion: reduce)" srcset="../../media/booking.webp"><img src="../../media/booking.gif" width="480" alt="Book a time: Pick a free time and leave your name."></picture></a>
+
 # Book a time
 
 Pick a free time and leave your name.
 
-Tags: booking, shared, server-code
-
-<picture><source media="(prefers-reduced-motion: reduce)" srcset="../../media/booking.webp"><img src="../../media/booking.gif" width="480" alt="Book a time"></picture>
-
-[Open](https://brewpage.app/templates/booking) · [Code](index.html)
+**[Open it live](https://brewpage.app/templates/booking)** ·&nbsp;[Make my copy](#make-my-copy) ·&nbsp;[Make it with Yasna](#make-it-with-yasna) ·&nbsp;[Code](index.html)
 <!-- /gen:head -->
 
 ## What it does
@@ -17,29 +15,24 @@ If two people press at once, one gets the time and the other is asked to pick an
 Come back in the same browser and the page still shows which time you booked, and on which day.
 The page's author gets your name in a message and can remove a booking, which opens the time again.
 
+## Make it yours
+
+- Lessons, consultations or haircuts in half-hour slots.
+- A parents' evening at school, one family per time.
+- Test rides, viewings or a repair café, with your contact below the booked time.
+
 <!-- gen:use -->
-## Prompts
+## Make my copy
 
-Copy one into your AI agent.
+The button **Publish my copy** on the live page leaves out the server code, so send this prompt to your AI agent. It asks for your content first and needs a free BrewPage profile.
 
-**Take it as it is**
 ```text
-Take the page https://raw.githubusercontent.com/kochetkov-ma/brewpage-templates/main/templates/booking/index.html without changing it. Read https://brewpage.app/llms.txt and then publish the page on BrewPage: send the HTML as "content" and the JSON of its <script id="bp-template-state"> block as "state", and the code of https://raw.githubusercontent.com/kochetkov-ma/brewpage-templates/main/templates/booking/lambda.js as "lambda" (needs a free BrewPage profile). Give me the link, and give the private manage link to me only.
-```
-
-**Make my copy**
-```text
-Use https://raw.githubusercontent.com/kochetkov-ma/brewpage-templates/main/templates/booking/index.html as the start of my own page. Ask me for my content first. Keep the list names, keys and the owner block. The times stand in the page and in lambda.js: change them in both. Read https://brewpage.app/llms.txt and then publish the page on BrewPage: send the HTML as "content" and the JSON of its <script id="bp-template-state"> block as "state", and the code of https://raw.githubusercontent.com/kochetkov-ma/brewpage-templates/main/templates/booking/lambda.js as "lambda" (needs a free BrewPage profile). Give me the link, and give the private manage link to me only.
-```
-
-**Improve it**
-```text
-Take the page https://raw.githubusercontent.com/kochetkov-ma/brewpage-templates/main/templates/booking/index.html and make one change: [describe it]. Change nothing else. Keep the list names, keys and the owner block. The times stand in the page and in lambda.js: change them in both. Read https://brewpage.app/llms.txt and then publish the page on BrewPage: send the HTML as "content" and the JSON of its <script id="bp-template-state"> block as "state", and the code of https://raw.githubusercontent.com/kochetkov-ma/brewpage-templates/main/templates/booking/lambda.js as "lambda" (needs a free BrewPage profile). Give me the link, and give the private manage link to me only.
-```
-
-**Work with my page**
-```text
-Update my published BrewPage page [paste its link] in place: [describe the change]. The file https://raw.githubusercontent.com/kochetkov-ma/brewpage-templates/main/templates/booking/index.html is its template and https://raw.githubusercontent.com/kochetkov-ma/brewpage-templates/main/templates/booking/lambda.js is its server code. The times stand in the page and in lambda.js: change them in both. Read https://brewpage.app/llms.txt and ask me for the page's private manage link. Start from the page as it is published now. Keep the list names, keys and the owner block. Do not delete saved entries. Do not publish a new page.
+Use https://raw.githubusercontent.com/kochetkov-ma/brewpage-templates/main/templates/booking/index.html as the start of my own page.
+Ask me for my content first.
+Keep the list names, keys and the owner block.
+The times stand in the page and in lambda.js: change them in both.
+Read https://brewpage.app/llms.txt and then publish the page on BrewPage: send the HTML as "content" and the JSON of its <script id="bp-template-state"> block as "state", and the code of https://raw.githubusercontent.com/kochetkov-ma/brewpage-templates/main/templates/booking/lambda.js as "lambda" (needs a free BrewPage profile).
+Give me the link, and give the private manage link to me only.
 ```
 
 ## Make it with Yasna
@@ -50,11 +43,58 @@ Copy this prompt and send it to [Yasna](https://yasna.bot/en/), a personal cloud
 Make me a page like this BrewPage template: https://brewpage.app/templates/booking
 Ask me what to change, then publish it and give me the link.
 ```
+
+<details>
+<summary>More prompts: take it as it is, improve it, change a page you published</summary>
+<br>
+
+**Take it as it is**
+```text
+Take the page https://raw.githubusercontent.com/kochetkov-ma/brewpage-templates/main/templates/booking/index.html without changing it.
+Read https://brewpage.app/llms.txt and then publish the page on BrewPage: send the HTML as "content" and the JSON of its <script id="bp-template-state"> block as "state", and the code of https://raw.githubusercontent.com/kochetkov-ma/brewpage-templates/main/templates/booking/lambda.js as "lambda" (needs a free BrewPage profile).
+Give me the link, and give the private manage link to me only.
+```
+
+**Improve it**
+```text
+Take the page https://raw.githubusercontent.com/kochetkov-ma/brewpage-templates/main/templates/booking/index.html and make one change: [describe it].
+Change nothing else.
+Keep the list names, keys and the owner block.
+The times stand in the page and in lambda.js: change them in both.
+Read https://brewpage.app/llms.txt and then publish the page on BrewPage: send the HTML as "content" and the JSON of its <script id="bp-template-state"> block as "state", and the code of https://raw.githubusercontent.com/kochetkov-ma/brewpage-templates/main/templates/booking/lambda.js as "lambda" (needs a free BrewPage profile).
+Give me the link, and give the private manage link to me only.
+```
+
+**Work with my page**
+```text
+Update my published BrewPage page [paste its link] in place: [describe the change].
+The file https://raw.githubusercontent.com/kochetkov-ma/brewpage-templates/main/templates/booking/index.html is its template and https://raw.githubusercontent.com/kochetkov-ma/brewpage-templates/main/templates/booking/lambda.js is its server code.
+The times stand in the page and in lambda.js: change them in both.
+Read https://brewpage.app/llms.txt and ask me for the page's private manage link.
+Start from the page as it is published now.
+Keep the list names, keys and the owner block.
+Do not delete saved entries.
+Do not publish a new page.
+```
+
+</details>
+
+## More templates
+
+<a href="../blog-post/README.md"><img src="../../media/blog-post.webp" width="160" align="top" alt="Blog post"></a> <a href="../link-page/README.md"><img src="../../media/link-page.webp" width="160" align="top" alt="Link page on your domain"></a> <a href="../pocket-pairs/README.md"><img src="../../media/pocket-pairs.webp" width="160" align="top" alt="Memory game"></a> <a href="../signal-grid/README.md"><img src="../../media/signal-grid.webp" width="160" align="top" alt="Signal Grid"></a>
+
+[Blog post](../blog-post/README.md) · [Link page on your domain](../link-page/README.md) · [Memory game](../pocket-pairs/README.md) · [Signal Grid](../signal-grid/README.md) · **[All templates](../../README.md#templates)**
 <!-- /gen:use -->
 
-## For LLMs
-
 <!-- gen:state -->
+<details>
+<summary><b>For AI agents and developers</b></summary>
+<br>
+
+Tags: booking, shared, server-code
+
+Files: [index.html](index.html) the whole page, [lambda.js](lambda.js) server code, [scenario.md](scenario.md) steps walked by hand, [scenario.spec.js](scenario.spec.js) browser test.
+
 State: `slots` shared, write author. Saving works only on a page published on BrewPage.
 <!-- /gen:state -->
 
@@ -83,5 +123,7 @@ Traps:
 - Without `lambda.js` the first Book gets a 404 and the page says that times can't be booked yet.
 
 <!-- gen:foot -->
-[BrewPage](https://brewpage.app) · [Blog post](../blog-post/README.md) · [Link page on your domain](../link-page/README.md) · [Yasna, a personal cloud AI agent](https://yasna.bot/en/) · [Licence](../../README.md#licence)
+</details>
+
+[BrewPage](https://brewpage.app) · [Yasna, a personal cloud AI agent](https://yasna.bot/en/) · [Licence](../../README.md#licence)
 <!-- /gen:foot -->

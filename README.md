@@ -9,53 +9,15 @@
 
 **[Try them live](https://brewpage.app/templates)** · [Use one in a minute](#use-one-in-a-minute) · [All templates](#templates) · [For AI agents: llms.txt](llms.txt)
 
+Each picture opens a README: what the page does, ideas for your own and the prompts to make it.
+
 <!-- gen:gallery -->
-<table><tr>
-<td width="33%" align="center" valign="top">
-<a href="https://brewpage.app/templates/lantern-rock"><picture><source media="(prefers-reduced-motion: reduce)" srcset="media/lantern-rock.webp"><img src="media/lantern-rock.gif" width="220" alt="Lantern Rock"></picture></a><br>
-<b>Lantern Rock</b><br><a href="https://brewpage.app/templates/lantern-rock">Live</a> · <a href="templates/lantern-rock">Code</a>
-<br><br>
-<a href="https://brewpage.app/templates/pocket-pairs"><picture><source media="(prefers-reduced-motion: reduce)" srcset="media/pocket-pairs.webp"><img src="media/pocket-pairs.gif" width="220" alt="Memory game"></picture></a><br>
-<b>Memory game</b><br><a href="https://brewpage.app/templates/pocket-pairs">Live</a> · <a href="templates/pocket-pairs">Code</a>
-<br><br>
-<a href="https://brewpage.app/templates/trip-planner"><picture><source media="(prefers-reduced-motion: reduce)" srcset="media/trip-planner.webp"><img src="media/trip-planner.gif" width="220" alt="Trip planner"></picture></a><br>
-<b>Trip planner</b><br><a href="https://brewpage.app/templates/trip-planner">Live</a> · <a href="templates/trip-planner">Code</a>
-<br><br>
-<a href="https://brewpage.app/templates/product-backlog"><picture><source media="(prefers-reduced-motion: reduce)" srcset="media/product-backlog.webp"><img src="media/product-backlog.gif" width="220" alt="Product backlog"></picture></a><br>
-<b>Product backlog</b><br><a href="https://brewpage.app/templates/product-backlog">Live</a> · <a href="templates/product-backlog">Code</a>
-</td>
-<td width="33%" align="center" valign="top">
-<a href="https://brewpage.app/templates/coin-cave"><picture><source media="(prefers-reduced-motion: reduce)" srcset="media/coin-cave.webp"><img src="media/coin-cave.gif" width="220" alt="Clicker game with save"></picture></a><br>
-<b>Clicker game with save</b><br><a href="https://brewpage.app/templates/coin-cave">Live</a> · <a href="templates/coin-cave">Code</a>
-<br><br>
-<a href="https://brewpage.app/templates/riddle-lock"><picture><source media="(prefers-reduced-motion: reduce)" srcset="media/riddle-lock.webp"><img src="media/riddle-lock.gif" width="220" alt="Riddle lock"></picture></a><br>
-<b>Riddle lock</b><br><a href="https://brewpage.app/templates/riddle-lock">Live</a> · <a href="templates/riddle-lock">Code</a>
-<br><br>
-<a href="https://brewpage.app/templates/poll"><picture><source media="(prefers-reduced-motion: reduce)" srcset="media/poll.webp"><img src="media/poll.gif" width="220" alt="Poll"></picture></a><br>
-<b>Poll</b><br><a href="https://brewpage.app/templates/poll">Live</a> · <a href="templates/poll">Code</a>
-<br><br>
-<a href="https://brewpage.app/templates/meal-planner"><picture><source media="(prefers-reduced-motion: reduce)" srcset="media/meal-planner.webp"><img src="media/meal-planner.gif" width="220" alt="Meal planner"></picture></a><br>
-<b>Meal planner</b><br><a href="https://brewpage.app/templates/meal-planner">Live</a> · <a href="templates/meal-planner">Code</a>
-</td>
-<td width="33%" align="center" valign="top">
-<a href="https://brewpage.app/templates/signal-grid"><picture><source media="(prefers-reduced-motion: reduce)" srcset="media/signal-grid.webp"><img src="media/signal-grid.gif" width="220" alt="Signal Grid"></picture></a><br>
-<b>Signal Grid</b><br><a href="https://brewpage.app/templates/signal-grid">Live</a> · <a href="templates/signal-grid">Code</a>
-<br><br>
-<a href="https://brewpage.app/templates/spin-the-wheel"><picture><source media="(prefers-reduced-motion: reduce)" srcset="media/spin-the-wheel.webp"><img src="media/spin-the-wheel.gif" width="220" alt="Spin the wheel"></picture></a><br>
-<b>Spin the wheel</b><br><a href="https://brewpage.app/templates/spin-the-wheel">Live</a> · <a href="templates/spin-the-wheel">Code</a>
-<br><br>
-<a href="https://brewpage.app/templates/advanced-form"><picture><source media="(prefers-reduced-motion: reduce)" srcset="media/advanced-form.webp"><img src="media/advanced-form.gif" width="220" alt="Advanced form"></picture></a><br>
-<b>Advanced form</b><br><a href="https://brewpage.app/templates/advanced-form">Live</a> · <a href="templates/advanced-form">Code</a>
-<br><br>
-<a href="https://brewpage.app/templates/booking"><picture><source media="(prefers-reduced-motion: reduce)" srcset="media/booking.webp"><img src="media/booking.gif" width="220" alt="Book a time"></picture></a><br>
-<b>Book a time</b><br><a href="https://brewpage.app/templates/booking">Live</a> · <a href="templates/booking">Code</a>
-</td>
-</tr></table>
+<a href="templates/lantern-rock/README.md"><img src="media/lantern-rock.webp" width="160" align="top" alt="Lantern Rock"></a> <a href="templates/coin-cave/README.md"><img src="media/coin-cave.webp" width="160" align="top" alt="Clicker game with save"></a> <a href="templates/pocket-pairs/README.md"><img src="media/pocket-pairs.webp" width="160" align="top" alt="Memory game"></a> <a href="templates/signal-grid/README.md"><img src="media/signal-grid.webp" width="160" align="top" alt="Signal Grid"></a> <a href="templates/riddle-lock/README.md"><img src="media/riddle-lock.webp" width="160" align="top" alt="Riddle lock"></a> <a href="templates/spin-the-wheel/README.md"><img src="media/spin-the-wheel.webp" width="160" align="top" alt="Spin the wheel"></a> <a href="templates/poll/README.md"><img src="media/hero/poll-card.webp" width="160" align="top" alt="Poll"></a> <a href="templates/advanced-form/README.md"><img src="media/advanced-form.webp" width="160" align="top" alt="Advanced form"></a> <a href="templates/trip-planner/README.md"><img src="media/trip-planner.webp" width="160" align="top" alt="Trip planner"></a> <a href="templates/meal-planner/README.md"><img src="media/meal-planner.webp" width="160" align="top" alt="Meal planner"></a> <a href="templates/product-backlog/README.md"><img src="media/product-backlog.webp" width="160" align="top" alt="Product backlog"></a> <a href="templates/booking/README.md"><img src="media/booking.webp" width="160" align="top" alt="Book a time"></a>
 <!-- /gen:gallery -->
 
 ## Use one in a minute
 
-1. Open a template from the [list](#templates) and try it.
+1. Pick a template from the [list](#templates), open it live and try it.
 2. Press **Publish my copy**: you get your own page at a private link.
 3. Or let your AI agent fill in your content: give it this prompt with the address of your template.
 
@@ -66,7 +28,7 @@ Read https://brewpage.app/llms.txt to learn how to publish, then publish the pag
 Give me its link, and give the private manage link to me only.
 ```
 
-Each template folder has more prompts, also for a page you already published.
+The README of each template has more prompts, also for a page you already published.
 
 <!-- gen:yasna -->
 ## Make it with Yasna
@@ -81,7 +43,10 @@ Ask me what to change, then publish it and give me the link.
 
 ## Templates
 
-Saving works only on a page published on BrewPage. The tags say who sees what:
+Saving works only on a page published on BrewPage.
+
+<details>
+<summary>What the tags say about saving</summary>
 
 - `private`: visitors see only their own entries and any totals the page shows; you see all entries
 - `shared`: everyone on the page sees the entries
@@ -89,63 +54,65 @@ Saving works only on a page published on BrewPage. The tags say who sees what:
 - `server-code`: needs `lambda.js` on the server. **Publish my copy** leaves it out; your AI agent can add it with a free BrewPage profile
 - `no-data`: the page saves nothing
 
+</details>
+
 <!-- gen:groups -->
 ### Games
 
-| Live page | Tags | Code |
+| Template | Tags | Live page |
 |---|---|---|
-| [Lantern Rock](https://brewpage.app/templates/lantern-rock) | 3d, leaderboard, shared | [Code](templates/lantern-rock) |
-| [Clicker game with save](https://brewpage.app/templates/coin-cave) | clicker, private | [Code](templates/coin-cave) |
-| [Memory game](https://brewpage.app/templates/pocket-pairs) | puzzle, private | [Code](templates/pocket-pairs) |
-| [Signal Grid](https://brewpage.app/templates/signal-grid) | puzzle, co-op, private | [Code](templates/signal-grid) |
-| [Riddle lock](https://brewpage.app/templates/riddle-lock) | puzzle, shared, server-code | [Code](templates/riddle-lock) |
+| [Lantern Rock](templates/lantern-rock/README.md) | 3d, leaderboard, shared | [Open](https://brewpage.app/templates/lantern-rock) |
+| [Clicker game with save](templates/coin-cave/README.md) | clicker, private | [Open](https://brewpage.app/templates/coin-cave) |
+| [Memory game](templates/pocket-pairs/README.md) | puzzle, private | [Open](https://brewpage.app/templates/pocket-pairs) |
+| [Signal Grid](templates/signal-grid/README.md) | puzzle, co-op, private | [Open](https://brewpage.app/templates/signal-grid) |
+| [Riddle lock](templates/riddle-lock/README.md) | puzzle, shared, server-code | [Open](https://brewpage.app/templates/riddle-lock) |
 
 ### Learn and pick
 
-| Live page | Tags | Code |
+| Template | Tags | Live page |
 |---|---|---|
-| [Quiz with answers](https://brewpage.app/templates/quiz) | learning, private | [Code](templates/quiz) |
-| [Flashcards](https://brewpage.app/templates/flashcard-deck) | learning, private | [Code](templates/flashcard-deck) |
-| [Spin the wheel](https://brewpage.app/templates/spin-the-wheel) | random, private | [Code](templates/spin-the-wheel) |
+| [Quiz with answers](templates/quiz/README.md) | learning, private | [Open](https://brewpage.app/templates/quiz) |
+| [Flashcards](templates/flashcard-deck/README.md) | learning, private | [Open](https://brewpage.app/templates/flashcard-deck) |
+| [Spin the wheel](templates/spin-the-wheel/README.md) | random, private | [Open](https://brewpage.app/templates/spin-the-wheel) |
 
 ### Forms and votes
 
-| Live page | Tags | Code |
+| Template | Tags | Live page |
 |---|---|---|
-| [Poll](https://brewpage.app/templates/poll) | vote, private | [Code](templates/poll) |
-| [Simple form](https://brewpage.app/templates/lead-form) | form, private | [Code](templates/lead-form) |
-| [Advanced form](https://brewpage.app/templates/advanced-form) | form, survey, private | [Code](templates/advanced-form) |
-| [Feedback with ratings](https://brewpage.app/templates/feedback) | form, rating, private | [Code](templates/feedback) |
-| [Job application form](https://brewpage.app/templates/job-application) | form, private, files | [Code](templates/job-application) |
+| [Poll](templates/poll/README.md) | vote, private | [Open](https://brewpage.app/templates/poll) |
+| [Simple form](templates/lead-form/README.md) | form, private | [Open](https://brewpage.app/templates/lead-form) |
+| [Advanced form](templates/advanced-form/README.md) | form, survey, private | [Open](https://brewpage.app/templates/advanced-form) |
+| [Feedback with ratings](templates/feedback/README.md) | form, rating, private | [Open](https://brewpage.app/templates/feedback) |
+| [Job application form](templates/job-application/README.md) | form, private, files | [Open](https://brewpage.app/templates/job-application) |
 
 ### Events and groups
 
-| Live page | Tags | Code |
+| Template | Tags | Live page |
 |---|---|---|
-| [Event RSVP](https://brewpage.app/templates/rsvp) | event, private | [Code](templates/rsvp) |
-| [Potluck sign up sheet](https://brewpage.app/templates/bring-list) | event, food, shared | [Code](templates/bring-list) |
-| [Guestbook](https://brewpage.app/templates/guestbook) | wall, shared | [Code](templates/guestbook) |
-| [Wedding guest book](https://brewpage.app/templates/wedding-guestbook) | event, wall, shared | [Code](templates/wedding-guestbook) |
-| [Trip planner](https://brewpage.app/templates/trip-planner) | travel, money, shared | [Code](templates/trip-planner) |
-| [Movie club](https://brewpage.app/templates/movie-club) | rating, shared | [Code](templates/movie-club) |
+| [Event RSVP](templates/rsvp/README.md) | event, private | [Open](https://brewpage.app/templates/rsvp) |
+| [Potluck sign up sheet](templates/bring-list/README.md) | event, food, shared | [Open](https://brewpage.app/templates/bring-list) |
+| [Guestbook](templates/guestbook/README.md) | wall, shared | [Open](https://brewpage.app/templates/guestbook) |
+| [Wedding guest book](templates/wedding-guestbook/README.md) | event, wall, shared | [Open](https://brewpage.app/templates/wedding-guestbook) |
+| [Trip planner](templates/trip-planner/README.md) | travel, money, shared | [Open](https://brewpage.app/templates/trip-planner) |
+| [Movie club](templates/movie-club/README.md) | rating, shared | [Open](https://brewpage.app/templates/movie-club) |
 
 ### Planners
 
-| Live page | Tags | Code |
+| Template | Tags | Live page |
 |---|---|---|
-| [Meal planner](https://brewpage.app/templates/meal-planner) | planner, food, shared | [Code](templates/meal-planner) |
-| [Habit tracker](https://brewpage.app/templates/habit-tracker) | planner, private | [Code](templates/habit-tracker) |
-| [To-do planner](https://brewpage.app/templates/todo-planner) | planner, private | [Code](templates/todo-planner) |
-| [Product backlog](https://brewpage.app/templates/product-backlog) | team, shared | [Code](templates/product-backlog) |
-| [Expense Sheet](https://brewpage.app/templates/file-drop) | money, private, files | [Code](templates/file-drop) |
+| [Meal planner](templates/meal-planner/README.md) | planner, food, shared | [Open](https://brewpage.app/templates/meal-planner) |
+| [Habit tracker](templates/habit-tracker/README.md) | planner, private | [Open](https://brewpage.app/templates/habit-tracker) |
+| [To-do planner](templates/todo-planner/README.md) | planner, private | [Open](https://brewpage.app/templates/todo-planner) |
+| [Product backlog](templates/product-backlog/README.md) | team, shared | [Open](https://brewpage.app/templates/product-backlog) |
+| [Expense Sheet](templates/file-drop/README.md) | money, private, files | [Open](https://brewpage.app/templates/file-drop) |
 
 ### Pages
 
-| Live page | Tags | Code |
+| Template | Tags | Live page |
 |---|---|---|
-| [Link page on your domain](https://brewpage.app/templates/link-page) | custom-domain, private | [Code](templates/link-page) |
-| [Book a time](https://brewpage.app/templates/booking) | booking, shared, server-code | [Code](templates/booking) |
-| [Blog post](https://brewpage.app/templates/blog-post) | comments, no-data | [Code](templates/blog-post) |
+| [Link page on your domain](templates/link-page/README.md) | custom-domain, private | [Open](https://brewpage.app/templates/link-page) |
+| [Book a time](templates/booking/README.md) | booking, shared, server-code | [Open](https://brewpage.app/templates/booking) |
+| [Blog post](templates/blog-post/README.md) | comments, no-data | [Open](https://brewpage.app/templates/blog-post) |
 <!-- /gen:groups -->
 
 ## Run the tests

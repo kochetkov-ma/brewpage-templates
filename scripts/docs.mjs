@@ -8,6 +8,8 @@ const SITE = 'https://brewpage.app';
 const YASNA = 'https://yasna.bot/en/';
 const live = (slug) => `${SITE}/templates/${slug}`;
 const raw = (slug) => `https://raw.githubusercontent.com/kochetkov-ma/brewpage-templates/main/templates/${slug}`;
+// Width of a card: two of them and the space between fit a 360 px phone.
+const CARD = 160;
 export const GROUPS = ['Games', 'Learn and pick', 'Forms and votes', 'Events and groups', 'Planners', 'Pages'];
 const LICENCE = 'Use, change and publish the templates freely, also for business; do not offer them as a template set or a service like BrewPage.';
 // Templates whose content stands twice, in the page and in lambda.js.
@@ -25,7 +27,7 @@ export const settings = (slug) => JSON.parse(read(`templates/${slug}/index.html`
     .match(/<script type="application\/json" id="bp-template-state">(.*?)<\/script>/s)?.[1] ?? '{}');
 const escapeHtml = (text) => text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
 
-// A row of templates.json plus what its source says: lists of saved data, server code, tags, the next two of its group.
+// A row of templates.json plus what its source says: lists of saved data, server code, tags, the next two of its group, four for its README.
 function facts(row, index, all) {
     const lists = Object.entries(settings(row.slug).collections ?? {});
     const lambda = has(`templates/${row.slug}/lambda.js`);
@@ -35,7 +37,11 @@ function facts(row, index, all) {
     if (!lists.length) tags.add('no-data');
     const group = all.filter((other) => other.group === row.group);
     const next = (step) => group[(group.indexOf(row) + step) % group.length];
-    return { ...row, lists, lambda, tags: [...tags].join(', '), neighbours: [next(1), next(2)] };
+    // Own group first; a small group is filled up from the templates behind it, each row from another place.
+    const place = group.indexOf(row), rest = all.filter((other) => other.group !== row.group);
+    const start = all.indexOf(group[0]) + place * 2;
+    const more = [...group.slice(place + 1), ...group.slice(0, place), ...rest.map((_, i) => rest[(start + i) % rest.length])].slice(0, 4);
+    return { ...row, lists, lambda, tags: [...tags].join(', '), neighbours: [next(1), next(2)], more };
 }
 
 // Goes between the gen:links marks; a new page needs both at the end of its <footer>.
@@ -56,13 +62,27 @@ ${outside(`${readme}#make-it-with-yasna`, 'Make one with a Yasna prompt')} ${out
 </nav>`;
 }
 
-// The GIF, for reduced motion its still; without a GIF the still; without both nothing.
-function picture({ slug, name }, base, width) {
-    const image = (type) => `<img src="${base}media/${slug}.${type}" width="${width}" alt="${escapeHtml(name)}">`;
-    if (!has(`media/${slug}.webp`)) return '';
-    if (!has(`media/${slug}.gif`)) return image('webp');
-    return `<picture><source media="(prefers-reduced-motion: reduce)" srcset="${base}media/${slug}.webp">${image('gif')}</picture>`;
+// The three files hero.mjs writes; a set that is not complete is not used.
+export const HERO = ['', '-still', '-card'];
+export const hero = (slug, kind) => `media/hero/${slug}${kind}.webp`;
+export const hasHero = (slug) => HERO.every((kind) => has(hero(slug, kind)));
+
+const motion = (base, moving, still, width, alt) => `<picture><source media="(prefers-reduced-motion: reduce)" srcset="${base}${still}">`
+    + `<img src="${base}${moving}" width="${width}" alt="${escapeHtml(alt)}"></picture>`;
+
+// Top of a README: the hero, else the 480 px GIF with its still, else the still; without all of them nothing.
+function top({ slug, name, line }) {
+    const base = '../../', alt = `${name}: ${line}`, still = `media/${slug}.webp`;
+    if (hasHero(slug)) return motion(base, hero(slug, ''), hero(slug, '-still'), '100%', alt);
+    if (has(`media/${slug}.gif`)) return motion(base, `media/${slug}.gif`, still, 480, alt);
+    return has(still) ? `<img src="${base}${still}" width="480" alt="${escapeHtml(alt)}">` : '';
 }
+
+// Small linked pictures in running text: they wrap by themselves, two on a phone, more on a wide screen.
+const cards = (templates, base, readme) => templates.map(({ slug, name }) => {
+    const image = hasHero(slug) ? hero(slug, '-card') : `media/${slug}.webp`;
+    return has(image) ? `<a href="${readme(slug)}"><img src="${base}${image}" width="${CARD}" align="top" alt="${escapeHtml(name)}"></a>` : '';
+}).filter(Boolean).join(' ');
 
 // Each prompt works alone: people copy one. No punctuation right after an address: agents take it for a part of it.
 function prompts({ slug, lists, lambda }) {
@@ -96,29 +116,48 @@ function stateLine({ lists }) {
     return `State: ${lists.map(describe).join('; ')}. Saving works only on a page published on BrewPage.`;
 }
 
-const copyBlock = (text) => `\`\`\`text\n${text}\n\`\`\``;
+// One sentence a line: a code block does not wrap.
+const copyBlock = (text) => `\`\`\`text\n${text.replace(/(?<=[.\])]) (?=[A-Z])/g, '\n')}\n\`\`\``;
 
 function yasnaPart(slug) {
     const prompt = `Make me a page like this BrewPage template: ${live(slug)}\nAsk me what to change, then publish it and give me the link.`;
     return ['## Make it with Yasna', `Copy this prompt and send it to [Yasna](${YASNA}), a personal cloud AI agent.`, copyBlock(prompt)].join('\n\n');
 }
 
+function copyPart(template, text) {
+    const how = template.lambda
+        ? 'The button **Publish my copy** on the live page leaves out the server code, so send this prompt to your AI agent. It asks for your content first and needs a free BrewPage profile.'
+        : `Press **Publish my copy** on the [live page](${live(template.slug)}), or send this prompt to your AI agent. It asks for your content first.`;
+    return ['## Make my copy', how, copyBlock(text)].join('\n\n');
+}
+
+const FILES = {
+    'index.html': 'the whole page', 'lambda.js': 'server code', 'demo.json': 'settings of the public demo',
+    'scenario.md': 'steps walked by hand', 'scenario.spec.js': 'browser test',
+};
+
 function readmeParts(template) {
-    const { slug, name, line, tags, neighbours } = template;
+    const { slug, name, line, tags, more } = template;
+    const picture = top(template);
+    const { 'Make my copy': copy, ...others } = Object.fromEntries(prompts(template));
     return {
         head: [
-            `# ${name}`, line, `Tags: ${tags}`, picture(template, '../../', 480), `[Open](${live(slug)}) · [Code](index.html)`,
+            picture && `<a href="${live(slug)}">${picture}</a>`, `# ${name}`, line,
+            `**[Open it live](${live(slug)})** ·&nbsp;[Make my copy](#make-my-copy) ·&nbsp;[Make it with Yasna](#make-it-with-yasna) ·&nbsp;[Code](index.html)`,
         ].filter(Boolean).join('\n\n'),
         use: [
-            '## Prompts', 'Copy one into your AI agent.',
-            ...prompts(template).map(([title, text]) => `**${title}**\n${copyBlock(text)}`),
-            yasnaPart(slug),
+            copyPart(template, copy), yasnaPart(slug),
+            '<details>\n<summary>More prompts: take it as it is, improve it, change a page you published</summary>\n<br>',
+            ...Object.entries(others).map(([title, text]) => `**${title}**\n${copyBlock(text)}`), '</details>',
+            '## More templates', cards(more, '../../', (other) => `../${other}/README.md`),
+            [...more.map((other) => `[${other.name}](../${other.slug}/README.md)`), '**[All templates](../../README.md#templates)**'].join(' · '),
         ].join('\n\n'),
-        state: stateLine(template),
-        foot: [
-            `[BrewPage](${SITE})`, ...neighbours.map((other) => `[${other.name}](../${other.slug}/README.md)`),
-            `[Yasna, a personal cloud AI agent](${YASNA})`, '[Licence](../../README.md#licence)',
-        ].join(' · '),
+        state: [
+            '<details>\n<summary><b>For AI agents and developers</b></summary>\n<br>', `Tags: ${tags}`,
+            `Files: ${Object.entries(FILES).filter(([file]) => has(`templates/${slug}/${file}`)).map(([file, what]) => `[${file}](${file}) ${what}`).join(', ')}.`,
+            stateLine(template),
+        ].join('\n\n'),
+        foot: `</details>\n\n${[`[BrewPage](${SITE})`, `[Yasna, a personal cloud AI agent](${YASNA})`, '[Licence](../../README.md#licence)'].join(' · ')}`,
     };
 }
 
@@ -129,9 +168,11 @@ const NEW_README = `${region('head')}
 
 TODO
 
-${region('use')}
+## Make it yours
 
-## For LLMs
+TODO
+
+${region('use')}
 
 ${region('state')}
 
@@ -149,28 +190,12 @@ function fill(path, text, parts) {
     return text;
 }
 
-// The moving pictures in three columns of about the same height: the tallest go first, each to the shortest column.
-function gallery(all) {
-    const moving = all.filter(({ slug }) => has(`media/${slug}.gif`));
-    const caption = 170;
-    const height = ({ slug }) => readFileSync(join(ROOT, `media/${slug}.gif`)).readUInt16LE(8) + caption;
-    const total = (column) => column.reduce((sum, template) => sum + height(template), 0);
-    const byList = (a, b) => moving.indexOf(a) - moving.indexOf(b);
-    const columns = [[], [], []];
-    for (const template of moving.toSorted((a, b) => height(b) - height(a))) {
-        columns.reduce((best, other) => (total(other) < total(best) ? other : best)).push(template);
-    }
-    const card = (template) => `<a href="${live(template.slug)}">${picture(template, '', 220)}</a><br>
-<b>${escapeHtml(template.name)}</b><br><a href="${live(template.slug)}">Live</a> · <a href="templates/${template.slug}">Code</a>`;
-    const cells = columns.map((column) => column.sort(byList)).sort(([a], [b]) => byList(a, b))
-        .map((column) => `<td width="33%" align="center" valign="top">\n${column.map(card).join('\n<br><br>\n')}\n</td>`);
-    return `<table><tr>\n${cells.join('\n')}\n</tr></table>`;
-}
+const inMain = (slug) => `templates/${slug}/README.md`;
+const gallery = (all) => cards(all.filter(({ slug }) => has(`media/${slug}.gif`)), '', inMain);
 
 const groupTables = (all) => GROUPS.map((group) => [
-    `### ${group}`, '', '| Live page | Tags | Code |', '|---|---|---|',
-    ...all.filter((template) => template.group === group).map(({ slug, name, tags }) =>
-        `| [${name}](${live(slug)}) | ${tags} | [Code](templates/${slug}) |`),
+    `### ${group}`, '', '| Template | Tags | Live page |', '|---|---|---|',
+    ...all.filter((template) => template.group === group).map(({ slug, name, tags }) => `| [${name}](${inMain(slug)}) | ${tags} | [Open](${live(slug)}) |`),
 ].join('\n')).join('\n\n');
 
 const llms = (all) => `# BrewPage templates

@@ -48,7 +48,8 @@ button { font: inherit; color: inherit; }
 /* Team bar, board, how-to, recent moves: one column; from 900 px the board stands beside the rest. */
 .desk { display: grid; gap: .75rem; }
 .desk > * { min-width: 0; }
-.teambar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .25rem 1rem; font-size: .9rem; color: var(--muted); }
+/* The gap holds the "+1" that floats beside the count. */
+.teambar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .25rem 1.75rem; font-size: .9rem; color: var(--muted); }
 .teambar b { color: var(--ink); font-variant-numeric: tabular-nums; }
 .people { position: relative; display: inline-flex; align-items: center; gap: .45rem; }
 .dot { width: .55rem; height: .55rem; border-radius: 50%; background: var(--ok-ink); animation: breathe 3.2s ease-in-out infinite; }

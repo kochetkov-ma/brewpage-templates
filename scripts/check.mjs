@@ -6,7 +6,7 @@ import { dirname, join, normalize } from 'node:path';
 import { Script } from 'node:vm';
 import { GROUPS, HERO, REPO, ROOT, has, hasHero, hero, read, regionRule, rows, stale } from './docs.mjs';
 
-// The generated footer is left out: checkAll compares it with docs.mjs, so new links alone keep the manual status.
+// The generated footer is left out: new links alone keep the manual status. Both commands compare it with docs.mjs.
 export function sourceHash(dir) {
     const hash = createHash('sha256');
     for (const name of ['index.html', 'lambda.js', 'demo.json']) {
@@ -282,6 +282,7 @@ if (import.meta.main) {
     if (command === 'ready') {
         for (const slug of slugs.length ? slugs : folders) {
             const errors = scenarioErrors(slug);
+            if (stale([slug]).some(([path]) => path.endsWith('/index.html'))) errors.push('footer is not the generated one');
             if (!errors.length) continue;
             console.log(slug);
             console.error(`${slug}: ${errors.join('; ')}`);

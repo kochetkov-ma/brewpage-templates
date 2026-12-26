@@ -93,8 +93,8 @@ const nameErrors = (code) => BROWSER_NAMES.filter((name) => !compiles(`let ${nam
 // One file, nothing loaded from elsewhere: only known addresses, no relative link, one external script.
 function sourceErrors(file) {
     const text = read(file);
-    const folder = `${REPO}/tree/main/${dirname(file)}`;
-    const known = ['https://brewpage.app', 'https://yasna.bot/en/', folder, `${folder}#make-it-with-yasna`, 'http://www.w3.org/2000/svg'];
+    const readme = `${REPO}/blob/main/${dirname(file)}/README.md`;
+    const known = ['https://brewpage.app', 'https://yasna.bot/en/', readme, `${readme}#make-it-with-yasna`, 'http://www.w3.org/2000/svg'];
     const placeholder = /^https?:\/\/([\w-]+\.)*(example\.com|invalid|test)(\/|$)/;
     const addresses = text.match(/((https?|wss?):|(?<=["'(=]))\/\/[^\s"'<>)`\\]+/gi) ?? [];
     const errors = addresses.filter((url) => !known.includes(url) && !url.startsWith('https://brewpage.app/') && !placeholder.test(url))

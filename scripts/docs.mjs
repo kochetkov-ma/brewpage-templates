@@ -40,7 +40,7 @@ function facts(row, index, all) {
 
 // Goes between the gen:links marks; a new page needs both at the end of its <footer>.
 function footer({ slug, name, neighbours }) {
-    const folder = `${REPO}/tree/main/templates/${slug}`;
+    const readme = `${REPO}/blob/main/templates/${slug}/README.md`;
     const link = (href, text, rel = 'noopener') => `<a href="${href}" target="_blank" rel="${rel}">${text}</a>`;
     const outside = (href, text) => link(href, text, 'noopener nofollow');
     return `<style>
@@ -51,8 +51,8 @@ function footer({ slug, name, neighbours }) {
 <nav id="bp-links" aria-label="About this template">
 ${link(live(slug), `BrewPage template: ${escapeHtml(name)}`)}
 ${neighbours.map((other) => link(live(other.slug), escapeHtml(other.name))).join(' ')} ${link(`${SITE}/templates`, 'All templates')}
-${outside(folder, `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${GITHUB_MARK}"/></svg>Code on GitHub`)}
-${outside(`${folder}#make-it-with-yasna`, 'Make one with a Yasna prompt')} ${outside(YASNA, 'Yasna, a personal cloud AI agent')}
+${outside(readme, `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${GITHUB_MARK}"/></svg>Code on GitHub`)}
+${outside(`${readme}#make-it-with-yasna`, 'Make one with a Yasna prompt')} ${outside(YASNA, 'Yasna, a personal cloud AI agent')}
 </nav>`;
 }
 

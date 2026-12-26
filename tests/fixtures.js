@@ -7,7 +7,7 @@ import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { tmpdir } from 'node:os';
 import { basename, dirname, join, resolve } from 'node:path';
-import { ROOT, has, read, settings } from '../scripts/docs.mjs';
+import { REPO, ROOT, has, read, settings } from '../scripts/docs.mjs';
 
 export { expect };
 
@@ -148,6 +148,29 @@ export const covered = (page, selector) => page.locator('#status.show').evaluate
     }).map((el) => el.textContent);
 }, selector);
 
+// The generated footer has no manual step: every link lies in sight and under no other element, nothing is wider than the page.
+async function checkFooter(page, slug) {
+    const facts = () => page.evaluate(() => {
+        const nav = document.getElementById('bp-links');
+        if (!nav) return 'no footer';
+        const scrolled = [];
+        for (let el = nav; el; el = el.parentElement) scrolled.push([el, el.scrollTop]);
+        nav.scrollIntoView({ block: 'center', behavior: 'instant' });
+        const links = [...nav.querySelectorAll('a')];
+        const hidden = links.filter((a) => {
+            const { left, right, top, bottom } = a.getBoundingClientRect();
+            const inSight = left >= 0 && right <= innerWidth && top >= 0 && bottom <= innerHeight;
+            return !inSight || !a.contains(document.elementFromPoint((left + right) / 2, (top + bottom) / 2))
+                || !a.checkVisibility({ opacityProperty: true, visibilityProperty: true });
+        }).map((a) => a.textContent);
+        for (const [el, top] of scrolled) el.scrollTo({ top, behavior: 'instant' });
+        const github = links.map((a) => a.href).filter((href) => href.startsWith('https://github.com/'));
+        return { links: links.length, hidden, tooWide: document.documentElement.scrollWidth > innerWidth, github };
+    });
+    const readme = `${REPO}/blob/main/templates/${slug}/README.md`;
+    await expect.poll(facts, 'generated footer').toEqual({ links: 7, hidden: [], tooWide: false, github: [readme, `${readme}#make-it-with-yasna`] });
+}
+
 export const test = base.extend({
     launchOptions: [{ args: ARGS }, { option: true, scope: 'worker' }],
     // test.use({ demo: true }) serves the page with the settings of demo.json.
@@ -172,6 +195,7 @@ export const test = base.extend({
                 pictures.set(page, (framed ? ['framed'] : ['start', 'done', 'error', 'author']).map((moment) => `${width}-${theme}-${moment}`));
                 if (now !== undefined) await page.clock.install({ time: now });
                 await page.goto(framed ? site.framedUrl : site.url);
+                if (!framed) await checkFooter(page, site.slug);
                 return page;
             },
             visitor: (name, options) => app.open({ ...options, visitor: name }),

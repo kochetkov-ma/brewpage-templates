@@ -4,15 +4,17 @@ import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { dirname, join, normalize } from 'node:path';
 import { Script } from 'node:vm';
-import { GROUPS, HERO, REPO, ROOT, has, hasHero, hero, read, rows, stale } from './docs.mjs';
+import { GROUPS, HERO, REPO, ROOT, has, hasHero, hero, read, regionRule, rows, stale } from './docs.mjs';
 
+// The generated footer is left out: checkAll compares it with docs.mjs, so new links alone keep the manual status.
 export function sourceHash(dir) {
     const hash = createHash('sha256');
     for (const name of ['index.html', 'lambda.js', 'demo.json']) {
         const path = join(dir, name);
         if (!existsSync(path)) continue;
-        const bytes = readFileSync(path);
-        hash.update(`${name}\n${bytes.length}\n`).update(bytes);
+        const text = readFileSync(path, 'latin1'); // one character a byte
+        const own = name === 'index.html' ? text.replace(regionRule('links'), '') : text;
+        hash.update(`${name}\n${own.length}\n`).update(own, 'latin1');
     }
     return hash.digest('hex');
 }

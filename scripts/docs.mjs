@@ -162,6 +162,7 @@ function readmeParts(template) {
 }
 
 const region = (name, body = '') => `<!-- gen:${name} -->\n${body}<!-- /gen:${name} -->`;
+export const regionRule = (name) => new RegExp(`<!-- gen:${name} -->.*<!-- /gen:${name} -->`, 's');
 const NEW_README = `${region('head')}
 
 ## What it does
@@ -183,7 +184,7 @@ ${region('foot')}
 
 function fill(path, text, parts) {
     for (const [name, body] of Object.entries(parts)) {
-        const old = new RegExp(`<!-- gen:${name} -->.*<!-- /gen:${name} -->`, 's');
+        const old = regionRule(name);
         if (!old.test(text)) throw new Error(`${path}: no <!-- gen:${name} --> region`);
         text = text.replace(old, () => region(name, `${body}\n`));
     }

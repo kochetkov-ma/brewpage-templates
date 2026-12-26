@@ -12,11 +12,17 @@ const raw = (slug) => `https://raw.githubusercontent.com/kochetkov-ma/brewpage-t
 const CARD = 160;
 export const GROUPS = ['Games', 'Learn and pick', 'Forms and votes', 'Events and groups', 'Planners', 'Pages'];
 const LICENCE = 'Use, change and publish the templates freely, also for business; do not offer them as a template set or a service like BrewPage.';
-// Templates whose content stands twice: in the page and in lambda.js, or in the page and its settings block.
+const CHOICES = '"choices" of the settings block that goes out as "state"';
+// Templates whose content stands in several places: in the page and in lambda.js, or in the page and its settings block.
 const TWICE = {
     'riddle-lock': 'The riddle stands in the page and in lambda.js: change it in both, and never put the answer into the page.',
     booking: 'The times stand in the page and in lambda.js: change them in both.',
-    'bring-list': 'The things to bring stand in the rows (data-item) and in "choices" of the settings block that goes out as "state": change them in both, spelled alike, or new things count as "other".',
+    'bring-list': `The things to bring stand in the rows (data-item) and in ${CHOICES}: change them in both, spelled alike, or new things count as "other".`,
+    poll: `Each option stands in its row (.opt), its bar (.bar), NAMES and ${CHOICES}: use the same id in all four, or its votes are not counted.`,
+    'lead-form': `Each session stands in its tile (.radio), TIME, sessionOf() and ${CHOICES}: use the same id in all four, or its sign-ups are not counted.`,
+    rsvp: `Each answer stands in its button (name="coming"), its part of .totals, ANSWERS and ${CHOICES}: use the same id in all four, or its replies are not counted.`,
+    'advanced-form': `Each kind of shop stands in its button (name="type") and in ${CHOICES}: use the same id in both, or it counts as "Another kind", whose id "other" never goes into the list.`,
+    feedback: `The number of stars stands in the star buttons, #bars, WORDS, MOUTHS, ratingOf(), avgOf(), starsOf(), showResult() and ${CHOICES}: change it in all of them, or new ratings are not counted.`,
 };
 const GITHUB_MARK = 'M12 .5C5.73.5.66 5.58.66 11.84c0 4.95 3.21 9.15 7.67 10.63.56.1.77-.24.77-.54 0-.27-.01-.97-.02-1.9-3.12.68-3.78-1.5-3.78-1.5-.51-1.3-1.25-1.65-1.25-1.65-1.02-.7.08-.68.08-.68 1.13.08 1.72 1.16 1.72 1.16 1 1.72 2.63 1.22 3.28.94.1-.73.39-1.22.71-1.5-2.49-.28-5.11-1.25-5.11-5.54 0-1.22.44-2.22 1.15-3.01-.12-.28-.5-1.42.11-2.96 0 0 .94-.3 3.08 1.15.89-.25 1.85-.37 2.8-.38.95.01 1.91.13 2.8.38 2.14-1.45 3.08-1.15 3.08-1.15.61 1.54.22 2.68.11 2.96.71.79 1.15 1.79 1.15 3.01 0 4.3-2.62 5.25-5.12 5.53.4.35.76 1.02.76 2.07 0 1.49-.01 2.7-.01 3.07 0 .3.2.65.78.54 4.45-1.49 7.66-5.69 7.66-10.63C23.34 5.58 18.26.5 12 .5z';
 

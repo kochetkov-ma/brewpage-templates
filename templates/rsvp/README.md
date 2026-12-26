@@ -30,6 +30,7 @@ Press **Publish my copy** on the [live page](https://brewpage.app/templates/rsvp
 Use https://raw.githubusercontent.com/kochetkov-ma/brewpage-templates/main/templates/rsvp/index.html as the start of my own page.
 Ask me for my content first.
 Keep the list names, keys and the owner block.
+Each answer stands in its button (name="coming"), its part of .totals, ANSWERS and "choices" of the settings block that goes out as "state": use the same id in all four, or its replies are not counted.
 Read https://brewpage.app/llms.txt and then publish the page on BrewPage: send the HTML as "content" and the JSON of its <script id="bp-template-state"> block as "state".
 Give me the link, and give the private manage link to me only.
 ```
@@ -59,6 +60,7 @@ Give me the link, and give the private manage link to me only.
 Take the page https://raw.githubusercontent.com/kochetkov-ma/brewpage-templates/main/templates/rsvp/index.html and make one change: [describe it].
 Change nothing else.
 Keep the list names, keys and the owner block.
+Each answer stands in its button (name="coming"), its part of .totals, ANSWERS and "choices" of the settings block that goes out as "state": use the same id in all four, or its replies are not counted.
 Read https://brewpage.app/llms.txt and then publish the page on BrewPage: send the HTML as "content" and the JSON of its <script id="bp-template-state"> block as "state".
 Give me the link, and give the private manage link to me only.
 ```
@@ -67,6 +69,7 @@ Give me the link, and give the private manage link to me only.
 ```text
 Update my published BrewPage page [paste its link] in place: [describe the change].
 The file https://raw.githubusercontent.com/kochetkov-ma/brewpage-templates/main/templates/rsvp/index.html is its template.
+Each answer stands in its button (name="coming"), its part of .totals, ANSWERS and "choices" of the settings block that goes out as "state": use the same id in all four, or its replies are not counted.
 Read https://brewpage.app/llms.txt and ask me for the page's private manage link.
 Start from the page as it is published now.
 Keep the list names, keys and the owner block.

@@ -354,7 +354,7 @@ function render() {
     const avg = rs.length ? rs.reduce((s, n) => s + n, 0) / rs.length : null, who = c.querySelector(".who");
     a.firstChild.textContent = avg === null ? "–" : avg.toFixed(1);
     a.querySelector("small").textContent = alone ? (rs.length ? "your rating" : "not rated by you") : rs.length ? rs.length + (rs.length === 1 ? " rating" : " ratings") : "not rated";
-    if (f.avg !== null && avg !== null) bump(a, avg - f.avg, 1);
+    if (f.avg !== null && avg !== null) bump(a, avg.toFixed(1) - f.avg.toFixed(1), 1);
     f.avg = avg;
     c.classList.toggle("seen-by-me", has && avg !== null); if (!has) c.hidden = false;
     c.querySelector(".seen").setAttribute("aria-pressed", has);

@@ -340,7 +340,7 @@ function showResult(next) {
     c.firstChild.data = n;
     if (was) bump(c, n - (was[i] || 0));
   });
-  if (was) { const [a0, t0] = avgOf(was); if (t0 && total) bump($("avg"), avg - a0, 1); }
+  if (was) { const [a0, t0] = avgOf(was); if (t0 && total) bump($("avg"), avg.toFixed(1) - a0.toFixed(1), 1); }
   if (next) drawn = next;
 }
 

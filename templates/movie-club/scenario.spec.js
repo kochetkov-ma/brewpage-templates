@@ -124,6 +124,19 @@ test('two visitors rate one film, one takes everything back, the author removes 
     await app.removeRow(author, rows.first());
     await expect(author.locator('#owner-status'), 'answer to Remove').toHaveText('Removed.');
     await marked(author, []);
+
+    // WHEN three ratings stand and two more people rate, THEN what floats is the step between the numbers shown, nothing over one that stays
+    const store = (page, points) => page.evaluate(async (n) => (await bp.state()).col('marks').set('me', { name: 'Guest', seen: { f2: n } }), points);
+    await Promise.all([store(ada, 8), store(ben, 9), store(author, 8)]);
+    for (const [who, points, before, after, floats] of [['dan', '10', '8.3 3 ratings', '8.8 4 ratings', ['+1', '+0.5']], ['eve', '9', '8.8 4 ratings', '8.8 5 ratings', ['+1']]]) {
+        const page = await app.visitor(who, PHONE), group = page.locator('.film', { hasText: 'Arrival' }).locator('.avg');
+        await expect(group, 'group rating before').toHaveText(before, { useInnerText: true });
+        await page.addStyleTag({ content: '.fly { animation-play-state: paused !important; }' }); // The marks stay to be read.
+        await name(page).fill(who);
+        await rate(page, 'Arrival', points);
+        await expect(group, 'group rating after').toHaveText(after, { useInnerText: true });
+        await expect.poll(() => page.locator('.fly').evaluateAll((marks) => marks.map((mark) => mark.dataset.t)), 'marks over people and rating').toEqual(floats);
+    }
 });
 
 test('no mark and no name is lost: a lost answer, two tabs, a copy that cannot save, an outage', async ({ app }) => {

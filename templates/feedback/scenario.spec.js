@@ -119,6 +119,17 @@ test('two visitors rate, one changes the rating; the author reads all feedback a
     await author.clock.fastForward(7_000);
     await expect(rows, 'all feedback').toHaveText([/^★★★★★Loved it all/]);
     await expect(rows.getByRole('button'), 'Remove of the same feedback').toBeFocused();
+
+    // WHEN three have rated and Ada takes one star away, THEN what floats over the average is the step between the numbers shown
+    await button(ben, 'Update my feedback').click();
+    await rate(author, '5 stars, excellent', '');
+    await saved(author, '5 stars');
+    await ada.reload();
+    await results(ada, '4.7', 'from 3 ratings', [2, 1, 0, 0, 0], ['5★']);
+    await ada.addStyleTag({ content: '.fly { animation-play-state: paused !important; }' }); // The marks stay to be read.
+    await rate(ada, '4 stars, very good', 'Loved it all', 'Update my feedback');
+    await results(ada, '4.3', 'from 3 ratings', [1, 2, 0, 0, 0], ['4★']);
+    await expect(ada.locator('#avg .fly'), 'mark over the average').toHaveAttribute('data-t', '−0.4');
 });
 
 test('what is typed or picked is never lost; two tabs follow each other', async ({ app }) => {

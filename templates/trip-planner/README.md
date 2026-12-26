@@ -1,13 +1,13 @@
 <!-- gen:head -->
 <div align="center">
 
-<a href="https://brewpage.app/templates/trip-planner"><picture><source media="(prefers-reduced-motion: reduce)" srcset="../../media/hero/trip-planner-still.webp"><img src="../../media/hero/trip-planner.webp" width="560" alt="Trip planner: Add stops, join in, note what you paid and see who owes whom."></picture></a>
+<a href="https://brewpage.app/templates/trip-planner"><picture><source media="(prefers-reduced-motion: reduce)" srcset="../../media/hero/trip-planner-still.webp"><img src="../../media/hero/trip-planner.webp" width="520" alt="Trip planner: Add stops, join in, note what you paid and see who owes whom."></picture></a>
 
 # Trip planner
 
 Add stops, join in, note what you paid and see who owes whom.
 
-**[Open&nbsp;it&nbsp;live](https://brewpage.app/templates/trip-planner)** ·&nbsp;[Make&nbsp;my&nbsp;copy](#make-my-copy) ·&nbsp;[Make&nbsp;it&nbsp;with&nbsp;Yasna](#make-it-with-yasna) ·&nbsp;[Code](index.html)
+**[Open&nbsp;it&nbsp;live](https://brewpage.app/templates/trip-planner)**&nbsp;· [Make&nbsp;my&nbsp;copy](#make-my-copy)&nbsp;· [Make&nbsp;it&nbsp;with&nbsp;Yasna](#make-it-with-yasna)&nbsp;· [Code](index.html)
 
 </div>
 <!-- /gen:head -->

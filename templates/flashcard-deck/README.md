@@ -1,13 +1,13 @@
 <!-- gen:head -->
 <div align="center">
 
-<a href="https://brewpage.app/templates/flashcard-deck"><picture><source media="(prefers-reduced-motion: reduce)" srcset="../../media/hero/flashcard-deck-still.webp"><img src="../../media/hero/flashcard-deck.webp" width="560" alt="Flashcards: Show the answer, then mark it Knew it or Again; missed cards come back sooner."></picture></a>
+<a href="https://brewpage.app/templates/flashcard-deck"><picture><source media="(prefers-reduced-motion: reduce)" srcset="../../media/hero/flashcard-deck-still.webp"><img src="../../media/hero/flashcard-deck.webp" width="520" alt="Flashcards: Show the answer, then mark it Knew it or Again; missed cards come back sooner."></picture></a>
 
 # Flashcards
 
 Show the answer, then mark it Knew it or Again; missed cards come back sooner.
 
-**[Open&nbsp;it&nbsp;live](https://brewpage.app/templates/flashcard-deck)** ·&nbsp;[Make&nbsp;my&nbsp;copy](#make-my-copy) ·&nbsp;[Make&nbsp;it&nbsp;with&nbsp;Yasna](#make-it-with-yasna) ·&nbsp;[Code](index.html)
+**[Open&nbsp;it&nbsp;live](https://brewpage.app/templates/flashcard-deck)**&nbsp;· [Make&nbsp;my&nbsp;copy](#make-my-copy)&nbsp;· [Make&nbsp;it&nbsp;with&nbsp;Yasna](#make-it-with-yasna)&nbsp;· [Code](index.html)
 
 </div>
 <!-- /gen:head -->

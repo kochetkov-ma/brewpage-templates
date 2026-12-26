@@ -1,13 +1,13 @@
 <!-- gen:head -->
 <div align="center">
 
-<a href="https://brewpage.app/templates/wedding-guestbook"><picture><source media="(prefers-reduced-motion: reduce)" srcset="../../media/hero/wedding-guestbook-still.webp"><img src="../../media/hero/wedding-guestbook.webp" width="560" alt="Wedding guest book: Leave a wish for the couple and read the wall of cards."></picture></a>
+<a href="https://brewpage.app/templates/wedding-guestbook"><picture><source media="(prefers-reduced-motion: reduce)" srcset="../../media/hero/wedding-guestbook-still.webp"><img src="../../media/hero/wedding-guestbook.webp" width="520" alt="Wedding guest book: Leave a wish for the couple and read the wall of cards."></picture></a>
 
 # Wedding guest book
 
 Leave a wish for the couple and read the wall of cards.
 
-**[Open&nbsp;it&nbsp;live](https://brewpage.app/templates/wedding-guestbook)** ·&nbsp;[Make&nbsp;my&nbsp;copy](#make-my-copy) ·&nbsp;[Make&nbsp;it&nbsp;with&nbsp;Yasna](#make-it-with-yasna) ·&nbsp;[Code](index.html)
+**[Open&nbsp;it&nbsp;live](https://brewpage.app/templates/wedding-guestbook)**&nbsp;· [Make&nbsp;my&nbsp;copy](#make-my-copy)&nbsp;· [Make&nbsp;it&nbsp;with&nbsp;Yasna](#make-it-with-yasna)&nbsp;· [Code](index.html)
 
 </div>
 <!-- /gen:head -->

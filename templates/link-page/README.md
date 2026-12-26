@@ -1,13 +1,13 @@
 <!-- gen:head -->
 <div align="center">
 
-<a href="https://brewpage.app/templates/link-page"><picture><source media="(prefers-reduced-motion: reduce)" srcset="../../media/hero/link-page-still.webp"><img src="../../media/hero/link-page.webp" width="560" alt="Link page on your domain: Open someone's links from one page and sign up for their newsletter."></picture></a>
+<a href="https://brewpage.app/templates/link-page"><picture><source media="(prefers-reduced-motion: reduce)" srcset="../../media/hero/link-page-still.webp"><img src="../../media/hero/link-page.webp" width="520" alt="Link page on your domain: Open someone's links from one page and sign up for their newsletter."></picture></a>
 
 # Link page on your domain
 
 Open someone's links from one page and sign up for their newsletter.
 
-**[Open&nbsp;it&nbsp;live](https://brewpage.app/templates/link-page)** ·&nbsp;[Make&nbsp;my&nbsp;copy](#make-my-copy) ·&nbsp;[Make&nbsp;it&nbsp;with&nbsp;Yasna](#make-it-with-yasna) ·&nbsp;[Code](index.html)
+**[Open&nbsp;it&nbsp;live](https://brewpage.app/templates/link-page)**&nbsp;· [Make&nbsp;my&nbsp;copy](#make-my-copy)&nbsp;· [Make&nbsp;it&nbsp;with&nbsp;Yasna](#make-it-with-yasna)&nbsp;· [Code](index.html)
 
 </div>
 <!-- /gen:head -->

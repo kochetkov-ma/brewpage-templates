@@ -1,13 +1,13 @@
 <!-- gen:head -->
 <div align="center">
 
-<a href="https://brewpage.app/templates/lead-form"><picture><source media="(prefers-reduced-motion: reduce)" srcset="../../media/hero/lead-form-still.webp"><img src="../../media/hero/lead-form.webp" width="560" alt="Simple form: Leave your name and email and pick a session to save your place."></picture></a>
+<a href="https://brewpage.app/templates/lead-form"><picture><source media="(prefers-reduced-motion: reduce)" srcset="../../media/hero/lead-form-still.webp"><img src="../../media/hero/lead-form.webp" width="520" alt="Simple form: Leave your name and email and pick a session to save your place."></picture></a>
 
 # Simple form
 
 Leave your name and email and pick a session to save your place.
 
-**[Open&nbsp;it&nbsp;live](https://brewpage.app/templates/lead-form)** ·&nbsp;[Make&nbsp;my&nbsp;copy](#make-my-copy) ·&nbsp;[Make&nbsp;it&nbsp;with&nbsp;Yasna](#make-it-with-yasna) ·&nbsp;[Code](index.html)
+**[Open&nbsp;it&nbsp;live](https://brewpage.app/templates/lead-form)**&nbsp;· [Make&nbsp;my&nbsp;copy](#make-my-copy)&nbsp;· [Make&nbsp;it&nbsp;with&nbsp;Yasna](#make-it-with-yasna)&nbsp;· [Code](index.html)
 
 </div>
 <!-- /gen:head -->

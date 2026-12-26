@@ -1,13 +1,13 @@
 <!-- gen:head -->
 <div align="center">
 
-<a href="https://brewpage.app/templates/riddle-lock"><picture><source media="(prefers-reduced-motion: reduce)" srcset="../../media/hero/riddle-lock-still.webp"><img src="../../media/hero/riddle-lock.webp" width="560" alt="Riddle lock: Read one riddle, type your answer and see whether the lock opens."></picture></a>
+<a href="https://brewpage.app/templates/riddle-lock"><picture><source media="(prefers-reduced-motion: reduce)" srcset="../../media/hero/riddle-lock-still.webp"><img src="../../media/hero/riddle-lock.webp" width="520" alt="Riddle lock: Read one riddle, type your answer and see whether the lock opens."></picture></a>
 
 # Riddle lock
 
 Read one riddle, type your answer and see whether the lock opens.
 
-**[Open&nbsp;it&nbsp;live](https://brewpage.app/templates/riddle-lock)** ·&nbsp;[Make&nbsp;my&nbsp;copy](#make-my-copy) ·&nbsp;[Make&nbsp;it&nbsp;with&nbsp;Yasna](#make-it-with-yasna) ·&nbsp;[Code](index.html)
+**[Open&nbsp;it&nbsp;live](https://brewpage.app/templates/riddle-lock)**&nbsp;· [Make&nbsp;my&nbsp;copy](#make-my-copy)&nbsp;· [Make&nbsp;it&nbsp;with&nbsp;Yasna](#make-it-with-yasna)&nbsp;· [Code](index.html)
 
 </div>
 <!-- /gen:head -->

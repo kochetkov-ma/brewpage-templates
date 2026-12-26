@@ -1,13 +1,13 @@
 <!-- gen:head -->
 <div align="center">
 
-<a href="https://brewpage.app/templates/poll"><picture><source media="(prefers-reduced-motion: reduce)" srcset="../../media/hero/poll-still.webp"><img src="../../media/hero/poll.webp" width="560" alt="Poll: Pick one choice, change it if you like and watch the totals."></picture></a>
+<a href="https://brewpage.app/templates/poll"><picture><source media="(prefers-reduced-motion: reduce)" srcset="../../media/hero/poll-still.webp"><img src="../../media/hero/poll.webp" width="520" alt="Poll: Pick one choice, change it if you like and watch the totals."></picture></a>
 
 # Poll
 
 Pick one choice, change it if you like and watch the totals.
 
-**[Open&nbsp;it&nbsp;live](https://brewpage.app/templates/poll)** ·&nbsp;[Make&nbsp;my&nbsp;copy](#make-my-copy) ·&nbsp;[Make&nbsp;it&nbsp;with&nbsp;Yasna](#make-it-with-yasna) ·&nbsp;[Code](index.html)
+**[Open&nbsp;it&nbsp;live](https://brewpage.app/templates/poll)**&nbsp;· [Make&nbsp;my&nbsp;copy](#make-my-copy)&nbsp;· [Make&nbsp;it&nbsp;with&nbsp;Yasna](#make-it-with-yasna)&nbsp;· [Code](index.html)
 
 </div>
 <!-- /gen:head -->

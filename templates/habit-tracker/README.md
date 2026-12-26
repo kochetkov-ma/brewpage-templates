@@ -1,13 +1,13 @@
 <!-- gen:head -->
 <div align="center">
 
-<a href="https://brewpage.app/templates/habit-tracker"><picture><source media="(prefers-reduced-motion: reduce)" srcset="../../media/hero/habit-tracker-still.webp"><img src="../../media/hero/habit-tracker.webp" width="560" alt="Habit tracker: Tap a day when you have done a habit and watch your streak grow."></picture></a>
+<a href="https://brewpage.app/templates/habit-tracker"><picture><source media="(prefers-reduced-motion: reduce)" srcset="../../media/hero/habit-tracker-still.webp"><img src="../../media/hero/habit-tracker.webp" width="520" alt="Habit tracker: Tap a day when you have done a habit and watch your streak grow."></picture></a>
 
 # Habit tracker
 
 Tap a day when you have done a habit and watch your streak grow.
 
-**[Open&nbsp;it&nbsp;live](https://brewpage.app/templates/habit-tracker)** ·&nbsp;[Make&nbsp;my&nbsp;copy](#make-my-copy) ·&nbsp;[Make&nbsp;it&nbsp;with&nbsp;Yasna](#make-it-with-yasna) ·&nbsp;[Code](index.html)
+**[Open&nbsp;it&nbsp;live](https://brewpage.app/templates/habit-tracker)**&nbsp;· [Make&nbsp;my&nbsp;copy](#make-my-copy)&nbsp;· [Make&nbsp;it&nbsp;with&nbsp;Yasna](#make-it-with-yasna)&nbsp;· [Code](index.html)
 
 </div>
 <!-- /gen:head -->

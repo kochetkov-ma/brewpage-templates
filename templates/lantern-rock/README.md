@@ -1,13 +1,13 @@
 <!-- gen:head -->
 <div align="center">
 
-<a href="https://brewpage.app/templates/lantern-rock"><picture><source media="(prefers-reduced-motion: reduce)" srcset="../../media/hero/lantern-rock-still.webp"><img src="../../media/hero/lantern-rock.webp" width="560" alt="Lantern Rock: Swing the lighthouse lamp, burn back the fog and hold out until sunrise."></picture></a>
+<a href="https://brewpage.app/templates/lantern-rock"><picture><source media="(prefers-reduced-motion: reduce)" srcset="../../media/hero/lantern-rock-still.webp"><img src="../../media/hero/lantern-rock.webp" width="520" alt="Lantern Rock: Swing the lighthouse lamp, burn back the fog and hold out until sunrise."></picture></a>
 
 # Lantern Rock
 
 Swing the lighthouse lamp, burn back the fog and hold out until sunrise.
 
-**[Open&nbsp;it&nbsp;live](https://brewpage.app/templates/lantern-rock)** ·&nbsp;[Make&nbsp;my&nbsp;copy](#make-my-copy) ·&nbsp;[Make&nbsp;it&nbsp;with&nbsp;Yasna](#make-it-with-yasna) ·&nbsp;[Code](index.html)
+**[Open&nbsp;it&nbsp;live](https://brewpage.app/templates/lantern-rock)**&nbsp;· [Make&nbsp;my&nbsp;copy](#make-my-copy)&nbsp;· [Make&nbsp;it&nbsp;with&nbsp;Yasna](#make-it-with-yasna)&nbsp;· [Code](index.html)
 
 </div>
 <!-- /gen:head -->

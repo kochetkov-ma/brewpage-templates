@@ -1,13 +1,13 @@
 <!-- gen:head -->
 <div align="center">
 
-<a href="https://brewpage.app/templates"><picture><source media="(prefers-reduced-motion: reduce)" srcset="media/hero/all-still.webp"><img src="media/hero/all.webp" width="560" alt="BrewPage templates: 27 ready web pages, one HTML file each: games, forms, polls and planners."></picture></a>
+<a href="https://brewpage.app/templates"><picture><source media="(prefers-reduced-motion: reduce)" srcset="media/hero/all-still.webp"><img src="media/hero/all.webp" width="520" alt="BrewPage templates: 27 ready web pages, one HTML file each: games, forms, polls and planners."></picture></a>
 
 # BrewPage templates
 
 27 ready web pages, one HTML file each: games, forms, polls and planners.
 
-**[Try&nbsp;them&nbsp;live](https://brewpage.app/templates)** ·&nbsp;[Use&nbsp;one&nbsp;in&nbsp;a&nbsp;minute](#use-one-in-a-minute) ·&nbsp;[All&nbsp;templates](#templates) ·&nbsp;[For&nbsp;AI&nbsp;agents:&nbsp;llms.txt](llms.txt)
+**[Try&nbsp;them&nbsp;live](https://brewpage.app/templates)**&nbsp;· [Use&nbsp;one&nbsp;in&nbsp;a&nbsp;minute](#use-one-in-a-minute)&nbsp;· [All&nbsp;templates](#templates)&nbsp;· [For&nbsp;AI&nbsp;agents:&nbsp;llms.txt](llms.txt)
 
 </div>
 <!-- /gen:head -->

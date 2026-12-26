@@ -1,13 +1,13 @@
 <!-- gen:head -->
 <div align="center">
 
-<a href="https://brewpage.app/templates/job-application"><picture><source media="(prefers-reduced-motion: reduce)" srcset="../../media/hero/job-application-still.webp"><img src="../../media/hero/job-application.webp" width="560" alt="Job application form: Apply in two steps and attach a résumé as a PDF or a link."></picture></a>
+<a href="https://brewpage.app/templates/job-application"><picture><source media="(prefers-reduced-motion: reduce)" srcset="../../media/hero/job-application-still.webp"><img src="../../media/hero/job-application.webp" width="520" alt="Job application form: Apply in two steps and attach a résumé as a PDF or a link."></picture></a>
 
 # Job application form
 
 Apply in two steps and attach a résumé as a PDF or a link.
 
-**[Open&nbsp;it&nbsp;live](https://brewpage.app/templates/job-application)** ·&nbsp;[Make&nbsp;my&nbsp;copy](#make-my-copy) ·&nbsp;[Make&nbsp;it&nbsp;with&nbsp;Yasna](#make-it-with-yasna) ·&nbsp;[Code](index.html)
+**[Open&nbsp;it&nbsp;live](https://brewpage.app/templates/job-application)**&nbsp;· [Make&nbsp;my&nbsp;copy](#make-my-copy)&nbsp;· [Make&nbsp;it&nbsp;with&nbsp;Yasna](#make-it-with-yasna)&nbsp;· [Code](index.html)
 
 </div>
 <!-- /gen:head -->

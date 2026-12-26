@@ -1,13 +1,13 @@
 <!-- gen:head -->
 <div align="center">
 
-<a href="https://brewpage.app/templates/product-backlog"><picture><source media="(prefers-reduced-motion: reduce)" srcset="../../media/hero/product-backlog-still.webp"><img src="../../media/hero/product-backlog.webp" width="560" alt="Product backlog: Drag task cards into one shared order for the whole team."></picture></a>
+<a href="https://brewpage.app/templates/product-backlog"><picture><source media="(prefers-reduced-motion: reduce)" srcset="../../media/hero/product-backlog-still.webp"><img src="../../media/hero/product-backlog.webp" width="520" alt="Product backlog: Drag task cards into one shared order for the whole team."></picture></a>
 
 # Product backlog
 
 Drag task cards into one shared order for the whole team.
 
-**[Open&nbsp;it&nbsp;live](https://brewpage.app/templates/product-backlog)** ·&nbsp;[Make&nbsp;my&nbsp;copy](#make-my-copy) ·&nbsp;[Make&nbsp;it&nbsp;with&nbsp;Yasna](#make-it-with-yasna) ·&nbsp;[Code](index.html)
+**[Open&nbsp;it&nbsp;live](https://brewpage.app/templates/product-backlog)**&nbsp;· [Make&nbsp;my&nbsp;copy](#make-my-copy)&nbsp;· [Make&nbsp;it&nbsp;with&nbsp;Yasna](#make-it-with-yasna)&nbsp;· [Code](index.html)
 
 </div>
 <!-- /gen:head -->

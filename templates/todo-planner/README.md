@@ -1,13 +1,13 @@
 <!-- gen:head -->
 <div align="center">
 
-<a href="https://brewpage.app/templates/todo-planner"><picture><source media="(prefers-reduced-motion: reduce)" srcset="../../media/hero/todo-planner-still.webp"><img src="../../media/hero/todo-planner.webp" width="560" alt="To-do planner: Tick tasks off, add your own with a day and switch between today and the week."></picture></a>
+<a href="https://brewpage.app/templates/todo-planner"><picture><source media="(prefers-reduced-motion: reduce)" srcset="../../media/hero/todo-planner-still.webp"><img src="../../media/hero/todo-planner.webp" width="520" alt="To-do planner: Tick tasks off, add your own with a day and switch between today and the week."></picture></a>
 
 # To-do planner
 
 Tick tasks off, add your own with a day and switch between today and the week.
 
-**[Open&nbsp;it&nbsp;live](https://brewpage.app/templates/todo-planner)** ·&nbsp;[Make&nbsp;my&nbsp;copy](#make-my-copy) ·&nbsp;[Make&nbsp;it&nbsp;with&nbsp;Yasna](#make-it-with-yasna) ·&nbsp;[Code](index.html)
+**[Open&nbsp;it&nbsp;live](https://brewpage.app/templates/todo-planner)**&nbsp;· [Make&nbsp;my&nbsp;copy](#make-my-copy)&nbsp;· [Make&nbsp;it&nbsp;with&nbsp;Yasna](#make-it-with-yasna)&nbsp;· [Code](index.html)
 
 </div>
 <!-- /gen:head -->

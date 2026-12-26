@@ -1,13 +1,13 @@
 <!-- gen:head -->
 <div align="center">
 
-<a href="https://brewpage.app/templates/bring-list"><picture><source media="(prefers-reduced-motion: reduce)" srcset="../../media/hero/bring-list-still.webp"><img src="../../media/hero/bring-list.webp" width="560" alt="Potluck sign up sheet: Pick what you bring or add your own, and see who brings what."></picture></a>
+<a href="https://brewpage.app/templates/bring-list"><picture><source media="(prefers-reduced-motion: reduce)" srcset="../../media/hero/bring-list-still.webp"><img src="../../media/hero/bring-list.webp" width="520" alt="Potluck sign up sheet: Pick what you bring or add your own, and see who brings what."></picture></a>
 
 # Potluck sign up sheet
 
 Pick what you bring or add your own, and see who brings what.
 
-**[Open&nbsp;it&nbsp;live](https://brewpage.app/templates/bring-list)** ·&nbsp;[Make&nbsp;my&nbsp;copy](#make-my-copy) ·&nbsp;[Make&nbsp;it&nbsp;with&nbsp;Yasna](#make-it-with-yasna) ·&nbsp;[Code](index.html)
+**[Open&nbsp;it&nbsp;live](https://brewpage.app/templates/bring-list)**&nbsp;· [Make&nbsp;my&nbsp;copy](#make-my-copy)&nbsp;· [Make&nbsp;it&nbsp;with&nbsp;Yasna](#make-it-with-yasna)&nbsp;· [Code](index.html)
 
 </div>
 <!-- /gen:head -->

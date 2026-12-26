@@ -1,13 +1,13 @@
 <!-- gen:head -->
 <div align="center">
 
-<a href="https://brewpage.app/templates/rsvp"><picture><source media="(prefers-reduced-motion: reduce)" srcset="../../media/hero/rsvp-still.webp"><img src="../../media/hero/rsvp.webp" width="560" alt="Event RSVP: Answer yes, maybe or no and say who comes with you."></picture></a>
+<a href="https://brewpage.app/templates/rsvp"><picture><source media="(prefers-reduced-motion: reduce)" srcset="../../media/hero/rsvp-still.webp"><img src="../../media/hero/rsvp.webp" width="520" alt="Event RSVP: Answer yes, maybe or no and say who comes with you."></picture></a>
 
 # Event RSVP
 
 Answer yes, maybe or no and say who comes with you.
 
-**[Open&nbsp;it&nbsp;live](https://brewpage.app/templates/rsvp)** ·&nbsp;[Make&nbsp;my&nbsp;copy](#make-my-copy) ·&nbsp;[Make&nbsp;it&nbsp;with&nbsp;Yasna](#make-it-with-yasna) ·&nbsp;[Code](index.html)
+**[Open&nbsp;it&nbsp;live](https://brewpage.app/templates/rsvp)**&nbsp;· [Make&nbsp;my&nbsp;copy](#make-my-copy)&nbsp;· [Make&nbsp;it&nbsp;with&nbsp;Yasna](#make-it-with-yasna)&nbsp;· [Code](index.html)
 
 </div>
 <!-- /gen:head -->

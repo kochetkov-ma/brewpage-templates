@@ -1,13 +1,13 @@
 <!-- gen:head -->
 <div align="center">
 
-<a href="https://brewpage.app/templates/signal-grid"><picture><source media="(prefers-reduced-motion: reduce)" srcset="../../media/hero/signal-grid-still.webp"><img src="../../media/hero/signal-grid.webp" width="560" alt="Signal Grid: Light all nine tiles together: every tap changes the board for everyone on the page."></picture></a>
+<a href="https://brewpage.app/templates/signal-grid"><picture><source media="(prefers-reduced-motion: reduce)" srcset="../../media/hero/signal-grid-still.webp"><img src="../../media/hero/signal-grid.webp" width="520" alt="Signal Grid: Light all nine tiles together: every tap changes the board for everyone on the page."></picture></a>
 
 # Signal Grid
 
 Light all nine tiles together: every tap changes the board for everyone on the page.
 
-**[Open&nbsp;it&nbsp;live](https://brewpage.app/templates/signal-grid)** ·&nbsp;[Make&nbsp;my&nbsp;copy](#make-my-copy) ·&nbsp;[Make&nbsp;it&nbsp;with&nbsp;Yasna](#make-it-with-yasna) ·&nbsp;[Code](index.html)
+**[Open&nbsp;it&nbsp;live](https://brewpage.app/templates/signal-grid)**&nbsp;· [Make&nbsp;my&nbsp;copy](#make-my-copy)&nbsp;· [Make&nbsp;it&nbsp;with&nbsp;Yasna](#make-it-with-yasna)&nbsp;· [Code](index.html)
 
 </div>
 <!-- /gen:head -->

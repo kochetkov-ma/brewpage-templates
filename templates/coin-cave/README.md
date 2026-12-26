@@ -1,13 +1,13 @@
 <!-- gen:head -->
 <div align="center">
 
-<a href="https://brewpage.app/templates/coin-cave"><picture><source media="(prefers-reduced-motion: reduce)" srcset="../../media/hero/coin-cave-still.webp"><img src="../../media/hero/coin-cave.webp" width="560" alt="Clicker game with save: Tap the rock to dig, spend coins on upgrades and find your progress again later."></picture></a>
+<a href="https://brewpage.app/templates/coin-cave"><picture><source media="(prefers-reduced-motion: reduce)" srcset="../../media/hero/coin-cave-still.webp"><img src="../../media/hero/coin-cave.webp" width="520" alt="Clicker game with save: Tap the rock to dig, spend coins on upgrades and find your progress again later."></picture></a>
 
 # Clicker game with save
 
 Tap the rock to dig, spend coins on upgrades and find your progress again later.
 
-**[Open&nbsp;it&nbsp;live](https://brewpage.app/templates/coin-cave)** ·&nbsp;[Make&nbsp;my&nbsp;copy](#make-my-copy) ·&nbsp;[Make&nbsp;it&nbsp;with&nbsp;Yasna](#make-it-with-yasna) ·&nbsp;[Code](index.html)
+**[Open&nbsp;it&nbsp;live](https://brewpage.app/templates/coin-cave)**&nbsp;· [Make&nbsp;my&nbsp;copy](#make-my-copy)&nbsp;· [Make&nbsp;it&nbsp;with&nbsp;Yasna](#make-it-with-yasna)&nbsp;· [Code](index.html)
 
 </div>
 <!-- /gen:head -->

@@ -1,13 +1,13 @@
 <!-- gen:head -->
 <div align="center">
 
-<a href="https://brewpage.app/templates/movie-club"><picture><source media="(prefers-reduced-motion: reduce)" srcset="../../media/hero/movie-club-still.webp"><img src="../../media/hero/movie-club.webp" width="560" alt="Movie club: Mark the films you have seen and rate them from 1 to 10 with your group."></picture></a>
+<a href="https://brewpage.app/templates/movie-club"><picture><source media="(prefers-reduced-motion: reduce)" srcset="../../media/hero/movie-club-still.webp"><img src="../../media/hero/movie-club.webp" width="520" alt="Movie club: Mark the films you have seen and rate them from 1 to 10 with your group."></picture></a>
 
 # Movie club
 
 Mark the films you have seen and rate them from 1 to 10 with your group.
 
-**[Open&nbsp;it&nbsp;live](https://brewpage.app/templates/movie-club)** ·&nbsp;[Make&nbsp;my&nbsp;copy](#make-my-copy) ·&nbsp;[Make&nbsp;it&nbsp;with&nbsp;Yasna](#make-it-with-yasna) ·&nbsp;[Code](index.html)
+**[Open&nbsp;it&nbsp;live](https://brewpage.app/templates/movie-club)**&nbsp;· [Make&nbsp;my&nbsp;copy](#make-my-copy)&nbsp;· [Make&nbsp;it&nbsp;with&nbsp;Yasna](#make-it-with-yasna)&nbsp;· [Code](index.html)
 
 </div>
 <!-- /gen:head -->

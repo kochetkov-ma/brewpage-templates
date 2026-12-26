@@ -1,13 +1,13 @@
 <!-- gen:head -->
 <div align="center">
 
-<a href="https://brewpage.app/templates/advanced-form"><picture><source media="(prefers-reduced-motion: reduce)" srcset="../../media/hero/advanced-form-still.webp"><img src="../../media/hero/advanced-form.webp" width="560" alt="Advanced form: Tell about a favourite local shop in two steps, with a map, a slider and stars."></picture></a>
+<a href="https://brewpage.app/templates/advanced-form"><picture><source media="(prefers-reduced-motion: reduce)" srcset="../../media/hero/advanced-form-still.webp"><img src="../../media/hero/advanced-form.webp" width="520" alt="Advanced form: Tell about a favourite local shop in two steps, with a map, a slider and stars."></picture></a>
 
 # Advanced form
 
 Tell about a favourite local shop in two steps, with a map, a slider and stars.
 
-**[Open&nbsp;it&nbsp;live](https://brewpage.app/templates/advanced-form)** ·&nbsp;[Make&nbsp;my&nbsp;copy](#make-my-copy) ·&nbsp;[Make&nbsp;it&nbsp;with&nbsp;Yasna](#make-it-with-yasna) ·&nbsp;[Code](index.html)
+**[Open&nbsp;it&nbsp;live](https://brewpage.app/templates/advanced-form)**&nbsp;· [Make&nbsp;my&nbsp;copy](#make-my-copy)&nbsp;· [Make&nbsp;it&nbsp;with&nbsp;Yasna](#make-it-with-yasna)&nbsp;· [Code](index.html)
 
 </div>
 <!-- /gen:head -->

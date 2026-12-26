@@ -1,13 +1,13 @@
 <!-- gen:head -->
 <div align="center">
 
-<a href="https://brewpage.app/templates/spin-the-wheel"><picture><source media="(prefers-reduced-motion: reduce)" srcset="../../media/hero/spin-the-wheel-still.webp"><img src="../../media/hero/spin-the-wheel.webp" width="560" alt="Spin the wheel: Type your options, spin and let the wheel decide."></picture></a>
+<a href="https://brewpage.app/templates/spin-the-wheel"><picture><source media="(prefers-reduced-motion: reduce)" srcset="../../media/hero/spin-the-wheel-still.webp"><img src="../../media/hero/spin-the-wheel.webp" width="520" alt="Spin the wheel: Type your options, spin and let the wheel decide."></picture></a>
 
 # Spin the wheel
 
 Type your options, spin and let the wheel decide.
 
-**[Open&nbsp;it&nbsp;live](https://brewpage.app/templates/spin-the-wheel)** ·&nbsp;[Make&nbsp;my&nbsp;copy](#make-my-copy) ·&nbsp;[Make&nbsp;it&nbsp;with&nbsp;Yasna](#make-it-with-yasna) ·&nbsp;[Code](index.html)
+**[Open&nbsp;it&nbsp;live](https://brewpage.app/templates/spin-the-wheel)**&nbsp;· [Make&nbsp;my&nbsp;copy](#make-my-copy)&nbsp;· [Make&nbsp;it&nbsp;with&nbsp;Yasna](#make-it-with-yasna)&nbsp;· [Code](index.html)
 
 </div>
 <!-- /gen:head -->

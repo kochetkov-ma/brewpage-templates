@@ -1,13 +1,13 @@
 <!-- gen:head -->
 <div align="center">
 
-<a href="https://brewpage.app/templates/blog-post"><picture><source media="(prefers-reduced-motion: reduce)" srcset="../../media/hero/blog-post-still.webp"><img src="../../media/hero/blog-post.webp" width="560" alt="Blog post: Read a short illustrated post, with comments where they are switched on."></picture></a>
+<a href="https://brewpage.app/templates/blog-post"><picture><source media="(prefers-reduced-motion: reduce)" srcset="../../media/hero/blog-post-still.webp"><img src="../../media/hero/blog-post.webp" width="520" alt="Blog post: Read a short illustrated post, with comments where they are switched on."></picture></a>
 
 # Blog post
 
 Read a short illustrated post, with comments where they are switched on.
 
-**[Open&nbsp;it&nbsp;live](https://brewpage.app/templates/blog-post)** ·&nbsp;[Make&nbsp;my&nbsp;copy](#make-my-copy) ·&nbsp;[Make&nbsp;it&nbsp;with&nbsp;Yasna](#make-it-with-yasna) ·&nbsp;[Code](index.html)
+**[Open&nbsp;it&nbsp;live](https://brewpage.app/templates/blog-post)**&nbsp;· [Make&nbsp;my&nbsp;copy](#make-my-copy)&nbsp;· [Make&nbsp;it&nbsp;with&nbsp;Yasna](#make-it-with-yasna)&nbsp;· [Code](index.html)
 
 </div>
 <!-- /gen:head -->

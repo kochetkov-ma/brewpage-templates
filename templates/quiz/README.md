@@ -1,13 +1,13 @@
 <!-- gen:head -->
 <div align="center">
 
-<a href="https://brewpage.app/templates/quiz"><picture><source media="(prefers-reduced-motion: reduce)" srcset="../../media/hero/quiz-still.webp"><img src="../../media/hero/quiz.webp" width="560" alt="Quiz with answers: Answer five questions about the planets and see your score."></picture></a>
+<a href="https://brewpage.app/templates/quiz"><picture><source media="(prefers-reduced-motion: reduce)" srcset="../../media/hero/quiz-still.webp"><img src="../../media/hero/quiz.webp" width="520" alt="Quiz with answers: Answer five questions about the planets and see your score."></picture></a>
 
 # Quiz with answers
 
 Answer five questions about the planets and see your score.
 
-**[Open&nbsp;it&nbsp;live](https://brewpage.app/templates/quiz)** ·&nbsp;[Make&nbsp;my&nbsp;copy](#make-my-copy) ·&nbsp;[Make&nbsp;it&nbsp;with&nbsp;Yasna](#make-it-with-yasna) ·&nbsp;[Code](index.html)
+**[Open&nbsp;it&nbsp;live](https://brewpage.app/templates/quiz)**&nbsp;· [Make&nbsp;my&nbsp;copy](#make-my-copy)&nbsp;· [Make&nbsp;it&nbsp;with&nbsp;Yasna](#make-it-with-yasna)&nbsp;· [Code](index.html)
 
 </div>
 <!-- /gen:head -->

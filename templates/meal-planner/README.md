@@ -1,13 +1,13 @@
 <!-- gen:head -->
 <div align="center">
 
-<a href="https://brewpage.app/templates/meal-planner"><picture><source media="(prefers-reduced-motion: reduce)" srcset="../../media/hero/meal-planner-still.webp"><img src="../../media/hero/meal-planner.webp" width="560" alt="Meal planner: Pick a dinner for each evening and get one shopping list sorted by aisle."></picture></a>
+<a href="https://brewpage.app/templates/meal-planner"><picture><source media="(prefers-reduced-motion: reduce)" srcset="../../media/hero/meal-planner-still.webp"><img src="../../media/hero/meal-planner.webp" width="520" alt="Meal planner: Pick a dinner for each evening and get one shopping list sorted by aisle."></picture></a>
 
 # Meal planner
 
 Pick a dinner for each evening and get one shopping list sorted by aisle.
 
-**[Open&nbsp;it&nbsp;live](https://brewpage.app/templates/meal-planner)** ·&nbsp;[Make&nbsp;my&nbsp;copy](#make-my-copy) ·&nbsp;[Make&nbsp;it&nbsp;with&nbsp;Yasna](#make-it-with-yasna) ·&nbsp;[Code](index.html)
+**[Open&nbsp;it&nbsp;live](https://brewpage.app/templates/meal-planner)**&nbsp;· [Make&nbsp;my&nbsp;copy](#make-my-copy)&nbsp;· [Make&nbsp;it&nbsp;with&nbsp;Yasna](#make-it-with-yasna)&nbsp;· [Code](index.html)
 
 </div>
 <!-- /gen:head -->

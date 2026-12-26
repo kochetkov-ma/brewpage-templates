@@ -80,16 +80,16 @@ const motion = (base, moving, still, width, alt) => `<picture><source media="(pr
 // Top of a README: the hero, else the 480 px GIF with its still, else the still; without all of them nothing.
 function top({ slug, name, line }) {
     const base = '../../', alt = `${name}: ${line}`, still = `media/${slug}.webp`;
-    if (hasHero(slug)) return motion(base, hero(slug, ''), hero(slug, '-still'), 560, alt);
+    if (hasHero(slug)) return motion(base, hero(slug, ''), hero(slug, '-still'), 520, alt);
     if (has(`media/${slug}.gif`)) return motion(base, `media/${slug}.gif`, still, 480, alt);
     return has(still) ? `<img src="${base}${still}" width="480" alt="${escapeHtml(alt)}">` : '';
 }
 
-// Centred top of a README, name and actions in sight on a desktop; `# Name` stays Markdown, links break only between each other.
+// Centred top of a README, name and actions in sight on a desktop; `# Name` stays Markdown, a line of links may end with a dot, never start with one.
 function opening(url, picture, name, line, actions) {
     const [first, ...others] = actions.map(([text, href]) => `[${text.replaceAll(' ', '&nbsp;')}](${href})`);
     return ['<div align="center">', picture && `<a href="${url}">${picture}</a>`, `# ${name}`, line,
-        [`**${first}**`, ...others].join(' ·&nbsp;'), '</div>'].filter(Boolean).join('\n\n');
+        [`**${first}**`, ...others].join('&nbsp;· '), '</div>'].filter(Boolean).join('\n\n');
 }
 
 // Small linked pictures in running text: they wrap by themselves, two on a phone, more on a wide screen.
@@ -205,7 +205,7 @@ function fill(path, text, parts) {
 
 function rootHead(all) {
     const line = `${all.length} ready web pages, one HTML file each: games, forms, polls and planners.`;
-    const picture = motion('', hero('all', ''), hero('all', '-still'), 560, `BrewPage templates: ${line}`);
+    const picture = motion('', hero('all', ''), hero('all', '-still'), 520, `BrewPage templates: ${line}`);
     return opening(`${SITE}/templates`, picture, 'BrewPage templates', line, [
         ['Try them live', `${SITE}/templates`], ['Use one in a minute', '#use-one-in-a-minute'], ['All templates', '#templates'], ['For AI agents: llms.txt', 'llms.txt'],
     ]);

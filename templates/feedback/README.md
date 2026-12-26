@@ -1,13 +1,13 @@
 <!-- gen:head -->
 <div align="center">
 
-<a href="https://brewpage.app/templates/feedback"><picture><source media="(prefers-reduced-motion: reduce)" srcset="../../media/hero/feedback-still.webp"><img src="../../media/hero/feedback.webp" width="560" alt="Feedback with ratings: Rate from 1 to 5 stars, leave a comment and see the average."></picture></a>
+<a href="https://brewpage.app/templates/feedback"><picture><source media="(prefers-reduced-motion: reduce)" srcset="../../media/hero/feedback-still.webp"><img src="../../media/hero/feedback.webp" width="520" alt="Feedback with ratings: Rate from 1 to 5 stars, leave a comment and see the average."></picture></a>
 
 # Feedback with ratings
 
 Rate from 1 to 5 stars, leave a comment and see the average.
 
-**[Open&nbsp;it&nbsp;live](https://brewpage.app/templates/feedback)** ·&nbsp;[Make&nbsp;my&nbsp;copy](#make-my-copy) ·&nbsp;[Make&nbsp;it&nbsp;with&nbsp;Yasna](#make-it-with-yasna) ·&nbsp;[Code](index.html)
+**[Open&nbsp;it&nbsp;live](https://brewpage.app/templates/feedback)**&nbsp;· [Make&nbsp;my&nbsp;copy](#make-my-copy)&nbsp;· [Make&nbsp;it&nbsp;with&nbsp;Yasna](#make-it-with-yasna)&nbsp;· [Code](index.html)
 
 </div>
 <!-- /gen:head -->

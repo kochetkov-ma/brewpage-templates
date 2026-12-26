@@ -1,13 +1,13 @@
 <!-- gen:head -->
 <div align="center">
 
-<a href="https://brewpage.app/templates/booking"><picture><source media="(prefers-reduced-motion: reduce)" srcset="../../media/hero/booking-still.webp"><img src="../../media/hero/booking.webp" width="560" alt="Book a time: Pick a free time and leave your name."></picture></a>
+<a href="https://brewpage.app/templates/booking"><picture><source media="(prefers-reduced-motion: reduce)" srcset="../../media/hero/booking-still.webp"><img src="../../media/hero/booking.webp" width="520" alt="Book a time: Pick a free time and leave your name."></picture></a>
 
 # Book a time
 
 Pick a free time and leave your name.
 
-**[Open&nbsp;it&nbsp;live](https://brewpage.app/templates/booking)** ·&nbsp;[Make&nbsp;my&nbsp;copy](#make-my-copy) ·&nbsp;[Make&nbsp;it&nbsp;with&nbsp;Yasna](#make-it-with-yasna) ·&nbsp;[Code](index.html)
+**[Open&nbsp;it&nbsp;live](https://brewpage.app/templates/booking)**&nbsp;· [Make&nbsp;my&nbsp;copy](#make-my-copy)&nbsp;· [Make&nbsp;it&nbsp;with&nbsp;Yasna](#make-it-with-yasna)&nbsp;· [Code](index.html)
 
 </div>
 <!-- /gen:head -->

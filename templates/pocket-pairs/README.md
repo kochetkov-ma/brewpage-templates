@@ -1,13 +1,13 @@
 <!-- gen:head -->
 <div align="center">
 
-<a href="https://brewpage.app/templates/pocket-pairs"><picture><source media="(prefers-reduced-motion: reduce)" srcset="../../media/hero/pocket-pairs-still.webp"><img src="../../media/hero/pocket-pairs.webp" width="560" alt="Memory game: Flip two tiles at a time and find all six pairs in as few moves as you can."></picture></a>
+<a href="https://brewpage.app/templates/pocket-pairs"><picture><source media="(prefers-reduced-motion: reduce)" srcset="../../media/hero/pocket-pairs-still.webp"><img src="../../media/hero/pocket-pairs.webp" width="520" alt="Memory game: Flip two tiles at a time and find all six pairs in as few moves as you can."></picture></a>
 
 # Memory game
 
 Flip two tiles at a time and find all six pairs in as few moves as you can.
 
-**[Open&nbsp;it&nbsp;live](https://brewpage.app/templates/pocket-pairs)** ·&nbsp;[Make&nbsp;my&nbsp;copy](#make-my-copy) ·&nbsp;[Make&nbsp;it&nbsp;with&nbsp;Yasna](#make-it-with-yasna) ·&nbsp;[Code](index.html)
+**[Open&nbsp;it&nbsp;live](https://brewpage.app/templates/pocket-pairs)**&nbsp;· [Make&nbsp;my&nbsp;copy](#make-my-copy)&nbsp;· [Make&nbsp;it&nbsp;with&nbsp;Yasna](#make-it-with-yasna)&nbsp;· [Code](index.html)
 
 </div>
 <!-- /gen:head -->

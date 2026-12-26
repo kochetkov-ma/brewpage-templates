@@ -1,5 +1,5 @@
 <!-- gen:head -->
-<a href="https://brewpage.app/templates/signal-grid"><picture><source media="(prefers-reduced-motion: reduce)" srcset="../../media/signal-grid.webp"><img src="../../media/signal-grid.gif" width="480" alt="Signal Grid: Light all nine tiles together: every tap changes the board for everyone on the page."></picture></a>
+<a href="https://brewpage.app/templates/signal-grid"><picture><source media="(prefers-reduced-motion: reduce)" srcset="../../media/hero/signal-grid-still.webp"><img src="../../media/hero/signal-grid.webp" width="100%" alt="Signal Grid: Light all nine tiles together: every tap changes the board for everyone on the page."></picture></a>
 
 # Signal Grid
 
@@ -10,10 +10,10 @@ Light all nine tiles together: every tap changes the board for everyone on the p
 
 ## What it does
 
-A light puzzle: tapping a tile flips it and its neighbors, and the goal is to light all nine.
+A light puzzle: tapping a tile flips it and its neighbours, and the goal is to light all nine.
 All visitors play on the same board, and each sees the moves of the others within seconds.
 After a win, "Play again" lays another board for everyone.
-The page's author also gets a list of all moves and can remove any of them.
+The page's author sees which tile was tapped when, and can take a move back for everyone.
 
 ## Make it yours
 
@@ -78,7 +78,7 @@ Do not publish a new page.
 
 ## More templates
 
-<a href="../riddle-lock/README.md"><img src="../../media/riddle-lock.webp" width="160" align="top" alt="Riddle lock"></a> <a href="../lantern-rock/README.md"><img src="../../media/lantern-rock.webp" width="160" align="top" alt="Lantern Rock"></a> <a href="../coin-cave/README.md"><img src="../../media/coin-cave.webp" width="160" align="top" alt="Clicker game with save"></a> <a href="../pocket-pairs/README.md"><img src="../../media/pocket-pairs.webp" width="160" align="top" alt="Memory game"></a>
+<a href="../riddle-lock/README.md"><img src="../../media/hero/riddle-lock-card.webp" width="160" align="top" alt="Riddle lock"></a> <a href="../lantern-rock/README.md"><img src="../../media/hero/lantern-rock-card.webp" width="160" align="top" alt="Lantern Rock"></a> <a href="../coin-cave/README.md"><img src="../../media/hero/coin-cave-card.webp" width="160" align="top" alt="Clicker game with save"></a> <a href="../pocket-pairs/README.md"><img src="../../media/hero/pocket-pairs-card.webp" width="160" align="top" alt="Memory game"></a>
 
 [Riddle lock](../riddle-lock/README.md) · [Lantern Rock](../lantern-rock/README.md) · [Clicker game with save](../coin-cave/README.md) · [Memory game](../pocket-pairs/README.md) · **[All templates](../../README.md#templates)**
 <!-- /gen:use -->

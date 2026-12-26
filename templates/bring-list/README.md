@@ -1,5 +1,5 @@
 <!-- gen:head -->
-<a href="https://brewpage.app/templates/bring-list"><img src="../../media/bring-list.webp" width="480" alt="Potluck sign up sheet: Pick what you bring or add your own, and see who brings what."></a>
+<a href="https://brewpage.app/templates/bring-list"><picture><source media="(prefers-reduced-motion: reduce)" srcset="../../media/hero/bring-list-still.webp"><img src="../../media/hero/bring-list.webp" width="100%" alt="Potluck sign up sheet: Pick what you bring or add your own, and see who brings what."></picture></a>
 
 # Potluck sign up sheet
 
@@ -12,8 +12,9 @@ Pick what you bring or add your own, and see who brings what.
 
 A list for a picnic where everybody says what they bring.
 Type your name, press "I'll bring it" beside a thing, or add something of your own. Remove takes it off again.
-Everybody sees who brings what and what is still needed. One visitor can add up to five things.
-The page's author can remove any entry.
+One visitor can add up to five things, and everybody sees what is still needed.
+On your copy the list also says who brings what; in the public demo it names only you and counts the others.
+The page's author can take anything off the list.
 
 ## Make it yours
 
@@ -30,6 +31,7 @@ Press **Publish my copy** on the [live page](https://brewpage.app/templates/brin
 Use https://raw.githubusercontent.com/kochetkov-ma/brewpage-templates/main/templates/bring-list/index.html as the start of my own page.
 Ask me for my content first.
 Keep the list names, keys and the owner block.
+The things to bring stand in the rows (data-item) and in "choices" of the settings block that goes out as "state": change them in both, spelled alike, or new things count as "other".
 Read https://brewpage.app/llms.txt and then publish the page on BrewPage: send the HTML as "content" and the JSON of its <script id="bp-template-state"> block as "state".
 Give me the link, and give the private manage link to me only.
 ```
@@ -59,6 +61,7 @@ Give me the link, and give the private manage link to me only.
 Take the page https://raw.githubusercontent.com/kochetkov-ma/brewpage-templates/main/templates/bring-list/index.html and make one change: [describe it].
 Change nothing else.
 Keep the list names, keys and the owner block.
+The things to bring stand in the rows (data-item) and in "choices" of the settings block that goes out as "state": change them in both, spelled alike, or new things count as "other".
 Read https://brewpage.app/llms.txt and then publish the page on BrewPage: send the HTML as "content" and the JSON of its <script id="bp-template-state"> block as "state".
 Give me the link, and give the private manage link to me only.
 ```
@@ -67,6 +70,7 @@ Give me the link, and give the private manage link to me only.
 ```text
 Update my published BrewPage page [paste its link] in place: [describe the change].
 The file https://raw.githubusercontent.com/kochetkov-ma/brewpage-templates/main/templates/bring-list/index.html is its template.
+The things to bring stand in the rows (data-item) and in "choices" of the settings block that goes out as "state": change them in both, spelled alike, or new things count as "other".
 Read https://brewpage.app/llms.txt and ask me for the page's private manage link.
 Start from the page as it is published now.
 Keep the list names, keys and the owner block.
@@ -78,7 +82,7 @@ Do not publish a new page.
 
 ## More templates
 
-<a href="../guestbook/README.md"><img src="../../media/guestbook.webp" width="160" align="top" alt="Guestbook"></a> <a href="../wedding-guestbook/README.md"><img src="../../media/wedding-guestbook.webp" width="160" align="top" alt="Wedding guest book"></a> <a href="../trip-planner/README.md"><img src="../../media/trip-planner.webp" width="160" align="top" alt="Trip planner"></a> <a href="../movie-club/README.md"><img src="../../media/movie-club.webp" width="160" align="top" alt="Movie club"></a>
+<a href="../guestbook/README.md"><img src="../../media/hero/guestbook-card.webp" width="160" align="top" alt="Guestbook"></a> <a href="../wedding-guestbook/README.md"><img src="../../media/hero/wedding-guestbook-card.webp" width="160" align="top" alt="Wedding guest book"></a> <a href="../trip-planner/README.md"><img src="../../media/hero/trip-planner-card.webp" width="160" align="top" alt="Trip planner"></a> <a href="../movie-club/README.md"><img src="../../media/hero/movie-club-card.webp" width="160" align="top" alt="Movie club"></a>
 
 [Guestbook](../guestbook/README.md) · [Wedding guest book](../wedding-guestbook/README.md) · [Trip planner](../trip-planner/README.md) · [Movie club](../movie-club/README.md) · **[All templates](../../README.md#templates)**
 <!-- /gen:use -->

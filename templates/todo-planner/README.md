@@ -1,5 +1,5 @@
 <!-- gen:head -->
-<a href="https://brewpage.app/templates/todo-planner"><img src="../../media/todo-planner.webp" width="480" alt="To-do planner: Tick tasks off, add your own with a day and switch between today and the week."></a>
+<a href="https://brewpage.app/templates/todo-planner"><picture><source media="(prefers-reduced-motion: reduce)" srcset="../../media/hero/todo-planner-still.webp"><img src="../../media/hero/todo-planner.webp" width="100%" alt="To-do planner: Tick tasks off, add your own with a day and switch between today and the week."></picture></a>
 
 # To-do planner
 
@@ -13,12 +13,12 @@ Tick tasks off, add your own with a day and switch between today and the week.
 A week planner on a sheet of paper: tick tasks off, add your own with a day, look at today, the week or all.
 The ready-made tasks open again every Monday. Your own stay until you delete them; done ones move to All when the week is over.
 Each visitor has their own list.
-The page's author sees a line of counts per visitor, not the words, and can remove a list.
+The page's author sees a line of counts per visitor and can remove a list. The words of the tasks are in the page's Data tab.
 
 ## Make it yours
 
-- A cleaning plan for a flat, ready again every Monday.
-- Weekly jobs in a shop, a café or a school garden.
+- Your share of the cleaning in a flat, ready again every Monday.
+- Your own weekly jobs in a shop, a café or a school garden.
 - A study plan with one topic for each day.
 
 <!-- gen:use -->
@@ -78,7 +78,7 @@ Do not publish a new page.
 
 ## More templates
 
-<a href="../product-backlog/README.md"><img src="../../media/product-backlog.webp" width="160" align="top" alt="Product backlog"></a> <a href="../file-drop/README.md"><img src="../../media/file-drop.webp" width="160" align="top" alt="Expense Sheet"></a> <a href="../meal-planner/README.md"><img src="../../media/meal-planner.webp" width="160" align="top" alt="Meal planner"></a> <a href="../habit-tracker/README.md"><img src="../../media/habit-tracker.webp" width="160" align="top" alt="Habit tracker"></a>
+<a href="../product-backlog/README.md"><img src="../../media/hero/product-backlog-card.webp" width="160" align="top" alt="Product backlog"></a> <a href="../file-drop/README.md"><img src="../../media/hero/file-drop-card.webp" width="160" align="top" alt="Expense Sheet"></a> <a href="../meal-planner/README.md"><img src="../../media/hero/meal-planner-card.webp" width="160" align="top" alt="Meal planner"></a> <a href="../habit-tracker/README.md"><img src="../../media/hero/habit-tracker-card.webp" width="160" align="top" alt="Habit tracker"></a>
 
 [Product backlog](../product-backlog/README.md) · [Expense Sheet](../file-drop/README.md) · [Meal planner](../meal-planner/README.md) · [Habit tracker](../habit-tracker/README.md) · **[All templates](../../README.md#templates)**
 <!-- /gen:use -->

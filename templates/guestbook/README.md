@@ -1,5 +1,5 @@
 <!-- gen:head -->
-<a href="https://brewpage.app/templates/guestbook"><img src="../../media/guestbook.webp" width="480" alt="Guestbook: Leave your name and a few kind words on a shared wall."></a>
+<a href="https://brewpage.app/templates/guestbook"><picture><source media="(prefers-reduced-motion: reduce)" srcset="../../media/hero/guestbook-still.webp"><img src="../../media/hero/guestbook.webp" width="100%" alt="Guestbook: Leave your name and a few kind words on a shared wall."></picture></a>
 
 # Guestbook
 
@@ -11,9 +11,10 @@ Leave your name and a few kind words on a shared wall.
 ## What it does
 
 A guestbook on one page: visitors type a name and a few kind words and press Sign.
-Each message lands on the wall as a sticky note, the newest first, and everybody can read it. Your own notes are yellow.
-The wall shows 20 notes; Show more brings the older ones. A visitor can leave up to five messages.
-The page's author also gets a list of all messages and can remove any of them.
+Each message lands on the wall as a sticky note, the newest first. Your own notes are yellow.
+On your copy everybody can read the whole wall; in the public demo it shows only your own notes.
+A visitor can leave up to five messages. After the first 20 notes, press Show more to read on.
+Below the wall the page's author has every message in one list and can delete it there.
 
 ## Make it yours
 
@@ -78,7 +79,7 @@ Do not publish a new page.
 
 ## More templates
 
-<a href="../wedding-guestbook/README.md"><img src="../../media/wedding-guestbook.webp" width="160" align="top" alt="Wedding guest book"></a> <a href="../trip-planner/README.md"><img src="../../media/trip-planner.webp" width="160" align="top" alt="Trip planner"></a> <a href="../movie-club/README.md"><img src="../../media/movie-club.webp" width="160" align="top" alt="Movie club"></a> <a href="../rsvp/README.md"><img src="../../media/rsvp.webp" width="160" align="top" alt="Event RSVP"></a>
+<a href="../wedding-guestbook/README.md"><img src="../../media/hero/wedding-guestbook-card.webp" width="160" align="top" alt="Wedding guest book"></a> <a href="../trip-planner/README.md"><img src="../../media/hero/trip-planner-card.webp" width="160" align="top" alt="Trip planner"></a> <a href="../movie-club/README.md"><img src="../../media/hero/movie-club-card.webp" width="160" align="top" alt="Movie club"></a> <a href="../rsvp/README.md"><img src="../../media/hero/rsvp-card.webp" width="160" align="top" alt="Event RSVP"></a>
 
 [Wedding guest book](../wedding-guestbook/README.md) · [Trip planner](../trip-planner/README.md) · [Movie club](../movie-club/README.md) · [Event RSVP](../rsvp/README.md) · **[All templates](../../README.md#templates)**
 <!-- /gen:use -->

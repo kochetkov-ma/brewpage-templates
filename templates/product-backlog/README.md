@@ -1,5 +1,5 @@
 <!-- gen:head -->
-<a href="https://brewpage.app/templates/product-backlog"><picture><source media="(prefers-reduced-motion: reduce)" srcset="../../media/product-backlog.webp"><img src="../../media/product-backlog.gif" width="480" alt="Product backlog: Drag task cards into one shared order for the whole team."></picture></a>
+<a href="https://brewpage.app/templates/product-backlog"><picture><source media="(prefers-reduced-motion: reduce)" srcset="../../media/hero/product-backlog-still.webp"><img src="../../media/hero/product-backlog.webp" width="100%" alt="Product backlog: Drag task cards into one shared order for the whole team."></picture></a>
 
 # Product backlog
 
@@ -78,7 +78,7 @@ Do not publish a new page.
 
 ## More templates
 
-<a href="../file-drop/README.md"><img src="../../media/file-drop.webp" width="160" align="top" alt="Expense Sheet"></a> <a href="../meal-planner/README.md"><img src="../../media/meal-planner.webp" width="160" align="top" alt="Meal planner"></a> <a href="../habit-tracker/README.md"><img src="../../media/habit-tracker.webp" width="160" align="top" alt="Habit tracker"></a> <a href="../todo-planner/README.md"><img src="../../media/todo-planner.webp" width="160" align="top" alt="To-do planner"></a>
+<a href="../file-drop/README.md"><img src="../../media/hero/file-drop-card.webp" width="160" align="top" alt="Expense Sheet"></a> <a href="../meal-planner/README.md"><img src="../../media/hero/meal-planner-card.webp" width="160" align="top" alt="Meal planner"></a> <a href="../habit-tracker/README.md"><img src="../../media/hero/habit-tracker-card.webp" width="160" align="top" alt="Habit tracker"></a> <a href="../todo-planner/README.md"><img src="../../media/hero/todo-planner-card.webp" width="160" align="top" alt="To-do planner"></a>
 
 [Expense Sheet](../file-drop/README.md) · [Meal planner](../meal-planner/README.md) · [Habit tracker](../habit-tracker/README.md) · [To-do planner](../todo-planner/README.md) · **[All templates](../../README.md#templates)**
 <!-- /gen:use -->

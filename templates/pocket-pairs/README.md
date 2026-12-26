@@ -1,5 +1,5 @@
 <!-- gen:head -->
-<a href="https://brewpage.app/templates/pocket-pairs"><picture><source media="(prefers-reduced-motion: reduce)" srcset="../../media/pocket-pairs.webp"><img src="../../media/pocket-pairs.gif" width="480" alt="Memory game: Flip two tiles at a time and find all six pairs in as few moves as you can."></picture></a>
+<a href="https://brewpage.app/templates/pocket-pairs"><picture><source media="(prefers-reduced-motion: reduce)" srcset="../../media/hero/pocket-pairs-still.webp"><img src="../../media/hero/pocket-pairs.webp" width="100%" alt="Memory game: Flip two tiles at a time and find all six pairs in as few moves as you can."></picture></a>
 
 # Memory game
 
@@ -10,7 +10,7 @@ Flip two tiles at a time and find all six pairs in as few moves as you can.
 
 ## What it does
 
-A memory game with twelve tiles: flip two at a time, a pair stays open, two different ones turn back.
+Pocket Pairs is a memory game with twelve tiles: flip two at a time, a pair stays open, two different ones turn back.
 The page counts your moves and keeps your best score; fewer moves are better.
 The game is saved after every move, so you can go on later in the same browser.
 The page's author sees how far each saved game got and can remove it.
@@ -19,7 +19,7 @@ The page's author sees how far each saved game got and can remove it.
 
 - A quiet game for a waiting room or a children's page, with your name on top.
 - Pairs for a birthday or a wedding site: your own title, greeting and colours.
-- A contest among friends: as the author you see how far each of them got.
+- A contest among friends: who needs the fewest moves? The page shows each player their best score.
 
 <!-- gen:use -->
 ## Make my copy
@@ -78,7 +78,7 @@ Do not publish a new page.
 
 ## More templates
 
-<a href="../signal-grid/README.md"><img src="../../media/signal-grid.webp" width="160" align="top" alt="Signal Grid"></a> <a href="../riddle-lock/README.md"><img src="../../media/riddle-lock.webp" width="160" align="top" alt="Riddle lock"></a> <a href="../lantern-rock/README.md"><img src="../../media/lantern-rock.webp" width="160" align="top" alt="Lantern Rock"></a> <a href="../coin-cave/README.md"><img src="../../media/coin-cave.webp" width="160" align="top" alt="Clicker game with save"></a>
+<a href="../signal-grid/README.md"><img src="../../media/hero/signal-grid-card.webp" width="160" align="top" alt="Signal Grid"></a> <a href="../riddle-lock/README.md"><img src="../../media/hero/riddle-lock-card.webp" width="160" align="top" alt="Riddle lock"></a> <a href="../lantern-rock/README.md"><img src="../../media/hero/lantern-rock-card.webp" width="160" align="top" alt="Lantern Rock"></a> <a href="../coin-cave/README.md"><img src="../../media/hero/coin-cave-card.webp" width="160" align="top" alt="Clicker game with save"></a>
 
 [Signal Grid](../signal-grid/README.md) · [Riddle lock](../riddle-lock/README.md) · [Lantern Rock](../lantern-rock/README.md) · [Clicker game with save](../coin-cave/README.md) · **[All templates](../../README.md#templates)**
 <!-- /gen:use -->

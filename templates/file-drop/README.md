@@ -1,5 +1,5 @@
 <!-- gen:head -->
-<a href="https://brewpage.app/templates/file-drop"><img src="../../media/file-drop.webp" width="480" alt="Expense Sheet: Import a CSV, edit expense rows, see the total and export it."></a>
+<a href="https://brewpage.app/templates/file-drop"><picture><source media="(prefers-reduced-motion: reduce)" srcset="../../media/hero/file-drop-still.webp"><img src="../../media/hero/file-drop.webp" width="100%" alt="Expense Sheet: Import a CSV, edit expense rows, see the total and export it."></picture></a>
 
 # Expense Sheet
 
@@ -10,7 +10,7 @@ Import a CSV, edit expense rows, see the total and export it.
 
 ## What it does
 
-An expense report made from a CSV file: import it, correct a row, attach a receipt and see the total.
+An expense report made from a CSV file: import it, correct a row and see the total.
 Five categories have their own colour, further ones share a grey. Export CSV gives the corrected rows back as a file.
 On a published copy each visitor can save one private sheet with receipts and change or delete it later.
 The page's author reads all saved sheets and can remove any of them, receipts included.
@@ -19,7 +19,7 @@ The page's author reads all saved sheets and can remove any of them, receipts in
 
 - Travel costs of a team: everybody sends one sheet with receipts.
 - Expenses of a club or a school trip, with your own title.
-- A look at your own spending: import it as a CSV, correct a row, see the total.
+- Your own spending: the coloured bar shows which category costs most.
 
 <!-- gen:use -->
 ## Make my copy
@@ -78,7 +78,7 @@ Do not publish a new page.
 
 ## More templates
 
-<a href="../meal-planner/README.md"><img src="../../media/meal-planner.webp" width="160" align="top" alt="Meal planner"></a> <a href="../habit-tracker/README.md"><img src="../../media/habit-tracker.webp" width="160" align="top" alt="Habit tracker"></a> <a href="../todo-planner/README.md"><img src="../../media/todo-planner.webp" width="160" align="top" alt="To-do planner"></a> <a href="../product-backlog/README.md"><img src="../../media/product-backlog.webp" width="160" align="top" alt="Product backlog"></a>
+<a href="../meal-planner/README.md"><img src="../../media/hero/meal-planner-card.webp" width="160" align="top" alt="Meal planner"></a> <a href="../habit-tracker/README.md"><img src="../../media/hero/habit-tracker-card.webp" width="160" align="top" alt="Habit tracker"></a> <a href="../todo-planner/README.md"><img src="../../media/hero/todo-planner-card.webp" width="160" align="top" alt="To-do planner"></a> <a href="../product-backlog/README.md"><img src="../../media/hero/product-backlog-card.webp" width="160" align="top" alt="Product backlog"></a>
 
 [Meal planner](../meal-planner/README.md) · [Habit tracker](../habit-tracker/README.md) · [To-do planner](../todo-planner/README.md) · [Product backlog](../product-backlog/README.md) · **[All templates](../../README.md#templates)**
 <!-- /gen:use -->

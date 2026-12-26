@@ -78,7 +78,7 @@ Do not publish a new page.
 
 ## More templates
 
-<a href="../flashcard-deck/README.md"><img src="../../media/flashcard-deck.webp" width="160" align="top" alt="Flashcards"></a> <a href="../spin-the-wheel/README.md"><img src="../../media/spin-the-wheel.webp" width="160" align="top" alt="Spin the wheel"></a> <a href="../poll/README.md"><img src="../../media/hero/poll-card.webp" width="160" align="top" alt="Poll"></a> <a href="../lead-form/README.md"><img src="../../media/lead-form.webp" width="160" align="top" alt="Simple form"></a>
+<a href="../flashcard-deck/README.md"><img src="../../media/hero/flashcard-deck-card.webp" width="160" align="top" alt="Flashcards"></a> <a href="../spin-the-wheel/README.md"><img src="../../media/hero/spin-the-wheel-card.webp" width="160" align="top" alt="Spin the wheel"></a> <a href="../poll/README.md"><img src="../../media/hero/poll-card.webp" width="160" align="top" alt="Poll"></a> <a href="../lead-form/README.md"><img src="../../media/hero/lead-form-card.webp" width="160" align="top" alt="Simple form"></a>
 
 [Flashcards](../flashcard-deck/README.md) · [Spin the wheel](../spin-the-wheel/README.md) · [Poll](../poll/README.md) · [Simple form](../lead-form/README.md) · **[All templates](../../README.md#templates)**
 <!-- /gen:use -->

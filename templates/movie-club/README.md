@@ -1,5 +1,5 @@
 <!-- gen:head -->
-<a href="https://brewpage.app/templates/movie-club"><img src="../../media/movie-club.webp" width="480" alt="Movie club: Mark the films you have seen and rate them from 1 to 10 with your group."></a>
+<a href="https://brewpage.app/templates/movie-club"><picture><source media="(prefers-reduced-motion: reduce)" srcset="../../media/hero/movie-club-still.webp"><img src="../../media/hero/movie-club.webp" width="100%" alt="Movie club: Mark the films you have seen and rate them from 1 to 10 with your group."></picture></a>
 
 # Movie club
 
@@ -12,8 +12,9 @@ Mark the films you have seen and rate them from 1 to 10 with your group.
 
 A list of films for a club, each drawn like a cinema ticket with its average rating and who has seen it.
 Members type a name, mark the films they have seen and rate them from 1 to 10.
+On your copy the tickets show the marks of the whole club, in the public demo only your own.
 The list sorts by rating or year and can hide what you have seen.
-Members can remove their name and marks, the page's author can remove anybody's.
+Members can remove their name and marks; the page's author can remove anybody's.
 
 ## Make it yours
 
@@ -78,7 +79,7 @@ Do not publish a new page.
 
 ## More templates
 
-<a href="../rsvp/README.md"><img src="../../media/rsvp.webp" width="160" align="top" alt="Event RSVP"></a> <a href="../bring-list/README.md"><img src="../../media/bring-list.webp" width="160" align="top" alt="Potluck sign up sheet"></a> <a href="../guestbook/README.md"><img src="../../media/guestbook.webp" width="160" align="top" alt="Guestbook"></a> <a href="../wedding-guestbook/README.md"><img src="../../media/wedding-guestbook.webp" width="160" align="top" alt="Wedding guest book"></a>
+<a href="../rsvp/README.md"><img src="../../media/hero/rsvp-card.webp" width="160" align="top" alt="Event RSVP"></a> <a href="../bring-list/README.md"><img src="../../media/hero/bring-list-card.webp" width="160" align="top" alt="Potluck sign up sheet"></a> <a href="../guestbook/README.md"><img src="../../media/hero/guestbook-card.webp" width="160" align="top" alt="Guestbook"></a> <a href="../wedding-guestbook/README.md"><img src="../../media/hero/wedding-guestbook-card.webp" width="160" align="top" alt="Wedding guest book"></a>
 
 [Event RSVP](../rsvp/README.md) · [Potluck sign up sheet](../bring-list/README.md) · [Guestbook](../guestbook/README.md) · [Wedding guest book](../wedding-guestbook/README.md) · **[All templates](../../README.md#templates)**
 <!-- /gen:use -->

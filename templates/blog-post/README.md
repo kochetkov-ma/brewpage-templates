@@ -1,5 +1,5 @@
 <!-- gen:head -->
-<a href="https://brewpage.app/templates/blog-post"><img src="../../media/blog-post.webp" width="480" alt="Blog post: Read a short illustrated post, with comments where they are switched on."></a>
+<a href="https://brewpage.app/templates/blog-post"><picture><source media="(prefers-reduced-motion: reduce)" srcset="../../media/hero/blog-post-still.webp"><img src="../../media/hero/blog-post.webp" width="100%" alt="Blog post: Read a short illustrated post, with comments where they are switched on."></picture></a>
 
 # Blog post
 
@@ -12,7 +12,7 @@ Read a short illustrated post, with comments where they are switched on.
 
 A short post about growing tomatoes on a balcony: title, author, a drawing with a caption, a quote.
 Readers write nothing into the page. Comments are a BrewPage setting: when they are on, a round button in the corner opens them.
-On your own copy they start switched off.
+On your own copy they start switched off; with a free BrewPage profile you can switch them on.
 
 ## Make it yours
 
@@ -76,7 +76,7 @@ Do not publish a new page.
 
 ## More templates
 
-<a href="../link-page/README.md"><img src="../../media/link-page.webp" width="160" align="top" alt="Link page on your domain"></a> <a href="../booking/README.md"><img src="../../media/booking.webp" width="160" align="top" alt="Book a time"></a> <a href="../riddle-lock/README.md"><img src="../../media/riddle-lock.webp" width="160" align="top" alt="Riddle lock"></a> <a href="../quiz/README.md"><img src="../../media/hero/quiz-card.webp" width="160" align="top" alt="Quiz with answers"></a>
+<a href="../link-page/README.md"><img src="../../media/hero/link-page-card.webp" width="160" align="top" alt="Link page on your domain"></a> <a href="../booking/README.md"><img src="../../media/hero/booking-card.webp" width="160" align="top" alt="Book a time"></a> <a href="../riddle-lock/README.md"><img src="../../media/hero/riddle-lock-card.webp" width="160" align="top" alt="Riddle lock"></a> <a href="../quiz/README.md"><img src="../../media/hero/quiz-card.webp" width="160" align="top" alt="Quiz with answers"></a>
 
 [Link page on your domain](../link-page/README.md) · [Book a time](../booking/README.md) · [Riddle lock](../riddle-lock/README.md) · [Quiz with answers](../quiz/README.md) · **[All templates](../../README.md#templates)**
 <!-- /gen:use -->
@@ -100,11 +100,11 @@ No list, no key, no form, no SDK. The one script marks the page as framed (`html
 | `.kicker`, `h1`, `.byline` | blog name, title, initials with name and reading time |
 | `.lede` | first paragraph, larger; a drop cap from 1200 px on |
 | `figure svg` | drawing of 640 x 300; `#leaf`, `#truss`, `#pot` are drawn once and reused by `<use>` |
-| `.sky` to `.shine` | its colours, all from the variables at the top, so dark is the same balcony by night |
+| `.sky` to `.shine` | its colours, nearly all from the variables at the top, so dark is the same balcony by night |
 | `:where(.framed)` rules | the same post, tighter, in a frame below 760 px |
 
 Traps:
-- New post: change `<title>`, `meta description`, `h1`, the initials in `.avatar`, the reading time, and the drawing with its `aria-label` and caption.
+- New post: change `<title>`, `meta description`, the blog name in `.kicker`, `h1`, the author's name, initials (`.avatar`) and reading time in `.byline`, and the drawing with its `aria-label` and caption.
 - The footer sentence about the round button is true with and without comments. Keep it so: the page cannot know whether they are on.
 
 <!-- gen:foot -->

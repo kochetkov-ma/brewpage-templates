@@ -1,5 +1,5 @@
 <!-- gen:head -->
-<a href="https://brewpage.app/templates/coin-cave"><picture><source media="(prefers-reduced-motion: reduce)" srcset="../../media/coin-cave.webp"><img src="../../media/coin-cave.gif" width="480" alt="Clicker game with save: Tap the rock to dig, spend coins on upgrades and find your progress again later."></picture></a>
+<a href="https://brewpage.app/templates/coin-cave"><picture><source media="(prefers-reduced-motion: reduce)" srcset="../../media/hero/coin-cave-still.webp"><img src="../../media/hero/coin-cave.webp" width="100%" alt="Clicker game with save: Tap the rock to dig, spend coins on upgrades and find your progress again later."></picture></a>
 
 # Clicker game with save
 
@@ -10,10 +10,10 @@ Tap the rock to dig, spend coins on upgrades and find your progress again later.
 
 ## What it does
 
-A clicker game: every tap on the rock digs one meter deeper and brings coins.
+A clicker game: every tap on the rock digs one metre deeper and brings coins.
 Coins buy a stronger pickaxe or a gem lens, every 20th dig hides a gem, and each deeper layer pays more.
-The game saves by itself: visitors find it again in the same browser, signed in to BrewPage on every device. If two devices dug, the game that is further goes on without the digs of the other; Start over counts for all.
-The page's author also gets a list of all players and can remove any saved game.
+The game saves by itself: visitors find it again in the same browser, signed in to BrewPage on every device. If you play on two devices at once, the game that got further stays. Start over resets it everywhere.
+The page's author sees how deep and how rich each player is and can remove a saved game.
 
 ## Make it yours
 
@@ -78,7 +78,7 @@ Do not publish a new page.
 
 ## More templates
 
-<a href="../pocket-pairs/README.md"><img src="../../media/pocket-pairs.webp" width="160" align="top" alt="Memory game"></a> <a href="../signal-grid/README.md"><img src="../../media/signal-grid.webp" width="160" align="top" alt="Signal Grid"></a> <a href="../riddle-lock/README.md"><img src="../../media/riddle-lock.webp" width="160" align="top" alt="Riddle lock"></a> <a href="../lantern-rock/README.md"><img src="../../media/lantern-rock.webp" width="160" align="top" alt="Lantern Rock"></a>
+<a href="../pocket-pairs/README.md"><img src="../../media/hero/pocket-pairs-card.webp" width="160" align="top" alt="Memory game"></a> <a href="../signal-grid/README.md"><img src="../../media/hero/signal-grid-card.webp" width="160" align="top" alt="Signal Grid"></a> <a href="../riddle-lock/README.md"><img src="../../media/hero/riddle-lock-card.webp" width="160" align="top" alt="Riddle lock"></a> <a href="../lantern-rock/README.md"><img src="../../media/hero/lantern-rock-card.webp" width="160" align="top" alt="Lantern Rock"></a>
 
 [Memory game](../pocket-pairs/README.md) · [Signal Grid](../signal-grid/README.md) · [Riddle lock](../riddle-lock/README.md) · [Lantern Rock](../lantern-rock/README.md) · **[All templates](../../README.md#templates)**
 <!-- /gen:use -->

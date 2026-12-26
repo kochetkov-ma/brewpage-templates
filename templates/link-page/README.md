@@ -1,5 +1,5 @@
 <!-- gen:head -->
-<a href="https://brewpage.app/templates/link-page"><img src="../../media/link-page.webp" width="480" alt="Link page on your domain: Open someone's links from one page and sign up for their newsletter."></a>
+<a href="https://brewpage.app/templates/link-page"><picture><source media="(prefers-reduced-motion: reduce)" srcset="../../media/hero/link-page-still.webp"><img src="../../media/hero/link-page.webp" width="100%" alt="Link page on your domain: Open someone's links from one page and sign up for their newsletter."></picture></a>
 
 # Link page on your domain
 
@@ -19,7 +19,7 @@ The author can copy the addresses and remove any of them. The page sends no mail
 
 - Links of a band, a shop, a teacher or a photographer.
 - One page for an event: programme, tickets, map and contact.
-- A page at your own domain, with a newsletter people can join.
+- A page at your own domain, with a newsletter people can join. The domain needs a free BrewPage profile.
 
 <!-- gen:use -->
 ## Make my copy
@@ -78,7 +78,7 @@ Do not publish a new page.
 
 ## More templates
 
-<a href="../booking/README.md"><img src="../../media/booking.webp" width="160" align="top" alt="Book a time"></a> <a href="../blog-post/README.md"><img src="../../media/blog-post.webp" width="160" align="top" alt="Blog post"></a> <a href="../lantern-rock/README.md"><img src="../../media/lantern-rock.webp" width="160" align="top" alt="Lantern Rock"></a> <a href="../coin-cave/README.md"><img src="../../media/coin-cave.webp" width="160" align="top" alt="Clicker game with save"></a>
+<a href="../booking/README.md"><img src="../../media/hero/booking-card.webp" width="160" align="top" alt="Book a time"></a> <a href="../blog-post/README.md"><img src="../../media/hero/blog-post-card.webp" width="160" align="top" alt="Blog post"></a> <a href="../lantern-rock/README.md"><img src="../../media/hero/lantern-rock-card.webp" width="160" align="top" alt="Lantern Rock"></a> <a href="../coin-cave/README.md"><img src="../../media/hero/coin-cave-card.webp" width="160" align="top" alt="Clicker game with save"></a>
 
 [Book a time](../booking/README.md) · [Blog post](../blog-post/README.md) · [Lantern Rock](../lantern-rock/README.md) · [Clicker game with save](../coin-cave/README.md) · **[All templates](../../README.md#templates)**
 <!-- /gen:use -->

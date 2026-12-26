@@ -1,5 +1,5 @@
 <!-- gen:head -->
-<a href="https://brewpage.app/templates/riddle-lock"><picture><source media="(prefers-reduced-motion: reduce)" srcset="../../media/riddle-lock.webp"><img src="../../media/riddle-lock.gif" width="480" alt="Riddle lock: Read one riddle, type your answer and see whether the lock opens."></picture></a>
+<a href="https://brewpage.app/templates/riddle-lock"><picture><source media="(prefers-reduced-motion: reduce)" srcset="../../media/hero/riddle-lock-still.webp"><img src="../../media/hero/riddle-lock.webp" width="100%" alt="Riddle lock: Read one riddle, type your answer and see whether the lock opens."></picture></a>
 
 # Riddle lock
 
@@ -13,7 +13,7 @@ Read one riddle, type your answer and see whether the lock opens.
 A riddle and a lock: type your answer, and the right one opens it.
 Wrong answers get a friendly reply, a near miss says so, and hints come after a few tries.
 Whoever solves it learns their place, such as #3, and the lock stays open in that browser.
-The page's author gets a list of all solvers with their tries and can remove any of them.
+The page's author sees how many tries each solver needed and can remove a solver.
 
 ## Make it yours
 
@@ -81,7 +81,7 @@ Do not publish a new page.
 
 ## More templates
 
-<a href="../lantern-rock/README.md"><img src="../../media/lantern-rock.webp" width="160" align="top" alt="Lantern Rock"></a> <a href="../coin-cave/README.md"><img src="../../media/coin-cave.webp" width="160" align="top" alt="Clicker game with save"></a> <a href="../pocket-pairs/README.md"><img src="../../media/pocket-pairs.webp" width="160" align="top" alt="Memory game"></a> <a href="../signal-grid/README.md"><img src="../../media/signal-grid.webp" width="160" align="top" alt="Signal Grid"></a>
+<a href="../lantern-rock/README.md"><img src="../../media/hero/lantern-rock-card.webp" width="160" align="top" alt="Lantern Rock"></a> <a href="../coin-cave/README.md"><img src="../../media/hero/coin-cave-card.webp" width="160" align="top" alt="Clicker game with save"></a> <a href="../pocket-pairs/README.md"><img src="../../media/hero/pocket-pairs-card.webp" width="160" align="top" alt="Memory game"></a> <a href="../signal-grid/README.md"><img src="../../media/hero/signal-grid-card.webp" width="160" align="top" alt="Signal Grid"></a>
 
 [Lantern Rock](../lantern-rock/README.md) · [Clicker game with save](../coin-cave/README.md) · [Memory game](../pocket-pairs/README.md) · [Signal Grid](../signal-grid/README.md) · **[All templates](../../README.md#templates)**
 <!-- /gen:use -->

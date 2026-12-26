@@ -1,5 +1,5 @@
 <!-- gen:head -->
-<a href="https://brewpage.app/templates/wedding-guestbook"><img src="../../media/wedding-guestbook.webp" width="480" alt="Wedding guest book: Leave a wish for the couple and read the wall of cards."></a>
+<a href="https://brewpage.app/templates/wedding-guestbook"><picture><source media="(prefers-reduced-motion: reduce)" srcset="../../media/hero/wedding-guestbook-still.webp"><img src="../../media/hero/wedding-guestbook.webp" width="100%" alt="Wedding guest book: Leave a wish for the couple and read the wall of cards."></picture></a>
 
 # Wedding guest book
 
@@ -11,9 +11,9 @@ Leave a wish for the couple and read the wall of cards.
 ## What it does
 
 A guest book for a wedding: guests type their name and a wish and press Sign the book.
-Each wish becomes a card, signed with the guest's name, and everybody can read it.
+Each wish becomes a card, signed with the guest's name. On your copy every guest can read all the cards; the public demo shows you only your own.
 The page shows the newest 20 wishes; Show more brings the older ones. A guest can leave up to five.
-The page's author also gets a list of all wishes and can remove any of them.
+Whoever publishes the page can take down a wish that does not belong there.
 
 ## Make it yours
 
@@ -78,7 +78,7 @@ Do not publish a new page.
 
 ## More templates
 
-<a href="../trip-planner/README.md"><img src="../../media/trip-planner.webp" width="160" align="top" alt="Trip planner"></a> <a href="../movie-club/README.md"><img src="../../media/movie-club.webp" width="160" align="top" alt="Movie club"></a> <a href="../rsvp/README.md"><img src="../../media/rsvp.webp" width="160" align="top" alt="Event RSVP"></a> <a href="../bring-list/README.md"><img src="../../media/bring-list.webp" width="160" align="top" alt="Potluck sign up sheet"></a>
+<a href="../trip-planner/README.md"><img src="../../media/hero/trip-planner-card.webp" width="160" align="top" alt="Trip planner"></a> <a href="../movie-club/README.md"><img src="../../media/hero/movie-club-card.webp" width="160" align="top" alt="Movie club"></a> <a href="../rsvp/README.md"><img src="../../media/hero/rsvp-card.webp" width="160" align="top" alt="Event RSVP"></a> <a href="../bring-list/README.md"><img src="../../media/hero/bring-list-card.webp" width="160" align="top" alt="Potluck sign up sheet"></a>
 
 [Trip planner](../trip-planner/README.md) · [Movie club](../movie-club/README.md) · [Event RSVP](../rsvp/README.md) · [Potluck sign up sheet](../bring-list/README.md) · **[All templates](../../README.md#templates)**
 <!-- /gen:use -->

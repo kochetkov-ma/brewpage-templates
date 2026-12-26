@@ -1,5 +1,5 @@
 <!-- gen:head -->
-<a href="https://brewpage.app/templates/spin-the-wheel"><picture><source media="(prefers-reduced-motion: reduce)" srcset="../../media/spin-the-wheel.webp"><img src="../../media/spin-the-wheel.gif" width="480" alt="Spin the wheel: Type your options, spin and let the wheel decide."></picture></a>
+<a href="https://brewpage.app/templates/spin-the-wheel"><picture><source media="(prefers-reduced-motion: reduce)" srcset="../../media/hero/spin-the-wheel-still.webp"><img src="../../media/hero/spin-the-wheel.webp" width="100%" alt="Spin the wheel: Type your options, spin and let the wheel decide."></picture></a>
 
 # Spin the wheel
 
@@ -13,7 +13,7 @@ Type your options, spin and let the wheel decide.
 Type 2 to 40 options, or press a quick set such as "1 to 10", and the wheel picks one at random.
 A pick can be taken off the wheel until everything had its turn, and put back later.
 Each visitor has a wheel of their own, kept for their browser with the last ten picks.
-The page's author sees how many options and spins each visitor has, not what they typed.
+The page tells its author how many options and spins each visitor has; what they typed is in the page's Data tab.
 
 ## Make it yours
 
@@ -78,7 +78,7 @@ Do not publish a new page.
 
 ## More templates
 
-<a href="../quiz/README.md"><img src="../../media/hero/quiz-card.webp" width="160" align="top" alt="Quiz with answers"></a> <a href="../flashcard-deck/README.md"><img src="../../media/flashcard-deck.webp" width="160" align="top" alt="Flashcards"></a> <a href="../job-application/README.md"><img src="../../media/job-application.webp" width="160" align="top" alt="Job application form"></a> <a href="../rsvp/README.md"><img src="../../media/rsvp.webp" width="160" align="top" alt="Event RSVP"></a>
+<a href="../quiz/README.md"><img src="../../media/hero/quiz-card.webp" width="160" align="top" alt="Quiz with answers"></a> <a href="../flashcard-deck/README.md"><img src="../../media/hero/flashcard-deck-card.webp" width="160" align="top" alt="Flashcards"></a> <a href="../job-application/README.md"><img src="../../media/hero/job-application-card.webp" width="160" align="top" alt="Job application form"></a> <a href="../rsvp/README.md"><img src="../../media/hero/rsvp-card.webp" width="160" align="top" alt="Event RSVP"></a>
 
 [Quiz with answers](../quiz/README.md) · [Flashcards](../flashcard-deck/README.md) · [Job application form](../job-application/README.md) · [Event RSVP](../rsvp/README.md) · **[All templates](../../README.md#templates)**
 <!-- /gen:use -->

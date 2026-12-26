@@ -1,5 +1,5 @@
 <!-- gen:head -->
-<a href="https://brewpage.app/templates/lead-form"><img src="../../media/lead-form.webp" width="480" alt="Simple form: Leave your name and email and pick a session to save your place."></a>
+<a href="https://brewpage.app/templates/lead-form"><picture><source media="(prefers-reduced-motion: reduce)" srcset="../../media/hero/lead-form-still.webp"><img src="../../media/hero/lead-form.webp" width="100%" alt="Simple form: Leave your name and email and pick a session to save your place."></picture></a>
 
 # Simple form
 
@@ -13,7 +13,7 @@ Leave your name and email and pick a session to save your place.
 A sign-up form for a small event: name, email and one of two times on Saturday.
 Each time shows how many people signed up, never who.
 Visitors can come back later, change their sign-up or remove it.
-The page's author also gets a list of all sign-ups with name and email and can remove any of them.
+The names and emails go to the page's author, who can also remove a sign-up.
 
 ## Make it yours
 
@@ -78,7 +78,7 @@ Do not publish a new page.
 
 ## More templates
 
-<a href="../advanced-form/README.md"><img src="../../media/advanced-form.webp" width="160" align="top" alt="Advanced form"></a> <a href="../feedback/README.md"><img src="../../media/feedback.webp" width="160" align="top" alt="Feedback with ratings"></a> <a href="../job-application/README.md"><img src="../../media/job-application.webp" width="160" align="top" alt="Job application form"></a> <a href="../poll/README.md"><img src="../../media/hero/poll-card.webp" width="160" align="top" alt="Poll"></a>
+<a href="../advanced-form/README.md"><img src="../../media/hero/advanced-form-card.webp" width="160" align="top" alt="Advanced form"></a> <a href="../feedback/README.md"><img src="../../media/hero/feedback-card.webp" width="160" align="top" alt="Feedback with ratings"></a> <a href="../job-application/README.md"><img src="../../media/hero/job-application-card.webp" width="160" align="top" alt="Job application form"></a> <a href="../poll/README.md"><img src="../../media/hero/poll-card.webp" width="160" align="top" alt="Poll"></a>
 
 [Advanced form](../advanced-form/README.md) · [Feedback with ratings](../feedback/README.md) · [Job application form](../job-application/README.md) · [Poll](../poll/README.md) · **[All templates](../../README.md#templates)**
 <!-- /gen:use -->

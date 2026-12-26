@@ -1,5 +1,5 @@
 <!-- gen:head -->
-<a href="https://brewpage.app/templates/trip-planner"><picture><source media="(prefers-reduced-motion: reduce)" srcset="../../media/trip-planner.webp"><img src="../../media/trip-planner.gif" width="480" alt="Trip planner: Add stops, join in, note what you paid and see who owes whom."></picture></a>
+<a href="https://brewpage.app/templates/trip-planner"><picture><source media="(prefers-reduced-motion: reduce)" srcset="../../media/hero/trip-planner-still.webp"><img src="../../media/hero/trip-planner.webp" width="100%" alt="Trip planner: Add stops, join in, note what you paid and see who owes whom."></picture></a>
 
 # Trip planner
 
@@ -13,7 +13,7 @@ Add stops, join in, note what you paid and see who owes whom.
 A page for planning a trip together: write your name, press Join, then say "I'm in" at a stop or add your own.
 Write down what you paid and for whom, also for people you added who have no phone: the page works out who pays whom, to the cent.
 It opens with an example weekend. Its people and costs go away with the first real cost, its stops when you hide them in Edit trip.
-On your copy everybody with the link shares one trip. The page's author can remove any entry.
+On your copy everybody with the link shares one trip. The page's author can take a person out, with their stops and costs.
 
 ## Make it yours
 
@@ -78,7 +78,7 @@ Do not publish a new page.
 
 ## More templates
 
-<a href="../movie-club/README.md"><img src="../../media/movie-club.webp" width="160" align="top" alt="Movie club"></a> <a href="../rsvp/README.md"><img src="../../media/rsvp.webp" width="160" align="top" alt="Event RSVP"></a> <a href="../bring-list/README.md"><img src="../../media/bring-list.webp" width="160" align="top" alt="Potluck sign up sheet"></a> <a href="../guestbook/README.md"><img src="../../media/guestbook.webp" width="160" align="top" alt="Guestbook"></a>
+<a href="../movie-club/README.md"><img src="../../media/hero/movie-club-card.webp" width="160" align="top" alt="Movie club"></a> <a href="../rsvp/README.md"><img src="../../media/hero/rsvp-card.webp" width="160" align="top" alt="Event RSVP"></a> <a href="../bring-list/README.md"><img src="../../media/hero/bring-list-card.webp" width="160" align="top" alt="Potluck sign up sheet"></a> <a href="../guestbook/README.md"><img src="../../media/hero/guestbook-card.webp" width="160" align="top" alt="Guestbook"></a>
 
 [Movie club](../movie-club/README.md) · [Event RSVP](../rsvp/README.md) · [Potluck sign up sheet](../bring-list/README.md) · [Guestbook](../guestbook/README.md) · **[All templates](../../README.md#templates)**
 <!-- /gen:use -->
@@ -119,7 +119,7 @@ Traps:
 - For a real plan set `"example": false`. Never reuse a stop id: `in` points to it.
 - The newest `about` wins and is copied into every later save, so the trip outlives the person who changed it.
 - Edit trip and Change my name save only the fields that were changed: another person or tab may have saved meanwhile.
-- A cost for just one other person than its payer is money paid back: it moves the debts but is not in the total. A person who paid or shares a cost cannot be taken off.
+- A cost for just one other person than its payer is money paid back: it moves the debts but is not in the total. A person in `plus` who paid or shares a cost cannot be taken off; one who joined can leave and is "Someone who left" in the costs of others.
 - Never use floats for money. The first people of a split take the odd cents.
 
 <!-- gen:foot -->

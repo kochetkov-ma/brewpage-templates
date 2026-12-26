@@ -1,5 +1,5 @@
 <!-- gen:head -->
-<a href="https://brewpage.app/templates/habit-tracker"><img src="../../media/habit-tracker.webp" width="480" alt="Habit tracker: Tap a day when you have done a habit and watch your streak grow."></a>
+<a href="https://brewpage.app/templates/habit-tracker"><picture><source media="(prefers-reduced-motion: reduce)" srcset="../../media/hero/habit-tracker-still.webp"><img src="../../media/hero/habit-tracker.webp" width="100%" alt="Habit tracker: Tap a day when you have done a habit and watch your streak grow."></picture></a>
 
 # Habit tracker
 
@@ -13,7 +13,7 @@ Tap a day when you have done a habit and watch your streak grow.
 Five daily habits with a circle for every day: tap the day when you have done it. Days in a row make a streak, and a ring at the top fills up with today's habits.
 Week shows the last seven days of all habits, Month one habit in a calendar, back to any month.
 Each visitor's checks are kept, so they find them again in the same browser.
-The page's author sees numbers only, never which habit was done on which day, and can remove a visitor's checks.
+On the page the author sees only numbers for each visitor and can remove their checks; the saved days themselves are in the page's Data tab.
 
 ## Make it yours
 
@@ -78,7 +78,7 @@ Do not publish a new page.
 
 ## More templates
 
-<a href="../todo-planner/README.md"><img src="../../media/todo-planner.webp" width="160" align="top" alt="To-do planner"></a> <a href="../product-backlog/README.md"><img src="../../media/product-backlog.webp" width="160" align="top" alt="Product backlog"></a> <a href="../file-drop/README.md"><img src="../../media/file-drop.webp" width="160" align="top" alt="Expense Sheet"></a> <a href="../meal-planner/README.md"><img src="../../media/meal-planner.webp" width="160" align="top" alt="Meal planner"></a>
+<a href="../todo-planner/README.md"><img src="../../media/hero/todo-planner-card.webp" width="160" align="top" alt="To-do planner"></a> <a href="../product-backlog/README.md"><img src="../../media/hero/product-backlog-card.webp" width="160" align="top" alt="Product backlog"></a> <a href="../file-drop/README.md"><img src="../../media/hero/file-drop-card.webp" width="160" align="top" alt="Expense Sheet"></a> <a href="../meal-planner/README.md"><img src="../../media/hero/meal-planner-card.webp" width="160" align="top" alt="Meal planner"></a>
 
 [To-do planner](../todo-planner/README.md) · [Product backlog](../product-backlog/README.md) · [Expense Sheet](../file-drop/README.md) · [Meal planner](../meal-planner/README.md) · **[All templates](../../README.md#templates)**
 <!-- /gen:use -->
@@ -109,7 +109,7 @@ State: `checks` private, 1 per visitor. Saving works only on a page published on
 | `cell()`, `draw()` | a day button; it reads its habit and day when painted, so midnight needs no rebuild |
 | `paint()`, `buildMonth()`, `view()` | all numbers and days, the calendar, Week or Month |
 | `tap()`, `save()` | paint at once, one write at a time, each after a reading; a refused one takes the check back, after too many in a minute it waits |
-| `marks()` | "+1" and "−1", only after the save |
+| `marks()` | the net change of the streaks in view and of today's count, such as "+2" or "−1", only after the save |
 | `roll()`, `reread()` | a new day on a page left open; the saved entry again when the tab is back |
 | `share()` | each change goes to the visitor's other tabs at once |
 | `over()`, `join()`, `base` | two devices: only days changed here since `base`, the entry last read or saved, go over the stored ones |

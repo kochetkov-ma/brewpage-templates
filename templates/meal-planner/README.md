@@ -1,5 +1,5 @@
 <!-- gen:head -->
-<a href="https://brewpage.app/templates/meal-planner"><picture><source media="(prefers-reduced-motion: reduce)" srcset="../../media/meal-planner.webp"><img src="../../media/meal-planner.gif" width="480" alt="Meal planner: Pick a dinner for each evening and get one shopping list sorted by aisle."></picture></a>
+<a href="https://brewpage.app/templates/meal-planner"><picture><source media="(prefers-reduced-motion: reduce)" srcset="../../media/hero/meal-planner-still.webp"><img src="../../media/hero/meal-planner.webp" width="100%" alt="Meal planner: Pick a dinner for each evening and get one shopping list sorted by aisle."></picture></a>
 
 # Meal planner
 
@@ -18,7 +18,7 @@ On your copy everybody with the link plans the same week. The page's author sees
 ## Make it yours
 
 - Your family's own dishes, with the ingredients and amounts you use.
-- A plan for a holiday camp or a shared flat, for as many people as you cook for.
+- A plan for a holiday house or a shared flat, for up to 12 people.
 - A vegetarian, a gluten-free or a cheap week: only the recipes that fit.
 
 <!-- gen:use -->
@@ -78,7 +78,7 @@ Do not publish a new page.
 
 ## More templates
 
-<a href="../habit-tracker/README.md"><img src="../../media/habit-tracker.webp" width="160" align="top" alt="Habit tracker"></a> <a href="../todo-planner/README.md"><img src="../../media/todo-planner.webp" width="160" align="top" alt="To-do planner"></a> <a href="../product-backlog/README.md"><img src="../../media/product-backlog.webp" width="160" align="top" alt="Product backlog"></a> <a href="../file-drop/README.md"><img src="../../media/file-drop.webp" width="160" align="top" alt="Expense Sheet"></a>
+<a href="../habit-tracker/README.md"><img src="../../media/hero/habit-tracker-card.webp" width="160" align="top" alt="Habit tracker"></a> <a href="../todo-planner/README.md"><img src="../../media/hero/todo-planner-card.webp" width="160" align="top" alt="To-do planner"></a> <a href="../product-backlog/README.md"><img src="../../media/hero/product-backlog-card.webp" width="160" align="top" alt="Product backlog"></a> <a href="../file-drop/README.md"><img src="../../media/hero/file-drop-card.webp" width="160" align="top" alt="Expense Sheet"></a>
 
 [Habit tracker](../habit-tracker/README.md) · [To-do planner](../todo-planner/README.md) · [Product backlog](../product-backlog/README.md) · [Expense Sheet](../file-drop/README.md) · **[All templates](../../README.md#templates)**
 <!-- /gen:use -->

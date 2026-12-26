@@ -1,5 +1,5 @@
 <!-- gen:head -->
-<a href="https://brewpage.app/templates/lantern-rock"><picture><source media="(prefers-reduced-motion: reduce)" srcset="../../media/lantern-rock.webp"><img src="../../media/lantern-rock.gif" width="480" alt="Lantern Rock: Swing the lighthouse lamp, burn back the fog and hold out until sunrise."></picture></a>
+<a href="https://brewpage.app/templates/lantern-rock"><picture><source media="(prefers-reduced-motion: reduce)" srcset="../../media/hero/lantern-rock-still.webp"><img src="../../media/hero/lantern-rock.webp" width="100%" alt="Lantern Rock: Swing the lighthouse lamp, burn back the fog and hold out until sunrise."></picture></a>
 
 # Lantern Rock
 
@@ -10,10 +10,10 @@ Swing the lighthouse lamp, burn back the fog and hold out until sunrise.
 
 ## What it does
 
-A 3D lighthouse game with two modes: swing the light and burst the creatures of the fog before they reach the rock.
+A 3D lighthouse game in two modes, a voyage and a quick game. Swing the light and burst the creatures of the fog before they reach the rock.
 A quick game is one short run with a sea boss every fourth night. In a voyage you catch coins, buy a stronger light, towers and walls by day, and can come back later.
 Your best run of each game goes on a leaderboard, under two words the page picks or a name you type once signed in.
-The page's author also gets a list of all saved runs and can remove any of them.
+If a run should not be there, the page's author can take it off the leaderboard.
 
 ## Make it yours
 
@@ -78,7 +78,7 @@ Do not publish a new page.
 
 ## More templates
 
-<a href="../coin-cave/README.md"><img src="../../media/coin-cave.webp" width="160" align="top" alt="Clicker game with save"></a> <a href="../pocket-pairs/README.md"><img src="../../media/pocket-pairs.webp" width="160" align="top" alt="Memory game"></a> <a href="../signal-grid/README.md"><img src="../../media/signal-grid.webp" width="160" align="top" alt="Signal Grid"></a> <a href="../riddle-lock/README.md"><img src="../../media/riddle-lock.webp" width="160" align="top" alt="Riddle lock"></a>
+<a href="../coin-cave/README.md"><img src="../../media/hero/coin-cave-card.webp" width="160" align="top" alt="Clicker game with save"></a> <a href="../pocket-pairs/README.md"><img src="../../media/hero/pocket-pairs-card.webp" width="160" align="top" alt="Memory game"></a> <a href="../signal-grid/README.md"><img src="../../media/hero/signal-grid-card.webp" width="160" align="top" alt="Signal Grid"></a> <a href="../riddle-lock/README.md"><img src="../../media/hero/riddle-lock-card.webp" width="160" align="top" alt="Riddle lock"></a>
 
 [Clicker game with save](../coin-cave/README.md) · [Memory game](../pocket-pairs/README.md) · [Signal Grid](../signal-grid/README.md) · [Riddle lock](../riddle-lock/README.md) · **[All templates](../../README.md#templates)**
 <!-- /gen:use -->
@@ -105,7 +105,7 @@ State: `board` shared, 1 per visitor, index best; `voyage` shared, 1 per visitor
 |---|---|
 | `loop()`, `step(g, dt)` | 60 steps a second; `step` changes the game `g` without touching the page and returns news like `{ k: "burst" }`, `happen(e)` shows and sounds it |
 | `SIX`, `creature()`, `spawn()`, `swim()` | fog: the six kinds, the new one of each night, the next group, its way to the rock |
-| `lookOf()`, `formOf()`, `beast()` | how a creature looks: colors, form, painting; `fly()` paints wings, `adrift()` rafts |
+| `lookOf()`, `formOf()`, `beast()` | how a creature looks: colours, form, painting; `fly()` paints wings, `adrift()` rafts |
 | `plan()`, `voyage()` | how hard, long and windy a level of each game is |
 | `LAMPS`, `inBeam()`, `shine()`, `flare()` | the three lamps and what their light does; `steer()` turns it by finger, mouse, keys |
 | `UPGRADES`, `cards()`, `buy()` | the shop; a card's words are in `#buy-<key>` |

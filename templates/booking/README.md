@@ -1,5 +1,5 @@
 <!-- gen:head -->
-<a href="https://brewpage.app/templates/booking"><picture><source media="(prefers-reduced-motion: reduce)" srcset="../../media/booking.webp"><img src="../../media/booking.gif" width="480" alt="Book a time: Pick a free time and leave your name."></picture></a>
+<a href="https://brewpage.app/templates/booking"><picture><source media="(prefers-reduced-motion: reduce)" srcset="../../media/hero/booking-still.webp"><img src="../../media/hero/booking.webp" width="100%" alt="Book a time: Pick a free time and leave your name."></picture></a>
 
 # Book a time
 
@@ -81,7 +81,7 @@ Do not publish a new page.
 
 ## More templates
 
-<a href="../blog-post/README.md"><img src="../../media/blog-post.webp" width="160" align="top" alt="Blog post"></a> <a href="../link-page/README.md"><img src="../../media/link-page.webp" width="160" align="top" alt="Link page on your domain"></a> <a href="../pocket-pairs/README.md"><img src="../../media/pocket-pairs.webp" width="160" align="top" alt="Memory game"></a> <a href="../signal-grid/README.md"><img src="../../media/signal-grid.webp" width="160" align="top" alt="Signal Grid"></a>
+<a href="../blog-post/README.md"><img src="../../media/hero/blog-post-card.webp" width="160" align="top" alt="Blog post"></a> <a href="../link-page/README.md"><img src="../../media/hero/link-page-card.webp" width="160" align="top" alt="Link page on your domain"></a> <a href="../pocket-pairs/README.md"><img src="../../media/hero/pocket-pairs-card.webp" width="160" align="top" alt="Memory game"></a> <a href="../signal-grid/README.md"><img src="../../media/hero/signal-grid-card.webp" width="160" align="top" alt="Signal Grid"></a>
 
 [Blog post](../blog-post/README.md) · [Link page on your domain](../link-page/README.md) · [Memory game](../pocket-pairs/README.md) · [Signal Grid](../signal-grid/README.md) · **[All templates](../../README.md#templates)**
 <!-- /gen:use -->

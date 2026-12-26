@@ -1,5 +1,5 @@
 <!-- gen:head -->
-<a href="https://brewpage.app/templates/job-application"><img src="../../media/job-application.webp" width="480" alt="Job application form: Apply in two steps and attach a résumé as a PDF or a link."></a>
+<a href="https://brewpage.app/templates/job-application"><picture><source media="(prefers-reduced-motion: reduce)" srcset="../../media/hero/job-application-still.webp"><img src="../../media/hero/job-application.webp" width="100%" alt="Job application form: Apply in two steps and attach a résumé as a PDF or a link."></picture></a>
 
 # Job application form
 
@@ -11,7 +11,7 @@ Apply in two steps and attach a résumé as a PDF or a link.
 ## What it does
 
 An application form of a small studio in two short steps: about you, then the role.
-A résumé is a PDF or a link, and the page shows what was sent.
+A résumé is a PDF or a link (the public demo takes only a link), and the page shows what was sent.
 Applicants can change or take back their application later; typed answers survive a reload.
 Only the page's author sees all applications, opens the files and can remove both.
 
@@ -78,7 +78,7 @@ Do not publish a new page.
 
 ## More templates
 
-<a href="../poll/README.md"><img src="../../media/hero/poll-card.webp" width="160" align="top" alt="Poll"></a> <a href="../lead-form/README.md"><img src="../../media/lead-form.webp" width="160" align="top" alt="Simple form"></a> <a href="../advanced-form/README.md"><img src="../../media/advanced-form.webp" width="160" align="top" alt="Advanced form"></a> <a href="../feedback/README.md"><img src="../../media/feedback.webp" width="160" align="top" alt="Feedback with ratings"></a>
+<a href="../poll/README.md"><img src="../../media/hero/poll-card.webp" width="160" align="top" alt="Poll"></a> <a href="../lead-form/README.md"><img src="../../media/hero/lead-form-card.webp" width="160" align="top" alt="Simple form"></a> <a href="../advanced-form/README.md"><img src="../../media/hero/advanced-form-card.webp" width="160" align="top" alt="Advanced form"></a> <a href="../feedback/README.md"><img src="../../media/hero/feedback-card.webp" width="160" align="top" alt="Feedback with ratings"></a>
 
 [Poll](../poll/README.md) · [Simple form](../lead-form/README.md) · [Advanced form](../advanced-form/README.md) · [Feedback with ratings](../feedback/README.md) · **[All templates](../../README.md#templates)**
 <!-- /gen:use -->

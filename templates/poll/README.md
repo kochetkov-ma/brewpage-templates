@@ -13,11 +13,11 @@ Pick one choice, change it if you like and watch the totals.
 A poll with one question: pick a place for lunch and press Vote.
 The results show every option, with a tick on yours and "Top pick" on the leader.
 Each visitor has one vote and can change or remove it later.
-The page's author also gets a list of all votes and can remove any of them.
+The page's author can look through the single votes and delete one.
 
 ## Make it yours
 
-- A date for the next meeting: three days instead of three dishes.
+- A date for the next meeting: three days instead of three places.
 - A name for the new product, the cat or the team.
 - A favourite talk after a meetup, with the totals on the big screen.
 
@@ -78,7 +78,7 @@ Do not publish a new page.
 
 ## More templates
 
-<a href="../lead-form/README.md"><img src="../../media/lead-form.webp" width="160" align="top" alt="Simple form"></a> <a href="../advanced-form/README.md"><img src="../../media/advanced-form.webp" width="160" align="top" alt="Advanced form"></a> <a href="../feedback/README.md"><img src="../../media/feedback.webp" width="160" align="top" alt="Feedback with ratings"></a> <a href="../job-application/README.md"><img src="../../media/job-application.webp" width="160" align="top" alt="Job application form"></a>
+<a href="../lead-form/README.md"><img src="../../media/hero/lead-form-card.webp" width="160" align="top" alt="Simple form"></a> <a href="../advanced-form/README.md"><img src="../../media/hero/advanced-form-card.webp" width="160" align="top" alt="Advanced form"></a> <a href="../feedback/README.md"><img src="../../media/hero/feedback-card.webp" width="160" align="top" alt="Feedback with ratings"></a> <a href="../job-application/README.md"><img src="../../media/hero/job-application-card.webp" width="160" align="top" alt="Job application form"></a>
 
 [Simple form](../lead-form/README.md) · [Advanced form](../advanced-form/README.md) · [Feedback with ratings](../feedback/README.md) · [Job application form](../job-application/README.md) · **[All templates](../../README.md#templates)**
 <!-- /gen:use -->

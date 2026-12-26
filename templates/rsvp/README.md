@@ -1,5 +1,5 @@
 <!-- gen:head -->
-<a href="https://brewpage.app/templates/rsvp"><img src="../../media/rsvp.webp" width="480" alt="Event RSVP: Answer yes, maybe or no and say who comes with you."></a>
+<a href="https://brewpage.app/templates/rsvp"><picture><source media="(prefers-reduced-motion: reduce)" srcset="../../media/hero/rsvp-still.webp"><img src="../../media/hero/rsvp.webp" width="100%" alt="Event RSVP: Answer yes, maybe or no and say who comes with you."></picture></a>
 
 # Event RSVP
 
@@ -78,7 +78,7 @@ Do not publish a new page.
 
 ## More templates
 
-<a href="../bring-list/README.md"><img src="../../media/bring-list.webp" width="160" align="top" alt="Potluck sign up sheet"></a> <a href="../guestbook/README.md"><img src="../../media/guestbook.webp" width="160" align="top" alt="Guestbook"></a> <a href="../wedding-guestbook/README.md"><img src="../../media/wedding-guestbook.webp" width="160" align="top" alt="Wedding guest book"></a> <a href="../trip-planner/README.md"><img src="../../media/trip-planner.webp" width="160" align="top" alt="Trip planner"></a>
+<a href="../bring-list/README.md"><img src="../../media/hero/bring-list-card.webp" width="160" align="top" alt="Potluck sign up sheet"></a> <a href="../guestbook/README.md"><img src="../../media/hero/guestbook-card.webp" width="160" align="top" alt="Guestbook"></a> <a href="../wedding-guestbook/README.md"><img src="../../media/hero/wedding-guestbook-card.webp" width="160" align="top" alt="Wedding guest book"></a> <a href="../trip-planner/README.md"><img src="../../media/hero/trip-planner-card.webp" width="160" align="top" alt="Trip planner"></a>
 
 [Potluck sign up sheet](../bring-list/README.md) · [Guestbook](../guestbook/README.md) · [Wedding guest book](../wedding-guestbook/README.md) · [Trip planner](../trip-planner/README.md) · **[All templates](../../README.md#templates)**
 <!-- /gen:use -->

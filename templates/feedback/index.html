@@ -118,6 +118,8 @@ button[disabled] { opacity: .6; cursor: progress; }
 footer { margin-top: 2rem; font-size: .75rem; line-height: 1.4; color: var(--muted); text-align: center; }
 footer p { margin: 0; }
 @media (max-width: 480px) { #owner-list li { gap: .25rem .5rem; padding-left: .75rem; font-size: .9rem; } }
+/* One column: the notice stands over the title, clear of the jumping star; under the author's strip the star is lower anyway. */
+@media (max-width: 959.98px) { :where(#owner-strip[hidden]) ~ .toast { top: 8.25rem; transform: translate(-50%, 1rem); } }
 @media (max-width: 420px) { .result { grid-template-columns: 1fr; } } @media (max-width: 340px) { .hint, .done { min-height: 4.5em; } }
 /* Wide screens: title and results on the left, the form on the right; the owner's rows in two columns. */
 @media (min-width: 960px) {
@@ -149,6 +151,7 @@ footer p { margin: 0; }
   :where(.framed) .result { gap: .75rem; margin-top: .75rem; padding: .875rem; }
   :where(.framed) .avg b { font-size: 2.1rem; }
   :where(.framed) main > footer { margin-top: .75rem; }
+  :where(.framed) .toast { top: 4.5rem; }
 }
 @media (prefers-reduced-motion: reduce) { .stars .s, .bars .fill, form, .toast, textarea, button { transition: none; } .stars input:checked + .s, .tick svg, main:has(form.in) .face { animation: none; } .stars label:hover .s, button:not([disabled]):active { transform: none; } .fly { display: none; } }
 /* Author view (role owner): the strip on top and the owner block are marked; visitors never get them. */

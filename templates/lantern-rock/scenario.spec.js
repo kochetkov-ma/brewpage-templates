@@ -1148,8 +1148,8 @@ for (const { device, width: wide, last, line, press, leave, fire, take, night } 
 
         // WHEN the player turns to something else, THEN the game waits; WHEN the first boss is beaten, THEN one of two gifts goes along
         await start(game, 'Quick game');
-        const lines = await game.locator('#news').evaluate((el) => { for (const k of ['hit', 'full']) announce({ k }); return el.textContent; });
-        expect(lines, 'lines at the start, at a hit and at a full flare for one who has held a night').toBe('The flare is ready');
+        const lines = await game.locator('#news').evaluate((el) => { for (const k of ['hit', 'full']) announce({ k }); return [...el.children].map((line) => [line.textContent, getComputedStyle(line).animationDuration]); });
+        expect(lines, 'lines at the start, at a hit and at a full flare for one who has held a night, and how long they stay').toEqual([['The flare is ready', '2.6s']]);
         await leave(page, game).then(() => button(game, 'Menu').click());
         await expect(button(game, 'End this game?'), 'a quick game does not go on later: Menu asks').toBeVisible().then(() => start(game, 'Continue'));
         expect(await keep(game, 4).finally(() => rest(game)), 'levels held').toBe(4);

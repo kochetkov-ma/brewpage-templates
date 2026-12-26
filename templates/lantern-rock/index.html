@@ -1296,7 +1296,7 @@ let mode = "start", frame = 0, last = 0, debt = 0;
 let quality = FIRST, slow = 0, took = 0, tookFirst = 0, trying = true; // took = ms of a frame
 LAMPS.forEach(({ color }, i) => stage.style.setProperty("--lamp" + i, `rgb(${color.map((v) => v * 255)})`));
 
-const float = (box, props) => $(box).append(make("span", { ...props, onanimationend: again, onanimationiteration: again }));
+const float = (box, props, at = "append") => $(box)[at](make("span", { ...props, onanimationend: again, onanimationiteration: again }));
 // A line goes at its end; one of class "turn" comes back until the light is turned, read aloud once.
 function again({ type, target }) {
   const turned = steered.some(Boolean);
@@ -1312,8 +1312,7 @@ function announce(e) {
   for (const li of e.k === "meet" ? linesOf(g.cast[e.kind]) : [$("say-" + e.k + about)]) {
     if (!li || li.said) continue;
     li.said = !li.classList.contains("often");
-    float("news", { textContent: li.textContent, className: li.className });
-    if (e.k === "hit") $("news").prepend($("news").lastChild); // before all that wait
+    float("news", { textContent: li.textContent, className: li.className }, e.k === "hit" ? "prepend" : "append"); // a hit before all that wait
   }
 }
 function tonight() {
@@ -1752,7 +1751,10 @@ function fail() {
 
 // Lessons are for those who have not held a night: a voyage is kept from its first dawn.
 function teach() {
-  if (load() || mine.some(({ night }) => night > 1)) for (const el of list(".lesson")) el.remove();
+  if (load() || mine.some(({ night }) => night > 1)) for (const el of list(".lesson")) {
+    el.parentNode.classList.remove("long"); // what is left of a line is short
+    el.remove();
+  }
   const turned = steered.some(Boolean);
   steered = [0, 0];
   if (!turned) announce({ k: touch ? "finger" : "mouse" });

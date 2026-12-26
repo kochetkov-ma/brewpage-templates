@@ -7,6 +7,10 @@ const button = (page, name) => page.getByRole('button', { name });
 const stage = (page) => page.locator('#stage');
 const values = (app, list) => app.entries(list).map((entry) => entry.value);
 const board = (page, rows, game = 0) => expect(page.locator(`#top${game} li`), `leaderboard of the ${game ? 'voyage' : 'quick game'}`).toHaveText(rows, { useInnerText: true });
+const HIT = 'The rock was hit and a flame went out. With no flames left the game ends';
+const news = (page) => page.locator('#news span').first(), nextNews = (page) => page.locator('#news span').nth(1);
+// The line on the screen has nearly had its five seconds: the browser plays the end of them itself, only so it tells the page.
+const readOut = (page) => news(page).evaluate((el) => { el.getAnimations()[0].currentTime = 4_900; });
 const status = (page, text) => expect(page.locator('#status'), 'notice in the menu').toHaveText(text);
 
 // The clock stands still and the dice always fall the same way: a run is the same on every machine, however slow.
@@ -38,6 +42,12 @@ const pass = (page, seconds) => stage(page).evaluate((_, time) => {
     }
     hud();
 }, seconds);
+
+// How the first two flames are drawn.
+const litFlames = (page) => page.locator('#flames i').evaluateAll((all) => all.slice(0, 2).map((el) => {
+    const { animationName, backgroundImage, boxShadow } = getComputedStyle(el);
+    return { animationName, backgroundImage, boxShadow };
+}));
 
 // Each new screen is deaf to presses for 0.7 seconds, they were meant for the one before.
 const rest = (page) => stage(page).page().clock.fastForward(800);
@@ -133,11 +143,11 @@ const onRock = (page) => stage(page).evaluate(() => {
 
 // The hand on the light: without one the same runs bring 140 and 110 points.
 const byTouch = {
-    by: 1, device: 'on a phone', points: '200', chain: 4, press: (control) => control.tap(),
+    by: 1, device: 'on a phone', points: '200', chain: 4, hint: 'Slide a finger to turn the light. Burn the fog before it reaches the rock', press: (control) => control.tap(),
     turn: (page, touch) => touch('touchStart', [150, 400]).then(() => touch('touchMove', [230, 400])).then(() => pass(page, 2)).then(() => touch('touchEnd')),
 };
 const byKeyboard = {
-    by: 2, device: 'on a computer', points: '20', chain: 1, press: (control) => control.press('Enter'),
+    by: 2, device: 'on a computer', points: '20', chain: 1, hint: 'Turn the light: mouse, or keys A and D. Burn the fog before it reaches the rock', press: (control) => control.press('Enter'),
     turn: (page) => page.keyboard.down('ArrowRight').then(() => pass(page, 0.5)).then(() => page.keyboard.up('ArrowRight')),
 };
 
@@ -154,8 +164,15 @@ for (const { width, theme, act } of matrix(byTouch, byKeyboard)) {
         await start(page, 'Quick game', act.press);
         expect(engine.length, 'the engine is asked for once').toBe(1);
         await expect(page.locator('footer'), 'the page below a running game').toBeHidden();
-        await act.turn(page, await thumbs(page));
+        // THEN the first hint stays until the light is turned, read aloud once, and the first hit names its price before the full flare says what it does
+        await expect(news(page), 'first hint').toHaveText(act.hint);
+        await readOut(page);
+        await expect(news(page), 'first hint, kept from being read aloud again').toHaveAttribute('aria-hidden', 'true');
+        await page.evaluate(() => { g.charge = 0.99; });
+        await act.turn(page, await thumbs(page)).then(() => readOut(page));
+        await expect(page.locator('#news span'), 'lines once the light was turned').toHaveCount(0);
         await lose(page, act.points);
+        await expect(page.locator('#news span'), 'price of a hit, use of a full flare').toHaveText([HIT, 'The flare is ready: press it to burn the fog on the whole sea']);
         await expect(page.locator('#sum'), 'line below the points').toHaveText(`New best! Night 1, longest chain ${act.chain}.`);
         await expect(page.locator('#sum'), 'line below the points in sight').toBeVisible();
         await app.shot(`${width}-${theme}-done`);
@@ -961,7 +978,7 @@ for (const [place, enter, leave] of [
 test('a game that cannot be loaded says so, and so does a page that cannot save', async ({ app }) => {
     test.slow(); // The page is loaded about ten times.
     // GIVEN the 3D engine does not arrive: its server is silent for 20 seconds, the next time there is no connection
-    const page = await open(app, { width: 375 }), engine = '**/vendor/three/**', best = page.locator('#best');
+    const page = await open(app, { width: 375, reducedMotion: true }), engine = '**/vendor/three/**', best = page.locator('#best');
     app.expectError(/No answer/);
     app.expectError(/ERR_FAILED/);
     app.expectError(/dynamically imported module/);
@@ -985,6 +1002,18 @@ test('a game that cannot be loaded says so, and so does a page that cannot save'
     await playing.not.toHaveAttribute('data-bp-playing');
     await rest(page).then(() => start(page, 'Continue'));
     await playing.toHaveAttribute('data-bp-playing');
+    // THEN the first hint does not come and go for a visitor who asks for less motion
+    const seen = await news(page).evaluate((el) => [0, 2_500, 4_999].map((time) => { el.getAnimations()[0].currentTime = time; return getComputedStyle(el).opacity; }));
+    expect(seen, 'the first hint at its start, middle and end').toEqual(['1', '1', '1']);
+    // WHEN he only taps the sea until the rock is hit, THEN the hit is told at once, a ring shows the flame it took, the two left stay as they were, and the hint comes back
+    const touch = await thumbs(page), lit = await litFlames(page);
+    await touch('touchStart', [150, 400]).then(() => pass(page, 10)).then(() => touch('touchEnd'));
+    await expect(page.locator('#flames i').nth(2), 'the flame just lost').toHaveCSS('box-shadow', 'rgb(255, 143, 122) 0px 0px 0px 2px');
+    expect(await litFlames(page), 'the two flames left, drawn as before the hit').toEqual(lit);
+    await expect(news(page), 'price of the first hit').toHaveText(HIT);
+    await expect(nextNews(page), 'the line after it').toHaveText(byTouch.hint);
+    await readOut(page);
+    await expect(news(page), 'first hint after a tap').toHaveText(byTouch.hint);
     await lose(page, '140', NEVER);
     await page.reload();
     await ready(page, NEVER);
@@ -1011,6 +1040,11 @@ test('a game that cannot be loaded says so, and so does a page that cannot save'
     await page.route('**/voyage/me', (route) => (route.request().method() === 'GET' ? route.fallback() : route.fulfill({ status: 503 })));
     await start(page, 'Play').then(() => pass(page, 15));
     await expect(page.locator('#flames'), 'flames').toHaveAccessibleName('Flames: 2 of 3');
+    // WHEN she turns the light while the hit is told, THEN the hint that waits behind that line goes with it
+    await expect(nextNews(page), 'the line after the price of the hit').toHaveText(byTouch.hint);
+    await byTouch.turn(page, touch).then(() => readOut(page));
+    await expect(page.locator('#news').getByText(HIT), 'price of the hit, read').toHaveCount(0);
+    expect(await page.locator('#news').textContent(), 'lines still to come').not.toContain(byTouch.hint);
     await button(page, 'Pause').tap();
     await expect(best, 'best runs of Cleo').toHaveText('Your best: voyage 315');
     await status(page, 'Your best run was not saved. Saving is not available on this page right now. The next game tries again.');
@@ -1113,7 +1147,10 @@ for (const { device, width: wide, last, line, press, leave, fire, take, night } 
         }
 
         // WHEN the player turns to something else, THEN the game waits; WHEN the first boss is beaten, THEN one of two gifts goes along
-        await start(game, 'Quick game').then(() => leave(page, game)).then(() => button(game, 'Menu').click());
+        await start(game, 'Quick game');
+        const lines = await game.locator('#news').evaluate((el) => { for (const k of ['hit', 'full']) announce({ k }); return el.textContent; });
+        expect(lines, 'lines at the start, at a hit and at a full flare for one who has held a night').toBe('The flare is ready');
+        await leave(page, game).then(() => button(game, 'Menu').click());
         await expect(button(game, 'End this game?'), 'a quick game does not go on later: Menu asks').toBeVisible().then(() => start(game, 'Continue'));
         expect(await keep(game, 4).finally(() => rest(game)), 'levels held').toBe(4);
         await expect(gifts.locator('b'), 'gifts').toHaveText(['Build higher', 'Hotter light']);

@@ -77,9 +77,8 @@ button { font: inherit; cursor: pointer; }
 #flames { position: absolute; right: calc(var(--right) + 45px); top: calc(var(--top) + 6px); display: flex; gap: 4px; padding: 4px 5px; }
 #streak { position: absolute; right: calc(var(--right) + 45px); top: calc(var(--top) + 2.1rem); } /* below the flames: a long chain brings one back */
 #flames i { width: 13px; height: 19px; border-radius: 60% 60% 55% 55% / 78% 78% 40% 40%; background: #ffffff2e; }
+#flames.safe .lit + :not(.lit) { box-shadow: 0 0 0 2px #ff8f7a; } /* the one just lost, as long as nothing can take another */
 #flames .lit { background: radial-gradient(circle at 50% 72%, #fff3c9, #ffb03a 55%, #ff6a1f); box-shadow: 0 0 12px #ff9a2e99; }
-:where([data-mode="play"]) #flames.safe .lit { animation: blink .6s step-end infinite; } /* nothing can take one right now */
-@keyframes blink { 50% { opacity: .2; } }
 #pause { position: absolute; right: var(--right); top: var(--top); }
 [data-mode="pause"] #hud { z-index: 1; } /* the menu's shade stays below the numbers */
 /* On a phone BrewPage's sign-in line lies over them: a paused game moves them below it, as long as it is seen. */
@@ -113,7 +112,11 @@ button { font: inherit; cursor: pointer; }
 #news span { left: 50%; top: 24%; translate: -50% calc(-.3rem - .725em); width: max-content; max-width: calc(100% - 6px); white-space: normal; text-align: center; text-wrap: balance; padding: .3rem .9rem; border-radius: 999px; background: var(--dark); font-size: 1.1rem; animation: news 2.6s ease-out both; }
 [data-shop=""] #news span { top: max(24%, 8rem); } /* below the coins on a low stage */
 #news span:not(:first-child) { display: none; }
+#news .long { max-width: min(100% - 6px, 25rem); animation-duration: 5s; }
+#news .turn { animation-iteration-count: infinite; } /* until the light is turned */
+@container (max-width: 18rem) { #news .long { padding-inline: .6rem; font-size: .8rem; } }
 @keyframes news { 0%, 100% { opacity: 0; } 10%, 85% { opacity: 1; } }
+@keyframes stay { from, to { opacity: 1; } }
 @keyframes up { 60% { opacity: 1; } to { opacity: 0; transform: translateY(-1.6rem); } }
 
 /* The shop: cards at the lower left, where the menu stands too. Upright they lie in two columns below the lighthouse. */
@@ -363,7 +366,7 @@ footer p { margin: 0; }
 /* A phone on its side: score and Flare share the screen, both sides stay free to scroll. The device size decides:
    a frame grows with its content, so its height says nothing; --low is the stage under a site header. Below 15rem the shop does not fit. */
 @media (max-device-height: 480px), (max-device-width: 480px) and (min-width: 480px) { #stage { height: var(--low, clamp(15rem, 100svh - 6.5rem, 17.5rem)); max-width: 100%; margin-inline: auto; aspect-ratio: 16 / 9; } main { max-width: 70rem; padding: 1rem .875rem; } }
-@media (prefers-reduced-motion: reduce) { #flare:enabled { animation: none; } .hint { animation-name: ring; } #flames.safe .lit { animation: none; background: none; box-shadow: inset 0 0 0 2px var(--gold); } #floats span { animation-name: news; } .card { transition: none; } .card:hover { translate: none !important; } }
+@media (prefers-reduced-motion: reduce) { #flare:enabled { animation: none; } .hint { animation-name: ring; } #floats span { animation-name: news; } #news .turn { animation-name: stay; } .card { transition: none; } .card:hover { translate: none !important; } }
 </style>
 </head>
 <body>
@@ -401,17 +404,18 @@ footer p { margin: 0; }
       </section>
     </div>
 
-    <!-- What the game says while it runs. The number is the sky or lamp of the rules; for dawn it is 1 after a day. "often" comes
-         back every time. say-weaves to say-wards: what a creature can do, title = its name by day; "also" are the traits any body can have. -->
+    <!-- What the game says. Number = sky or lamp of the rules, for dawn 1 after a day. "often" comes back every time, "turn" stays until the light is turned,
+         "lesson" is only for who has not held a night. say-weaves to say-wards: what a creature can do, title = its name by day, "also" = a trait any body can have. -->
     <ul hidden>
-      <li id="say-finger">Slide a finger to turn the light</li>
-      <li id="say-mouse">Turn the light: mouse, or keys A and D</li>
+      <li id="say-finger" class="lesson often long turn">Slide a finger to turn the light. Burn the fog before it reaches the rock</li>
+      <li id="say-mouse" class="lesson often long turn">Turn the light: mouse, or keys A and D. Burn the fog before it reaches the rock</li>
+      <li id="say-hit" class="lesson long">The rock was hit and a flame went out. With no flames left the game ends</li>
       <li id="say-night1" title="wind">Wind pushes the fog aside</li>
       <li id="say-night2" title="rain">Rain cools the fog</li>
       <li id="say-night3" title="snow">Snow: a new lamp wakes slowly</li>
       <li id="say-night4" title="murk">Murk swallows the light</li>
-      <li id="say-lamp1">New lamp: wide, for quick ones</li>
-      <li id="say-lamp2">New lamp: the needle bites deep</li>
+      <li id="say-lamp1">New lamp: wide, for quick wings</li>
+      <li id="say-lamp2">New lamp: needle, for thick swarms</li>
       <li id="say-weaves" title="quick wings">Wings weave: use the wide lamp</li>
       <li id="say-splits" title="thick swarms">Swarms are thick: use the needle</li>
       <li id="say-shuts" title="hoods">Burn the hood when it opens</li>
@@ -423,11 +427,10 @@ footer p { margin: 0; }
       <li id="say-wards" title="shades" class="also">It shades the others: burn it first</li>
       <li id="say-tap">Tap the sea to pick where to build</li>
       <li id="say-click">Click the sea to pick where to build</li>
-      <li id="say-coin">Coins! Spend them by day</li>
       <li id="say-lost">Coins sink: catch them in the light</li>
       <li id="say-crack">A breakwater has given way</li>
       <li id="say-rise">A crystal! Shine through it</li>
-      <li id="say-full">The flare is ready</li>
+      <li id="say-full" class="long">The flare is ready<span class="lesson">: press it to burn the fog on the whole sea</span></li>
       <li id="say-flame">Long chain: one flame back</li>
       <li id="say-boss" class="often">Match the lamp to its heart</li>
       <li id="say-lunge">Light its heart to stop it</li>
@@ -493,7 +496,7 @@ footer p { margin: 0; }
         <p class="keys">Turn the light with the mouse, or with <kbd>A</kbd> <kbd>D</kbd>. Lamps: wheel or <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd>. Flare: right button or <kbd>Space</kbd>. Pause: <kbd>P</kbd>. Sound: <kbd>M</kbd>. Full screen: <kbd>F</kbd>.</p>
         <ul>
           <li>Voyage: the middle of the beam burns hottest. Catch coins in the light, spend them by day. The ring shows where a tower goes: tap or click the sea to move it.</li>
-          <li>Bursts fill the flare: it burns the fog on the whole sea. A chain of 20 brings a lost flame back; on a voyage each next one takes 10 more.</li>
+          <li>Bursts fill the flare: it burns the fog on the whole sea. Each hit on the rock costs a flame, a chain of 20 brings one back; on a voyage each next one takes 10 more.</li>
           <li>Light a crystal: fog that burns in its light counts double.</li>
           <li>Quick game: light the heart of a boss with the lamp of its color.</li>
         </ul>
@@ -1293,7 +1296,14 @@ let mode = "start", frame = 0, last = 0, debt = 0;
 let quality = FIRST, slow = 0, took = 0, tookFirst = 0, trying = true; // took = ms of a frame
 LAMPS.forEach(({ color }, i) => stage.style.setProperty("--lamp" + i, `rgb(${color.map((v) => v * 255)})`));
 
-const float = (box, props) => $(box).append(make("span", { ...props, onanimationend: (e) => e.target.remove() }));
+const float = (box, props) => $(box).append(make("span", { ...props, onanimationend: again, onanimationiteration: again }));
+// A line goes at its end; one of class "turn" comes back until the light is turned, read aloud once.
+function again({ type, target }) {
+  const turned = steered.some(Boolean);
+  if (turned) document.querySelector("#news .turn:not(:first-child)")?.remove();
+  if (turned || type === "animationend") target.remove();
+  else target.ariaHidden = true;
+}
 // The lines about a creature, each once: its body, then its traits of class "also". A dart with plates needs the needle, not the wide lamp.
 const linesOf = (who) => [...new Set(Object.keys(who).filter((key) => who[key] === true)
   .map((key) => $("say-" + (who.armour && key === "weaves" ? "armour" : key))).filter((li, i) => li && (!i || li.className)))];
@@ -1301,8 +1311,9 @@ function announce(e) {
   const about = { night: e.sky, lamp: e.lamp, dawn: +g.plan.day }[e.k] ?? "";
   for (const li of e.k === "meet" ? linesOf(g.cast[e.kind]) : [$("say-" + e.k + about)]) {
     if (!li || li.said) continue;
-    li.said = li.className !== "often";
-    float("news", { textContent: li.textContent });
+    li.said = !li.classList.contains("often");
+    float("news", { textContent: li.textContent, className: li.className });
+    if (e.k === "hit") $("news").prepend($("news").lastChild); // before all that wait
   }
 }
 function tonight() {
@@ -1471,7 +1482,7 @@ function aside([l, [x, y, z], [turn, lift, curl, long], pace], angle, size) {
   return to - from;
 }
 function steer(dt) {
-  if (finger) steered[0] += dt;
+  if (finger?.slid) steered[0] += dt;
   else if (swing || (mouse && !isShopping())) steered[1] += dt;
   if (mouse) g.aim = angleAt(mouse);
   g.aim = clamp(g.aim + swing * 1.9 * dt, -g.span, g.span);
@@ -1482,7 +1493,7 @@ sea.addEventListener("pointerdown", (e) => {
   if (mode !== "play") return;
   if (isShopping()) return void (mouse = place(e));
   if (e.pointerType !== "touch" || finger) return;
-  finger = { id: e.pointerId, x: e.clientX };
+  finger = { id: e.pointerId, x: e.clientX, from: e.clientX };
   mouse = null;
   stage.dataset.side ||= place(e).x < -.2 ? "right" : "left";
 });
@@ -1491,6 +1502,7 @@ sea.onpointermove = (e) => {
   if (finger?.id !== e.pointerId) return;
   g.aim += (e.clientX - finger.x) / FEEL;
   finger.x = e.clientX;
+  finger.slid ||= Math.abs(finger.x - finger.from) > 8; // a tap turns nothing
 };
 sea.onpointerup = sea.onpointercancel = (e) => { if (finger?.id === e.pointerId) finger = null; };
 
@@ -1738,16 +1750,22 @@ function fail() {
   go("fail");
 }
 
+// Lessons are for those who have not held a night: a voyage is kept from its first dawn.
+function teach() {
+  if (load() || mine.some(({ night }) => night > 1)) for (const el of list(".lesson")) el.remove();
+  const turned = steered.some(Boolean);
+  steered = [0, 0];
+  if (!turned) announce({ k: touch ? "finger" : "mouse" });
+}
 function begin(kind) { // 0 quick game, 1 voyage
   if (!V) return boot(kind);
   for (const id of ["news", "result", "sum", "status"]) $(id).replaceChildren();
   const old = kind && load();
   if (kind && !old) vault(""); // a broken one
   g = old || newGame(Math.random() * 1e9, V.span, 0, kind);
-  steered = [0, 0];
   stage.dataset.side = "";
   resume();
-  if (!g.night) announce({ k: touch ? "finger" : "mouse" });
+  teach();
 }
 let left; // while three.js loads
 async function boot(kind) {

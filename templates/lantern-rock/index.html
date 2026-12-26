@@ -155,7 +155,7 @@ button { font: inherit; cursor: pointer; }
 }
 /* Low and upright: the notice after a boss stands between the bar of the night and the gifts, on the lowest in place of the line above them. */
 @container (orientation: portrait) and (max-height: 46rem) { [data-shop="gift"] #news span { top: calc(var(--top) + 6.2rem); } }
-@container (orientation: portrait) and (min-height: 34rem) and (max-height: 38rem) { #stage[data-shop="gift"]:has(#news span) #tonight { visibility: hidden; } }
+@container (orientation: portrait) and (max-height: 38rem) { #stage[data-shop="gift"]:has(#news span) #tonight { visibility: hidden; } }
 /* Lying or wide: one column on the left, price at the right, and with a mouse the key of each card. */
 @container (orientation: landscape) {
   #shop { right: auto; width: 17.5rem; gap: .4rem; }
@@ -170,7 +170,7 @@ button { font: inherit; cursor: pointer; }
 }
 
 /* The menu: one column at the lower left. Gold is only the main button and the own run. */
-#menu { position: absolute; inset: auto 0 0; display: flex; flex-direction: column; align-items: flex-start; gap: .6rem; max-height: 100%; padding: 4rem max(1.25rem, var(--left)) var(--bottom); overflow: auto; background: linear-gradient(transparent, #03101ce0 45%); text-shadow: 0 1px 8px #000c; }
+#menu { position: absolute; inset: auto 0 0; display: flex; flex-direction: column; align-items: flex-start; gap: .6rem; max-height: 100%; padding: 4rem max(1.25rem, var(--left)) var(--bottom); overflow: hidden auto; background: linear-gradient(transparent, #03101ce0 45%); text-shadow: 0 1px 8px #000c; }
 [data-view=""]:not([data-mode="start"]) #menu { background: linear-gradient(transparent, #03101cb8 4rem, #03101ce0 45%); } /* over a bright sea by day */
 [data-mode="play"] #menu, [data-mode="load"] #menu > :not(.main), .main > *, .board, .how, #back { display: none; }
 .full [data-mode="start"] .name, [data-mode="start"] .start, [data-mode="load"] .load, [data-mode="pause"] .pause, [data-mode="over"] .over, [data-mode="fail"] .fail { display: block; }
@@ -223,7 +223,7 @@ button { font: inherit; cursor: pointer; }
 .how b { color: var(--tone); }
 /* The text fades out above Back while more lies below: the shade sticks there, the mask takes it away at the end of the text. */
 .how { position: relative; }
-.more { position: absolute; inset: 0; display: flex; align-items: end; pointer-events: none; -webkit-mask: linear-gradient(0deg, transparent 2.75rem, #000 3.5rem); mask: linear-gradient(0deg, transparent 2.75rem, #000 3.5rem); }
+.more { position: absolute; inset: 0 -100cqw 0 -4rem; display: flex; align-items: end; pointer-events: none; -webkit-mask: linear-gradient(0deg, transparent 2.75rem, #000 3.5rem); mask: linear-gradient(0deg, transparent 2.75rem, #000 3.5rem); }
 .more::after { content: ""; position: sticky; bottom: calc(40px + .5rem); flex: 1; height: 2.75rem; background: linear-gradient(transparent, #06141f); }
 kbd { padding: .05rem .4rem; border-radius: 5px; background: #ffffff2e; font: inherit; font-size: .85em; }
 @media (pointer: coarse) { .keys { display: none; } }
@@ -231,6 +231,8 @@ kbd { padding: .05rem .4rem; border-radius: 5px; background: #ffffff2e; font: in
 
 /* Two leaderboards: tabs on a narrow stage, side by side on a wide one. */
 .board { width: min(100%, 30rem); }
+.full .board { max-width: calc(100% - 1rem); } /* the badge of BrewPage covers no points; sideways it is wider */
+@container (orientation: landscape) { .full .board { max-width: calc(100% - 1.5rem); } }
 .tabs { display: flex; gap: .4rem; margin-bottom: .6rem; }
 #menu .tabs button[aria-pressed="true"] { background: #fff; color: #10242e; }
 .top li { display: grid; grid-template-columns: 1.6rem minmax(0, 1fr) 1rem 4.6rem 5.2rem; gap: .5rem; align-items: center; padding: .24rem 0; border-top: 1px solid #ffffff26; font-variant-numeric: tabular-nums; }
@@ -1003,7 +1005,7 @@ function deal() {
   V.place = shop && ghost();
   if (shop === hand && coins === purse) return;
   if (shop !== hand) {
-    if (!shop && $("shop").contains(document.activeElement)) stage.focus(steady);
+    if ($(shop && g.mode ? "bar" : "shop").contains(document.activeElement)) stage.focus(steady); // the keys are dead on what goes
     stage.dataset.shop = !shop ? "" : g.mode ? "day" : "gift";
     opened = performance.now();
     mouse = finger = null;

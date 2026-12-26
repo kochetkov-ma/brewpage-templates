@@ -1031,6 +1031,8 @@ test('a game that cannot be loaded says so, and so does a page that cannot save'
 // What Help promises for mouse and keys, from a day on: `card` is the second one of the shop.
 const byMouseAndKeys = async (page, game, card) => {
     const { x, y, width, height } = await stage(game).boundingBox(), key = (name) => () => page.keyboard.press(name);
+    // the shop opens while a lamp chosen with Tab has the focus
+    await stage(game).evaluate(() => { const { shop } = g; g.shop = null; hud(); pads[0].focus(); g.shop = shop; hud(); });
     await rest(game).then(key('2')).then(() => pass(game, 1));
     await expect(game.locator('.sold b'), 'bought with key 2').toHaveText([card]);
     await key('Space')().then(() => pass(game, 1));

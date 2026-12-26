@@ -8,8 +8,8 @@ const SITE = 'https://brewpage.app';
 const YASNA = 'https://yasna.bot/en/';
 const live = (slug) => `${SITE}/templates/${slug}`;
 const raw = (slug) => `https://raw.githubusercontent.com/kochetkov-ma/brewpage-templates/main/templates/${slug}`;
-// Width of a card: two of them and the space between fit a 360 px phone.
-const CARD = 160;
+// Card width: two a row in the 294 px text column of a 360 px phone, four in the root's 638 px on a 1000 px screen.
+const CARD = 135;
 export const GROUPS = ['Games', 'Learn and pick', 'Forms and votes', 'Events and groups', 'Planners', 'Pages'];
 const LICENCE = 'Use, change and publish the templates freely, also for business; do not offer them as a template set or a service like BrewPage.';
 const CHOICES = '"choices" of the settings block that goes out as "state"';
@@ -80,15 +80,22 @@ const motion = (base, moving, still, width, alt) => `<picture><source media="(pr
 // Top of a README: the hero, else the 480 px GIF with its still, else the still; without all of them nothing.
 function top({ slug, name, line }) {
     const base = '../../', alt = `${name}: ${line}`, still = `media/${slug}.webp`;
-    if (hasHero(slug)) return motion(base, hero(slug, ''), hero(slug, '-still'), '100%', alt);
+    if (hasHero(slug)) return motion(base, hero(slug, ''), hero(slug, '-still'), 560, alt);
     if (has(`media/${slug}.gif`)) return motion(base, `media/${slug}.gif`, still, 480, alt);
     return has(still) ? `<img src="${base}${still}" width="480" alt="${escapeHtml(alt)}">` : '';
+}
+
+// Centred top of a README, name and actions in sight on a desktop; `# Name` stays Markdown, links break only between each other.
+function opening(url, picture, name, line, actions) {
+    const [first, ...others] = actions.map(([text, href]) => `[${text.replaceAll(' ', '&nbsp;')}](${href})`);
+    return ['<div align="center">', picture && `<a href="${url}">${picture}</a>`, `# ${name}`, line,
+        [`**${first}**`, ...others].join(' ·&nbsp;'), '</div>'].filter(Boolean).join('\n\n');
 }
 
 // Small linked pictures in running text: they wrap by themselves, two on a phone, more on a wide screen.
 const cards = (templates, base, readme) => templates.map(({ slug, name }) => {
     const image = hasHero(slug) ? hero(slug, '-card') : `media/${slug}.webp`;
-    return has(image) ? `<a href="${readme(slug)}"><img src="${base}${image}" width="${CARD}" align="top" alt="${escapeHtml(name)}"></a>` : '';
+    return has(image) ? `<a href="${readme(slug)}"><img src="${base}${image}" width="${CARD}" alt="${escapeHtml(name)}"></a>` : '';
 }).filter(Boolean).join(' ');
 
 // Each prompt works alone: people copy one. No punctuation right after an address: agents take it for a part of it.
@@ -110,8 +117,8 @@ function prompts({ slug, lists, lambda }) {
     ];
 }
 
-// Numbers in a row as 0-31, other choices as yes/maybe/no.
-const span = (values) => (values.every((value, i) => Number(value) === Number(values[0]) + i) ? `${values[0]}-${values.at(-1)}` : values.join('/'));
+// Numbers in a row as 0-31, other choices one by one.
+const span = (values) => (values.every((value, i) => Number(value) === Number(values[0]) + i) ? `${values[0]}-${values.at(-1)}` : values.join(', '));
 
 function stateLine({ lists }) {
     if (!lists.length) return 'State: none, the page saves nothing.';
@@ -145,13 +152,11 @@ const FILES = {
 
 function readmeParts(template) {
     const { slug, name, line, tags, more } = template;
-    const picture = top(template);
     const { 'Make my copy': copy, ...others } = Object.fromEntries(prompts(template));
     return {
-        head: [
-            picture && `<a href="${live(slug)}">${picture}</a>`, `# ${name}`, line,
-            `**[Open it live](${live(slug)})** ·&nbsp;[Make my copy](#make-my-copy) ·&nbsp;[Make it with Yasna](#make-it-with-yasna) ·&nbsp;[Code](index.html)`,
-        ].filter(Boolean).join('\n\n'),
+        head: opening(live(slug), top(template), name, line, [
+            ['Open it live', live(slug)], ['Make my copy', '#make-my-copy'], ['Make it with Yasna', '#make-it-with-yasna'], ['Code', 'index.html'],
+        ]),
         use: [
             copyPart(template, copy), yasnaPart(slug),
             '<details>\n<summary>More prompts: take it as it is, improve it, change a page you published</summary>\n<br>',
@@ -198,6 +203,14 @@ function fill(path, text, parts) {
     return text;
 }
 
+function rootHead(all) {
+    const line = `${all.length} ready web pages, one HTML file each: games, forms, polls and planners.`;
+    const picture = motion('', hero('all', ''), hero('all', '-still'), 560, `BrewPage templates: ${line}`);
+    return opening(`${SITE}/templates`, picture, 'BrewPage templates', line, [
+        ['Try them live', `${SITE}/templates`], ['Use one in a minute', '#use-one-in-a-minute'], ['All templates', '#templates'], ['For AI agents: llms.txt', 'llms.txt'],
+    ]);
+}
+
 const inMain = (slug) => `templates/${slug}/README.md`;
 const gallery = (all) => cards(all.filter(({ slug }) => has(`media/${slug}.gif`)), '', inMain);
 
@@ -237,7 +250,7 @@ export function stale(slugs = []) {
         ];
     });
     if (!slugs.length) {
-        const parts = { gallery: gallery(all), yasna: yasnaPart('quiz'), groups: groupTables(all) };
+        const parts = { head: rootHead(all), gallery: gallery(all), yasna: yasnaPart('quiz'), groups: groupTables(all) };
         files.push(['README.md', fill('README.md', read('README.md'), parts)], ['llms.txt', llms(all)]);
     }
     return files.filter(([path, text]) => !has(path) || read(path) !== text);

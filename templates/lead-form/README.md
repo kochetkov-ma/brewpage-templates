@@ -1,16 +1,20 @@
 <!-- gen:head -->
-<a href="https://brewpage.app/templates/lead-form"><picture><source media="(prefers-reduced-motion: reduce)" srcset="../../media/hero/lead-form-still.webp"><img src="../../media/hero/lead-form.webp" width="100%" alt="Simple form: Leave your name and email and pick a session to save your place."></picture></a>
+<div align="center">
+
+<a href="https://brewpage.app/templates/lead-form"><picture><source media="(prefers-reduced-motion: reduce)" srcset="../../media/hero/lead-form-still.webp"><img src="../../media/hero/lead-form.webp" width="560" alt="Simple form: Leave your name and email and pick a session to save your place."></picture></a>
 
 # Simple form
 
 Leave your name and email and pick a session to save your place.
 
-**[Open it live](https://brewpage.app/templates/lead-form)** ·&nbsp;[Make my copy](#make-my-copy) ·&nbsp;[Make it with Yasna](#make-it-with-yasna) ·&nbsp;[Code](index.html)
+**[Open&nbsp;it&nbsp;live](https://brewpage.app/templates/lead-form)** ·&nbsp;[Make&nbsp;my&nbsp;copy](#make-my-copy) ·&nbsp;[Make&nbsp;it&nbsp;with&nbsp;Yasna](#make-it-with-yasna) ·&nbsp;[Code](index.html)
+
+</div>
 <!-- /gen:head -->
 
 ## What it does
 
-A sign-up form for a small event: name, email and one of two times on Saturday.
+A sign-up form for a small event, "Build your first web page": name, email and one of two times on Saturday.
 Each time shows how many people signed up, never who.
 Visitors can come back later, change their sign-up or remove it.
 The names and emails go to the page's author, who can also remove a sign-up.
@@ -81,7 +85,7 @@ Do not publish a new page.
 
 ## More templates
 
-<a href="../advanced-form/README.md"><img src="../../media/hero/advanced-form-card.webp" width="160" align="top" alt="Advanced form"></a> <a href="../feedback/README.md"><img src="../../media/hero/feedback-card.webp" width="160" align="top" alt="Feedback with ratings"></a> <a href="../job-application/README.md"><img src="../../media/hero/job-application-card.webp" width="160" align="top" alt="Job application form"></a> <a href="../poll/README.md"><img src="../../media/hero/poll-card.webp" width="160" align="top" alt="Poll"></a>
+<a href="../advanced-form/README.md"><img src="../../media/hero/advanced-form-card.webp" width="135" alt="Advanced form"></a> <a href="../feedback/README.md"><img src="../../media/hero/feedback-card.webp" width="135" alt="Feedback with ratings"></a> <a href="../job-application/README.md"><img src="../../media/hero/job-application-card.webp" width="135" alt="Job application form"></a> <a href="../poll/README.md"><img src="../../media/hero/poll-card.webp" width="135" alt="Poll"></a>
 
 [Advanced form](../advanced-form/README.md) · [Feedback with ratings](../feedback/README.md) · [Job application form](../job-application/README.md) · [Poll](../poll/README.md) · **[All templates](../../README.md#templates)**
 <!-- /gen:use -->
@@ -95,7 +99,7 @@ Tags: form, private
 
 Files: [index.html](index.html) the whole page, [scenario.md](scenario.md) steps walked by hand, [scenario.spec.js](scenario.spec.js) browser test.
 
-State: `signups` private, session: morning/afternoon. Saving works only on a page published on BrewPage.
+State: `signups` private, session: morning, afternoon. Saving works only on a page published on BrewPage.
 <!-- /gen:state -->
 
 | List | Key | Value | Who reads it |

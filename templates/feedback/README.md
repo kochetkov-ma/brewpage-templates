@@ -1,11 +1,15 @@
 <!-- gen:head -->
-<a href="https://brewpage.app/templates/feedback"><picture><source media="(prefers-reduced-motion: reduce)" srcset="../../media/hero/feedback-still.webp"><img src="../../media/hero/feedback.webp" width="100%" alt="Feedback with ratings: Rate from 1 to 5 stars, leave a comment and see the average."></picture></a>
+<div align="center">
+
+<a href="https://brewpage.app/templates/feedback"><picture><source media="(prefers-reduced-motion: reduce)" srcset="../../media/hero/feedback-still.webp"><img src="../../media/hero/feedback.webp" width="560" alt="Feedback with ratings: Rate from 1 to 5 stars, leave a comment and see the average."></picture></a>
 
 # Feedback with ratings
 
 Rate from 1 to 5 stars, leave a comment and see the average.
 
-**[Open it live](https://brewpage.app/templates/feedback)** ·&nbsp;[Make my copy](#make-my-copy) ·&nbsp;[Make it with Yasna](#make-it-with-yasna) ·&nbsp;[Code](index.html)
+**[Open&nbsp;it&nbsp;live](https://brewpage.app/templates/feedback)** ·&nbsp;[Make&nbsp;my&nbsp;copy](#make-my-copy) ·&nbsp;[Make&nbsp;it&nbsp;with&nbsp;Yasna](#make-it-with-yasna) ·&nbsp;[Code](index.html)
+
+</div>
 <!-- /gen:head -->
 
 ## What it does
@@ -81,7 +85,7 @@ Do not publish a new page.
 
 ## More templates
 
-<a href="../job-application/README.md"><img src="../../media/hero/job-application-card.webp" width="160" align="top" alt="Job application form"></a> <a href="../poll/README.md"><img src="../../media/hero/poll-card.webp" width="160" align="top" alt="Poll"></a> <a href="../lead-form/README.md"><img src="../../media/hero/lead-form-card.webp" width="160" align="top" alt="Simple form"></a> <a href="../advanced-form/README.md"><img src="../../media/hero/advanced-form-card.webp" width="160" align="top" alt="Advanced form"></a>
+<a href="../job-application/README.md"><img src="../../media/hero/job-application-card.webp" width="135" alt="Job application form"></a> <a href="../poll/README.md"><img src="../../media/hero/poll-card.webp" width="135" alt="Poll"></a> <a href="../lead-form/README.md"><img src="../../media/hero/lead-form-card.webp" width="135" alt="Simple form"></a> <a href="../advanced-form/README.md"><img src="../../media/hero/advanced-form-card.webp" width="135" alt="Advanced form"></a>
 
 [Job application form](../job-application/README.md) · [Poll](../poll/README.md) · [Simple form](../lead-form/README.md) · [Advanced form](../advanced-form/README.md) · **[All templates](../../README.md#templates)**
 <!-- /gen:use -->

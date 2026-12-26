@@ -1,11 +1,15 @@
 <!-- gen:head -->
-<a href="https://brewpage.app/templates/guestbook"><picture><source media="(prefers-reduced-motion: reduce)" srcset="../../media/hero/guestbook-still.webp"><img src="../../media/hero/guestbook.webp" width="100%" alt="Guestbook: Leave your name and a few kind words on a shared wall."></picture></a>
+<div align="center">
+
+<a href="https://brewpage.app/templates/guestbook"><picture><source media="(prefers-reduced-motion: reduce)" srcset="../../media/hero/guestbook-still.webp"><img src="../../media/hero/guestbook.webp" width="560" alt="Guestbook: Leave your name and a few kind words on a shared wall."></picture></a>
 
 # Guestbook
 
 Leave your name and a few kind words on a shared wall.
 
-**[Open it live](https://brewpage.app/templates/guestbook)** ·&nbsp;[Make my copy](#make-my-copy) ·&nbsp;[Make it with Yasna](#make-it-with-yasna) ·&nbsp;[Code](index.html)
+**[Open&nbsp;it&nbsp;live](https://brewpage.app/templates/guestbook)** ·&nbsp;[Make&nbsp;my&nbsp;copy](#make-my-copy) ·&nbsp;[Make&nbsp;it&nbsp;with&nbsp;Yasna](#make-it-with-yasna) ·&nbsp;[Code](index.html)
+
+</div>
 <!-- /gen:head -->
 
 ## What it does
@@ -79,7 +83,7 @@ Do not publish a new page.
 
 ## More templates
 
-<a href="../wedding-guestbook/README.md"><img src="../../media/hero/wedding-guestbook-card.webp" width="160" align="top" alt="Wedding guest book"></a> <a href="../trip-planner/README.md"><img src="../../media/hero/trip-planner-card.webp" width="160" align="top" alt="Trip planner"></a> <a href="../movie-club/README.md"><img src="../../media/hero/movie-club-card.webp" width="160" align="top" alt="Movie club"></a> <a href="../rsvp/README.md"><img src="../../media/hero/rsvp-card.webp" width="160" align="top" alt="Event RSVP"></a>
+<a href="../wedding-guestbook/README.md"><img src="../../media/hero/wedding-guestbook-card.webp" width="135" alt="Wedding guest book"></a> <a href="../trip-planner/README.md"><img src="../../media/hero/trip-planner-card.webp" width="135" alt="Trip planner"></a> <a href="../movie-club/README.md"><img src="../../media/hero/movie-club-card.webp" width="135" alt="Movie club"></a> <a href="../rsvp/README.md"><img src="../../media/hero/rsvp-card.webp" width="135" alt="Event RSVP"></a>
 
 [Wedding guest book](../wedding-guestbook/README.md) · [Trip planner](../trip-planner/README.md) · [Movie club](../movie-club/README.md) · [Event RSVP](../rsvp/README.md) · **[All templates](../../README.md#templates)**
 <!-- /gen:use -->

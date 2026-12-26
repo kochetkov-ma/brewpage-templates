@@ -1,11 +1,15 @@
 <!-- gen:head -->
-<a href="https://brewpage.app/templates/meal-planner"><picture><source media="(prefers-reduced-motion: reduce)" srcset="../../media/hero/meal-planner-still.webp"><img src="../../media/hero/meal-planner.webp" width="100%" alt="Meal planner: Pick a dinner for each evening and get one shopping list sorted by aisle."></picture></a>
+<div align="center">
+
+<a href="https://brewpage.app/templates/meal-planner"><picture><source media="(prefers-reduced-motion: reduce)" srcset="../../media/hero/meal-planner-still.webp"><img src="../../media/hero/meal-planner.webp" width="560" alt="Meal planner: Pick a dinner for each evening and get one shopping list sorted by aisle."></picture></a>
 
 # Meal planner
 
 Pick a dinner for each evening and get one shopping list sorted by aisle.
 
-**[Open it live](https://brewpage.app/templates/meal-planner)** ·&nbsp;[Make my copy](#make-my-copy) ·&nbsp;[Make it with Yasna](#make-it-with-yasna) ·&nbsp;[Code](index.html)
+**[Open&nbsp;it&nbsp;live](https://brewpage.app/templates/meal-planner)** ·&nbsp;[Make&nbsp;my&nbsp;copy](#make-my-copy) ·&nbsp;[Make&nbsp;it&nbsp;with&nbsp;Yasna](#make-it-with-yasna) ·&nbsp;[Code](index.html)
+
+</div>
 <!-- /gen:head -->
 
 ## What it does
@@ -78,7 +82,7 @@ Do not publish a new page.
 
 ## More templates
 
-<a href="../habit-tracker/README.md"><img src="../../media/hero/habit-tracker-card.webp" width="160" align="top" alt="Habit tracker"></a> <a href="../todo-planner/README.md"><img src="../../media/hero/todo-planner-card.webp" width="160" align="top" alt="To-do planner"></a> <a href="../product-backlog/README.md"><img src="../../media/hero/product-backlog-card.webp" width="160" align="top" alt="Product backlog"></a> <a href="../file-drop/README.md"><img src="../../media/hero/file-drop-card.webp" width="160" align="top" alt="Expense Sheet"></a>
+<a href="../habit-tracker/README.md"><img src="../../media/hero/habit-tracker-card.webp" width="135" alt="Habit tracker"></a> <a href="../todo-planner/README.md"><img src="../../media/hero/todo-planner-card.webp" width="135" alt="To-do planner"></a> <a href="../product-backlog/README.md"><img src="../../media/hero/product-backlog-card.webp" width="135" alt="Product backlog"></a> <a href="../file-drop/README.md"><img src="../../media/hero/file-drop-card.webp" width="135" alt="Expense Sheet"></a>
 
 [Habit tracker](../habit-tracker/README.md) · [To-do planner](../todo-planner/README.md) · [Product backlog](../product-backlog/README.md) · [Expense Sheet](../file-drop/README.md) · **[All templates](../../README.md#templates)**
 <!-- /gen:use -->

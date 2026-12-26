@@ -1,11 +1,15 @@
 <!-- gen:head -->
-<a href="https://brewpage.app/templates/blog-post"><picture><source media="(prefers-reduced-motion: reduce)" srcset="../../media/hero/blog-post-still.webp"><img src="../../media/hero/blog-post.webp" width="100%" alt="Blog post: Read a short illustrated post, with comments where they are switched on."></picture></a>
+<div align="center">
+
+<a href="https://brewpage.app/templates/blog-post"><picture><source media="(prefers-reduced-motion: reduce)" srcset="../../media/hero/blog-post-still.webp"><img src="../../media/hero/blog-post.webp" width="560" alt="Blog post: Read a short illustrated post, with comments where they are switched on."></picture></a>
 
 # Blog post
 
 Read a short illustrated post, with comments where they are switched on.
 
-**[Open it live](https://brewpage.app/templates/blog-post)** ·&nbsp;[Make my copy](#make-my-copy) ·&nbsp;[Make it with Yasna](#make-it-with-yasna) ·&nbsp;[Code](index.html)
+**[Open&nbsp;it&nbsp;live](https://brewpage.app/templates/blog-post)** ·&nbsp;[Make&nbsp;my&nbsp;copy](#make-my-copy) ·&nbsp;[Make&nbsp;it&nbsp;with&nbsp;Yasna](#make-it-with-yasna) ·&nbsp;[Code](index.html)
+
+</div>
 <!-- /gen:head -->
 
 ## What it does
@@ -76,7 +80,7 @@ Do not publish a new page.
 
 ## More templates
 
-<a href="../link-page/README.md"><img src="../../media/hero/link-page-card.webp" width="160" align="top" alt="Link page on your domain"></a> <a href="../booking/README.md"><img src="../../media/hero/booking-card.webp" width="160" align="top" alt="Book a time"></a> <a href="../riddle-lock/README.md"><img src="../../media/hero/riddle-lock-card.webp" width="160" align="top" alt="Riddle lock"></a> <a href="../quiz/README.md"><img src="../../media/hero/quiz-card.webp" width="160" align="top" alt="Quiz with answers"></a>
+<a href="../link-page/README.md"><img src="../../media/hero/link-page-card.webp" width="135" alt="Link page on your domain"></a> <a href="../booking/README.md"><img src="../../media/hero/booking-card.webp" width="135" alt="Book a time"></a> <a href="../riddle-lock/README.md"><img src="../../media/hero/riddle-lock-card.webp" width="135" alt="Riddle lock"></a> <a href="../quiz/README.md"><img src="../../media/hero/quiz-card.webp" width="135" alt="Quiz with answers"></a>
 
 [Link page on your domain](../link-page/README.md) · [Book a time](../booking/README.md) · [Riddle lock](../riddle-lock/README.md) · [Quiz with answers](../quiz/README.md) · **[All templates](../../README.md#templates)**
 <!-- /gen:use -->

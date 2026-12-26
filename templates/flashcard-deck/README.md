@@ -1,11 +1,15 @@
 <!-- gen:head -->
-<a href="https://brewpage.app/templates/flashcard-deck"><picture><source media="(prefers-reduced-motion: reduce)" srcset="../../media/hero/flashcard-deck-still.webp"><img src="../../media/hero/flashcard-deck.webp" width="100%" alt="Flashcards: Show the answer, then mark it Knew it or Again; missed cards come back sooner."></picture></a>
+<div align="center">
+
+<a href="https://brewpage.app/templates/flashcard-deck"><picture><source media="(prefers-reduced-motion: reduce)" srcset="../../media/hero/flashcard-deck-still.webp"><img src="../../media/hero/flashcard-deck.webp" width="560" alt="Flashcards: Show the answer, then mark it Knew it or Again; missed cards come back sooner."></picture></a>
 
 # Flashcards
 
 Show the answer, then mark it Knew it or Again; missed cards come back sooner.
 
-**[Open it live](https://brewpage.app/templates/flashcard-deck)** ·&nbsp;[Make my copy](#make-my-copy) ·&nbsp;[Make it with Yasna](#make-it-with-yasna) ·&nbsp;[Code](index.html)
+**[Open&nbsp;it&nbsp;live](https://brewpage.app/templates/flashcard-deck)** ·&nbsp;[Make&nbsp;my&nbsp;copy](#make-my-copy) ·&nbsp;[Make&nbsp;it&nbsp;with&nbsp;Yasna](#make-it-with-yasna) ·&nbsp;[Code](index.html)
+
+</div>
 <!-- /gen:head -->
 
 ## What it does
@@ -78,7 +82,7 @@ Do not publish a new page.
 
 ## More templates
 
-<a href="../spin-the-wheel/README.md"><img src="../../media/hero/spin-the-wheel-card.webp" width="160" align="top" alt="Spin the wheel"></a> <a href="../quiz/README.md"><img src="../../media/hero/quiz-card.webp" width="160" align="top" alt="Quiz with answers"></a> <a href="../advanced-form/README.md"><img src="../../media/hero/advanced-form-card.webp" width="160" align="top" alt="Advanced form"></a> <a href="../feedback/README.md"><img src="../../media/hero/feedback-card.webp" width="160" align="top" alt="Feedback with ratings"></a>
+<a href="../spin-the-wheel/README.md"><img src="../../media/hero/spin-the-wheel-card.webp" width="135" alt="Spin the wheel"></a> <a href="../quiz/README.md"><img src="../../media/hero/quiz-card.webp" width="135" alt="Quiz with answers"></a> <a href="../advanced-form/README.md"><img src="../../media/hero/advanced-form-card.webp" width="135" alt="Advanced form"></a> <a href="../feedback/README.md"><img src="../../media/hero/feedback-card.webp" width="135" alt="Feedback with ratings"></a>
 
 [Spin the wheel](../spin-the-wheel/README.md) · [Quiz with answers](../quiz/README.md) · [Advanced form](../advanced-form/README.md) · [Feedback with ratings](../feedback/README.md) · **[All templates](../../README.md#templates)**
 <!-- /gen:use -->

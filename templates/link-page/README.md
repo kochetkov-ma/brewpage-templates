@@ -1,16 +1,20 @@
 <!-- gen:head -->
-<a href="https://brewpage.app/templates/link-page"><picture><source media="(prefers-reduced-motion: reduce)" srcset="../../media/hero/link-page-still.webp"><img src="../../media/hero/link-page.webp" width="100%" alt="Link page on your domain: Open someone's links from one page and sign up for their newsletter."></picture></a>
+<div align="center">
+
+<a href="https://brewpage.app/templates/link-page"><picture><source media="(prefers-reduced-motion: reduce)" srcset="../../media/hero/link-page-still.webp"><img src="../../media/hero/link-page.webp" width="560" alt="Link page on your domain: Open someone's links from one page and sign up for their newsletter."></picture></a>
 
 # Link page on your domain
 
 Open someone's links from one page and sign up for their newsletter.
 
-**[Open it live](https://brewpage.app/templates/link-page)** ·&nbsp;[Make my copy](#make-my-copy) ·&nbsp;[Make it with Yasna](#make-it-with-yasna) ·&nbsp;[Code](index.html)
+**[Open&nbsp;it&nbsp;live](https://brewpage.app/templates/link-page)** ·&nbsp;[Make&nbsp;my&nbsp;copy](#make-my-copy) ·&nbsp;[Make&nbsp;it&nbsp;with&nbsp;Yasna](#make-it-with-yasna) ·&nbsp;[Code](index.html)
+
+</div>
 <!-- /gen:head -->
 
 ## What it does
 
-One page for all your links: a portrait, a few words about you, and four buttons that open in a new tab.
+One page for all your links, here those of the illustrator Mina Costa: a portrait, a few words about you, and four buttons that open in a new tab.
 Below them visitors can join a newsletter with their email, change the address or leave again.
 Everybody sees how many people joined; only the page's author sees the addresses.
 The author can copy the addresses and remove any of them. The page sends no mail itself.
@@ -78,7 +82,7 @@ Do not publish a new page.
 
 ## More templates
 
-<a href="../booking/README.md"><img src="../../media/hero/booking-card.webp" width="160" align="top" alt="Book a time"></a> <a href="../blog-post/README.md"><img src="../../media/hero/blog-post-card.webp" width="160" align="top" alt="Blog post"></a> <a href="../lantern-rock/README.md"><img src="../../media/hero/lantern-rock-card.webp" width="160" align="top" alt="Lantern Rock"></a> <a href="../coin-cave/README.md"><img src="../../media/hero/coin-cave-card.webp" width="160" align="top" alt="Clicker game with save"></a>
+<a href="../booking/README.md"><img src="../../media/hero/booking-card.webp" width="135" alt="Book a time"></a> <a href="../blog-post/README.md"><img src="../../media/hero/blog-post-card.webp" width="135" alt="Blog post"></a> <a href="../lantern-rock/README.md"><img src="../../media/hero/lantern-rock-card.webp" width="135" alt="Lantern Rock"></a> <a href="../coin-cave/README.md"><img src="../../media/hero/coin-cave-card.webp" width="135" alt="Clicker game with save"></a>
 
 [Book a time](../booking/README.md) · [Blog post](../blog-post/README.md) · [Lantern Rock](../lantern-rock/README.md) · [Clicker game with save](../coin-cave/README.md) · **[All templates](../../README.md#templates)**
 <!-- /gen:use -->

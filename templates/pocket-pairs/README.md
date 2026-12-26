@@ -1,11 +1,15 @@
 <!-- gen:head -->
-<a href="https://brewpage.app/templates/pocket-pairs"><picture><source media="(prefers-reduced-motion: reduce)" srcset="../../media/hero/pocket-pairs-still.webp"><img src="../../media/hero/pocket-pairs.webp" width="100%" alt="Memory game: Flip two tiles at a time and find all six pairs in as few moves as you can."></picture></a>
+<div align="center">
+
+<a href="https://brewpage.app/templates/pocket-pairs"><picture><source media="(prefers-reduced-motion: reduce)" srcset="../../media/hero/pocket-pairs-still.webp"><img src="../../media/hero/pocket-pairs.webp" width="560" alt="Memory game: Flip two tiles at a time and find all six pairs in as few moves as you can."></picture></a>
 
 # Memory game
 
 Flip two tiles at a time and find all six pairs in as few moves as you can.
 
-**[Open it live](https://brewpage.app/templates/pocket-pairs)** ·&nbsp;[Make my copy](#make-my-copy) ·&nbsp;[Make it with Yasna](#make-it-with-yasna) ·&nbsp;[Code](index.html)
+**[Open&nbsp;it&nbsp;live](https://brewpage.app/templates/pocket-pairs)** ·&nbsp;[Make&nbsp;my&nbsp;copy](#make-my-copy) ·&nbsp;[Make&nbsp;it&nbsp;with&nbsp;Yasna](#make-it-with-yasna) ·&nbsp;[Code](index.html)
+
+</div>
 <!-- /gen:head -->
 
 ## What it does
@@ -78,7 +82,7 @@ Do not publish a new page.
 
 ## More templates
 
-<a href="../signal-grid/README.md"><img src="../../media/hero/signal-grid-card.webp" width="160" align="top" alt="Signal Grid"></a> <a href="../riddle-lock/README.md"><img src="../../media/hero/riddle-lock-card.webp" width="160" align="top" alt="Riddle lock"></a> <a href="../lantern-rock/README.md"><img src="../../media/hero/lantern-rock-card.webp" width="160" align="top" alt="Lantern Rock"></a> <a href="../coin-cave/README.md"><img src="../../media/hero/coin-cave-card.webp" width="160" align="top" alt="Clicker game with save"></a>
+<a href="../signal-grid/README.md"><img src="../../media/hero/signal-grid-card.webp" width="135" alt="Signal Grid"></a> <a href="../riddle-lock/README.md"><img src="../../media/hero/riddle-lock-card.webp" width="135" alt="Riddle lock"></a> <a href="../lantern-rock/README.md"><img src="../../media/hero/lantern-rock-card.webp" width="135" alt="Lantern Rock"></a> <a href="../coin-cave/README.md"><img src="../../media/hero/coin-cave-card.webp" width="135" alt="Clicker game with save"></a>
 
 [Signal Grid](../signal-grid/README.md) · [Riddle lock](../riddle-lock/README.md) · [Lantern Rock](../lantern-rock/README.md) · [Clicker game with save](../coin-cave/README.md) · **[All templates](../../README.md#templates)**
 <!-- /gen:use -->

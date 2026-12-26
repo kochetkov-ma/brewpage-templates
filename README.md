@@ -1,18 +1,22 @@
-<h1 align="center">
-  <a href="https://brewpage.app/templates"><picture>
-    <source media="(prefers-color-scheme: dark)" srcset="media/banner-dark.webp">
-    <img src="media/banner-light.webp" width="720" alt="BrewPage templates">
-  </picture></a>
-</h1>
+<!-- gen:head -->
+<div align="center">
 
-27 ready web pages, one HTML file each: games, forms, polls and planners. On [BrewPage](https://brewpage.app), a free web host, most of them can save what your visitors enter.
+<a href="https://brewpage.app/templates"><picture><source media="(prefers-reduced-motion: reduce)" srcset="media/hero/all-still.webp"><img src="media/hero/all.webp" width="560" alt="BrewPage templates: 27 ready web pages, one HTML file each: games, forms, polls and planners."></picture></a>
 
-**[Try them live](https://brewpage.app/templates)** · [Use one in a minute](#use-one-in-a-minute) · [All templates](#templates) · [For AI agents: llms.txt](llms.txt)
+# BrewPage templates
 
+27 ready web pages, one HTML file each: games, forms, polls and planners.
+
+**[Try&nbsp;them&nbsp;live](https://brewpage.app/templates)** ·&nbsp;[Use&nbsp;one&nbsp;in&nbsp;a&nbsp;minute](#use-one-in-a-minute) ·&nbsp;[All&nbsp;templates](#templates) ·&nbsp;[For&nbsp;AI&nbsp;agents:&nbsp;llms.txt](llms.txt)
+
+</div>
+<!-- /gen:head -->
+
+On [BrewPage](https://brewpage.app), a free web host, most of them can save what your visitors enter.
 Each picture opens a README: what the page does, ideas for your own and the prompts to make it.
 
 <!-- gen:gallery -->
-<a href="templates/lantern-rock/README.md"><img src="media/hero/lantern-rock-card.webp" width="160" align="top" alt="Lantern Rock"></a> <a href="templates/coin-cave/README.md"><img src="media/hero/coin-cave-card.webp" width="160" align="top" alt="Clicker game with save"></a> <a href="templates/pocket-pairs/README.md"><img src="media/hero/pocket-pairs-card.webp" width="160" align="top" alt="Memory game"></a> <a href="templates/signal-grid/README.md"><img src="media/hero/signal-grid-card.webp" width="160" align="top" alt="Signal Grid"></a> <a href="templates/riddle-lock/README.md"><img src="media/hero/riddle-lock-card.webp" width="160" align="top" alt="Riddle lock"></a> <a href="templates/spin-the-wheel/README.md"><img src="media/hero/spin-the-wheel-card.webp" width="160" align="top" alt="Spin the wheel"></a> <a href="templates/poll/README.md"><img src="media/hero/poll-card.webp" width="160" align="top" alt="Poll"></a> <a href="templates/advanced-form/README.md"><img src="media/hero/advanced-form-card.webp" width="160" align="top" alt="Advanced form"></a> <a href="templates/trip-planner/README.md"><img src="media/hero/trip-planner-card.webp" width="160" align="top" alt="Trip planner"></a> <a href="templates/meal-planner/README.md"><img src="media/hero/meal-planner-card.webp" width="160" align="top" alt="Meal planner"></a> <a href="templates/product-backlog/README.md"><img src="media/hero/product-backlog-card.webp" width="160" align="top" alt="Product backlog"></a> <a href="templates/booking/README.md"><img src="media/hero/booking-card.webp" width="160" align="top" alt="Book a time"></a>
+<a href="templates/lantern-rock/README.md"><img src="media/hero/lantern-rock-card.webp" width="135" alt="Lantern Rock"></a> <a href="templates/coin-cave/README.md"><img src="media/hero/coin-cave-card.webp" width="135" alt="Clicker game with save"></a> <a href="templates/pocket-pairs/README.md"><img src="media/hero/pocket-pairs-card.webp" width="135" alt="Memory game"></a> <a href="templates/signal-grid/README.md"><img src="media/hero/signal-grid-card.webp" width="135" alt="Signal Grid"></a> <a href="templates/riddle-lock/README.md"><img src="media/hero/riddle-lock-card.webp" width="135" alt="Riddle lock"></a> <a href="templates/spin-the-wheel/README.md"><img src="media/hero/spin-the-wheel-card.webp" width="135" alt="Spin the wheel"></a> <a href="templates/poll/README.md"><img src="media/hero/poll-card.webp" width="135" alt="Poll"></a> <a href="templates/advanced-form/README.md"><img src="media/hero/advanced-form-card.webp" width="135" alt="Advanced form"></a> <a href="templates/trip-planner/README.md"><img src="media/hero/trip-planner-card.webp" width="135" alt="Trip planner"></a> <a href="templates/meal-planner/README.md"><img src="media/hero/meal-planner-card.webp" width="135" alt="Meal planner"></a> <a href="templates/product-backlog/README.md"><img src="media/hero/product-backlog-card.webp" width="135" alt="Product backlog"></a> <a href="templates/booking/README.md"><img src="media/hero/booking-card.webp" width="135" alt="Book a time"></a>
 <!-- /gen:gallery -->
 
 ## Use one in a minute

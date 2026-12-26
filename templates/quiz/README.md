@@ -1,16 +1,20 @@
 <!-- gen:head -->
-<a href="https://brewpage.app/templates/quiz"><picture><source media="(prefers-reduced-motion: reduce)" srcset="../../media/hero/quiz-still.webp"><img src="../../media/hero/quiz.webp" width="100%" alt="Quiz with answers: Answer five questions about the planets and see your score."></picture></a>
+<div align="center">
+
+<a href="https://brewpage.app/templates/quiz"><picture><source media="(prefers-reduced-motion: reduce)" srcset="../../media/hero/quiz-still.webp"><img src="../../media/hero/quiz.webp" width="560" alt="Quiz with answers: Answer five questions about the planets and see your score."></picture></a>
 
 # Quiz with answers
 
 Answer five questions about the planets and see your score.
 
-**[Open it live](https://brewpage.app/templates/quiz)** ·&nbsp;[Make my copy](#make-my-copy) ·&nbsp;[Make it with Yasna](#make-it-with-yasna) ·&nbsp;[Code](index.html)
+**[Open&nbsp;it&nbsp;live](https://brewpage.app/templates/quiz)** ·&nbsp;[Make&nbsp;my&nbsp;copy](#make-my-copy) ·&nbsp;[Make&nbsp;it&nbsp;with&nbsp;Yasna](#make-it-with-yasna) ·&nbsp;[Code](index.html)
+
+</div>
 <!-- /gen:head -->
 
 ## What it does
 
-Five questions about the planets, three answers each.
+Solar System Quiz has five questions about the planets, three answers each.
 Send your answers and you see your score, with the right answer under every question you missed.
 Come back in the same browser, change an answer and send again: the new result replaces the old one.
 Visitors see how many people took the quiz; only the page's author sees names and scores.
@@ -78,7 +82,7 @@ Do not publish a new page.
 
 ## More templates
 
-<a href="../flashcard-deck/README.md"><img src="../../media/hero/flashcard-deck-card.webp" width="160" align="top" alt="Flashcards"></a> <a href="../spin-the-wheel/README.md"><img src="../../media/hero/spin-the-wheel-card.webp" width="160" align="top" alt="Spin the wheel"></a> <a href="../poll/README.md"><img src="../../media/hero/poll-card.webp" width="160" align="top" alt="Poll"></a> <a href="../lead-form/README.md"><img src="../../media/hero/lead-form-card.webp" width="160" align="top" alt="Simple form"></a>
+<a href="../flashcard-deck/README.md"><img src="../../media/hero/flashcard-deck-card.webp" width="135" alt="Flashcards"></a> <a href="../spin-the-wheel/README.md"><img src="../../media/hero/spin-the-wheel-card.webp" width="135" alt="Spin the wheel"></a> <a href="../poll/README.md"><img src="../../media/hero/poll-card.webp" width="135" alt="Poll"></a> <a href="../lead-form/README.md"><img src="../../media/hero/lead-form-card.webp" width="135" alt="Simple form"></a>
 
 [Flashcards](../flashcard-deck/README.md) · [Spin the wheel](../spin-the-wheel/README.md) · [Poll](../poll/README.md) · [Simple form](../lead-form/README.md) · **[All templates](../../README.md#templates)**
 <!-- /gen:use -->

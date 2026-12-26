@@ -1,11 +1,15 @@
 <!-- gen:head -->
-<a href="https://brewpage.app/templates/spin-the-wheel"><picture><source media="(prefers-reduced-motion: reduce)" srcset="../../media/hero/spin-the-wheel-still.webp"><img src="../../media/hero/spin-the-wheel.webp" width="100%" alt="Spin the wheel: Type your options, spin and let the wheel decide."></picture></a>
+<div align="center">
+
+<a href="https://brewpage.app/templates/spin-the-wheel"><picture><source media="(prefers-reduced-motion: reduce)" srcset="../../media/hero/spin-the-wheel-still.webp"><img src="../../media/hero/spin-the-wheel.webp" width="560" alt="Spin the wheel: Type your options, spin and let the wheel decide."></picture></a>
 
 # Spin the wheel
 
 Type your options, spin and let the wheel decide.
 
-**[Open it live](https://brewpage.app/templates/spin-the-wheel)** ·&nbsp;[Make my copy](#make-my-copy) ·&nbsp;[Make it with Yasna](#make-it-with-yasna) ·&nbsp;[Code](index.html)
+**[Open&nbsp;it&nbsp;live](https://brewpage.app/templates/spin-the-wheel)** ·&nbsp;[Make&nbsp;my&nbsp;copy](#make-my-copy) ·&nbsp;[Make&nbsp;it&nbsp;with&nbsp;Yasna](#make-it-with-yasna) ·&nbsp;[Code](index.html)
+
+</div>
 <!-- /gen:head -->
 
 ## What it does
@@ -78,7 +82,7 @@ Do not publish a new page.
 
 ## More templates
 
-<a href="../quiz/README.md"><img src="../../media/hero/quiz-card.webp" width="160" align="top" alt="Quiz with answers"></a> <a href="../flashcard-deck/README.md"><img src="../../media/hero/flashcard-deck-card.webp" width="160" align="top" alt="Flashcards"></a> <a href="../job-application/README.md"><img src="../../media/hero/job-application-card.webp" width="160" align="top" alt="Job application form"></a> <a href="../rsvp/README.md"><img src="../../media/hero/rsvp-card.webp" width="160" align="top" alt="Event RSVP"></a>
+<a href="../quiz/README.md"><img src="../../media/hero/quiz-card.webp" width="135" alt="Quiz with answers"></a> <a href="../flashcard-deck/README.md"><img src="../../media/hero/flashcard-deck-card.webp" width="135" alt="Flashcards"></a> <a href="../job-application/README.md"><img src="../../media/hero/job-application-card.webp" width="135" alt="Job application form"></a> <a href="../rsvp/README.md"><img src="../../media/hero/rsvp-card.webp" width="135" alt="Event RSVP"></a>
 
 [Quiz with answers](../quiz/README.md) · [Flashcards](../flashcard-deck/README.md) · [Job application form](../job-application/README.md) · [Event RSVP](../rsvp/README.md) · **[All templates](../../README.md#templates)**
 <!-- /gen:use -->

@@ -1,11 +1,15 @@
 <!-- gen:head -->
-<a href="https://brewpage.app/templates/signal-grid"><picture><source media="(prefers-reduced-motion: reduce)" srcset="../../media/hero/signal-grid-still.webp"><img src="../../media/hero/signal-grid.webp" width="100%" alt="Signal Grid: Light all nine tiles together: every tap changes the board for everyone on the page."></picture></a>
+<div align="center">
+
+<a href="https://brewpage.app/templates/signal-grid"><picture><source media="(prefers-reduced-motion: reduce)" srcset="../../media/hero/signal-grid-still.webp"><img src="../../media/hero/signal-grid.webp" width="560" alt="Signal Grid: Light all nine tiles together: every tap changes the board for everyone on the page."></picture></a>
 
 # Signal Grid
 
 Light all nine tiles together: every tap changes the board for everyone on the page.
 
-**[Open it live](https://brewpage.app/templates/signal-grid)** ·&nbsp;[Make my copy](#make-my-copy) ·&nbsp;[Make it with Yasna](#make-it-with-yasna) ·&nbsp;[Code](index.html)
+**[Open&nbsp;it&nbsp;live](https://brewpage.app/templates/signal-grid)** ·&nbsp;[Make&nbsp;my&nbsp;copy](#make-my-copy) ·&nbsp;[Make&nbsp;it&nbsp;with&nbsp;Yasna](#make-it-with-yasna) ·&nbsp;[Code](index.html)
+
+</div>
 <!-- /gen:head -->
 
 ## What it does
@@ -78,7 +82,7 @@ Do not publish a new page.
 
 ## More templates
 
-<a href="../riddle-lock/README.md"><img src="../../media/hero/riddle-lock-card.webp" width="160" align="top" alt="Riddle lock"></a> <a href="../lantern-rock/README.md"><img src="../../media/hero/lantern-rock-card.webp" width="160" align="top" alt="Lantern Rock"></a> <a href="../coin-cave/README.md"><img src="../../media/hero/coin-cave-card.webp" width="160" align="top" alt="Clicker game with save"></a> <a href="../pocket-pairs/README.md"><img src="../../media/hero/pocket-pairs-card.webp" width="160" align="top" alt="Memory game"></a>
+<a href="../riddle-lock/README.md"><img src="../../media/hero/riddle-lock-card.webp" width="135" alt="Riddle lock"></a> <a href="../lantern-rock/README.md"><img src="../../media/hero/lantern-rock-card.webp" width="135" alt="Lantern Rock"></a> <a href="../coin-cave/README.md"><img src="../../media/hero/coin-cave-card.webp" width="135" alt="Clicker game with save"></a> <a href="../pocket-pairs/README.md"><img src="../../media/hero/pocket-pairs-card.webp" width="135" alt="Memory game"></a>
 
 [Riddle lock](../riddle-lock/README.md) · [Lantern Rock](../lantern-rock/README.md) · [Clicker game with save](../coin-cave/README.md) · [Memory game](../pocket-pairs/README.md) · **[All templates](../../README.md#templates)**
 <!-- /gen:use -->
@@ -92,7 +96,7 @@ Tags: puzzle, co-op, private
 
 Files: [index.html](index.html) the whole page, [scenario.md](scenario.md) steps walked by hand, [scenario.spec.js](scenario.spec.js) browser test.
 
-State: `moves` private, 10 per visitor, marker: tile-1/tile-2/tile-3/tile-4/tile-5/tile-6/tile-7/tile-8/tile-9/again. Saving works only on a page published on BrewPage.
+State: `moves` private, 10 per visitor, marker: tile-1, tile-2, tile-3, tile-4, tile-5, tile-6, tile-7, tile-8, tile-9, again. Saving works only on a page published on BrewPage.
 <!-- /gen:state -->
 
 | List | Key | Value | Who reads it |

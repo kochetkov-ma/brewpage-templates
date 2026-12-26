@@ -1,16 +1,20 @@
 <!-- gen:head -->
-<a href="https://brewpage.app/templates/bring-list"><picture><source media="(prefers-reduced-motion: reduce)" srcset="../../media/hero/bring-list-still.webp"><img src="../../media/hero/bring-list.webp" width="100%" alt="Potluck sign up sheet: Pick what you bring or add your own, and see who brings what."></picture></a>
+<div align="center">
+
+<a href="https://brewpage.app/templates/bring-list"><picture><source media="(prefers-reduced-motion: reduce)" srcset="../../media/hero/bring-list-still.webp"><img src="../../media/hero/bring-list.webp" width="560" alt="Potluck sign up sheet: Pick what you bring or add your own, and see who brings what."></picture></a>
 
 # Potluck sign up sheet
 
 Pick what you bring or add your own, and see who brings what.
 
-**[Open it live](https://brewpage.app/templates/bring-list)** ·&nbsp;[Make my copy](#make-my-copy) ·&nbsp;[Make it with Yasna](#make-it-with-yasna) ·&nbsp;[Code](index.html)
+**[Open&nbsp;it&nbsp;live](https://brewpage.app/templates/bring-list)** ·&nbsp;[Make&nbsp;my&nbsp;copy](#make-my-copy) ·&nbsp;[Make&nbsp;it&nbsp;with&nbsp;Yasna](#make-it-with-yasna) ·&nbsp;[Code](index.html)
+
+</div>
 <!-- /gen:head -->
 
 ## What it does
 
-A list for a picnic where everybody says what they bring.
+Bring list is a sign up sheet for a picnic where everybody says what they bring.
 Type your name, press "I'll bring it" beside a thing, or add something of your own. Remove takes it off again.
 One visitor can add up to five things, and everybody sees what is still needed.
 On your copy the list also says who brings what; in the public demo it names only you and counts the others.
@@ -82,7 +86,7 @@ Do not publish a new page.
 
 ## More templates
 
-<a href="../guestbook/README.md"><img src="../../media/hero/guestbook-card.webp" width="160" align="top" alt="Guestbook"></a> <a href="../wedding-guestbook/README.md"><img src="../../media/hero/wedding-guestbook-card.webp" width="160" align="top" alt="Wedding guest book"></a> <a href="../trip-planner/README.md"><img src="../../media/hero/trip-planner-card.webp" width="160" align="top" alt="Trip planner"></a> <a href="../movie-club/README.md"><img src="../../media/hero/movie-club-card.webp" width="160" align="top" alt="Movie club"></a>
+<a href="../guestbook/README.md"><img src="../../media/hero/guestbook-card.webp" width="135" alt="Guestbook"></a> <a href="../wedding-guestbook/README.md"><img src="../../media/hero/wedding-guestbook-card.webp" width="135" alt="Wedding guest book"></a> <a href="../trip-planner/README.md"><img src="../../media/hero/trip-planner-card.webp" width="135" alt="Trip planner"></a> <a href="../movie-club/README.md"><img src="../../media/hero/movie-club-card.webp" width="135" alt="Movie club"></a>
 
 [Guestbook](../guestbook/README.md) · [Wedding guest book](../wedding-guestbook/README.md) · [Trip planner](../trip-planner/README.md) · [Movie club](../movie-club/README.md) · **[All templates](../../README.md#templates)**
 <!-- /gen:use -->
@@ -96,7 +100,7 @@ Tags: event, food, shared
 
 Files: [index.html](index.html) the whole page, [demo.json](demo.json) settings of the public demo, [scenario.md](scenario.md) steps walked by hand, [scenario.spec.js](scenario.spec.js) browser test.
 
-State: `items` shared, 5 per visitor, item: Salad/Bread/Drinks/Fruit/Dessert/Plates and cups. Saving works only on a page published on BrewPage.
+State: `items` shared, 5 per visitor, item: Salad, Bread, Drinks, Fruit, Dessert, Plates and cups. Saving works only on a page published on BrewPage.
 <!-- /gen:state -->
 
 | List | Key | Value | Who reads it |

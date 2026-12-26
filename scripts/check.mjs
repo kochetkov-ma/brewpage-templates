@@ -150,7 +150,8 @@ const HERO_LIMITS = {
 
 function heroErrors(files) {
     const slugs = rows().map(({ slug }) => slug);
-    const known = new Map(slugs.flatMap((slug) => HERO.map((kind) => [hero(slug, kind), kind])));
+    // `all` is the picture of the main README: no card.
+    const known = new Map([...slugs.flatMap((slug) => HERO.map((kind) => [hero(slug, kind), kind])), ...['', '-still'].map((kind) => [hero('all', kind), kind])]);
     const errors = slugs.filter((slug) => !hasHero(slug) && HERO.some((kind) => has(hero(slug, kind)))).map((slug) => `media/hero: ${slug} needs all three files`);
     for (const file of files) {
         const limit = HERO_LIMITS[known.get(file)];
@@ -172,7 +173,7 @@ function mediaErrors(files) {
         const bytes = readFileSync(join(ROOT, file));
         const report = (wrong, text) => { if (wrong) errors.push(`${file}: ${text}`); };
         report(bytes.includes('EXIF') || bytes.includes('XMP '), 'holds EXIF or XMP');
-        const drawing = /^media\/(banner|pipeline)-/.test(file);
+        const drawing = /^media\/pipeline-/.test(file);
         if (file.endsWith('.webp')) {
             report(!drawing && bytes.length > 60 * 1024, 'over 60 KB');
             continue;
@@ -210,8 +211,8 @@ function versionErrors() {
     return errors;
 }
 
-// Links to files, folders and headings of this repository, also by their address on GitHub.
-function linkErrors(file) {
+// Links to files, folders and headings of this repository, also by their address on GitHub; pictures must be in Git.
+function linkErrors(file, tracked) {
     const errors = [];
     const text = read(file).replace(/^```[^]*?^```/gm, '');
     for (const [, markdown, html] of text.matchAll(/\]\(([^)\s]+)|(?:href|src|srcset)="([^"]+)"/g)) {
@@ -221,6 +222,7 @@ function linkErrors(file) {
         const target = path ? normalize(path[0] === '/' ? path.slice(1) : join(dirname(file), path)) : file;
         const page = target.endsWith('.md') ? target : `${target}/README.md`;
         if (!has(target)) errors.push(`${file}: broken link ${link}`);
+        else if (/\.(webp|gif|png|jpe?g|svg)$/.test(target) && !tracked.has(target)) errors.push(`${file}: picture not in Git ${link}`);
         else if (anchor && !(has(page) && anchors(page).includes(anchor))) errors.push(`${file}: no heading for #${anchor}`);
     }
     return errors;
@@ -257,6 +259,7 @@ function readmeErrors(file) {
 
 function checkAll(folders) {
     const tree = git('ls-files', '--cached', '--others', '--exclude-standard');
+    const tracked = new Set(git('ls-files', '--cached'));
     const files = (rule) => tree.filter((file) => rule.test(file) && has(file));
     const catalogue = catalogueErrors(folders);
     return [
@@ -272,7 +275,7 @@ function checkAll(folders) {
         ...folders.flatMap((slug) => scenarioErrors(slug).map((error) => `templates/${slug}: ${error}`)),
         ...(catalogue.length ? [] : stale()).map(([path]) => `${path}: generated part is stale, run node scripts/docs.mjs`),
         ...files(/^templates\/.*\/README\.md$/).flatMap(readmeErrors),
-        ...files(/README\.md$/).flatMap(linkErrors),
+        ...files(/README\.md$/).flatMap((file) => linkErrors(file, tracked)),
     ];
 }
 

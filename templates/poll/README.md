@@ -1,11 +1,15 @@
 <!-- gen:head -->
-<a href="https://brewpage.app/templates/poll"><picture><source media="(prefers-reduced-motion: reduce)" srcset="../../media/hero/poll-still.webp"><img src="../../media/hero/poll.webp" width="100%" alt="Poll: Pick one choice, change it if you like and watch the totals."></picture></a>
+<div align="center">
+
+<a href="https://brewpage.app/templates/poll"><picture><source media="(prefers-reduced-motion: reduce)" srcset="../../media/hero/poll-still.webp"><img src="../../media/hero/poll.webp" width="560" alt="Poll: Pick one choice, change it if you like and watch the totals."></picture></a>
 
 # Poll
 
 Pick one choice, change it if you like and watch the totals.
 
-**[Open it live](https://brewpage.app/templates/poll)** ·&nbsp;[Make my copy](#make-my-copy) ·&nbsp;[Make it with Yasna](#make-it-with-yasna) ·&nbsp;[Code](index.html)
+**[Open&nbsp;it&nbsp;live](https://brewpage.app/templates/poll)** ·&nbsp;[Make&nbsp;my&nbsp;copy](#make-my-copy) ·&nbsp;[Make&nbsp;it&nbsp;with&nbsp;Yasna](#make-it-with-yasna) ·&nbsp;[Code](index.html)
+
+</div>
 <!-- /gen:head -->
 
 ## What it does
@@ -81,7 +85,7 @@ Do not publish a new page.
 
 ## More templates
 
-<a href="../lead-form/README.md"><img src="../../media/hero/lead-form-card.webp" width="160" align="top" alt="Simple form"></a> <a href="../advanced-form/README.md"><img src="../../media/hero/advanced-form-card.webp" width="160" align="top" alt="Advanced form"></a> <a href="../feedback/README.md"><img src="../../media/hero/feedback-card.webp" width="160" align="top" alt="Feedback with ratings"></a> <a href="../job-application/README.md"><img src="../../media/hero/job-application-card.webp" width="160" align="top" alt="Job application form"></a>
+<a href="../lead-form/README.md"><img src="../../media/hero/lead-form-card.webp" width="135" alt="Simple form"></a> <a href="../advanced-form/README.md"><img src="../../media/hero/advanced-form-card.webp" width="135" alt="Advanced form"></a> <a href="../feedback/README.md"><img src="../../media/hero/feedback-card.webp" width="135" alt="Feedback with ratings"></a> <a href="../job-application/README.md"><img src="../../media/hero/job-application-card.webp" width="135" alt="Job application form"></a>
 
 [Simple form](../lead-form/README.md) · [Advanced form](../advanced-form/README.md) · [Feedback with ratings](../feedback/README.md) · [Job application form](../job-application/README.md) · **[All templates](../../README.md#templates)**
 <!-- /gen:use -->
@@ -95,7 +99,7 @@ Tags: vote, private
 
 Files: [index.html](index.html) the whole page, [scenario.md](scenario.md) steps walked by hand, [scenario.spec.js](scenario.spec.js) browser test.
 
-State: `votes` private, choice: pizza/ramen/salad. Saving works only on a page published on BrewPage.
+State: `votes` private, choice: pizza, ramen, salad. Saving works only on a page published on BrewPage.
 <!-- /gen:state -->
 
 | List | Key | Value | Who reads it |

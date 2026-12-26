@@ -1,11 +1,15 @@
 <!-- gen:head -->
-<a href="https://brewpage.app/templates/booking"><picture><source media="(prefers-reduced-motion: reduce)" srcset="../../media/hero/booking-still.webp"><img src="../../media/hero/booking.webp" width="100%" alt="Book a time: Pick a free time and leave your name."></picture></a>
+<div align="center">
+
+<a href="https://brewpage.app/templates/booking"><picture><source media="(prefers-reduced-motion: reduce)" srcset="../../media/hero/booking-still.webp"><img src="../../media/hero/booking.webp" width="560" alt="Book a time: Pick a free time and leave your name."></picture></a>
 
 # Book a time
 
 Pick a free time and leave your name.
 
-**[Open it live](https://brewpage.app/templates/booking)** ·&nbsp;[Make my copy](#make-my-copy) ·&nbsp;[Make it with Yasna](#make-it-with-yasna) ·&nbsp;[Code](index.html)
+**[Open&nbsp;it&nbsp;live](https://brewpage.app/templates/booking)** ·&nbsp;[Make&nbsp;my&nbsp;copy](#make-my-copy) ·&nbsp;[Make&nbsp;it&nbsp;with&nbsp;Yasna](#make-it-with-yasna) ·&nbsp;[Code](index.html)
+
+</div>
 <!-- /gen:head -->
 
 ## What it does
@@ -81,7 +85,7 @@ Do not publish a new page.
 
 ## More templates
 
-<a href="../blog-post/README.md"><img src="../../media/hero/blog-post-card.webp" width="160" align="top" alt="Blog post"></a> <a href="../link-page/README.md"><img src="../../media/hero/link-page-card.webp" width="160" align="top" alt="Link page on your domain"></a> <a href="../pocket-pairs/README.md"><img src="../../media/hero/pocket-pairs-card.webp" width="160" align="top" alt="Memory game"></a> <a href="../signal-grid/README.md"><img src="../../media/hero/signal-grid-card.webp" width="160" align="top" alt="Signal Grid"></a>
+<a href="../blog-post/README.md"><img src="../../media/hero/blog-post-card.webp" width="135" alt="Blog post"></a> <a href="../link-page/README.md"><img src="../../media/hero/link-page-card.webp" width="135" alt="Link page on your domain"></a> <a href="../pocket-pairs/README.md"><img src="../../media/hero/pocket-pairs-card.webp" width="135" alt="Memory game"></a> <a href="../signal-grid/README.md"><img src="../../media/hero/signal-grid-card.webp" width="135" alt="Signal Grid"></a>
 
 [Blog post](../blog-post/README.md) · [Link page on your domain](../link-page/README.md) · [Memory game](../pocket-pairs/README.md) · [Signal Grid](../signal-grid/README.md) · **[All templates](../../README.md#templates)**
 <!-- /gen:use -->

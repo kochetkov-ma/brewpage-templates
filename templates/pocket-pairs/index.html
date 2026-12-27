@@ -161,7 +161,7 @@ footer p { margin: 0; }
     <div class="rain" id="rain" aria-hidden="true"></div>
   </div>
   <div class="turn"><p id="outcome" class="outcome" role="status"></p><button type="button" id="replay" class="action" hidden>Play again</button></div>
-  <div class="turn"><p id="saved" class="save" role="status">Loading your game…</p><button type="button" id="retry" class="action" hidden>Retry save</button></div>
+  <div class="turn"><p id="saved" class="save"><span id="progress"></span><span id="news" role="status">Loading your game…</span></p><button type="button" id="retry" class="action" hidden>Retry save</button></div>
   <section id="owner-box" aria-labelledby="owner-h" hidden>
     <p class="only-you">Only you</p>
     <h2 id="owner-h">Saved games <small>Reload the page to see newer ones.</small></h2>
@@ -322,6 +322,8 @@ $("replay").addEventListener("click", () => {
 </script>
 <script>
 let saves = null, writing = false, dirty = false;
+// The saving line: a screen reader speaks the news, the progress of each save is only shown.
+function tell(news, progress = "") { $("news").textContent = news; $("progress").textContent = progress; }
 // A game from elsewhere: its tiles stand still.
 function restore(v) { game = v; started = true; [$("board"), ...buttons].forEach((e) => e.classList.add("calm")); }
 // Tabs of one browser share the game: each change goes to the others at once, so an old tab never saves over a newer one.
@@ -330,7 +332,7 @@ try { tabs = new BroadcastChannel("bp-tabs:" + location.pathname); } catch (e) {
 tabs.onmessage = ({ data }) => {
   clearTimeout(closing); open = []; restore(data);
   $("outcome").textContent = "Welcome back. Pick a tile.";
-  if (!$("retry").hidden) { $("retry").hidden = true; $("saved").classList.remove("fail"); $("saved").textContent = ""; }
+  if (!$("retry").hidden) { $("retry").hidden = true; $("saved").classList.remove("fail"); tell(""); }
   render();
 };
 // A browser that blocks cookies refuses locks too: then the page saves without them.
@@ -356,8 +358,9 @@ async function save() {
   dirty = true; tabs.postMessage(game);
   if (writing) return;
   writing = true;
+  const failed = !$("retry").hidden;
   $("retry").hidden = true; $("saved").classList.remove("fail");
-  $("saved").textContent = "Saving…";
+  tell("", "Saving…");
   try {
     while (dirty) {
       dirty = false;
@@ -368,10 +371,11 @@ async function save() {
         dirty = true; await new Promise((next) => setTimeout(next, (err.retryAfter || 2) * 1000));
       }
     }
-    $("saved").textContent = "Game saved.";
+    // After a failed save this is news.
+    if (failed) tell("Game saved."); else tell("", "Game saved.");
     if (!$("owner-box").hidden && !$("owner-box").querySelector("button:disabled, [data-sure]")) showOwner();
   } catch (err) {
-    $("saved").textContent = "Game not saved. You can keep playing. " + err.message;
+    tell("Game not saved. You can keep playing. " + err.message);
     $("retry").hidden = false; $("saved").classList.add("fail");
   } finally { writing = false; }
 }
@@ -445,11 +449,11 @@ async function start() {
     // Another tab may have sent its newer game meanwhile.
     if (previous && !started) restore(previous);
     saves = collection;
-    $("saved").textContent = previous ? "Saved game restored." : "";
+    tell(previous ? "Saved game restored." : "");
     if (s.onRole) s.onRole((r) => { const own = r === "owner"; $("owner-strip").hidden = $("owner-box").hidden = !own; if (own) showOwner(); });
   } catch (err) {
     $("privacy").hidden = true;
-    $("saved").textContent = err.message + " You can play without saving.";
+    tell(err.message + " You can play without saving.");
   }
   ready = true;
   $("outcome").textContent = started ? "Welcome back. Pick a tile." : "Pick any tile to start.";

@@ -113,6 +113,7 @@ State: `saves` private, 1 per visitor. Saving works only on a page published on 
 | `valid(v)` | a saved game that fails it is neither loaded nor overwritten |
 | `join()` | before each write reads the stored game: the round saved last stays, the lower `best` of two devices too |
 | `save()` | one write at a time, also across tabs, `dirty` = once more; after too many moves in a minute it waits; a failure shows Retry; leaving with an unsaved move asks first |
+| `tell(news, progress)` | the saving line: a screen reader speaks only the news (first load, a failed save and its repair), the progress of each save is only shown |
 | `tabs` | hands every change to the visitor's other tabs, which go on with it |
 | `start()` | loads the game; without Page data the page plays on and says so |
 | `showOwner()`, `ask()` | `#owner-box`: 50 games at a time, read when the page opens and after an own save; Remove asks "Sure?" for 4 seconds |

@@ -9,6 +9,8 @@ const tile = (page, n) => button(page, new RegExp(`^Tile ${n},`));
 const results = (app) => app.entries('saves').map(({ value: { matched, moves, best } }) => [matched.length, moves, best]);
 const says = (page, text) => expect(page.locator('#outcome'), 'line under the tiles').toHaveText(text);
 const saved = (page, text = 'Game saved.') => expect(page.locator('#saved'), 'saving').toHaveText(text);
+// What a screen reader speaks: the game's line, then the saving line only when the player must know.
+const announces = (page, ...texts) => expect(page.locator('.turn [role=status]'), 'spoken lines').toHaveText(texts);
 const score = (page, moves, left, best = '') => expect(page.locator('.score > span'), 'moves, pairs left, best').toHaveText([moves, left, best]);
 
 // Tiles stay disabled until a saved game is loaded, so "enabled" means the page is ready.
@@ -61,6 +63,7 @@ for (const { width, theme, act } of matrix(byTouch, byKeyboard)) {
         await says(page, 'Triangle pair!');
         await score(page, '2 moves', '5 pairs left');
         await saved(page);
+        await announces(page, 'Triangle pair!', '');
 
         // WHEN the visitor reloads, THEN the game goes on where it stopped
         await page.reload();
@@ -128,6 +131,7 @@ test('an old tab goes on with the newer game, and quick play is saved though the
     await pairs(second, [2, 3, 4, 5, 6]);
     await says(second, 'All six pairs in 6 moves! Best score: 6.');
     await saved(second, 'Saving…');
+    await announces(second, 'All six pairs in 6 moves! Best score: 6.', '');
     expect(results(app), 'stored pairs, moves, best').toEqual([[1, 1, null]]);
     await nearlyLeave(second);
 
@@ -180,6 +184,7 @@ test('a refused save does not stop the game and can be tried again; the best sco
         await app.refuse(page, SAVE, { method: 'PUT', status, times: Infinity, json });
         await act();
         await saved(page, `Game not saved. You can keep playing. ${reason}`);
+        await announces(page, 'Triangle pair!', `Game not saved. You can keep playing. ${reason}`);
     }
     await app.shot('375-light-error');
     expect(results(app), 'stored games').toEqual([]);
@@ -189,6 +194,7 @@ test('a refused save does not stop the game and can be tried again; the best sco
     await page.unroute(SAVE);
     await retry.tap();
     await saved(page);
+    await announces(page, 'Triangle pair!', 'Game saved.');
     expect(results(app), 'stored pairs, moves, best').toEqual([[1, 1, null]]);
 
     // WHEN the visitor's phone finishes the round while this page stays in sight, THEN its next save keeps that best score and shows it

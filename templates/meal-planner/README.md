@@ -101,7 +101,7 @@ State: `week` shared, 1 per visitor, tick: 0-31. Saving works only on a page pub
 
 | List | Key | Value | Who reads it |
 |---|---|---|---|
-| `week` | `me`, one per visitor | `{ v, c: { cell: [number, value] }, tick }` | everybody (in the public demo only the visitor and the author) |
+| `week` | `me`, one per visitor | `{ v, c: { cell: [number, value] }, tick }` | everybody (in the public demo the visitor, and anyone who opens the Author view) |
 
 | Cell | Value |
 |---|---|

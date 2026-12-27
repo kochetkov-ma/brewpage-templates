@@ -101,7 +101,7 @@ State: `trip` shared, 1 per visitor, tick: 0-31. Saving works only on a page pub
 
 | List | Key | Value | Who reads it |
 |---|---|---|---|
-| `trip` | `me`, one per person; the entry id is the person | `{ name, plus[3], stops[{id,d,t,x}], in[stop id], paid[{id,x,a,w,p}], about, tick, v }` | everybody (in the public demo only the visitor and the author) |
+| `trip` | `me`, one per person; the entry id is the person | `{ name, plus[3], stops[{id,d,t,x}], in[stop id], paid[{id,x,a,w,p}], about, tick, v }` | everybody (in the public demo the visitor, and anyone who opens the Author view) |
 
 `a` = whole cents (minor units), `w` = who shares it: entry ids, a guest is `<entry id>+<slot>`; `me` = the entry itself. `p` = who paid: 0 or absent = the entry itself, 1 to 3 = the person in `plus[p - 1]`. `about` = `{ title, start, days, clear, at }`, the trip itself.
 

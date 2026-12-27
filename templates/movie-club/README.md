@@ -102,7 +102,7 @@ State: `marks` shared, 1 per visitor, tick: 0-31. Saving works only on a page pu
 
 | List | Key | Value | Who reads it |
 |---|---|---|---|
-| `marks` | `me`, one per person | `{ name, seen: { filmId: 0 to 10 }, tick }`, 0 = seen without a rating | everybody; with the settings of `demo.json` only the visitor and the author |
+| `marks` | `me`, one per person | `{ name, seen: { filmId: 0 to 10 }, tick }`, 0 = seen without a rating | everybody; with the settings of `demo.json` only the visitor and the author (in our public demo anyone can open the Author view) |
 
 | Code | What it does |
 |---|---|

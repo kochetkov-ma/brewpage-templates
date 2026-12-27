@@ -153,7 +153,7 @@ Only one: `npm test -- poll`. To try it by hand, `node tests/fixtures.js poll` s
 7. **Review.** Another agent simplifies the code and looks for bugs; a fixed page is played and scored again.<br>Try: [`/superreview`](https://doc-claude.brewcode.app/brewcode/skills/superreview-setup/), or [`++r`](https://doc-claude.brewcode.app/mods/placeholders/) typed before your prompt
 8. **Live.** The page goes to [BrewPage templates](https://brewpage.app/templates), the code is here.
 
-The commands come from [claude-brewcode](https://github.com/kochetkov-ma/claude-brewcode), our free plugins for Claude Code ([documentation](https://doc-claude.brewcode.app/)). No setup at hand? [Tell Yasna](#make-it-with-yasna) what you want.
+An AI assistant, Claude Code, wrote the templates' code. The commands come from [claude-brewcode](https://github.com/kochetkov-ma/claude-brewcode), our free plugins for Claude Code ([documentation](https://doc-claude.brewcode.app/)). No setup at hand? [Tell Yasna](#make-it-with-yasna) what you want.
 
 ## More from BrewPage
 

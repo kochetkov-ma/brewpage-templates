@@ -618,9 +618,9 @@ lay(0);
 const KEY = "bp-spin-the-wheel:" + location.pathname, note = $("note");
 const plain = (e) => (e && e.message) || "Something went wrong and this wasn't saved. Please try again.";
 const parse = (text) => { try { return JSON.parse(text); } catch (e) { return null; } };
-let never = !!window.bp, wheels = null, store = null, lost = false, saving = null, dirty = false, base = me, sent = { no: 0 };
-// This tab, until it is closed or reloaded.
-const TAB = crypto.getRandomValues(new Uint32Array(1))[0];
+let never = !!window.bp, wheels = null, store = null, lost = false, saving = null, dirty = false, base = me;
+// This tab until it is closed or reloaded, and every wheel it sent: the place in the list is the number of the save.
+const TAB = crypto.getRandomValues(new Uint32Array(1))[0], sent = [];
 // True once the wheel is stored; false where nothing is kept (a refused storage, or a saved wheel that could not be read).
 async function write(v) {
   if (lost) return false;
@@ -628,11 +628,11 @@ async function write(v) {
   if (wheels) {
     // Removed meanwhile: nothing is left to save.
     if (v === base) return true;
-    const now = await wheels.get("me"), by = clean(now, BLOCK).by;
-    // The last save arrived, only the reply was lost: it does not count again, whatever another tab saved since.
-    if (by.some(([tab, no]) => tab === TAB && no === sent.no)) base = sent.v;
-    sent = { v, no: sent.no + 1 };
-    await wheels.set("me", { ...over(now), by: [[TAB, sent.no], ...by.filter(([tab]) => tab !== TAB)].slice(0, KEPT) });
+    const now = await wheels.get("me"), by = clean(now, BLOCK).by, mine = by.find(([tab]) => tab === TAB);
+    // The entry names the save of this tab that it holds, answered or not: only what changed after that one goes over it.
+    if (mine) base = sent[mine[1]];
+    const no = sent.push(v) - 1;
+    await wheels.set("me", { ...over(now), by: [[TAB, no], ...by.filter((b) => b !== mine)].slice(0, KEPT) });
   } else try { if (store) store.setItem(KEY, JSON.stringify({ ...over(parse(store.getItem(KEY))), at: Date.now() })); } catch (e) { store = null; tell(); }
   base = v;
   return !!(wheels || store);

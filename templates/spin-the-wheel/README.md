@@ -101,7 +101,7 @@ State: `wheels` private, 1 per visitor. Saving works only on a page published on
 
 | List | Key | Value | Who reads it |
 |---|---|---|---|
-| `wheels` | `me`, one per visitor | `{ v: 1, own, t, o, off, last, n }`: 1 = edited here, title, options, indices taken off, ten picks `{ x, at }`, spins | the visitor their own, the author all (the page paints counts only) |
+| `wheels` | `me`, one per visitor | `{ v: 1, own, t, o, off, last, n, by }`: 1 = edited here, title, options, indices taken off, ten picks `{ x, at }`, spins, the last save `[tab, number]` of ten tabs | the visitor their own, the author all (the page paints counts only) |
 
 | Code | What it does |
 |---|---|
@@ -114,7 +114,7 @@ State: `wheels` private, 1 per visitor. Saving works only on a page published on
 | `spin()`, `land()` | the turn (`TIME` ms, ended by a timer) and the pick |
 | `change(part, k)` | every other change of the wheel, slice `k` at the pointer |
 | `render()` | card, list and buttons from `me`, `hit`, `busy`, `editing` |
-| `keep()`, `persist()`, `write()`, `alone()` | one save at a time, also across tabs; what changed meanwhile goes in the next |
+| `keep()`, `persist()`, `write()`, `alone()` | one save at a time, also across tabs; what changed meanwhile goes in the next; `by` tells a save that arrived without an answer, so no spin counts twice |
 | `count()`, `fill()`, `edit()`, `keepLines()` | the editor: quick sets rest while there are typed lines; what is not saved yet stays in `sessionStorage` |
 | `offline()`, `tell()`, `copy()` | no Page data: `localStorage` under `KEY`, and a note; once saving is back, a wheel newer than the entry joins it |
 | `showOwner()`, `follow()`, `ask()` | `#owner-box`: 50 wheels at a time; the first 50 follow the visitors by themselves; Remove asks "Sure?" for 4 seconds |

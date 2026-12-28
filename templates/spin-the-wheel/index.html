@@ -303,7 +303,7 @@ function oops(text, at) { errLine.textContent = text; at.after(errLine); documen
 }
 </script>
 <script>
-// The wheel without the page: options, the fair draw, the turn. A wheel is {t: title, o: options, off: indices taken off, last, n}.
+// The wheel without the page: options, the fair draw, the turn. A wheel is {t: title, o: options, off: indices taken off, last, n, by: [tab, number of its last save] of the ten tabs that saved last}.
 const MIN = 2, MAX = 40, LONG = 40, TITLE = 60, KEPT = 10, COLOURS = 6;
 const cut = (t, n) => (typeof t === "string" || typeof t === "number" ? String(t) : "").replace(/\s+/g, " ").trim().slice(0, n).replace(/[\ud800-\udbff]$/, "").trim();
 const names = (a) => (Array.isArray(a) ? a : []).map((x) => cut(x, LONG)).filter(Boolean).slice(0, MAX);
@@ -323,8 +323,9 @@ function clean(v, block) {
   const s = v && typeof v === "object" ? v : {}, was = names(s.o), own = s.own === 1 && was.length >= MIN, o = own ? was : block.o;
   const off = [...new Set(Array.isArray(s.off) ? s.off : [])].filter((i) => Number.isInteger(i) && i >= 0 && i < was.length);
   const last = (Array.isArray(s.last) ? s.last : []).map((p) => ({ x: cut(p && p.x, LONG), at: p && p.at })).filter((p) => p.x && Number.isInteger(p.at) && p.at > 0 && p.at < 8e15);
+  const by = (Array.isArray(s.by) ? s.by : []).filter((b) => Array.isArray(b) && b.length === 2 && b.every(Number.isInteger));
   return { v: 1, own: own ? 1 : 0, t: (own && cut(s.t, TITLE)) || block.t, o, off: was.join("\n") === o.join("\n") ? off : carry(was, off, o),
-    last: last.slice(0, KEPT), n: Number.isInteger(s.n) && s.n > 0 ? Math.min(s.n, 1e9) : 0 };
+    last: last.slice(0, KEPT), n: Number.isInteger(s.n) && s.n > 0 ? Math.min(s.n, 1e9) : 0, by: by.slice(0, KEPT) };
 }
 const lines = (w) => w.o.join("\n");
 // Another tab may have saved `now` since `base`, the last wheel this tab opened or saved: only what this tab changed goes over it, title and options each for itself.
@@ -617,7 +618,9 @@ lay(0);
 const KEY = "bp-spin-the-wheel:" + location.pathname, note = $("note");
 const plain = (e) => (e && e.message) || "Something went wrong and this wasn't saved. Please try again.";
 const parse = (text) => { try { return JSON.parse(text); } catch (e) { return null; } };
-let never = !!window.bp, wheels = null, store = null, lost = false, saving = null, dirty = false, base = me, sent = null;
+let never = !!window.bp, wheels = null, store = null, lost = false, saving = null, dirty = false, base = me, sent = { no: 0 };
+// This tab, until it is closed or reloaded.
+const TAB = crypto.getRandomValues(new Uint32Array(1))[0];
 // True once the wheel is stored; false where nothing is kept (a refused storage, or a saved wheel that could not be read).
 async function write(v) {
   if (lost) return false;
@@ -625,12 +628,11 @@ async function write(v) {
   if (wheels) {
     // Removed meanwhile: nothing is left to save.
     if (v === base) return true;
-    const now = await wheels.get("me"), text = (w) => JSON.stringify(clean(w, BLOCK));
-    // The last save arrived, only the reply was lost: it does not count again.
-    if (sent && text(now) === sent.text) base = sent.v;
-    const next = over(now);
-    sent = { v, text: text(next) };
-    await wheels.set("me", next);
+    const now = await wheels.get("me"), by = clean(now, BLOCK).by;
+    // The last save arrived, only the reply was lost: it does not count again, whatever another tab saved since.
+    if (by.some(([tab, no]) => tab === TAB && no === sent.no)) base = sent.v;
+    sent = { v, no: sent.no + 1 };
+    await wheels.set("me", { ...over(now), by: [[TAB, sent.no], ...by.filter(([tab]) => tab !== TAB)].slice(0, KEPT) });
   } else try { if (store) store.setItem(KEY, JSON.stringify({ ...over(parse(store.getItem(KEY))), at: Date.now() })); } catch (e) { store = null; tell(); }
   base = v;
   return !!(wheels || store);

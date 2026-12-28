@@ -256,6 +256,44 @@ test('every visitor has a wheel of their own, the author sees only how much it i
     expect(stored(app), 'stored wheels').toEqual([['What do we do tonight?', TONIGHT, 1, 1]]);
 });
 
+for (const [meanwhile, titles] of [['nothing else is saved', []], ['another tab saves a title each time', ['Who starts?', 'Who cooks?']]]) {
+    test(`a spin that was saved but got no answer counts once, ${meanwhile}`, async ({ app }) => {
+        // GIVEN two open tabs of one visitor
+        const tab = await app.visitor('ada', CALM), other = await app.tab(tab);
+        await Promise.all([ready(tab), ready(other)]);
+        const spinUnanswered = async (name, title) => {
+            // The page asks twice before it gives up; an older reason may still stand there, so the requests are counted.
+            let left = 2;
+            await app.lose(tab, '**/wheels/me', { method: 'PUT', times: left });
+            await Promise.all([tab.waitForEvent('requestfailed', () => (left -= 1) === 0), button(tab, name).click()]);
+            await reason(tab, "Not saved: Couldn't reach BrewPage. Check your connection and try again. The wheel still works.");
+            if (!title) return;
+            await edit(other, title, TONIGHT);
+            await notice(other, 'Saved: the title.');
+        };
+        const saved = async (title, count) => {
+            const picks = await tab.locator('#last li').evaluateAll((rows) => rows.map((row) => row.firstChild.textContent));
+            await expect.poll(() => wheels(app).map(({ t, off, n, last }) => [t, off.length, n, last.map(({ x }) => x)]), 'stored wheel')
+                .toEqual([[title, 1, count, picks]]);
+            expect(picks.length, 'last picks').toBe(count);
+        };
+
+        // WHEN the answer to a spin is lost and the next change is saved, THEN there is one spin, one pick and the title of the other tab
+        await spinUnanswered('Spin', titles[0]);
+        await button(tab, 'Take it off the wheel').click();
+        await saved(titles[0] ?? 'What do we do tonight?', 1);
+
+        // WHEN two answers in a row are lost, THEN every spin still counts once, also after a reload
+        await spinUnanswered('Spin', titles[1]);
+        await spinUnanswered('Spin again', titles[0]);
+        await button(tab, 'Spin again').click();
+        await saved(titles[0] ?? 'What do we do tonight?', 4);
+        await tab.reload();
+        await expect(tab.locator('#spins'), 'spins').toHaveText('4 spins');
+        await expect(tab.locator('#last li'), 'last picks').toHaveCount(4);
+    });
+}
+
 test('works inside a frame on another page', async ({ app }) => {
     const wheel = (await app.open({ ...CALM, framed: true })).frameLocator('iframe');
     await ready(wheel);

@@ -106,7 +106,7 @@ State: `wheels` private, 1 per visitor. Saving works only on a page published on
 | Code | What it does |
 |---|---|
 | JSON in `#wheel` | the author's title and options; visitors who never edited (`own: 0`) follow it when it changes |
-| `clean()`, `merge()` | every saved value passes the first; the second joins two open tabs, title and options each for itself |
+| `clean()`, `merge()` | every saved value passes the first; the second joins two open tabs: the later title, the options of both one by one |
 | `readLines()` | editor text -> options, or the one thing to fix; limits `MIN`, `MAX`, `LONG` |
 | `draw(n)` | the fair pick from random bytes, made before the wheel turns |
 | `restAt()`, `glide()`, `lean()` | where the turn ends, its speed, the pointer on the pegs |

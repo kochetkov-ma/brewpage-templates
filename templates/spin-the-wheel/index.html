@@ -313,27 +313,32 @@ function readBlock(json) {
   try { w = JSON.parse(json); } catch (e) { /* the page says so */ }
   return { t: cut(w && w.title, TITLE) || "Spin the wheel", o: names(w && w.options) };
 }
-// After an edit, a taken-off option stays off while its text is still there (each copy counts once).
+// The options `off` of the list `was`, found in the list `now`: at the same place, else by their text (each copy counts once).
 function carry(was, off, now) {
-  const gone = off.map((i) => was[i]);
-  return now.flatMap((t, i) => { const k = gone.indexOf(t); if (k < 0) return []; gone.splice(k, 1); return [i]; });
+  const gone = off.filter((i) => was[i] !== now[i]).map((i) => was[i]);
+  return now.flatMap((t, i) => { if (off.includes(i) && was[i] === t) return [i]; const k = gone.indexOf(t); if (k < 0) return []; gone.splice(k, 1); return [i]; });
 }
+// The options of `a` that `b` lacks, each copy counts once.
+const without = (a, b) => { const both = carry(b, [...b.keys()], a); return a.filter((t, i) => !both.includes(i)); };
 // Every saved value passes here. A wheel this visitor never edited (no `own`) follows the author's block.
 function clean(v, block) {
   const s = v && typeof v === "object" ? v : {}, was = names(s.o), own = s.own === 1 && was.length >= MIN, o = own ? was : block.o;
   const off = [...new Set(Array.isArray(s.off) ? s.off : [])].filter((i) => Number.isInteger(i) && i >= 0 && i < was.length);
   const last = (Array.isArray(s.last) ? s.last : []).map((p) => ({ x: cut(p && p.x, LONG), at: p && p.at })).filter((p) => p.x && Number.isInteger(p.at) && p.at > 0 && p.at < 8e15);
   const by = (Array.isArray(s.by) ? s.by : []).filter((b) => Array.isArray(b) && b.length === 2 && b.every(Number.isInteger));
-  return { v: 1, own: own ? 1 : 0, t: (own && cut(s.t, TITLE)) || block.t, o, off: was.join("\n") === o.join("\n") ? off : carry(was, off, o),
+  return { v: 1, own: own ? 1 : 0, t: (own && cut(s.t, TITLE)) || block.t, o, off: carry(was, off, o),
     last: last.slice(0, KEPT), n: Number.isInteger(s.n) && s.n > 0 ? Math.min(s.n, 1e9) : 0, by: by.slice(0, KEPT) };
 }
 const lines = (w) => w.o.join("\n");
-// Another tab may have saved `now` since `base`, the last wheel this tab opened or saved: only what this tab changed goes over it, title and options each for itself.
+// Another tab may have saved `now` since `base`, the last wheel this tab opened or saved: only what this tab changed goes over it.
+// Options join one by one: this tab's list without what the other took out, then what the other added. Too few left: this tab's list.
 function merge(base, mine, now) {
-  const typed = lines(mine) !== lines(base), spins = mine.n - base.n, moved = !typed && lines(mine) === lines(now) && String(mine.off) !== String(base.off);
-  // What either tab took off stays off, unless this one put everything back.
-  const off = typed || (moved && !mine.off.length) ? mine.off : moved ? [...new Set([...now.off, ...mine.off])] : now.off;
-  return { ...now, own: mine.own | now.own, t: mine.t === base.t ? now.t : mine.t, o: typed ? mine.o : now.o, off, last: [...mine.last.slice(0, spins), ...now.last].slice(0, KEPT), n: now.n + spins };
+  const typed = lines(mine) !== lines(base), spins = mine.n - base.n, added = without(without(now.o, base.o), without(mine.o, base.o));
+  const all = [...without(mine.o, without(base.o, now.o)), ...added].slice(0, MAX), o = !typed ? now.o : all.length < MIN ? mine.o : all;
+  // What this tab took off joins what is off in `now`; once it put everything back, only its own counts.
+  const kept = carry(base.o, base.off, mine.o), back = kept.some((i) => !mine.off.includes(i)), taken = mine.off.filter((i) => back || !kept.includes(i));
+  const off = [...new Set([...(back ? [] : carry(now.o, now.off, o)), ...carry(mine.o, taken, o)])];
+  return { ...now, own: mine.own | now.own, t: mine.t === base.t ? now.t : mine.t, o, off, last: [...mine.last.slice(0, spins), ...now.last].slice(0, KEPT), n: now.n + spins };
 }
 // The editor's lines -> options, or the one thing to fix.
 function readLines(text) {
@@ -716,7 +721,10 @@ function ownerRow(d) {
 // Opens a saved wheel (null = the author's), with what was kept here (`c`), and frees the controls; a turn still running is dropped.
 function go(v, c) {
   clearTimeout(timer); busy = editing = false; hit = -1; gone = ""; ready = true;
-  base = clean(v, BLOCK); me = c ? merge(clean(null, BLOCK), c, base) : base; lay(0);
+  const block = clean(null, BLOCK);
+  base = clean(v, BLOCK);
+  // Options typed while the saved wheel was out of reach replace the saved ones.
+  me = c ? merge(block, c, lines(c) === lines(block) ? base : { ...base, o: block.o, off: [] }) : base; lay(0);
   const [t, o] = parse(unsent()) || [];
   if ((t ?? me.t) !== me.t || (o ?? lines(me)) !== lines(me)) { edit(); $("ed-t").value = t ?? me.t; $("ed-o").value = o ?? lines(me); count(); } else keepLines();
   if (c) { carried = true; keep("the wheel kept in this browser"); }

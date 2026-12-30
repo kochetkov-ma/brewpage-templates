@@ -221,6 +221,31 @@ test('every visitor has a wheel of their own, the author sees only how much it i
     await expect(tab.locator('.err'), 'reason').toHaveCount(0);
     expect(stored(app), 'stored wheel').toEqual([['Who cooks?', ['Ana', 'Mia'], 2, 2]]);
 
+    // WHEN each tab adds a name, THEN both stay; WHEN one takes Mia off the wheel, the other deletes Ana and the first adds one more, THEN all of it holds
+    await tab.reload();
+    await edit(ada, 'Who cooks?', ['Ana', 'Mia', 'Tom']);
+    await notice(ada, 'Saved: 3 options.');
+    await edit(tab, 'Who cooks?', ['Ana', 'Mia', 'Zoe']);
+    await expect.poll(() => stored(app), 'stored wheel').toEqual([['Who cooks?', ['Ana', 'Mia', 'Zoe', 'Tom'], 2, 2]]);
+    await chance(tab, [1]);
+    await button(tab, 'Spin').click();
+    await picked(tab, ['Mia']);
+    await button(tab, 'Take it off the wheel').click();
+    await expect.poll(() => wheels(app).map(({ o, off }) => off.map((i) => o[i])), 'stored options off the wheel').toEqual([['Mia']]);
+    await edit(ada, 'Who cooks?', ['Mia', 'Tom']);
+    await expect.poll(() => stored(app), 'stored wheel').toEqual([['Who cooks?', ['Mia', 'Tom', 'Zoe'], 3, 3]]);
+    await edit(tab, 'Who cooks?', ['Ana', 'Mia', 'Zoe', 'Kim']);
+    await expect.poll(() => stored(app), 'stored wheel').toEqual([['Who cooks?', ['Mia', 'Zoe', 'Kim', 'Tom'], 3, 3]]);
+    await tab.reload();
+    await options(tab, ['Mia, off the wheel', 'Zoe', 'Kim', 'Tom']);
+
+    // WHEN one tab puts everything back and the other, where Mia is still off, adds a name, THEN Mia stays on the wheel
+    await ada.reload();
+    await button(tab, 'Put everything back').click();
+    await expect.poll(() => wheels(app).map(({ off }) => off), 'stored options off the wheel').toEqual([[]]);
+    await edit(ada, 'Who cooks?', ['Mia', 'Zoe', 'Kim', 'Tom', 'Eve']);
+    await expect.poll(() => wheels(app).map(({ o, off }) => [o, off]), 'stored wheel').toEqual([[['Mia', 'Zoe', 'Kim', 'Tom', 'Eve'], []]]);
+
     // WHEN Ben opens the page, THEN he gets the author's wheel, nothing of hers and nothing of the author's view
     const ben = await app.visitor('ben', CALM);
     await options(ben, TONIGHT);
@@ -228,12 +253,12 @@ test('every visitor has a wheel of their own, the author sees only how much it i
 
     // WHEN the author opens the page, THEN her wheel is listed in numbers, without her names; Ben's joins by itself
     const author = await app.owner({ ...CALM, now: Date.now() }), rows = author.locator('#owner-list li');
-    await expect(rows, 'wheels in use').toHaveText([/^Visitor \w{6}2 options · 2 spins · just nowRemove$/]);
+    await expect(rows, 'wheels in use').toHaveText([/^Visitor \w{6}5 options · 3 spins · just nowRemove$/]);
     await app.shot('375-light-author');
     await button(ben, 'Spin').click();
     await expect.poll(() => stored(app).length, 'stored wheels').toBe(2);
     await author.clock.fastForward(7_000);
-    await expect(rows, 'wheels in use').toHaveText([/^Visitor \w{6}8 options · 1 spin/, /^Visitor \w{6}2 options · 2 spins/]);
+    await expect(rows, 'wheels in use').toHaveText([/^Visitor \w{6}8 options · 1 spin/, /^Visitor \w{6}5 options · 3 spins/]);
 
     // WHEN the author removes her wheel, after a slip and a lost connection, THEN exactly that one goes and she starts again from the author's
     await app.nearlyRemoveRow(author, rows.last());
